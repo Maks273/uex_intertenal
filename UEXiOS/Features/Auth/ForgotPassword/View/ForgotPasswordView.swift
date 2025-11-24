@@ -1,0 +1,66 @@
+//
+//  ForgotPasswordView.swift
+//  UEXiOS
+//
+//  Created by Maks Paidych on 24.11.2025.
+//
+
+import SwiftUI
+
+struct ForgotPasswordView: View {
+    @StateObject private var viewModel: ForgotPasswordViewModel
+    
+    init(viewModel: ForgotPasswordViewModel) {
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 30) {
+            Button {
+                
+            } label: {
+                Image(.backIc)
+                    .padding(.leading, 23)
+            }
+            
+            PaddedScrollView(verticalPadding: 0) {
+                VStack(alignment: .leading, spacing: 30) {
+                    VStack(alignment: .leading, spacing: 15) {
+                        Text("PASSWORD RECOVERY")
+                            .customFont(font: .robotoBold, size: .titleXL)
+                            .foregroundStyle(.primaryText)
+                            .kerning(1.25)
+                        
+                        Text("It looks like you’ve forgotten your password. No worries – we’re here to help!")
+                        .customFont(font: .robotoRegular, size: .headline)
+                        .foregroundStyle(.primaryText)
+                    }
+                    
+                    (
+                        Text("Please enter your email address ") +
+                        Text("your*****@example.com").foregroundColor(.secondaryButtonText) +
+                        Text(" below, and we’ll send you a link to reset your password")
+                    )
+                    .customFont()
+                    .foregroundStyle(.primaryText)
+                    
+                    CustomTextField(text: $viewModel.email, placeholder: "Email", isMandatory: true)
+                        .padding(.top, -10)
+                        .padding(.bottom, 20)
+                    
+                    Button {
+                        
+                    } label: {
+                        Text("Send")
+                            .buttonStyle(.primary)
+                    }
+                }
+            }
+        }
+        .background(Image(.backgraundIc))
+    }
+}
+
+#Preview {
+    ForgotPasswordView(viewModel: ForgotPasswordViewModel())
+}

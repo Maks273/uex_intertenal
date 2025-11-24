@@ -10,6 +10,40 @@
 		83F913D02ED4CAC9007BE6CB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913CD2ED4CAC9007BE6CB /* ContentView.swift */; };
 		83F913D12ED4CAC9007BE6CB /* UEXiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913CE2ED4CAC9007BE6CB /* UEXiOSApp.swift */; };
 		83F913D22ED4CAC9007BE6CB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 83F913CC2ED4CAC9007BE6CB /* Assets.xcassets */; };
+		83F913D72ED4CEEC007BE6CB /* PaddedScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913D62ED4CEEC007BE6CB /* PaddedScrollView.swift */; };
+		83F913D92ED4CF03007BE6CB /* AsyncButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913D82ED4CF03007BE6CB /* AsyncButton.swift */; };
+		83F913DB2ED4CF22007BE6CB /* View+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913DA2ED4CF22007BE6CB /* View+Extension.swift */; };
+		83F913DE2ED4CF37007BE6CB /* Color+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913DC2ED4CF37007BE6CB /* Color+Extension.swift */; };
+		83F913DF2ED4CF37007BE6CB /* Font+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913DD2ED4CF37007BE6CB /* Font+Extension.swift */; };
+		83F913E62ED4CFCA007BE6CB /* FontNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913E12ED4CFCA007BE6CB /* FontNames.swift */; };
+		83F913E72ED4CFCA007BE6CB /* LoadingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913E22ED4CFCA007BE6CB /* LoadingState.swift */; };
+		83F913E82ED4CFCA007BE6CB /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913E32ED4CFCA007BE6CB /* APIError.swift */; };
+		83F913E92ED4CFCA007BE6CB /* HTTPMethod.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913E42ED4CFCA007BE6CB /* HTTPMethod.swift */; };
+		83F913EA2ED4CFCA007BE6CB /* Window.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913E52ED4CFCA007BE6CB /* Window.swift */; };
+		83F913F12ED4D029007BE6CB /* Roboto-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 83F913ED2ED4D029007BE6CB /* Roboto-Bold.ttf */; };
+		83F913F22ED4D029007BE6CB /* Roboto-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 83F913EE2ED4D029007BE6CB /* Roboto-Medium.ttf */; };
+		83F913F32ED4D029007BE6CB /* Roboto-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 83F913EF2ED4D029007BE6CB /* Roboto-Regular.ttf */; };
+		83F913F42ED4D029007BE6CB /* Roboto-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 83F913F02ED4D029007BE6CB /* Roboto-SemiBold.ttf */; };
+		83F913F82ED4D182007BE6CB /* ButtonStyleViewModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913F72ED4D182007BE6CB /* ButtonStyleViewModifiers.swift */; };
+		83F913FA2ED4D227007BE6CB /* CustomFontModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913F92ED4D227007BE6CB /* CustomFontModifier.swift */; };
+		83F913FC2ED4D267007BE6CB /* ButtonStyling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913FB2ED4D267007BE6CB /* ButtonStyling.swift */; };
+		83F913FE2ED4D3D2007BE6CB /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913FD2ED4D3D2007BE6CB /* SplashView.swift */; };
+		83F914072ED4D50B007BE6CB /* LaunchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914062ED4D50B007BE6CB /* LaunchView.swift */; };
+		83F9140E2ED4D9A9007BE6CB /* SignUpViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F9140D2ED4D9A9007BE6CB /* SignUpViewModel.swift */; };
+		83F914102ED4D9CF007BE6CB /* SignUpStep1View.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F9140F2ED4D9CF007BE6CB /* SignUpStep1View.swift */; };
+		83F914122ED4D9DE007BE6CB /* SignUpStep2View.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914112ED4D9DE007BE6CB /* SignUpStep2View.swift */; };
+		83F914152ED4DC51007BE6CB /* CustomTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914142ED4DC51007BE6CB /* CustomTextField.swift */; };
+		83F914162ED4DC51007BE6CB /* SecuredTextFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914132ED4DC51007BE6CB /* SecuredTextFieldView.swift */; };
+		83F9141D2ED4E6C9007BE6CB /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F9141C2ED4E6C9007BE6CB /* LoginView.swift */; };
+		83F9141F2ED4E6D3007BE6CB /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F9141E2ED4E6D3007BE6CB /* LoginViewModel.swift */; };
+		83F914232ED4E802007BE6CB /* ConfirmEmailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914222ED4E802007BE6CB /* ConfirmEmailViewModel.swift */; };
+		83F914252ED4E81B007BE6CB /* ConfirmEmailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914242ED4E81B007BE6CB /* ConfirmEmailView.swift */; };
+		83F9142A2ED4EBB2007BE6CB /* ForgotPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914292ED4EBB2007BE6CB /* ForgotPasswordView.swift */; };
+		83F9142C2ED4EBBC007BE6CB /* ForgotPasswordViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F9142B2ED4EBBC007BE6CB /* ForgotPasswordViewModel.swift */; };
+		83F9142F2ED4ED46007BE6CB /* ForgotPasswordEmailSentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F9142E2ED4ED46007BE6CB /* ForgotPasswordEmailSentView.swift */; };
+		83F914342ED4EF95007BE6CB /* SecurityVerificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914332ED4EF95007BE6CB /* SecurityVerificationViewModel.swift */; };
+		83F914362ED4EFE3007BE6CB /* SecurityVerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914352ED4EFE3007BE6CB /* SecurityVerificationView.swift */; };
+		83F914382ED4F0CD007BE6CB /* VerficationTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -17,6 +51,41 @@
 		83F913CC2ED4CAC9007BE6CB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		83F913CD2ED4CAC9007BE6CB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		83F913CE2ED4CAC9007BE6CB /* UEXiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UEXiOSApp.swift; sourceTree = "<group>"; };
+		83F913D62ED4CEEC007BE6CB /* PaddedScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaddedScrollView.swift; sourceTree = "<group>"; };
+		83F913D82ED4CF03007BE6CB /* AsyncButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncButton.swift; sourceTree = "<group>"; };
+		83F913DA2ED4CF22007BE6CB /* View+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+Extension.swift"; sourceTree = "<group>"; };
+		83F913DC2ED4CF37007BE6CB /* Color+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Extension.swift"; sourceTree = "<group>"; };
+		83F913DD2ED4CF37007BE6CB /* Font+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Font+Extension.swift"; sourceTree = "<group>"; };
+		83F913E12ED4CFCA007BE6CB /* FontNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontNames.swift; sourceTree = "<group>"; };
+		83F913E22ED4CFCA007BE6CB /* LoadingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingState.swift; sourceTree = "<group>"; };
+		83F913E32ED4CFCA007BE6CB /* APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIError.swift; sourceTree = "<group>"; };
+		83F913E42ED4CFCA007BE6CB /* HTTPMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPMethod.swift; sourceTree = "<group>"; };
+		83F913E52ED4CFCA007BE6CB /* Window.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Window.swift; sourceTree = "<group>"; };
+		83F913ED2ED4D029007BE6CB /* Roboto-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Roboto-Bold.ttf"; sourceTree = "<group>"; };
+		83F913EE2ED4D029007BE6CB /* Roboto-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Roboto-Medium.ttf"; sourceTree = "<group>"; };
+		83F913EF2ED4D029007BE6CB /* Roboto-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Roboto-Regular.ttf"; sourceTree = "<group>"; };
+		83F913F02ED4D029007BE6CB /* Roboto-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Roboto-SemiBold.ttf"; sourceTree = "<group>"; };
+		83F913F52ED4D041007BE6CB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		83F913F72ED4D182007BE6CB /* ButtonStyleViewModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonStyleViewModifiers.swift; sourceTree = "<group>"; };
+		83F913F92ED4D227007BE6CB /* CustomFontModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomFontModifier.swift; sourceTree = "<group>"; };
+		83F913FB2ED4D267007BE6CB /* ButtonStyling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonStyling.swift; sourceTree = "<group>"; };
+		83F913FD2ED4D3D2007BE6CB /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		83F914062ED4D50B007BE6CB /* LaunchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchView.swift; sourceTree = "<group>"; };
+		83F9140D2ED4D9A9007BE6CB /* SignUpViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpViewModel.swift; sourceTree = "<group>"; };
+		83F9140F2ED4D9CF007BE6CB /* SignUpStep1View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpStep1View.swift; sourceTree = "<group>"; };
+		83F914112ED4D9DE007BE6CB /* SignUpStep2View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpStep2View.swift; sourceTree = "<group>"; };
+		83F914132ED4DC51007BE6CB /* SecuredTextFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecuredTextFieldView.swift; sourceTree = "<group>"; };
+		83F914142ED4DC51007BE6CB /* CustomTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTextField.swift; sourceTree = "<group>"; };
+		83F9141C2ED4E6C9007BE6CB /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		83F9141E2ED4E6D3007BE6CB /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
+		83F914222ED4E802007BE6CB /* ConfirmEmailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmEmailViewModel.swift; sourceTree = "<group>"; };
+		83F914242ED4E81B007BE6CB /* ConfirmEmailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmEmailView.swift; sourceTree = "<group>"; };
+		83F914292ED4EBB2007BE6CB /* ForgotPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordView.swift; sourceTree = "<group>"; };
+		83F9142B2ED4EBBC007BE6CB /* ForgotPasswordViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordViewModel.swift; sourceTree = "<group>"; };
+		83F9142E2ED4ED46007BE6CB /* ForgotPasswordEmailSentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordEmailSentView.swift; sourceTree = "<group>"; };
+		83F914332ED4EF95007BE6CB /* SecurityVerificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityVerificationViewModel.swift; sourceTree = "<group>"; };
+		83F914352ED4EFE3007BE6CB /* SecurityVerificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityVerificationView.swift; sourceTree = "<group>"; };
+		83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerficationTextField.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,11 +118,262 @@
 		83F913CF2ED4CAC9007BE6CB /* UEXiOS */ = {
 			isa = PBXGroup;
 			children = (
+				83F913FF2ED4D3EA007BE6CB /* Managers */,
+				83F913F62ED4D170007BE6CB /* ViewModifiers */,
+				83F913F52ED4D041007BE6CB /* Info.plist */,
+				83F913EB2ED4D015007BE6CB /* Resources */,
+				83F913E02ED4CFA9007BE6CB /* Enums */,
+				83F913D52ED4CEC9007BE6CB /* Extensions */,
+				83F913D42ED4CEC4007BE6CB /* Features */,
+				83F913D32ED4CEBC007BE6CB /* Views */,
 				83F913CC2ED4CAC9007BE6CB /* Assets.xcassets */,
 				83F913CD2ED4CAC9007BE6CB /* ContentView.swift */,
 				83F913CE2ED4CAC9007BE6CB /* UEXiOSApp.swift */,
 			);
 			path = UEXiOS;
+			sourceTree = "<group>";
+		};
+		83F913D32ED4CEBC007BE6CB /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */,
+				83F914132ED4DC51007BE6CB /* SecuredTextFieldView.swift */,
+				83F914142ED4DC51007BE6CB /* CustomTextField.swift */,
+				83F913FD2ED4D3D2007BE6CB /* SplashView.swift */,
+				83F913D82ED4CF03007BE6CB /* AsyncButton.swift */,
+				83F913D62ED4CEEC007BE6CB /* PaddedScrollView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		83F913D42ED4CEC4007BE6CB /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				83F914172ED4E633007BE6CB /* Auth */,
+				83F914012ED4D4E5007BE6CB /* Launch */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		83F913D52ED4CEC9007BE6CB /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				83F913DC2ED4CF37007BE6CB /* Color+Extension.swift */,
+				83F913DD2ED4CF37007BE6CB /* Font+Extension.swift */,
+				83F913DA2ED4CF22007BE6CB /* View+Extension.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		83F913E02ED4CFA9007BE6CB /* Enums */ = {
+			isa = PBXGroup;
+			children = (
+				83F913E12ED4CFCA007BE6CB /* FontNames.swift */,
+				83F913E22ED4CFCA007BE6CB /* LoadingState.swift */,
+				83F913E32ED4CFCA007BE6CB /* APIError.swift */,
+				83F913E42ED4CFCA007BE6CB /* HTTPMethod.swift */,
+				83F913E52ED4CFCA007BE6CB /* Window.swift */,
+				83F913FB2ED4D267007BE6CB /* ButtonStyling.swift */,
+			);
+			path = Enums;
+			sourceTree = "<group>";
+		};
+		83F913EB2ED4D015007BE6CB /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				83F913EC2ED4D023007BE6CB /* Font */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		83F913EC2ED4D023007BE6CB /* Font */ = {
+			isa = PBXGroup;
+			children = (
+				83F913ED2ED4D029007BE6CB /* Roboto-Bold.ttf */,
+				83F913EE2ED4D029007BE6CB /* Roboto-Medium.ttf */,
+				83F913EF2ED4D029007BE6CB /* Roboto-Regular.ttf */,
+				83F913F02ED4D029007BE6CB /* Roboto-SemiBold.ttf */,
+			);
+			path = Font;
+			sourceTree = "<group>";
+		};
+		83F913F62ED4D170007BE6CB /* ViewModifiers */ = {
+			isa = PBXGroup;
+			children = (
+				83F913F92ED4D227007BE6CB /* CustomFontModifier.swift */,
+				83F913F72ED4D182007BE6CB /* ButtonStyleViewModifiers.swift */,
+			);
+			path = ViewModifiers;
+			sourceTree = "<group>";
+		};
+		83F913FF2ED4D3EA007BE6CB /* Managers */ = {
+			isa = PBXGroup;
+			children = (
+				83F914002ED4D3F0007BE6CB /* Navigation */,
+			);
+			path = Managers;
+			sourceTree = "<group>";
+		};
+		83F914002ED4D3F0007BE6CB /* Navigation */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Navigation;
+			sourceTree = "<group>";
+		};
+		83F914012ED4D4E5007BE6CB /* Launch */ = {
+			isa = PBXGroup;
+			children = (
+				83F914022ED4D4ED007BE6CB /* View */,
+			);
+			path = Launch;
+			sourceTree = "<group>";
+		};
+		83F914022ED4D4ED007BE6CB /* View */ = {
+			isa = PBXGroup;
+			children = (
+				83F914062ED4D50B007BE6CB /* LaunchView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		83F9140A2ED4D98C007BE6CB /* SignUp */ = {
+			isa = PBXGroup;
+			children = (
+				83F9140C2ED4D99A007BE6CB /* ViewModel */,
+				83F9140B2ED4D996007BE6CB /* View */,
+			);
+			path = SignUp;
+			sourceTree = "<group>";
+		};
+		83F9140B2ED4D996007BE6CB /* View */ = {
+			isa = PBXGroup;
+			children = (
+				83F9140F2ED4D9CF007BE6CB /* SignUpStep1View.swift */,
+				83F914112ED4D9DE007BE6CB /* SignUpStep2View.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		83F9140C2ED4D99A007BE6CB /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				83F9140D2ED4D9A9007BE6CB /* SignUpViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		83F914172ED4E633007BE6CB /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				83F914302ED4EF79007BE6CB /* SecurityVerification */,
+				83F914262ED4EB9A007BE6CB /* ForgotPassword */,
+				83F914192ED4E63E007BE6CB /* ConfirmEmail */,
+				83F914182ED4E63A007BE6CB /* Login */,
+				83F9140A2ED4D98C007BE6CB /* SignUp */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		83F914182ED4E63A007BE6CB /* Login */ = {
+			isa = PBXGroup;
+			children = (
+				83F9141B2ED4E6A3007BE6CB /* View */,
+				83F9141A2ED4E69C007BE6CB /* ViewModel */,
+			);
+			path = Login;
+			sourceTree = "<group>";
+		};
+		83F914192ED4E63E007BE6CB /* ConfirmEmail */ = {
+			isa = PBXGroup;
+			children = (
+				83F914212ED4E7F2007BE6CB /* ViewModel */,
+				83F914202ED4E7EE007BE6CB /* View */,
+			);
+			path = ConfirmEmail;
+			sourceTree = "<group>";
+		};
+		83F9141A2ED4E69C007BE6CB /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				83F9141E2ED4E6D3007BE6CB /* LoginViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		83F9141B2ED4E6A3007BE6CB /* View */ = {
+			isa = PBXGroup;
+			children = (
+				83F9141C2ED4E6C9007BE6CB /* LoginView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		83F914202ED4E7EE007BE6CB /* View */ = {
+			isa = PBXGroup;
+			children = (
+				83F914242ED4E81B007BE6CB /* ConfirmEmailView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		83F914212ED4E7F2007BE6CB /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				83F914222ED4E802007BE6CB /* ConfirmEmailViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		83F914262ED4EB9A007BE6CB /* ForgotPassword */ = {
+			isa = PBXGroup;
+			children = (
+				83F914282ED4EBA5007BE6CB /* ViewModel */,
+				83F914272ED4EBA1007BE6CB /* View */,
+			);
+			path = ForgotPassword;
+			sourceTree = "<group>";
+		};
+		83F914272ED4EBA1007BE6CB /* View */ = {
+			isa = PBXGroup;
+			children = (
+				83F914292ED4EBB2007BE6CB /* ForgotPasswordView.swift */,
+				83F9142E2ED4ED46007BE6CB /* ForgotPasswordEmailSentView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		83F914282ED4EBA5007BE6CB /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				83F9142B2ED4EBBC007BE6CB /* ForgotPasswordViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		83F914302ED4EF79007BE6CB /* SecurityVerification */ = {
+			isa = PBXGroup;
+			children = (
+				83F914322ED4EF88007BE6CB /* ViewModel */,
+				83F914312ED4EF82007BE6CB /* View */,
+			);
+			path = SecurityVerification;
+			sourceTree = "<group>";
+		};
+		83F914312ED4EF82007BE6CB /* View */ = {
+			isa = PBXGroup;
+			children = (
+				83F914352ED4EFE3007BE6CB /* SecurityVerificationView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		83F914322ED4EF88007BE6CB /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				83F914332ED4EF95007BE6CB /* SecurityVerificationViewModel.swift */,
+			);
+			path = ViewModel;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -117,6 +437,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83F913F12ED4D029007BE6CB /* Roboto-Bold.ttf in Resources */,
+				83F913F22ED4D029007BE6CB /* Roboto-Medium.ttf in Resources */,
+				83F913F32ED4D029007BE6CB /* Roboto-Regular.ttf in Resources */,
+				83F913F42ED4D029007BE6CB /* Roboto-SemiBold.ttf in Resources */,
 				83F913D22ED4CAC9007BE6CB /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -128,8 +452,38 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83F913F82ED4D182007BE6CB /* ButtonStyleViewModifiers.swift in Sources */,
+				83F913FE2ED4D3D2007BE6CB /* SplashView.swift in Sources */,
+				83F913D72ED4CEEC007BE6CB /* PaddedScrollView.swift in Sources */,
+				83F913E62ED4CFCA007BE6CB /* FontNames.swift in Sources */,
+				83F9141D2ED4E6C9007BE6CB /* LoginView.swift in Sources */,
+				83F9140E2ED4D9A9007BE6CB /* SignUpViewModel.swift in Sources */,
+				83F914152ED4DC51007BE6CB /* CustomTextField.swift in Sources */,
+				83F9142A2ED4EBB2007BE6CB /* ForgotPasswordView.swift in Sources */,
+				83F914162ED4DC51007BE6CB /* SecuredTextFieldView.swift in Sources */,
+				83F914102ED4D9CF007BE6CB /* SignUpStep1View.swift in Sources */,
+				83F913E72ED4CFCA007BE6CB /* LoadingState.swift in Sources */,
+				83F914072ED4D50B007BE6CB /* LaunchView.swift in Sources */,
+				83F913E82ED4CFCA007BE6CB /* APIError.swift in Sources */,
+				83F914232ED4E802007BE6CB /* ConfirmEmailViewModel.swift in Sources */,
+				83F913E92ED4CFCA007BE6CB /* HTTPMethod.swift in Sources */,
+				83F914122ED4D9DE007BE6CB /* SignUpStep2View.swift in Sources */,
+				83F913FA2ED4D227007BE6CB /* CustomFontModifier.swift in Sources */,
+				83F9142F2ED4ED46007BE6CB /* ForgotPasswordEmailSentView.swift in Sources */,
+				83F913EA2ED4CFCA007BE6CB /* Window.swift in Sources */,
+				83F914342ED4EF95007BE6CB /* SecurityVerificationViewModel.swift in Sources */,
+				83F913FC2ED4D267007BE6CB /* ButtonStyling.swift in Sources */,
+				83F914252ED4E81B007BE6CB /* ConfirmEmailView.swift in Sources */,
 				83F913D02ED4CAC9007BE6CB /* ContentView.swift in Sources */,
+				83F913DB2ED4CF22007BE6CB /* View+Extension.swift in Sources */,
+				83F914382ED4F0CD007BE6CB /* VerficationTextField.swift in Sources */,
+				83F914362ED4EFE3007BE6CB /* SecurityVerificationView.swift in Sources */,
+				83F913D92ED4CF03007BE6CB /* AsyncButton.swift in Sources */,
+				83F9141F2ED4E6D3007BE6CB /* LoginViewModel.swift in Sources */,
+				83F9142C2ED4EBBC007BE6CB /* ForgotPasswordViewModel.swift in Sources */,
 				83F913D12ED4CAC9007BE6CB /* UEXiOSApp.swift in Sources */,
+				83F913DE2ED4CF37007BE6CB /* Color+Extension.swift in Sources */,
+				83F913DF2ED4CF37007BE6CB /* Font+Extension.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,11 +621,14 @@
 				DEVELOPMENT_TEAM = A38G875ZH5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UEXiOS/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -280,6 +637,10 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.quanta.tech.systems.llc.uex.UEXiOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -299,11 +660,14 @@
 				DEVELOPMENT_TEAM = A38G875ZH5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UEXiOS/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -312,6 +676,10 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.quanta.tech.systems.llc.uex.UEXiOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;

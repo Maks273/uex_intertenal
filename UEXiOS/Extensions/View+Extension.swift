@@ -1,0 +1,34 @@
+//
+//  View+Extension.swift
+//  NeuroBrave HIA
+//
+//  Created by Borys Sanin (SousAsoft) on 10.06.2024.
+//
+
+import SwiftUI
+
+extension View {
+    func placeholder<Content: View>(when shouldShow: Bool, alignment: Alignment = .leading, @ViewBuilder placeholder: () -> Content) -> some View {
+        ZStack(alignment: alignment) {
+            placeholder().opacity(shouldShow ? 1 : 0)
+            self
+        }
+    }
+    
+    func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+    
+    @ViewBuilder func buttonStyle(_ style: ButtonStyling) -> some View {
+        switch(style) {
+        case .primary:
+            modifier(PrimaryButton())
+        case .secondary(let fontSize):
+            modifier(SecondaryButton(fontSize: fontSize))
+        }
+    }
+    
+    func customFont(font: FontName = .robotoRegular, size: FontSize = .body) -> some View {
+        modifier(CustomFontModifier(font: font, size: size))
+    }
+}

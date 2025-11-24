@@ -9,9 +9,17 @@ import SwiftUI
 
 @main
 struct UEXiOSApp: App {
+    @State private var isSplashActive = false
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+//            RouterView {
+                if isSplashActive {
+                    ContentView()
+                } else {
+                    SplashView(isActive: $isSplashActive)
+                }
+//            }
         }
     }
 }
