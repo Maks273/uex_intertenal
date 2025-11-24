@@ -6,17 +6,18 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		83F913D02ED4CAC9007BE6CB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913CD2ED4CAC9007BE6CB /* ContentView.swift */; };
+		83F913D12ED4CAC9007BE6CB /* UEXiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913CE2ED4CAC9007BE6CB /* UEXiOSApp.swift */; };
+		83F913D22ED4CAC9007BE6CB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 83F913CC2ED4CAC9007BE6CB /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		83F913BE2ED4CAAF007BE6CB /* UEXiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UEXiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		83F913CC2ED4CAC9007BE6CB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		83F913CD2ED4CAC9007BE6CB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		83F913CE2ED4CAC9007BE6CB /* UEXiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UEXiOSApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		83F913C02ED4CAAF007BE6CB /* UEXiOS */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = UEXiOS;
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		83F913BB2ED4CAAE007BE6CB /* Frameworks */ = {
@@ -32,7 +33,7 @@
 		83F913B52ED4CAAE007BE6CB = {
 			isa = PBXGroup;
 			children = (
-				83F913C02ED4CAAF007BE6CB /* UEXiOS */,
+				83F913CF2ED4CAC9007BE6CB /* UEXiOS */,
 				83F913BF2ED4CAAF007BE6CB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -43,6 +44,16 @@
 				83F913BE2ED4CAAF007BE6CB /* UEXiOS.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		83F913CF2ED4CAC9007BE6CB /* UEXiOS */ = {
+			isa = PBXGroup;
+			children = (
+				83F913CC2ED4CAC9007BE6CB /* Assets.xcassets */,
+				83F913CD2ED4CAC9007BE6CB /* ContentView.swift */,
+				83F913CE2ED4CAC9007BE6CB /* UEXiOSApp.swift */,
+			);
+			path = UEXiOS;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -59,9 +70,6 @@
 			buildRules = (
 			);
 			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				83F913C02ED4CAAF007BE6CB /* UEXiOS */,
 			);
 			name = UEXiOS;
 			packageProductDependencies = (
@@ -109,6 +117,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83F913D22ED4CAC9007BE6CB /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -119,6 +128,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83F913D02ED4CAC9007BE6CB /* ContentView.swift in Sources */,
+				83F913D12ED4CAC9007BE6CB /* UEXiOSApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -273,7 +284,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -305,7 +316,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
