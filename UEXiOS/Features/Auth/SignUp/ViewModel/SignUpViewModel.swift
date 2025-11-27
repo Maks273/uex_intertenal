@@ -16,4 +16,10 @@ import Combine
     @Published var password: String = ""
     @Published var confirmPassword: String = ""
     
+    let api: APIManagerProtocol
+    
+    init(api: APIManagerProtocol) {
+        self.api = api
+    }
+    
 }

@@ -8,10 +8,12 @@
 import SwiftUI
 
 struct ForgotPasswordEmailSentView: View {
+    @EnvironmentObject private var router: Router
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             Button {
-                
+                router.pop()
             } label: {
                 Image(.backIc)
                     .padding(.leading, 23)
@@ -59,7 +61,7 @@ struct ForgotPasswordEmailSentView: View {
                 }
             }
         }
-        .background(Image(.backgraundIc))
+        .gradientBackground()
     }
 }
 

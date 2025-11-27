@@ -1,8 +1,8 @@
 //
 //  HTTPMethod.swift
-//  NeuroBrave HIA
+//  UEXiOS
 //
-//  Created by Borys Sanin (SousAsoft) on 10.06.2024.
+//  Created by Maks Paidych on 06.08.2025.
 //
 
 import Foundation

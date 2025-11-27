@@ -10,16 +10,25 @@ import SwiftUI
 @main
 struct UEXiOSApp: App {
     @State private var isSplashActive = false
+    @StateObject private var windowManager = WindowManager()
+    
+    private let apiManager = APIManager()
     
     var body: some Scene {
         WindowGroup {
-//            RouterView {
+            RouterView {
                 if isSplashActive {
-                    ContentView()
+                    switch windowManager.currentWindow {
+                    case .launch:
+                        LaunchView(api: apiManager)
+                    case .main:
+                        DashboardView(viewModel: DashboardViewModel(api: apiManager))
+                    }
                 } else {
                     SplashView(isActive: $isSplashActive)
                 }
-//            }
+            }
         }
+        .environmentObject(windowManager)
     }
 }

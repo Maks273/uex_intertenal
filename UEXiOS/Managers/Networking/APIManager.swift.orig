@@ -1,0 +1,312 @@
+//
+//  APIManager.swift
+//  MYP
+//
+//  Created by Maks Paidych on 06.08.2025.
+//
+
+import Foundation
+
+struct NoContent: Decodable { }
+
+
+final class APIManager: APIManagerProtocol {
+    private var baseUrl: String {
+        return Constants.environment == .DEBUG ? "https://dev-api.mindyourperformanceapp.com/api/" : "" // TODO: setup PROD
+    }
+    private let timeInterval = 15.0
+    private let jsonDecoder = JSONDecoder()
+    private let jsonEncoder = JSONEncoder()
+    private var session: URLSession
+    private let maxRetries = 3
+    
+    init() {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = TimeInterval(timeInterval)
+        configuration.timeoutIntervalForResource = TimeInterval(timeInterval)
+        session = URLSession(configuration: configuration)
+        jsonDecoder.keyDecodingStrategy = .convertFromSnakeCase
+        jsonEncoder.keyEncodingStrategy = .convertToSnakeCase
+    }
+    
+    // MARK: - Auth
+    
+    func registerUser(_ request: RegisterUserRequest) async throws -> DataContainer<UserResponse> {
+        let endpoint = baseUrl + "user/register/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<UserResponse>.self)
+    }
+    
+    func login(_ request: LoginRequest) async throws -> DataContainer<UserResponse> {
+        let endpoint = baseUrl + "user/login/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<UserResponse>.self)
+    }
+    
+    func resetPassword(for email: String) async throws -> OptionalDataContainer<NoContent> {
+        let endpoint = baseUrl + "user/password-reset/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: ["email": email], resultType: OptionalDataContainer<NoContent>.self)
+    }
+    
+    func googleSignIn(_ request: GoogleRequest) async throws -> DataContainer<UserResponse> {
+        let endpoint = baseUrl + "user/google-login/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<UserResponse>.self)
+    }
+    
+    func appleSignIn(_ request: AppleLoginRequest) async throws -> DataContainer<UserResponse> {
+        let endpoint = baseUrl + "user/apple-login/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<UserResponse>.self)
+    }
+    
+    func sendPhoneVerificationCode(_ request: PhoneNumber) async throws -> OptionalDataContainer<NoContent> {
+        let endpoint = baseUrl + "user/send-phone-verification/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: OptionalDataContainer<NoContent>.self)
+    }
+    
+    func verifyPhoneNumber(with code: String) async throws -> OptionalDataContainer<NoContent> {
+        let endpoint = baseUrl + "user/phone-verification/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: ["verification_code": code], resultType: OptionalDataContainer<NoContent>.self)
+    }
+    
+    func refreshAccessToken() async throws -> DataContainer<AccessTokenResponse>? {
+        guard let refreshToken = KeychainManager.shared.getRefreshToken() else { return nil }
+        let endpoint = baseUrl + "user/token/refresh/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: ["request": refreshToken], resultType: DataContainer<AccessTokenResponse>?.self)
+    }
+    
+    // MARK: - User
+    
+    func fetchUserProfile() async throws -> DataContainer<User> {
+        let endpoint = baseUrl + "user/profile/"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<User>.self)
+    }
+    
+    func updateUserProfile(_ request: UpdateUserProfileRequest) async throws -> DataContainer<User> {
+        let endpoint = baseUrl + "user/profile/"
+        return try await createRequest(url: endpoint, httpMethod: .PATCH, requestBody: request, resultType: DataContainer<User>.self)
+    }
+    
+    func deleteUser() async throws -> NoContent {
+        let endpoint = baseUrl + "user/profile/"
+        return try await createRequest(url: endpoint, httpMethod: .DELETE, resultType: NoContent.self)
+    }
+    
+    // MARK: - Notifications
+    
+    func sendDeviceToken(_ request: DeviceTokenRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "notifier/device-token/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<SuccessResponse>.self)
+    }
+    
+    func deleteDeviceToken(_ request: DeviceTokenRequest) async throws -> NoContent {
+        let endpoint = baseUrl + "notifier/device-token/"
+        return try await createRequest(url: endpoint, httpMethod: .DELETE, resultType: NoContent.self)
+    }
+    
+    func fetchNotificatiosCount() async throws -> DataContainer<NotificationsCount> {
+        let endpoint = baseUrl + "notifier/notifications/count/"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<NotificationsCount>.self)
+    }
+    
+    func fetchNotifications(for type: NotificationType, with pagination: Pagination) async throws -> DataContainer<PaginationContainer<MYPNotification>> {
+        let endpoint = baseUrl + "notifier/notifications/?page=\(pagination.page)&page_size=\(pagination.pageSize)&type=\(type.rawValue)"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<PaginationContainer<MYPNotification>>.self)
+    }
+    
+    func readNotification(with id: Int) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "notifier/notifications/\(id)/read/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<SuccessResponse>.self)
+    }
+    
+    // MARK: - Instructor
+    
+    func fetchInstructors(with searchText: String?, pagination: Pagination) async throws -> DataContainer<PaginationContainer<Instructor>> {
+        var endpoint = baseUrl + "user/instructors/best/?page=\(pagination.page)&page_size=\(pagination.pageSize)"
+        if let searchText, !searchText.isEmpty {
+            endpoint += "&search=\(searchText)"
+        }
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<PaginationContainer<Instructor>>.self)
+    }
+    
+    func fetchInstructorCourses(with instructorId: Int, pagination: Pagination, sortFilters: [SortFilterSection]) async throws -> DataContainer<PaginationContainer<Course>> {
+        var endpoint = baseUrl + "user/instructors/\(instructorId)/courses/?page=\(pagination.page)&page_size=\(pagination.pageSize)"
+        for sortFilter in sortFilters {
+            let selectedOptions = sortFilter.options.filter({ $0.isSelected })
+            if !selectedOptions.isEmpty {
+                if sortFilter.id == "Topics" {
+                    endpoint += "&category=\(selectedOptions.map({ "\($0.id)" }).joined(separator: ","))"
+                } else if sortFilter.id == "Level" {
+                    endpoint += "&difficulty=\(selectedOptions.map({ "\($0.id)" }).joined(separator: ","))"
+                } else if sortFilter.id == "Rating" {
+                    endpoint += "&min_rating=\(selectedOptions.map({ "\($0.id)" }).joined(separator: ","))"
+                } else if sortFilter.id == "Duration" {
+                    endpoint += "&min_duration=\(selectedOptions.map({ "\($0.id)" }).joined(separator: ","))"
+                }
+            }
+        }
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<PaginationContainer<Course>>.self)
+    }
+    
+    // MARK: - Filters
+    
+    func fetchCourseCategories() async throws -> DataContainer<[SortFilter]> {
+        let endpoint = baseUrl + "course/categories/"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[SortFilter]>.self)
+    }
+    
+    func fetchCourseDifficulties() async throws -> DataContainer<[SortFilter]> {
+        let endpoint = baseUrl + "course/difficulties/"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[SortFilter]>.self)
+    }
+    
+    func fetchAllCourceFilters() async throws -> DataContainer<AllFilters> {
+        let endpoint = baseUrl + "course/filters/"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<AllFilters>.self)
+    }
+    
+    // MARK: - Wishlist
+    
+    func fetchWishlist(pagination: Pagination) async throws -> DataContainer<PaginationContainer<Course>> {
+        let endpoint = baseUrl + "course/wishlist/?page=\(pagination.page)&page_size=\(pagination.pageSize)"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<PaginationContainer<Course>>.self)
+    }
+    
+    func addCourseToWishlist(_ courseId: Int) async throws -> DataContainer<Course> {
+        let endpoint = baseUrl + "course/courses/\(courseId)/wishlist/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<Course>.self)
+    }
+    
+    func deleteCourseFromWishlist(_ courseId: Int) async throws -> OptionalDataContainer<NoContent> {
+        let endpoint = baseUrl + "course/wishlist/\(courseId)/"
+        return try await createRequest(url: endpoint, httpMethod: .DELETE, resultType: OptionalDataContainer<NoContent>.self)
+    }
+    
+<<<<<<< HEAD
+    // MARK: - Subscription
+    
+    func fetchMySubscription() async throws -> DataContainer<Subscription?> {
+        let endpoint = baseUrl + "billing/my-subscription/"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<Subscription?>.self)
+    }
+    
+    func fetchCurrenciesList() async throws -> DataContainer<[Currency]> {
+        let endpoint = baseUrl + "billing/currencies/"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[Currency]>.self)
+    }
+    
+    func fetchSubscriptionPlans(for currency: String?) async throws -> DataContainer<[SubscriptionPlan]> {
+        var endpoint = baseUrl + "billing/plans/"
+        if let currency {
+            endpoint += "?currency=\(currency)"
+        }
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[SubscriptionPlan]>.self)
+    }
+    
+    func cancelSubscription() async throws -> NoContent {
+        let endpoint = baseUrl + "billing/my-subscription/"
+        return try await createRequest(url: endpoint, httpMethod: .DELETE, resultType: NoContent.self)
+    }
+    
+    func purchaseSubscriptionPlan(_ id: Int) async throws -> DataContainer<PurchaseSubscriptionResponse> {
+        let endpoint = baseUrl + "billing/my-subscription/"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: ["plan_id": id], resultType: DataContainer<PurchaseSubscriptionResponse>.self)
+=======
+    // MARK: - Course
+    
+    func fetchCourseDetails(with id: Int) async throws -> DataContainer<CourseWithDetails> {
+        let endpoint = baseUrl + "course/courses/\(id)/"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<CourseWithDetails>.self)
+>>>>>>> origin/develop
+    }
+    
+    // MARK: - Private methods
+    
+    private func validate(_ url: String) throws -> URL {
+        guard let url = URL(string: url) else {
+            print("API Error: Invalid URL for \(url)")
+            throw APIError.invalidURL
+        }
+        return url
+    }
+    
+    private func createRequest<RequestBody: Encodable, Result: Decodable>(url: String, httpMethod: HTTPMethod, requestBody: RequestBody = ["": ""], resultType: Result.Type) async throws -> Result {
+        var currentRetry = 0
+        while currentRetry < maxRetries {
+            do {
+                printRequestDetails(httpMethod: httpMethod, url: url)
+                let validatedURL = try validate(url)
+                let request = createRequest(url: validatedURL, httpMethod: httpMethod)
+                let (data, response): (Data, URLResponse)
+                if requestBody as? [String: String] != ["": ""] {
+                    var postData: Data
+                    do {
+                        postData = try jsonEncoder.encode(requestBody)
+                        postData.printJson()
+                    } catch {
+                        print("API Error: Encoding error for POST \(url)")
+                        throw APIError.cannotEncode
+                    }
+                    (data, response) = try await session.upload(for: request, from: postData)
+                } else {
+                    (data, response) = try await session.data(for: request)
+                }
+                guard response.isStatusCodeValid() else {
+                    print("API Error: Bad response. Code \(response.getStatusCode()) for \(httpMethod.rawValue) \(url)")
+                    if response.getStatusCode() == 401 {
+                        print("Retrying due to 401 Unauthorized...")
+                        if let response = try await refreshAccessToken()?.data, currentRetry < maxRetries - 1 {
+                            KeychainManager.shared.setAccessToken(response.access)
+                            try await Task.sleep(nanoseconds: 2)
+                            currentRetry += 1
+                            continue
+                        } else {
+                            await forceLogout()
+                        }
+                    }
+                    throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+                }
+                print("API: Success! Code \(response.getStatusCode()) for GET \(url)")
+                data.printJson()
+                if response.getStatusCode() == 204 {
+                    return NoContent() as! Result
+                }
+                let result = try jsonDecoder.decode(Result.self, from: data)
+                return result
+            } catch {
+                print("API Error: \(error.localizedDescription)")
+                throw error
+            }
+        }
+        throw APIError.badResponse(statusCode: 401)
+    }
+    
+    private func printRequestDetails(httpMethod: HTTPMethod, url: String) {
+        print("-------------------------------------------------------------------------------------")
+        print("API: \(httpMethod.rawValue) \(url)")
+        print("-------------------------------------------------------------------------------------")
+    }
+    
+    private func createRequest(url: URL, httpMethod: HTTPMethod, includeToken: Bool = true) -> URLRequest {
+        var urlRequest = URLRequest(url: url)
+        urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.addValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.httpMethod = httpMethod.rawValue
+        if let token = KeychainManager.shared.getAccessToken(), !url.absoluteString.contains("refresh_token"), includeToken {
+            debugPrint("Attaching access token!")
+            debugPrint(token)
+            urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        return urlRequest
+    }
+    
+    private func forceLogout() async {
+        await deleteDeviceToken()
+        KeychainManager.shared.logout()
+    }
+    
+    private func deleteDeviceToken() async {
+        if let userId = SessionManager.shared.currentUser?.id, let deviceToken = UserDefaultsManager.deviceToken {
+            do {
+                _ = try await deleteDeviceToken(DeviceTokenRequest(user: userId, token: deviceToken))
+            } catch { }
+        }
+    }
+}

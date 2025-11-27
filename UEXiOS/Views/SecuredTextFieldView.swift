@@ -1,6 +1,6 @@
 //
 //  SecuredTextFieldView.swift
-//  MYP
+//  UEXiOS
 //
 //  Created by Maks Paidych on 17.03.2025.
 //

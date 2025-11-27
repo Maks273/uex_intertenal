@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ConfirmEmailView: View {
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: ConfirmEmailViewModel
     
     init(viewModel: ConfirmEmailViewModel) {
@@ -17,7 +18,7 @@ struct ConfirmEmailView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             Button {
-                
+                router.pop()
             } label: {
                 Image(.backIc)
                     .padding(.leading, 23)
@@ -74,7 +75,7 @@ struct ConfirmEmailView: View {
                 }
             }
         }
-        .background(Image(.backgraundIc))
+        .gradientBackground()
     }
 }
 

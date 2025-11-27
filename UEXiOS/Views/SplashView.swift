@@ -13,6 +13,7 @@ struct SplashView: View {
     
     var body: some View {
         Image(.backgraundIc)
+            .resizable()
             .overlay(alignment: .center) {
                 Image(.logoIc)
             }

@@ -1,8 +1,8 @@
 //
 //  LoadingState.swift
-//  NeuroBrave HIA
+//  UEXiOS
 //
-//  Created by Borys Sanin (SousAsoft) on 10.06.2024.
+//  Created by Maks Paidych on 10.06.2024.
 //
 
 import SwiftUI

@@ -1,8 +1,8 @@
 //
 //  View+Extension.swift
-//  NeuroBrave HIA
+//  UEXiOS
 //
-//  Created by Borys Sanin (SousAsoft) on 10.06.2024.
+//  Created by Maks Paidych on 10.06.2024.
 //
 
 import SwiftUI
@@ -30,5 +30,20 @@ extension View {
     
     func customFont(font: FontName = .robotoRegular, size: FontSize = .body) -> some View {
         modifier(CustomFontModifier(font: font, size: size))
+    }
+    
+    func gradientBackground() -> some View {
+        modifier(UexGradientBackgroundModifier())
+    }
+    
+    func focusCancellable() -> some View {
+        ModifiedContent(content: self, modifier: FocusCancellable())
+    }
+}
+
+struct UexGradientBackgroundModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .background(Image(.backgraundIc).resizable().ignoresSafeArea())
     }
 }

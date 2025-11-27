@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct LoginView: View {
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: LoginViewModel
     private var openedFromEmailConfirmation: Bool
     
@@ -19,7 +20,7 @@ struct LoginView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             Button {
-                
+                router.pop()
             } label: {
                 Image(.backIc)
                     .padding(.leading, 23)
@@ -40,7 +41,7 @@ struct LoginView: View {
                                 Text("Don’t have an account?")
                                 
                                 Button {
-                                    
+                                    router.push(.signUpStep1(SignUpViewModel(api: viewModel.api)))
                                 } label: {
                                     Text("Sign up")
                                         .underline()
@@ -57,14 +58,14 @@ struct LoginView: View {
                     VStack(alignment: .leading, spacing: 25) {
                         CustomTextField(text: $viewModel.email, placeholder: "Email", isMandatory: true)
                         
-                        CustomTextField(text: $viewModel.password, placeholder: "Password", isMandatory: true)
+                        CustomTextField(text: $viewModel.password, placeholder: "Password", isMandatory: true, secureField: true)
                     }
                     
                     HStack {
                         Spacer()
                         
                         Button {
-                            
+                            router.push(.forgotPassword(ForgotPasswordViewModel()))
                         } label: {
                             Text("Forgot password?")
                                 .buttonStyle(.secondary(fontSize: .body))
@@ -73,19 +74,31 @@ struct LoginView: View {
                     }
                     .padding(.top, -5)
                     
-                    Button {
-                        
+                    AsyncButton {
+                        await viewModel.login()
                     } label: {
-                        Text("Login")
-                            .buttonStyle(.primary)
+                        HStack(spacing: 12) {
+                            if viewModel.loadingState == .loading {
+                                TwoCircleSpinner()
+                            }
+                            
+                            Text("Login")
+                        }
+                        .buttonStyle(.primary)
                     }
                 }
             }
         }
-        .background(Image(.backgraundIc))
+        .gradientBackground()
+        .focusCancellable()
+        .onChange(of: viewModel.loadingState) { oldValue, newValue in
+            if newValue == .success {
+                router.push(.dashboard(DashboardViewModel(api: viewModel.api)))
+            }
+        }
     }
 }
 
 #Preview {
-    LoginView(viewModel: LoginViewModel())
+    LoginView(viewModel: LoginViewModel(api: MockApiManager()))
 }

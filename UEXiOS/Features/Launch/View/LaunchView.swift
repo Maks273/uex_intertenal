@@ -8,6 +8,14 @@
 import SwiftUI
 
 struct LaunchView: View {
+    @EnvironmentObject private var router: Router
+    
+    private let api: APIManagerProtocol
+    
+    init(api: APIManagerProtocol) {
+        self.api = api
+    }
+    
     var body: some View {
         PaddedScrollView(isFixedHeight: true) {
             VStack(alignment: .center, spacing: 0) {
@@ -29,7 +37,7 @@ struct LaunchView: View {
                     .padding(.bottom, 45)
                 
                 Button {
-                    
+                    router.push(.signUpStep1(SignUpViewModel(api: api)))
                 } label: {
                     Text("Sign Up")
                         .buttonStyle(.primary)
@@ -44,10 +52,14 @@ struct LaunchView: View {
                         .foregroundStyle(.primaryText)
                     
                     Button {
-                        
+                        router.push(.login(LoginViewModel(api: api), false))
                     } label: {
-                        Text("Log in")
-                            .buttonStyle(.secondary(fontSize: .body))
+                        HStack(alignment: .center, spacing: 10) {
+                            
+                            
+                            Text("Log in")
+                                .buttonStyle(.secondary(fontSize: .body))
+                        }
                     }
                     
                     Spacer()
@@ -56,10 +68,10 @@ struct LaunchView: View {
                 Spacer()
             }
         }
-        .background(Image(.backgraundIc))
+        .gradientBackground()
     }
 }
 
 #Preview {
-    LaunchView()
+    LaunchView(api: MockApiManager())
 }

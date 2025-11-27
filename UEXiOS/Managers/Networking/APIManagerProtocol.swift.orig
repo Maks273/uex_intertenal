@@ -1,0 +1,45 @@
+//
+//  APIManagerProtocol.swift
+//  MYP
+//
+//  Created by Maks Paidych on 07.08.2025.
+//
+
+import Foundation
+
+protocol APIManagerProtocol {
+    func registerUser(_ request: RegisterUserRequest) async throws -> DataContainer<UserResponse>
+    func login(_ request: LoginRequest) async throws -> DataContainer<UserResponse>
+    func resetPassword(for email: String) async throws -> OptionalDataContainer<NoContent>
+    func googleSignIn(_ request: GoogleRequest) async throws -> DataContainer<UserResponse>
+    func appleSignIn(_ request: AppleLoginRequest) async throws -> DataContainer<UserResponse>
+    func sendPhoneVerificationCode(_ request: PhoneNumber) async throws -> OptionalDataContainer<NoContent>
+    func verifyPhoneNumber(with code: String) async throws -> OptionalDataContainer<NoContent>
+    func refreshAccessToken() async throws -> DataContainer<AccessTokenResponse>?
+    func fetchUserProfile() async throws -> DataContainer<User>
+    func deleteUser() async throws -> NoContent
+    func updateUserProfile(_ request: UpdateUserProfileRequest) async throws -> DataContainer<User>
+    func sendDeviceToken(_ request: DeviceTokenRequest) async throws -> DataContainer<SuccessResponse>
+    func deleteDeviceToken(_ request: DeviceTokenRequest) async throws -> NoContent
+    func fetchNotificatiosCount() async throws -> DataContainer<NotificationsCount>
+    func fetchNotifications(for type: NotificationType, with pagination: Pagination) async throws -> DataContainer<PaginationContainer<MYPNotification>>
+    func readNotification(with id: Int) async throws -> DataContainer<SuccessResponse>
+    func fetchInstructors(with searchText: String?, pagination: Pagination) async throws -> DataContainer<PaginationContainer<Instructor>>
+    func fetchInstructorCourses(with instructorId: Int, pagination: Pagination, sortFilters: [SortFilterSection]) async throws -> DataContainer<PaginationContainer<Course>>
+    func fetchCourseCategories() async throws -> DataContainer<[SortFilter]>
+    func fetchCourseDifficulties() async throws -> DataContainer<[SortFilter]>
+    func fetchAllCourceFilters() async throws -> DataContainer<AllFilters>
+    func fetchWishlist(pagination: Pagination) async throws -> DataContainer<PaginationContainer<Course>>
+    func addCourseToWishlist(_ courseId: Int) async throws -> DataContainer<Course>
+<<<<<<< HEAD
+    func deleteCourseToWishlist(_ courseId: Int) async throws -> OptionalDataContainer<NoContent>
+    func fetchMySubscription() async throws -> DataContainer<Subscription?>
+    func fetchCurrenciesList() async throws -> DataContainer<[Currency]>
+    func fetchSubscriptionPlans(for currency: String?) async throws -> DataContainer<[SubscriptionPlan]>
+    func cancelSubscription() async throws -> NoContent
+    func purchaseSubscriptionPlan(_ id: Int) async throws -> DataContainer<PurchaseSubscriptionResponse>
+=======
+    func deleteCourseFromWishlist(_ courseId: Int) async throws -> OptionalDataContainer<NoContent>
+    func fetchCourseDetails(with id: Int) async throws -> DataContainer<CourseWithDetails>
+>>>>>>> origin/develop
+}

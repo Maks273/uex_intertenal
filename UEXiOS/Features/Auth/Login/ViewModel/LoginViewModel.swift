@@ -11,5 +11,25 @@ import Combine
 @MainActor class LoginViewModel: ObservableObject {
     @Published var email: String = ""
     @Published var password: String = ""
+    @Published private(set) var loadingState: LoadingState = .idle
     
+    let api: APIManagerProtocol
+    
+    init(api: APIManagerProtocol) {
+        self.api = api
+    }
+    
+    func login() async {
+        guard !email.isEmpty else { return }
+        guard !password.isEmpty else { return }
+        loadingState = .loading
+        do {
+            let response = try await api.login(LoginRequest(email: email, password: password))
+            KeychainManager.shared.setAccessToken(response.data.token)
+            loadingState = .success
+        } catch {
+            print(error.localizedDescription) // TODO: show alert
+            loadingState = .failure
+        }
+    }
 }

@@ -1,0 +1,52 @@
+//
+//  Route.swift
+//  DeepLock
+//
+//  Created by Maks Paidych on 17.10.2025.
+//
+
+import Foundation
+
+enum AppRoute: Hashable {
+    case launch(APIManagerProtocol)
+    case signUpStep1(SignUpViewModel)
+    case signUpStep2(SignUpViewModel)
+    case login(LoginViewModel, Bool)
+    case forgotPassword(ForgotPasswordViewModel)
+    case dashboard(DashboardViewModel)
+
+    static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
+        switch (lhs, rhs) {
+        case let (.signUpStep1(vm1), .signUpStep1(vm2)):
+            return vm1 === vm2
+        case let (.signUpStep2(vm1), .signUpStep2(vm2)):
+            return vm1 === vm2
+        case let (.login(vm1, _), .login(vm2, _)):
+            return vm1 === vm2
+        case let (.forgotPassword(vm1), .forgotPassword(vm2)):
+            return vm1 === vm2
+        case let (.dashboard(vm1), .dashboard(vm2)):
+            return vm1 === vm2
+        default:
+            return false
+        }
+    }
+    
+    func hash(into hasher: inout Hasher) {
+        switch self {
+        case let .signUpStep1(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .signUpStep2(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .login(vm, _):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .forgotPassword(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .dashboard(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        default:
+            break
+        }
+    }
+}
+

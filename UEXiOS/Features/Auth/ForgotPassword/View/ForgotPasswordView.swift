@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ForgotPasswordView: View {
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: ForgotPasswordViewModel
     
     init(viewModel: ForgotPasswordViewModel) {
@@ -17,7 +18,7 @@ struct ForgotPasswordView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             Button {
-                
+                router.pop()
             } label: {
                 Image(.backIc)
                     .padding(.leading, 23)
@@ -57,7 +58,7 @@ struct ForgotPasswordView: View {
                 }
             }
         }
-        .background(Image(.backgraundIc))
+        .gradientBackground()
     }
 }
 

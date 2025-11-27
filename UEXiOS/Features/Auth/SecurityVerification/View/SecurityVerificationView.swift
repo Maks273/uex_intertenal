@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct SecurityVerificationView: View {
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SecurityVerificationViewModel
     private let boxAmount: Int = 6
     
@@ -19,7 +20,7 @@ struct SecurityVerificationView: View {
         GeometryReader { geometry in
             VStack(alignment: .leading, spacing: 30) {
                 Button {
-                    
+                    router.pop()
                 } label: {
                     Image(.backIc)
                         .padding(.leading, 23)
@@ -75,7 +76,7 @@ struct SecurityVerificationView: View {
                     }
                 }
             }
-            .background(Image(.backgraundIc).resizable().ignoresSafeArea())
+            .gradientBackground()
         }
     }
 }

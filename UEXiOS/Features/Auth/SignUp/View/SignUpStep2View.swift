@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct SignUpStep2View: View {
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SignUpViewModel
     
     init(viewModel: SignUpViewModel) {
@@ -17,7 +18,7 @@ struct SignUpStep2View: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             Button {
-                
+                router.pop()
             } label: {
                 Image(.backIc)
                     .padding(.leading, 23)
@@ -35,7 +36,7 @@ struct SignUpStep2View: View {
                             Text("Already have an account?")
                             
                             Button {
-                                
+                                router.push(.login(LoginViewModel(api: viewModel.api), false))
                             } label: {
                                 Text("Sign in")
                                     .underline()
@@ -81,10 +82,10 @@ struct SignUpStep2View: View {
                 }
             }
         }
-        .background(Image(.backgraundIc))
+        .gradientBackground()
     }
 }
 
 #Preview {
-    SignUpStep2View(viewModel: SignUpViewModel())
+    SignUpStep2View(viewModel: SignUpViewModel(api: MockApiManager()))
 }

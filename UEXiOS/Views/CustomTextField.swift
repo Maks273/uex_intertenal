@@ -1,6 +1,6 @@
 //
 //  CustomTextField.swift
-//  MYP
+//  UEXiOS
 //
 //  Created by Maks Paidych on 17.03.2025.
 //
@@ -24,27 +24,35 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
     
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            if secureField {
-                SecuredTextFieldView(text: $text, parent: self, placeholder: placeholder)
-                    .focused($isFocused)
-            } else {
-                TextField("", text: $text)
-                    .keyboardType(keyboardType)
-                    .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(.primaryText)
-                    .placeholder(when: text.isEmpty) {
-                        HStack(spacing: 3) {
-                            Text(placeholder)
-                                .foregroundStyle(.tertiaryText)
-                            
-                            if (isMandatory) {
-                                Text("*")
-                                    .foregroundStyle(.primaryGreen)
-                            }
-                        }
+            VStack(alignment: .leading, spacing: 5) {
+                if isFocused {
+                    Text(placeholder + (isMandatory ? " *" : ""))
+                        .customFont(font: .robotoRegular, size: .footnote)
+                        .foregroundStyle(.tertiaryText)
+                }
+                
+                if secureField {
+                    SecuredTextFieldView(text: $text, parent: self, placeholder: placeholder)
+                        .focused($isFocused)
+                } else {
+                    TextField("", text: $text)
+                        .keyboardType(keyboardType)
                         .customFont(font: .robotoRegular, size: .headline)
-                    }
-                    .focused($isFocused)
+                        .foregroundStyle(.primaryText)
+                        .placeholder(when: text.isEmpty && !isFocused) {
+                            HStack(spacing: 3) {
+                                Text(placeholder)
+                                    .foregroundStyle(.tertiaryText)
+                                
+                                if (isMandatory) {
+                                    Text("*")
+                                        .foregroundStyle(.primaryGreen)
+                                }
+                            }
+                            .customFont(font: .robotoRegular, size: .headline)
+                        }
+                        .focused($isFocused)
+                }
             }
             
             if secureField {
@@ -52,11 +60,12 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
                     isSecure.toggle()
                     performToggleSecure()
                 } label: {
-                    //                    Image(isSecure ? .eyeClosedIc : .eyeOpenedIc)
+                    Image(isSecure ? .eyeClosedIc : .eyeIc)
                 }
             }
         }
-        .padding(.all, 20)
+        .padding(.vertical, isFocused ? 9 : 20)
+        .padding(.horizontal, 20)
         .background(.primaryBackground)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
         .overlay(

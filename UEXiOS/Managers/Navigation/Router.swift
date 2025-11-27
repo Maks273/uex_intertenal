@@ -1,0 +1,96 @@
+//
+//  Router.swift
+//  DeepLock
+//
+//  Created by Maks Paidych on 17.10.2025.
+//
+
+import Combine
+import SwiftUI
+import UIKit
+
+@MainActor
+final class Router: ObservableObject {
+//    @Published var selectedTab: Tab = .vpn
+    @Published var globalPath = NavigationPath()
+    
+    @Published var vpnPath = NavigationPath()
+    @Published var sosPath = NavigationPath()
+    @Published var breachMonitoringPath = NavigationPath()
+    @Published var morePath = NavigationPath()
+    
+    func push(_ route: AppRoute) {
+        globalPath.append(route)
+//        switch selectedTab {
+//        case .vpn: vpnPath.append(route)
+//        case .sos: sosPath.append(route)
+//        case .breachMonitoring: breachMonitoringPath.append(route)
+//        case .more: morePath.append(route)
+//        }
+    }
+    
+    func globalPush(_ route: AppRoute) {
+        globalPath.append(route)
+    }
+    
+    func pop() {
+        if !globalPath.isEmpty {
+            globalPath.removeLast()
+        }
+        
+//        switch selectedTab {
+//        case .vpn:
+//            if !vpnPath.isEmpty { vpnPath.removeLast() }
+//        case .sos:
+//            if !sosPath.isEmpty { sosPath.removeLast() }
+//        case .breachMonitoring:
+//            if !breachMonitoringPath.isEmpty { breachMonitoringPath.removeLast() }
+//        case .more:
+//            if !morePath.isEmpty { morePath.removeLast() }
+//        }
+    }
+    
+    func popToRoot() {
+        if !globalPath.isEmpty {
+            globalPath.removeLast(globalPath.count)
+            return
+        }
+        
+//        switch selectedTab {
+//        case .vpn:
+//            vpnPath.removeLast(vpnPath.count)
+//        case .sos:
+//            sosPath.removeLast(sosPath.count)
+//        case .breachMonitoring:
+//            breachMonitoringPath.removeLast(breachMonitoringPath.count)
+//        case .more:
+//            morePath.removeLast(morePath.count)
+//        }
+    }
+    
+    @ViewBuilder
+    func view(for route: AppRoute) -> some View {
+        switch route {
+        case .launch(let api):
+            LaunchView(api: api)
+        case .signUpStep1(let signUpViewModel):
+            SignUpStep1View(viewModel: signUpViewModel)
+        case .signUpStep2(let signUpViewModel):
+            SignUpStep2View(viewModel: signUpViewModel)
+        case .login(let loginViewModel, let openedFromEmailConfirmation):
+            LoginView(viewModel: loginViewModel, openedFromEmailConfirmation: openedFromEmailConfirmation)
+        case .forgotPassword(let forgotPasswordViewModel):
+            ForgotPasswordView(viewModel: forgotPasswordViewModel)
+        case .dashboard(let dashboardPasswordViewModel):
+            DashboardView(viewModel: dashboardPasswordViewModel)
+        }
+    }
+    
+}
+
+extension UINavigationController {
+    override open func viewDidLoad() { // TODO: use it
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = nil
+    }
+}

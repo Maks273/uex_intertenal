@@ -1,6 +1,6 @@
 //
 //  Color+Extension.swift
-//  NeuroBrave HIA
+//  UEXiOS
 //
 //  Created by Maks Paidych on 18.07.2024.
 //
