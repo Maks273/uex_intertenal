@@ -83,6 +83,8 @@ final class Router: ObservableObject {
             ForgotPasswordView(viewModel: forgotPasswordViewModel)
         case .dashboard(let dashboardPasswordViewModel):
             DashboardView(viewModel: dashboardPasswordViewModel)
+        case .loggedIn(let loggedInViewModel):
+            LoggedInView(viewModel: loggedInViewModel)
         }
     }
     

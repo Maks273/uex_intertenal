@@ -15,7 +15,11 @@ struct DashboardView: View {
     }
     
     var body: some View {
-        Text("")
+        PaddedScrollView(horizontalPadding: 25) {
+            VStack(alignment: .center, spacing: 10) {
+                Spacer()
+            }
+        }
     }
 }
 

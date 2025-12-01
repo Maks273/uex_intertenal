@@ -22,7 +22,7 @@ struct UEXiOSApp: App {
                     case .launch:
                         LaunchView(api: apiManager)
                     case .main:
-                        DashboardView(viewModel: DashboardViewModel(api: apiManager))
+                        LoggedInView(viewModel: LoggedInViewModel(api: apiManager))
                     }
                 } else {
                     SplashView(isActive: $isSplashActive)

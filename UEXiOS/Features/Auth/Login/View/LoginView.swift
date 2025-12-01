@@ -93,7 +93,7 @@ struct LoginView: View {
         .focusCancellable()
         .onChange(of: viewModel.loadingState) { oldValue, newValue in
             if newValue == .success {
-                router.push(.dashboard(DashboardViewModel(api: viewModel.api)))
+                router.push(.loggedIn(LoggedInViewModel(api: viewModel.api)))
             }
         }
     }
