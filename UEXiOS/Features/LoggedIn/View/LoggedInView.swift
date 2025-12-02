@@ -59,7 +59,7 @@ struct LoggedInView: View {
                     case .dashboard:
                         DashboardView(viewModel: DashboardViewModel(api: viewModel.api))
                     case .transactions:
-                        EmptyView()
+                        TransactionsView(viewModel: TransactionsViewModel(api: viewModel.api))
                     case .sendCrypto:
                         EmptyView()
                     case .receiveCrypto:
@@ -70,6 +70,7 @@ struct LoggedInView: View {
                         EmptyView()
                     }
                 }
+                .padding(.top, 15)
                 
                 SideMenu(isShowing: $presentSideMenu, content: AnyView(SideMenuView(presentSideMenu: $presentSideMenu, currentItem: $viewModel.currentScreen)))
             }
