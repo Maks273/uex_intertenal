@@ -65,7 +65,7 @@ struct LoggedInView: View {
                     case .receiveCrypto:
                         EmptyView()
                     case .exchange:
-                        EmptyView()
+                        ExchangeView(viewModel: ExchangeViewModel(api: viewModel.api))
                     case .logout:
                         EmptyView()
                     }

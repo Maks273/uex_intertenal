@@ -36,6 +36,10 @@ extension View {
         modifier(UexGradientBackgroundModifier())
     }
     
+    func gradientBackground2() -> some View {
+        modifier(UexGradientBackground2Modifier())
+    }
+    
     func focusCancellable() -> some View {
         ModifiedContent(content: self, modifier: FocusCancellable())
     }
@@ -45,5 +49,12 @@ struct UexGradientBackgroundModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(Image(.backgraundIc).resizable().ignoresSafeArea())
+    }
+}
+
+struct UexGradientBackground2Modifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .background(Image(.background2Ic).resizable().ignoresSafeArea())
     }
 }
