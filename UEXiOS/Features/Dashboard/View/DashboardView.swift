@@ -111,7 +111,7 @@ struct DashboardView: View {
                 }
                 .padding(.horizontal, 10)
                 
-                CreateExchangeOrderView(viewModel: CreateExchangeOrderViewModel(api: viewModel.api))
+                CreateExchangeOrderView(viewModel: ExchangeViewModel(api: viewModel.api))
             }
         }
     }

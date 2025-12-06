@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct CreateExchangeOrderView: View {
-    @StateObject private var viewModel: CreateExchangeOrderViewModel
+    @StateObject private var viewModel: ExchangeViewModel
     
-    init(viewModel: CreateExchangeOrderViewModel) {
+    init(viewModel: ExchangeViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
     
@@ -122,7 +122,7 @@ struct CreateExchangeOrderView: View {
                     
                 } label: {
                     HStack(alignment: .center, spacing: 25) {
-                        Text("BTC")
+                        Text("ADA")
                             .customFont(font: .robotoBold, size: .headline)
                             .foregroundStyle(.primaryText)
                         
@@ -136,7 +136,7 @@ struct CreateExchangeOrderView: View {
                 
                 Spacer()
                 
-                TextField("", text: $viewModel.fromAmount)
+                TextField("", text: $viewModel.toAmount)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .lineLimit(1)
                     .multilineTextAlignment(.trailing)
@@ -164,7 +164,7 @@ struct CreateExchangeOrderView: View {
                 .foregroundStyle(.primaryText)
                 .padding(.horizontal, 10)
             
-            Text("Exchange rate 1 BTC = 88233.87 USD")
+            Text("Exchange rate 1 USD = 1.359827 ADA")
                 .frame(maxWidth: .infinity, alignment: .center)
                 .customFont(font: .robotoRegular, size: .footnote)
                 .foregroundStyle(.primaryText)
@@ -175,7 +175,7 @@ struct CreateExchangeOrderView: View {
                 .padding(.top, 2)
             
             Button {
-//                viewModel.reviewOrder()
+                viewModel.reviewOrder()
             } label: {
                 HStack(spacing: 10) {
                     Text("Review order")
