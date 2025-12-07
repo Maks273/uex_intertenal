@@ -127,7 +127,7 @@ struct ExchangeView: View {
                     HStack(spacing: 10) {
                         Image(.backSmallIc)
                         
-                        Text("Back")
+                        Text("BACK")
                     }
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.tertiaryText)
