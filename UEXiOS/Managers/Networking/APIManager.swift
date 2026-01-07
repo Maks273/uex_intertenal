@@ -47,6 +47,28 @@ final class APIManager: APIManagerProtocol {
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: ["request": refreshToken], resultType: DataContainer<AccessTokenResponse>?.self)
     }
     
+    func logout() async throws -> NoContent {
+        let endpoint = baseUrl + "authentication/logout"
+        return try await createRequest(url: endpoint, httpMethod: .POST, resultType: NoContent.self, skipRetry: true)
+    }
+    
+    // MARK: - Notifications
+    
+    func getLatestNotifications() async throws -> DataContainer<[NotificationModel]> {
+        let endpoint = baseUrl + "notifications/latest"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[NotificationModel]>.self)
+    }
+    
+    func getLatestModalNotification() async throws -> DataContainer<[NotificationModel]> {
+        let endpoint = baseUrl + "notifications/latest/only-modal"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[NotificationModel]>.self)
+    }
+    
+    func markNotificationAsRead(id: Int) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "notifications/mark-as-read/\(id)"
+        return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<SuccessResponse>.self)
+    }
+    
     // MARK: - Private methods
     
     private func validate(_ url: String) throws -> URL {
@@ -57,7 +79,7 @@ final class APIManager: APIManagerProtocol {
         return url
     }
     
-    private func createRequest<RequestBody: Encodable, Result: Decodable>(url: String, httpMethod: HTTPMethod, requestBody: RequestBody = ["": ""], resultType: Result.Type) async throws -> Result {
+    private func createRequest<RequestBody: Encodable, Result: Decodable>(url: String, httpMethod: HTTPMethod, requestBody: RequestBody = ["": ""], resultType: Result.Type, skipRetry: Bool = false) async throws -> Result {
         var currentRetry = 0
         while currentRetry < maxRetries {
             do {
@@ -80,7 +102,7 @@ final class APIManager: APIManagerProtocol {
                 }
                 guard response.isStatusCodeValid() else {
                     print("API Error: Bad response. Code \(response.getStatusCode()) for \(httpMethod.rawValue) \(url)")
-                    if response.getStatusCode() == 401 {
+                    if response.getStatusCode() == 401 && !skipRetry {
                         print("Retrying due to 401 Unauthorized...")
                         if let response = try await refreshAccessToken()?.data, currentRetry < maxRetries - 1 {
                             KeychainManager.shared.setAccessToken(response.access)

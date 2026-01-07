@@ -8,11 +8,15 @@
 import SwiftUI
 
 struct LoggedInView: View {
+    @EnvironmentObject private var themeManager: ThemeManager
     @StateObject private var viewModel: LoggedInViewModel
+    @StateObject private var notificationsVM: NotificationsViewModel
     @State private var presentSideMenu: Bool = false
+    @State private var showNotifications: Bool = false
     
     init(viewModel: LoggedInViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        _notificationsVM = StateObject(wrappedValue: NotificationsViewModel(api: viewModel.api))
     }
     
     var body: some View {
@@ -29,24 +33,47 @@ struct LoggedInView: View {
                     .frame(width: 84, height: 30)
                 
                 Spacer()
-                
-                Button {
-                    
-                } label: {
-                    Image(.bellIc)
-                        .padding(.all, 7.5)
-                        .background(.white.opacity(0.1))
-                        .clipShape(Circle())
-                        .overlay(alignment: .topTrailing) {
-                            if viewModel.notificationsCount > 0 {
-                                Text("\(viewModel.notificationsCount)")
-                                    .customFont(font: .robotoBold, size: .body)
-                                    .foregroundStyle(.primaryText)
-                                    .padding(.horizontal, 6)
-                                    .background(Color.primaryBlue)
-                                    .clipShape(Circle())
-                            }
+                HStack(spacing: 10) {
+                    HStack(spacing: 5) {
+                        Button {
+                            //TODO: Navigate to user profile
+                        } label: {
+                            Image(.personIcon)
+                                .padding(.all, 3.0)
+                                .background(.white.opacity(0.1))
+                                .clipShape(Circle())
+                                .frame(width: 35, height: 35)
                         }
+                        
+                        Button {
+                            if notificationsVM.loadingState == .idle {
+                                Task { await notificationsVM.loadNotifications() }
+                            }
+                            showNotifications = true
+                        } label: {
+                            Image(.bellIc)
+                                .padding(.all, 7.5)
+                                .background(.white.opacity(0.1))
+                                .clipShape(Circle())
+                                .frame(width: 35, height: 35)
+                                .overlay(alignment: .topTrailing) {
+                                    if viewModel.notificationsCount > 0 {
+                                        Text("\(viewModel.notificationsCount)")
+                                            .customFont(font: .robotoBold, size: .body)
+                                            .foregroundStyle(.primaryText)
+                                            .padding(.horizontal, 6)
+                                            .background(Color.primaryBlue)
+                                            .clipShape(Circle())
+                                    }
+                                }
+                        }
+                    }
+                    Toggle("", isOn: Binding(
+                        get: { themeManager.colorScheme == .dark },
+                        set: { _ in themeManager.toggle() }
+                    ))
+                    .toggleStyle(CustomThemeToggleStyle())
+                    .labelsHidden()
                 }
             }
             .padding(.horizontal, 25)
@@ -72,10 +99,17 @@ struct LoggedInView: View {
                 }
                 .padding(.top, 15)
                 
-                SideMenu(isShowing: $presentSideMenu, content: AnyView(SideMenuView(presentSideMenu: $presentSideMenu, currentItem: $viewModel.currentScreen)))
+                SideMenu(isShowing: $presentSideMenu, content: AnyView(SideMenuView(presentSideMenu: $presentSideMenu, currentItem: $viewModel.currentScreen, viewModel: viewModel)))
             }
         }
         .navigationBarBackButtonHidden()
         .gradientBackground()
+        .overlay {
+            if showNotifications {
+                NotificationsOverlayView(isPresented: $showNotifications,
+                                         viewModel: notificationsVM)
+                    .transition(.opacity)
+            }
+        }
     }
 }

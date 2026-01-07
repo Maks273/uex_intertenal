@@ -19,10 +19,10 @@ extension View {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
     
-    @ViewBuilder func buttonStyle(_ style: ButtonStyling) -> some View {
+    @ViewBuilder func buttonStyle(_ style: ButtonStyling, isDisabled: Bool = false) -> some View {
         switch(style) {
         case .primary:
-            modifier(PrimaryButton())
+            modifier(PrimaryButton(isDisabled: isDisabled))
         case .secondary(let fontSize):
             modifier(SecondaryButton(fontSize: fontSize))
         }

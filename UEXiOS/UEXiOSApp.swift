@@ -11,6 +11,7 @@ import SwiftUI
 struct UEXiOSApp: App {
     @State private var isSplashActive = false
     @StateObject private var windowManager = WindowManager()
+    @StateObject private var themeManager = ThemeManager()
     
     private let apiManager = APIManager()
     
@@ -22,13 +23,15 @@ struct UEXiOSApp: App {
                     case .launch:
                         LaunchView(api: apiManager)
                     case .main:
-                        LoggedInView(viewModel: LoggedInViewModel(api: apiManager))
+                        LoggedInView(viewModel: LoggedInViewModel(api: apiManager, windowManager: windowManager))
                     }
                 } else {
                     SplashView(isActive: $isSplashActive)
                 }
             }
+            .preferredColorScheme(themeManager.colorScheme)
         }
         .environmentObject(windowManager)
+        .environmentObject(themeManager)
     }
 }

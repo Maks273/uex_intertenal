@@ -10,10 +10,12 @@ import SwiftUI
 struct SideMenuView: View {
     @Binding var presentSideMenu: Bool
     @Binding var currentItem: SideMenuRowType
+    let viewModel: LoggedInViewModel
     
-    init(presentSideMenu: Binding<Bool>, currentItem: Binding<SideMenuRowType>) {
+    init(presentSideMenu: Binding<Bool>, currentItem: Binding<SideMenuRowType>, viewModel: LoggedInViewModel) {
         _presentSideMenu = presentSideMenu
         _currentItem = currentItem
+        self.viewModel = viewModel
     }
     
     var body: some View {
@@ -33,7 +35,10 @@ struct SideMenuView: View {
                         case .exchange:
                             currentItem = .exchange
                         case .logout:
-                            KeychainManager.shared.logout()
+                            guard !viewModel.isLoggingOut else { return }
+                            Task {
+                                await viewModel.logout()
+                            }
                             return
                         }
                         presentSideMenu = false
