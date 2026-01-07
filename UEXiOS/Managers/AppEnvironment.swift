@@ -15,7 +15,7 @@ struct Constants {
     
     static var environment: AppEnvironment {
         #if DEBUG
-        return .APPSTORE
+        return .DEBUG
         #else
         return .APPSTORE
         #endif

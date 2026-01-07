@@ -13,6 +13,7 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
     @State var toggleSecure: ((Bool) -> Void)?
     @State private var isSecure: Bool = true
     @FocusState private var isFocused: Bool
+    @Binding var showError: Bool
     
     var placeholder: String
     var isMandatory: Bool
@@ -20,58 +21,143 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
     var cornerRadius: CGFloat = 15
     var borderColor: Color = .white.opacity(0.1)
     var secureField: Bool = false
+    var isEmailField: Bool = false
+    @Binding var showFormatError: Bool
     private let focusBorderColor: Color = .primaryGreen
+    private let errorBorderColor: Color = .primaryRed
+    
+    init(text: Binding<String>, placeholder: String, isMandatory: Bool, keyboardType: UIKeyboardType = .default, cornerRadius: CGFloat = 15, borderColor: Color = .white.opacity(0.1), secureField: Bool = false, showError: Binding<Bool> = .constant(false), isEmailField: Bool = false, showFormatError: Binding<Bool> = .constant(false)) {
+        self._text = text
+        self.placeholder = placeholder
+        self.isMandatory = isMandatory
+        self.keyboardType = keyboardType
+        self.cornerRadius = cornerRadius
+        self.borderColor = borderColor
+        self.secureField = secureField
+        self._showError = showError
+        self.isEmailField = isEmailField
+        self._showFormatError = showFormatError
+    }
     
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 5) {
-                if isFocused {
-                    Text(placeholder + (isMandatory ? " *" : ""))
-                        .customFont(font: .robotoRegular, size: .footnote)
-                        .foregroundStyle(.tertiaryText)
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    if isFocused || !text.isEmpty {
+                        HStack(spacing: 0) {
+                            Text(placeholder)
+                                .customFont(font: .robotoRegular, size: .footnote)
+                                .foregroundStyle(.tertiaryText)
+                            
+                            if isMandatory {
+                                Text(" *")
+                                    .customFont(font: .robotoRegular, size: .footnote)
+                                    .foregroundStyle(.primaryGreen)
+                            }
+                        }
+                    }
+                    
+                    if secureField {
+                        SecuredTextFieldView(text: $text, parent: self, placeholder: placeholder, isMandatory: isMandatory)
+                            .focused($isFocused)
+                            .onChange(of: text) { oldValue, newValue in
+                                if !newValue.isEmpty && showError {
+                                    showError = false
+                                }
+                            }
+                            .onChange(of: isFocused) { oldValue, newValue in
+                                if !newValue && isEmailField && !text.isEmpty {
+                                    // Field lost focus, validate email
+                                    if text.isValidEmail() {
+                                        showFormatError = false
+                                    } else {
+                                        showFormatError = true
+                                    }
+                                }
+                            }
+                    } else {
+                        TextField("", text: $text)
+                            .keyboardType(keyboardType)
+                            .customFont(font: .robotoRegular, size: .headline)
+                            .foregroundStyle(textColorForState)
+                            .placeholder(when: text.isEmpty && !isFocused) {
+                                HStack(spacing: 3) {
+                                    Text(placeholder)
+                                        .foregroundStyle(.tertiaryText)
+                                    
+                                    if (isMandatory) {
+                                        Text("*")
+                                            .foregroundStyle(.primaryGreen)
+                                    }
+                                }
+                                .customFont(font: .robotoRegular, size: .headline)
+                            }
+                            .focused($isFocused)
+                            .onChange(of: text) { oldValue, newValue in
+                                if !newValue.isEmpty && showError {
+                                    showError = false
+                                }
+                            }
+                            .onChange(of: isFocused) { oldValue, newValue in
+                                if !newValue && isEmailField && !text.isEmpty {
+                                    // Field lost focus, validate email
+                                    if text.isValidEmail() {
+                                        showFormatError = false
+                                    } else {
+                                        showFormatError = true
+                                    }
+                                }
+                            }
+                    }
                 }
                 
                 if secureField {
-                    SecuredTextFieldView(text: $text, parent: self, placeholder: placeholder)
-                        .focused($isFocused)
-                } else {
-                    TextField("", text: $text)
-                        .keyboardType(keyboardType)
-                        .customFont(font: .robotoRegular, size: .headline)
-                        .foregroundStyle(.primaryText)
-                        .placeholder(when: text.isEmpty && !isFocused) {
-                            HStack(spacing: 3) {
-                                Text(placeholder)
-                                    .foregroundStyle(.tertiaryText)
-                                
-                                if (isMandatory) {
-                                    Text("*")
-                                        .foregroundStyle(.primaryGreen)
-                                }
-                            }
-                            .customFont(font: .robotoRegular, size: .headline)
-                        }
-                        .focused($isFocused)
+                    Button {
+                        isSecure.toggle()
+                        performToggleSecure()
+                    } label: {
+                        Image(isSecure ? .eyeClosedIc : .eyeIc)
+                    }
                 }
+            }
+            .padding(.vertical, (isFocused || !text.isEmpty) ? 9 : 20)
+            .padding(.horizontal, 20)
+            .background(.primaryBackground)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(borderColorForState, lineWidth: 1)
+            )
+            
+            if showError && isMandatory && text.isEmpty {
+                Text("\(placeholder) is required")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.primaryRed)
+                    .padding(.leading, 20)
             }
             
-            if secureField {
-                Button {
-                    isSecure.toggle()
-                    performToggleSecure()
-                } label: {
-                    Image(isSecure ? .eyeClosedIc : .eyeIc)
-                }
+            if showFormatError && isEmailField && !text.isEmpty {
+                Text("Please enter a valid email address")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.primaryRed)
+                    .padding(.leading, 20)
             }
         }
-        .padding(.vertical, isFocused ? 9 : 20)
-        .padding(.horizontal, 20)
-        .background(.primaryBackground)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .stroke(isFocused ? focusBorderColor : borderColor, lineWidth: 1)
-        )
+    }
+    
+    private var borderColorForState: Color {
+        if (showError && isMandatory && text.isEmpty) || (showFormatError && isEmailField && !text.isEmpty) {
+            return errorBorderColor
+        }
+        return isFocused ? focusBorderColor : borderColor
+    }
+    
+    
+    private var textColorForState: Color {
+        if !text.isEmpty {
+            return .primaryText
+        }
+        return .primaryGreen
     }
     
     private func performHideKeyboard() {

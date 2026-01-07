@@ -10,6 +10,10 @@ import SwiftUI
 struct SignUpStep1View: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SignUpViewModel
+    @State private var showFirstNameError = false
+    @State private var showLastNameError = false
+    @State private var showEmailError = false
+    @State private var showEmailFormatError = false
     
     init(viewModel: SignUpViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -50,18 +54,40 @@ struct SignUpStep1View: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 25) {
-                        CustomTextField(text: $viewModel.firstName, placeholder: "First Name", isMandatory: true)
+                        CustomTextField(text: $viewModel.firstName, placeholder: "First Name", isMandatory: true, showError: $showFirstNameError)
                         
-                        CustomTextField(text: $viewModel.lastName, placeholder: "Last Name", isMandatory: true)
+                        CustomTextField(text: $viewModel.lastName, placeholder: "Last Name", isMandatory: true, showError: $showLastNameError)
                         
-                        CustomTextField(text: $viewModel.email, placeholder: "Email", isMandatory: true)
+                        CustomTextField(text: $viewModel.email, placeholder: "Email", isMandatory: true, showError: $showEmailError, isEmailField: true, showFormatError: $showEmailFormatError)
                         
                         CustomTextField(text: $viewModel.phoneNumber, placeholder: "Phone", isMandatory: false)
                     }
                     .padding(.bottom, 20)
                     
                     Button {
-                        router.push(.signUpStep2(viewModel))
+                        var hasError = false
+                        
+                        if viewModel.firstName.isEmpty {
+                            showFirstNameError = true
+                            hasError = true
+                        }
+                        
+                        if viewModel.lastName.isEmpty {
+                            showLastNameError = true
+                            hasError = true
+                        }
+                        
+                        if viewModel.email.isEmpty {
+                            showEmailError = true
+                            hasError = true
+                        } else if !viewModel.email.isValidEmail() {
+                            showEmailFormatError = true
+                            hasError = true
+                        }
+                        
+                        if !hasError {
+                            router.push(.signUpStep2(viewModel))
+                        }
                     } label: {
                         Text("Next")
                             .buttonStyle(.primary)
@@ -70,6 +96,7 @@ struct SignUpStep1View: View {
             }
         }
         .gradientBackground()
+        .focusCancellable()
     }
 }
 

@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import UserNotifications
+import UIKit
 
 class KeychainManager {
     static let shared = KeychainManager()
@@ -32,23 +34,23 @@ class KeychainManager {
     }
     
     func logout() {
-//        Task {
-//            do {
-//                _ = try await API.shared.deleteDeviceToken()
-                performLogout()
-//            } catch {
-//                performLogout()
-//            }
-//        }
+        performLogout()
     }
     
     private func performLogout() {
-//        AnalyticsManager.shared.logout()
-//        UserDefaultsManager.clear()
-//        SessionManager.shared.currentUser = nil
+        // Clear all keychain data
         _ = KeychainWrapper.standard.removeAllKeys()
-//        DispatchQueue.main.async {
-//            NotificationCenter.default.post(name: .didLogOut, object: nil)
-//        }
+        
+        // Clear UserDefaults (if any user data is stored there)
+        if let bundleID = Bundle.main.bundleIdentifier {
+            UserDefaults.standard.removePersistentDomain(forName: bundleID)
+        }
+        
+        // Clear notification badge count
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        DispatchQueue.main.async {
+            UIApplication.shared.applicationIconBadgeNumber = 0
+        }
     }
 }

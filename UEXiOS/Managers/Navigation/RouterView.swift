@@ -10,6 +10,7 @@ import Combine
 
 struct RouterView<Content: View>: View {
     @StateObject private var router = Router()
+    @EnvironmentObject private var windowManager: WindowManager
     private let content: Content
     
     init(@ViewBuilder content: @escaping () -> Content) {
@@ -24,5 +25,8 @@ struct RouterView<Content: View>: View {
                 }
         }
         .environmentObject(router)
+        .onAppear {
+            router.windowManager = windowManager
+        }
     }
 }

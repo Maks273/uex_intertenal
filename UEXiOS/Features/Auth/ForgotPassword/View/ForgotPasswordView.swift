@@ -10,6 +10,8 @@ import SwiftUI
 struct ForgotPasswordView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: ForgotPasswordViewModel
+    @State private var showEmailError = false
+    @State private var showEmailFormatError = false
     
     init(viewModel: ForgotPasswordViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -38,19 +40,25 @@ struct ForgotPasswordView: View {
                     }
                     
                     (
-                        Text("Please enter your email address ") +
+                        Text("Please enter your email address\n") +
                         Text("your*****@example.com").foregroundColor(.secondaryButtonText) +
                         Text(" below, and we’ll send you a link to reset your password")
                     )
                     .customFont()
                     .foregroundStyle(.primaryText)
                     
-                    CustomTextField(text: $viewModel.email, placeholder: "Email", isMandatory: true)
+                    CustomTextField(text: $viewModel.email, placeholder: "Email", isMandatory: true, showError: $showEmailError, isEmailField: true, showFormatError: $showEmailFormatError)
                         .padding(.top, -10)
                         .padding(.bottom, 20)
                     
                     Button {
-                        
+                        if viewModel.email.isEmpty {
+                            showEmailError = true
+                        } else if !viewModel.email.isValidEmail() {
+                            showEmailFormatError = true
+                        } else {
+                            // TODO: Implement send logic
+                        }
                     } label: {
                         Text("Send")
                             .buttonStyle(.primary)
@@ -59,6 +67,7 @@ struct ForgotPasswordView: View {
             }
         }
         .gradientBackground()
+        .focusCancellable()
     }
 }
 

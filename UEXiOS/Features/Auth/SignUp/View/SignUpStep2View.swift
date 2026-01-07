@@ -10,6 +10,9 @@ import SwiftUI
 struct SignUpStep2View: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SignUpViewModel
+    @State private var showPasswordError = false
+    @State private var showConfirmPasswordError = false
+    @State private var isTermsAccepted = false
     
     init(viewModel: SignUpViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -50,39 +53,65 @@ struct SignUpStep2View: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 25) {
-                        CustomTextField(text: $viewModel.password, placeholder: "Password", isMandatory: false, secureField: true)
+                        CustomTextField(text: $viewModel.password, placeholder: "Password", isMandatory: true, secureField: true, showError: $showPasswordError)
                         
-                        CustomTextField(text: $viewModel.confirmPassword, placeholder: "Confirm password", isMandatory: false, secureField: true)
+                        CustomTextField(text: $viewModel.confirmPassword, placeholder: "Confirm new password", isMandatory: true, secureField: true, showError: $showConfirmPasswordError)
                     }
                     .padding(.bottom, 20)
                     
                     HStack(alignment: .center, spacing: 15) {
-                        Image(.checkBoxIc)
+                        Button {
+                            isTermsAccepted.toggle()
+                        } label: {
+                            Image(isTermsAccepted ? .checkboxSelectedIc : .checkBoxIc)
+                        }
+                        .buttonStyle(.plain)
                         
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("I have read and accepted the terms of the UEXAPP")
+                        HStack(spacing: 0) {
+                            Text("I have read and accepted the terms of the UEXAPP ")
                                 .customFont(font: .robotoRegular, size: .footnote)
                                 .foregroundStyle(.primaryText)
                             
                             Button {
-                                
+                                // TODO: Open Privacy Policy link
                             } label: {
                                 Text("Privacy Policy")
+                                    .customFont(font: .robotoRegular, size: .footnote)
+                                    .foregroundStyle(.secondaryButtonText)
+                                    .underline()
                             }
-                            .buttonStyle(.secondary(fontSize: .footnote))
+                            .buttonStyle(.plain)
                         }
                     }
                     
                     Button {
+                        guard isTermsAccepted else { return }
                         
+                        var hasError = false
+                        
+                        if viewModel.password.isEmpty {
+                            showPasswordError = true
+                            hasError = true
+                        }
+                        
+                        if viewModel.confirmPassword.isEmpty {
+                            showConfirmPasswordError = true
+                            hasError = true
+                        }
+                        
+                        if !hasError {
+                            // TODO: Implement continue logic
+                        }
                     } label: {
                         Text("Continue")
-                            .buttonStyle(.primary)
+                            .buttonStyle(.primary, isDisabled: !isTermsAccepted)
                     }
+                    .disabled(!isTermsAccepted)
                 }
             }
         }
         .gradientBackground()
+        .focusCancellable()
     }
 }
 

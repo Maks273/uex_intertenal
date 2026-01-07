@@ -36,6 +36,7 @@ struct SecuredTextFieldView: View {
     @Binding var text: String
     @State var parent: SecuredTextFieldParentProtocol
     var placeholder: String
+    var isMandatory: Bool = false
     @FocusState private var focusedField: Field?
     @State private var hidePasswordFieldOpacity = Opacity.show
     @State private var showPasswordFieldOpacity = Opacity.hide
@@ -61,9 +62,16 @@ struct SecuredTextFieldView: View {
                 .customFont(font: .robotoRegular, size: .headline)
                 .foregroundStyle(.primaryText)
                 .placeholder(when: text.isEmpty) {
-                    Text(placeholder)
-                        .customFont(font: .robotoRegular, size: .headline)
-                        .foregroundStyle(.tertiaryText)
+                    HStack(spacing: 3) {
+                        Text(placeholder)
+                            .foregroundStyle(.tertiaryText)
+                        
+                        if isMandatory {
+                            Text("*")
+                                .foregroundStyle(.primaryGreen)
+                        }
+                    }
+                    .customFont(font: .robotoRegular, size: .headline)
                 }
                 .focused($focusedField, equals: .hidePasswordField)
                 .opacity(hidePasswordFieldOpacity.rawValue)
@@ -75,9 +83,16 @@ struct SecuredTextFieldView: View {
                 .customFont(font: .robotoRegular, size: .headline)
                 .foregroundStyle(.primaryText)
                 .placeholder(when: text.isEmpty) {
-                    Text(placeholder)
-                        .customFont(font: .robotoRegular, size: .headline)
-                        .foregroundStyle(.tertiaryText)
+                    HStack(spacing: 3) {
+                        Text(placeholder)
+                            .foregroundStyle(.tertiaryText)
+                        
+                        if isMandatory {
+                            Text("*")
+                                .foregroundStyle(.primaryGreen)
+                        }
+                    }
+                    .customFont(font: .robotoRegular, size: .headline)
                 }
                 .focused($focusedField, equals: .showPasswordField)
                 .opacity(showPasswordFieldOpacity.rawValue)

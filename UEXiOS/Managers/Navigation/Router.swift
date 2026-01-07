@@ -19,6 +19,8 @@ final class Router: ObservableObject {
     @Published var breachMonitoringPath = NavigationPath()
     @Published var morePath = NavigationPath()
     
+    var windowManager: WindowManager?
+    
     func push(_ route: AppRoute) {
         globalPath.append(route)
 //        switch selectedTab {
@@ -84,7 +86,11 @@ final class Router: ObservableObject {
         case .dashboard(let dashboardPasswordViewModel):
             DashboardView(viewModel: dashboardPasswordViewModel)
         case .loggedIn(let loggedInViewModel):
-            LoggedInView(viewModel: loggedInViewModel)
+            if let windowManager = windowManager {
+                LoggedInView(viewModel: LoggedInViewModel(api: loggedInViewModel.api, windowManager: windowManager))
+            } else {
+                LoggedInView(viewModel: loggedInViewModel)
+            }
         }
     }
     

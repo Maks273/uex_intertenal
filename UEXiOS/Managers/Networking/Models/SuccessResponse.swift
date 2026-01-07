@@ -8,5 +8,5 @@
 import Foundation
 
 struct SuccessResponse: Decodable {
-    let success: Bool
+    let message: String
 }

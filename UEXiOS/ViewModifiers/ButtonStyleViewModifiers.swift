@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct PrimaryButton: ViewModifier {
+    var isDisabled: Bool = false
+    
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity)
@@ -15,14 +17,20 @@ struct PrimaryButton: ViewModifier {
             .foregroundStyle(.primaryButtonText)
             .padding(.vertical, 10)
             .background(
-                LinearGradient(
-                    stops: [
-                        Gradient.Stop(color: Color(red: 0, green: 1, blue: 0.68), location: 0.00),
-                        Gradient.Stop(color: Color(red: 0, green: 0.4, blue: 0.87), location: 1.00),
-                    ],
-                    startPoint: UnitPoint(x: 0, y: 0.5),
-                    endPoint: UnitPoint(x: 1, y: 0.5)
-                )
+                Group {
+                    if isDisabled {
+                        Color.gray.opacity(0.5)
+                    } else {
+                        LinearGradient(
+                            stops: [
+                                Gradient.Stop(color: Color(red: 0, green: 1, blue: 0.68), location: 0.00),
+                                Gradient.Stop(color: Color(red: 0, green: 0.4, blue: 0.87), location: 1.00),
+                            ],
+                            startPoint: UnitPoint(x: 0, y: 0.5),
+                            endPoint: UnitPoint(x: 1, y: 0.5)
+                        )
+                    }
+                }
             )
             .clipShape(RoundedRectangle(cornerRadius: 35))
     }
