@@ -20,196 +20,181 @@ enum TimelineTransactionInterval: String, CaseIterable {
     @Published var navigateToDetails: Bool = false
     @Published private(set) var isFilterOpened: Bool = false
     @Published private(set) var loadingState: LoadingState = .idle
+    @Published private(set) var transactions: [Transaction] = []
+    @Published private(set) var currentPage: Int = 1
+    @Published private(set) var totalCount: Int = 0
+    @Published private(set) var hasNextPage: Bool = false
+    @Published private(set) var lastPage: Int = 1
+    @Published var selectedCurrency: String? = nil
+    @Published var selectedStatus: String? = nil
+    @Published var selectedType: String? = nil
+    @Published private(set) var metadata: TransactionMetadata?
+    @Published var selectedCurrencyFilter: String = "All currency"
+    @Published var selectedStatusFilter: String = "All Status"
+    @Published var selectedTypeFilter: String = "All Type"
     
     var selectedTransaction: Transaction?
-    private(set) var transactions: [Transaction] = [
-        Transaction(
-            id: 1,
-            endUserId: 123,
-            paymentMethod: .init(type: 1, name: "Withdrawal"),
-            merchantId: 1001,
-            uuid: "TX-001",
-            transactionType: .init(type: 1, name: "Withdrawal"),
-            subtotal: "-1140",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "-1140",
-            status: "Success",
-            createdAt: "2025-12-02 12:31:00",
-            updatedAt: "2025-12-02 12:31:00",
-            currency: .init(name: "Tether USD", code: "USDT", symbol: "₮", decimal: 2, logo: "usdt_ic")
-        ),
-        
-        Transaction(
-            id: 2,
-            endUserId: 123,
-            paymentMethod: .init(type: 1, name: "Exchange To"),
-            merchantId: 1001,
-            uuid: "TX-002",
-            transactionType: .init(type: 1, name: "Exchange To"),
-            subtotal: "1140",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "1140",
-            status: "Success",
-            createdAt: "2025-12-02 12:30:00",
-            updatedAt: "2025-12-02 12:30:00",
-            currency: .init(name: "Tether USD", code: "USDT", symbol: "₮", decimal: 2, logo: "usdt_ic")
-        ),
-        
-        Transaction(
-            id: 3,
-            endUserId: 123,
-            paymentMethod: .init(type: 2, name: "Exchange From"),
-            merchantId: 1001,
-            uuid: "TX-003",
-            transactionType: .init(type: 1, name: "Exchange From"),
-            subtotal: "-1140",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "-1140",
-            status: "Success",
-            createdAt: "2025-12-02 12:30:00",
-            updatedAt: "2025-12-02 12:30:00",
-            currency: .init(name: "US Dollar", code: "USD", symbol: "$", decimal: 2, logo: "usd_ic")
-        ),
-        
-        Transaction(
-            id: 4,
-            endUserId: 123,
-            paymentMethod: .init(type: 1, name: "Request Sent"),
-            merchantId: 1001,
-            uuid: "TX-004",
-            transactionType: .init(type: 1, name: "Request Sent"),
-            subtotal: "1140",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "1140",
-            status: "Success",
-            createdAt: "2025-11-29 10:01:00",
-            updatedAt: "2025-11-29 10:01:00",
-            currency: .init(name: "US Dollar", code: "USD", symbol: "$", decimal: 2, logo: "usd_ic")
-        ),
-        
-        Transaction(
-            id: 5,
-            endUserId: 123,
-            paymentMethod: .init(type: 1, name: "Request Sent"),
-            merchantId: 1001,
-            uuid: "TX-005",
-            transactionType: .init(type: 1, name: "Request Sent"),
-            subtotal: "1140",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "1140",
-            status: "Canceled",
-            createdAt: "2025-11-28 23:46:00",
-            updatedAt: "2025-11-28 23:46:00",
-            currency: .init(name: "US Dollar", code: "USD", symbol: "$", decimal: 2, logo: "usd_ic")
-        ),
-        
-        Transaction(
-            id: 6,
-            endUserId: 123,
-            paymentMethod: .init(type: 1, name: "Withdrawal"),
-            merchantId: 1001,
-            uuid: "TX-006",
-            transactionType: .init(type: 1, name: "Withdrawal"),
-            subtotal: "-779",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "-779",
-            status: "Success",
-            createdAt: "2025-11-18 11:01:00",
-            updatedAt: "2025-11-18 11:01:00",
-            currency: .init(name: "Tether USD", code: "USDT", symbol: "₮", decimal: 2, logo: "usdt_ic")
-        ),
-        
-        Transaction(
-            id: 7,
-            endUserId: 123,
-            paymentMethod: .init(type: 1, name: "Exchange To"),
-            merchantId: 1001,
-            uuid: "TX-007",
-            transactionType: .init(type: 1, name: "Exchange To"),
-            subtotal: "779",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "779",
-            status: "Success",
-            createdAt: "2025-11-18 10:59:00",
-            updatedAt: "2025-11-18 10:59:00",
-            currency: .init(name: "Tether USD", code: "USDT", symbol: "₮", decimal: 2, logo: "usdt_ic")
-        ),
-        
-        Transaction(
-            id: 8,
-            endUserId: 123,
-            paymentMethod: .init(type: 2, name: "Exchange From"),
-            merchantId: 1001,
-            uuid: "TX-008",
-            transactionType: .init(type: 1, name: "Exchange From"),
-            subtotal: "-779",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "-779",
-            status: "Success",
-            createdAt: "2025-11-18 10:59:00",
-            updatedAt: "2025-11-18 10:59:00",
-            currency: .init(name: "US Dollar", code: "USD", symbol: "$", decimal: 2, logo: "usd_ic")
-        ),
-        
-        Transaction(
-            id: 9,
-            endUserId: 123,
-            paymentMethod: .init(type: 1, name: "Request Sent"),
-            merchantId: 1001,
-            uuid: "TX-009",
-            transactionType: .init(type: 1, name: "Request Sent"),
-            subtotal: "779",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "779",
-            status: "Success",
-            createdAt: "2025-11-17 10:31:00",
-            updatedAt: "2025-11-17 10:31:00",
-            currency: .init(name: "US Dollar", code: "USD", symbol: "$", decimal: 2, logo: "usd_ic")
-        ),
-        
-        Transaction(
-            id: 10,
-            endUserId: 123,
-            paymentMethod: .init(type: 1, name: "Withdrawal"),
-            merchantId: 1001,
-            uuid: "TX-010",
-            transactionType: .init(type: 1, name: "Withdrawal"),
-            subtotal: "-1290",
-            percentage: "0.0",
-            chargePercentage: "0.0",
-            chargeFixed: "0.0",
-            total: "-1290",
-            status: "Success",
-            createdAt: "2025-11-04 08:04:00",
-            updatedAt: "2025-11-04 08:04:00",
-            currency: .init(name: "Tether USD", code: "USDT", symbol: "₮", decimal: 2, logo: "usdt_ic")
-        )
-    ]
+    let perPage: Int = 10
     let api: APIManagerProtocol
     
     init(api: APIManagerProtocol) {
         self.api = api
     }
     
+    func loadMetadata() async {
+        do {
+            let response = try await api.getTransactionsMetadata()
+            metadata = response.data
+        } catch {
+            print("Error loading metadata: \(error)")
+        }
+    }
+    
+    func loadTransactions() async {
+        guard loadingState != .loading else { return }
+        loadingState = .loading
+        
+        do {
+            let (dateFrom, dateTo) = getDateRange()
+            let response = try await api.getTransactions(
+                page: currentPage,
+                perPage: perPage,
+                dateFrom: dateFrom,
+                dateTo: dateTo,
+                currency: selectedCurrency,
+                status: selectedStatus,
+                type: selectedType,
+                paymentMethod: nil
+            )
+            
+            // Always replace transactions when loading a specific page
+            transactions = response.data.data
+            
+            totalCount = response.data.total
+            hasNextPage = response.data.hasNextPage
+            lastPage = response.data.lastPage
+            loadingState = .success
+        } catch {
+            print("Error loading transactions: \(error)")
+            loadingState = .failure
+        }
+    }
+    
+    func loadNextPage() async {
+        guard hasNextPage && loadingState != .loading else { return }
+        currentPage += 1
+        await loadTransactions()
+    }
+    
+    func goToPage(_ page: Int) async {
+        guard page >= 1 && page <= lastPage && page != currentPage && loadingState != .loading else { return }
+        currentPage = page
+        transactions = [] // Clear current transactions
+        await loadTransactions()
+    }
+    
+    func refreshTransactions() async {
+        currentPage = 1
+        transactions = []
+        await loadTransactions()
+    }
+    
     func toggleFilter() {
+        if isFilterOpened {
+            // When closing filter, reset to default values and reload
+            selectedCurrencyFilter = "All currency"
+            selectedStatusFilter = "All Status"
+            selectedTypeFilter = "All Type"
+            applyFilters()
+        }
         isFilterOpened.toggle()
+        if isFilterOpened && metadata == nil {
+            Task {
+                await loadMetadata()
+            }
+        }
+    }
+    
+    func applyFilters() {
+        // Reset to first page when filters change
+        currentPage = 1
+        transactions = []
+        
+        // Convert filter selections to API parameters
+        selectedCurrency = selectedCurrencyFilter == "All currency" ? nil : selectedCurrencyFilter
+        
+        // Map status display name to API key
+        if selectedStatusFilter == "All Status" {
+            selectedStatus = nil
+        } else if let statuses = metadata?.statuses {
+            selectedStatus = statuses.first(where: { $0.value == selectedStatusFilter })?.key
+        }
+        
+        // Map type display name to API key
+        if selectedTypeFilter == "All Type" {
+            selectedType = nil
+        } else if let types = metadata?.type {
+            selectedType = types.first(where: { $0.value == selectedTypeFilter })?.key
+        }
+        
+        Task {
+            await loadTransactions()
+        }
+    }
+    
+    private func getDateRange() -> (String?, String?) {
+        let calendar = Calendar.current
+        let now = Date()
+        
+        switch interval {
+        case .overTime:
+            return (nil, nil)
+        case .today:
+            let startOfDay = calendar.startOfDay(for: now)
+            let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
+            return (formatDate(startOfDay), formatDate(endOfDay))
+        case .yesterday:
+            let yesterday = calendar.date(byAdding: .day, value: -1, to: now)!
+            let startOfDay = calendar.startOfDay(for: yesterday)
+            let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
+            return (formatDate(startOfDay), formatDate(endOfDay))
+        case .four:
+            // Date range - would need date picker
+            return (nil, nil)
+        }
+    }
+    
+    private func formatDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: date)
+    }
+    
+    // Filter options for UI
+    var currencyOptions: [String] {
+        var options = ["All currency"]
+        // Get unique currencies from transactions
+        if !transactions.isEmpty {
+            let uniqueCurrencies = Set(transactions.map { $0.currency.code })
+            options.append(contentsOf: uniqueCurrencies.sorted())
+        }
+        return options
+    }
+    
+    var statusOptions: [String] {
+        var options = ["All Status"]
+        if let statuses = metadata?.statuses {
+            options.append(contentsOf: statuses.values.sorted())
+        }
+        return options
+    }
+    
+    var typeOptions: [String] {
+        var options = ["All Type"]
+        if let types = metadata?.type {
+            options.append(contentsOf: types.values.sorted())
+        }
+        return options
     }
 }

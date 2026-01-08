@@ -9,6 +9,7 @@ import SwiftUI
 
 struct LoggedInView: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @EnvironmentObject private var windowManager: WindowManager
     @StateObject private var viewModel: LoggedInViewModel
     @StateObject private var notificationsVM: NotificationsViewModel
     @State private var presentSideMenu: Bool = false
@@ -104,11 +105,12 @@ struct LoggedInView: View {
         }
         .navigationBarBackButtonHidden()
         .gradientBackground()
-        .overlay {
-            if showNotifications {
-                NotificationsOverlayView(isPresented: $showNotifications,
-                                         viewModel: notificationsVM)
-                    .transition(.opacity)
+        .fullScreenCover(isPresented: $showNotifications) {
+            NotificationsView(viewModel: notificationsVM, isPresented: $showNotifications)
+        }
+        .onChange(of: windowManager.currentWindow) { _, newValue in
+            if newValue == .launch {
+                presentSideMenu = false
             }
         }
     }

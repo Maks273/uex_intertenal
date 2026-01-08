@@ -62,5 +62,111 @@ class MockApiManager: APIManagerProtocol {
             status: true
         )
     }
+    
+    // MARK: - Transactions
+    
+    func getTransactions(page: Int, perPage: Int, dateFrom: String?, dateTo: String?, currency: String?, status: String?, type: String?, paymentMethod: String?) async throws -> DataContainer<LaravelPaginationContainer<Transaction>> {
+        let mockTransactions = [
+            Transaction(
+                id: 1,
+                endUserId: nil,
+                paymentMethod: PaymentMethod(type: 20, label: "Exchange"),
+                merchantId: nil,
+                uuid: "TX-001",
+                transactionType: TransactionType(type: 6, label: "Exchange To", description: ""),
+                amount: "357928528.3580",
+                chargePercentage: "0.0",
+                chargeFixed: "0.0",
+                total: "357928528.3580",
+                totalFee: "0.0",
+                status: "Success",
+                createdAt: "2025-02-28 12:00:00",
+                updatedAt: "2025-02-28 12:00:00",
+                currency: Currency(name: "Dogecoin", code: "DOGE", symbol: "$DOG", decimal: 8, logo: "doge_ic"),
+                confirmations: 0,
+                referenceId: nil,
+                note: nil,
+                userEnd: nil,
+                metadata: nil
+            )
+        ]
+        let pagination = LaravelPaginationContainer(
+            data: mockTransactions,
+            currentPage: page,
+            perPage: perPage,
+            total: 89,
+            from: (page - 1) * perPage + 1,
+            to: min(page * perPage, 89),
+            lastPage: 9,
+            firstPageUrl: nil,
+            lastPageUrl: nil,
+            nextPageUrl: page < 9 ? "next" : nil,
+            prevPageUrl: page > 1 ? "prev" : nil,
+            path: nil,
+            links: nil
+        )
+        return DataContainer(
+            data: pagination,
+            status: true
+        )
+    }
+    
+    func getTransactionDetails(id: Int) async throws -> DataContainer<TransactionDetails> {
+        // Use the correct endpoint path
+        let details = TransactionDetails(
+            id: id,
+            endUserId: 123,
+            currencyId: 1,
+            paymentMethod: PaymentMethod(type: 1, label: "Exchange To"),
+            merchantId: 1001,
+            referenceId: nil,
+            uuid: "014C6BD42AB4B",
+            transactionType: TransactionType(type: 1, label: "Exchange To", description: ""),
+            amount: "27.28647377",
+            totalFee: "0.00",
+            chargePercentage: "0.0",
+            chargeFixed: "0.0",
+            total: "27.28647377",
+            note: nil,
+            status: "Success",
+            createdAt: "2025-02-27 20:30:00",
+            updatedAt: "2025-02-27 20:30:00",
+            detail: DetailWrapper(detail: nil),
+            userEnd: UserEnd(
+                id: 123,
+                firstName: "Alexandr",
+                lastName: "Jonson",
+                fullName: "Alexandr Jonson",
+                email: "alexandr@example.com"
+            ),
+            currency: Currency(name: "Dogecoin", code: "DOGE", symbol: "$DOG", decimal: 8, logo: "doge_ic")
+        )
+        return DataContainer(data: details, status: true)
+    }
+    
+    func getTransactionsMetadata() async throws -> DataContainer<TransactionMetadata> {
+        let metadata = TransactionMetadata(
+            statuses: [
+                "PENDING": "Pending",
+                "SUCCESS": "Success",
+                "FAILED": "Failed"
+            ],
+            paymentMethods: [
+                "2": "Stripe",
+                "3": "PayPal",
+                "4": "Crypto"
+            ],
+            type: [
+                "1": "Deposit",
+                "2": "Withdrawal",
+                "3": "Transferred"
+            ]
+        )
+        return DataContainer(data: metadata, status: true)
+    }
+    
+    func downloadTransactionPDF(id: Int) async throws -> Data {
+        return Data()
+    }
 }
 

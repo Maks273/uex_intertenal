@@ -22,7 +22,7 @@ struct TransactionsView: View {
                     .foregroundStyle(Color(hex: "#42A8D1").opacity(0.15))
                 
                 VStack(alignment: .leading, spacing: 30) {
-                    Text("History of transactions".uppercased())
+                    Text("History of\ntransactions".uppercased())
                         .customFont(font: .robotoBold, size: .titleXL)
                         .foregroundStyle(.primaryText)
                         .kerning(1.25)
@@ -32,6 +32,9 @@ struct TransactionsView: View {
                             Button {
                                 withAnimation(.easeInOut) {
                                     viewModel.interval = option
+                                    Task {
+                                        await viewModel.refreshTransactions()
+                                    }
                                 }
                             } label: {
                                 VStack(alignment: .center, spacing: 10) {
@@ -75,10 +78,50 @@ struct TransactionsView: View {
             }
             .padding(.trailing, 25)
             
+            // Filter options
+            if viewModel.isFilterOpened {
+                VStack(alignment: .leading, spacing: 12) {
+                    // Currency filter
+                    FilterDropdownView(
+                        title: "All currency",
+                        selectedValue: $viewModel.selectedCurrencyFilter,
+                        options: viewModel.currencyOptions,
+                        onSelectionChanged: {
+                            viewModel.applyFilters()
+                        }
+                    )
+                    
+                    // Status filter
+                    FilterDropdownView(
+                        title: "All Status",
+                        selectedValue: $viewModel.selectedStatusFilter,
+                        options: viewModel.statusOptions,
+                        onSelectionChanged: {
+                            viewModel.applyFilters()
+                        }
+                    )
+                    
+                    // Type filter
+                    FilterDropdownView(
+                        title: "All Type",
+                        selectedValue: $viewModel.selectedTypeFilter,
+                        options: viewModel.typeOptions,
+                        onSelectionChanged: {
+                            viewModel.applyFilters()
+                        }
+                    )
+                }
+                .padding(.horizontal, 25)
+                .padding(.vertical, 12)
+            }
+            
             PaddedScrollView(verticalPadding: 0) {
                 VStack {
-                    if viewModel.transactions.isEmpty {
+                    if viewModel.transactions.isEmpty && viewModel.loadingState == .success {
                         NoTransactionsView
+                            .padding(.vertical, 58)
+                    } else if viewModel.loadingState == .loading && viewModel.transactions.isEmpty {
+                        ProgressView()
                             .padding(.vertical, 58)
                     } else {
                         ForEach(viewModel.transactions) { transaction in
@@ -86,6 +129,73 @@ struct TransactionsView: View {
                                 viewModel.selectedTransaction = tr
                                 viewModel.navigateToDetails = true
                             }
+                        }
+                        
+                        // Pagination controls
+                        if viewModel.lastPage > 1 {
+                            VStack(spacing: 10) {
+                                // Page numbers with arrows
+                                HStack(spacing: 8) {
+                                    // Previous button
+                                    Button {
+                                        Task {
+                                            await viewModel.goToPage(viewModel.currentPage - 1)
+                                        }
+                                    } label: {
+                                        Text("<")
+                                            .customFont(font: .robotoRegular, size: .body)
+                                            .foregroundStyle(viewModel.currentPage > 1 ? .primaryText : .tertiaryText)
+                                    }
+                                    .disabled(viewModel.currentPage <= 1)
+                                    
+                                    // Page numbers
+                                    ForEach(visiblePageNumbers, id: \.self) { page in
+                                        Button {
+                                            Task {
+                                                await viewModel.goToPage(page)
+                                            }
+                                        } label: {
+                                            Text("\(page)")
+                                                .customFont(font: .robotoRegular, size: .body)
+                                                .foregroundStyle(viewModel.currentPage == page ? .primaryText : .tertiaryText)
+                                                .frame(minWidth: 32, minHeight: 32)
+                                                .padding(.horizontal, 8)
+                                                .background(viewModel.currentPage == page ? Color.white.opacity(0.2) : Color.clear)
+                                                .clipShape(Capsule())
+                                        }
+                                    }
+                                    
+                                    // Next button
+                                    Button {
+                                        Task {
+                                            await viewModel.goToPage(viewModel.currentPage + 1)
+                                        }
+                                    } label: {
+                                        Text(">")
+                                            .customFont(font: .robotoRegular, size: .body)
+                                            .foregroundStyle(viewModel.currentPage < viewModel.lastPage ? .primaryText : .tertiaryText)
+                                    }
+                                    .disabled(viewModel.currentPage >= viewModel.lastPage)
+                                }
+                                
+                                // Showing text
+                                if viewModel.totalCount > 0 {
+                                    let from = (viewModel.currentPage - 1) * viewModel.perPage + 1
+                                    let to = min(viewModel.currentPage * viewModel.perPage, viewModel.totalCount)
+                                    Text("Showing \(from)-\(to) of \(viewModel.totalCount)")
+                                        .customFont(font: .robotoRegular, size: .footnote)
+                                        .foregroundStyle(.tertiaryText)
+                                }
+                            }
+                            .padding(.top, 20)
+                        } else if viewModel.totalCount > 0 {
+                            // Show only text if there's only one page
+                            let from = (viewModel.currentPage - 1) * viewModel.perPage + 1
+                            let to = min(viewModel.currentPage * viewModel.perPage, viewModel.totalCount)
+                            Text("Showing \(from)-\(to) of \(viewModel.totalCount)")
+                                .customFont(font: .robotoRegular, size: .footnote)
+                                .foregroundStyle(.tertiaryText)
+                                .padding(.top, 10)
                         }
                     }
                 }
@@ -97,12 +207,44 @@ struct TransactionsView: View {
                         .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
                 }
             }
-        }
-        .fullScreenCover(isPresented: $viewModel.navigateToDetails) {
-            if let transaction = viewModel.selectedTransaction {
-                TransactionDetailsView(viewModel: TransactionDetailsViewModel(api: viewModel.api, transaction: transaction), isPresented: $viewModel.navigateToDetails)
+            .task {
+                if viewModel.transactions.isEmpty {
+                    await viewModel.loadTransactions()
+                }
             }
         }
+        .overlay {
+            if viewModel.navigateToDetails, let transaction = viewModel.selectedTransaction {
+                TransactionDetailsView(viewModel: TransactionDetailsViewModel(api: viewModel.api, transaction: transaction), isPresented: $viewModel.navigateToDetails)
+                    .transition(.opacity)
+            }
+        }
+    }
+    
+    private var visiblePageNumbers: [Int] {
+        let current = viewModel.currentPage
+        let last = viewModel.lastPage
+        var pages: [Int] = []
+        
+        // Show up to 5 page numbers
+        if last <= 5 {
+            // Show all pages if 5 or fewer
+            pages = Array(1...last)
+        } else {
+            // Show pages around current page
+            if current <= 3 {
+                // Show first 5 pages
+                pages = Array(1...5)
+            } else if current >= last - 2 {
+                // Show last 5 pages
+                pages = Array((last - 4)...last)
+            } else {
+                // Show current page with 2 pages on each side
+                pages = Array((current - 2)...(current + 2))
+            }
+        }
+        
+        return pages
     }
     
     var NoTransactionsView: some View {
@@ -131,13 +273,12 @@ struct TransactionsView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(transaction.transactionType.name)
                 
-                Text(transaction.updatedAt)
+                Text(transaction.formattedDate)
             }
             .customFont(font: .robotoRegular, size: .footnote)
             .foregroundStyle(.primaryText)
             
-            Image(transaction.currency.logo)
-                .resizable()
+            RemoteImageView(imageUrl: transaction.currency.logoUrl, currencyCode: transaction.currency.code)
                 .frame(width: 28, height: 28, alignment: .center)
                 .padding(.all, 3)
                 .background(.primaryGreen.opacity(0.1))
@@ -148,9 +289,8 @@ struct TransactionsView: View {
                 Text(transaction.displayPrice)
                     .foregroundStyle(.primaryText)
                 
-                
                 Text(transaction.status)
-                    .foregroundStyle(.primaryGreen)
+                    .foregroundStyle(transaction.statusColor)
             }
             .customFont(font: .robotoRegular, size: .footnote)
             

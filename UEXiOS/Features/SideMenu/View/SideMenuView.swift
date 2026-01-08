@@ -11,6 +11,7 @@ struct SideMenuView: View {
     @Binding var presentSideMenu: Bool
     @Binding var currentItem: SideMenuRowType
     let viewModel: LoggedInViewModel
+    @State private var showLogoutAlert: Bool = false
     
     init(presentSideMenu: Binding<Bool>, currentItem: Binding<SideMenuRowType>, viewModel: LoggedInViewModel) {
         _presentSideMenu = presentSideMenu
@@ -36,9 +37,7 @@ struct SideMenuView: View {
                             currentItem = .exchange
                         case .logout:
                             guard !viewModel.isLoggingOut else { return }
-                            Task {
-                                await viewModel.logout()
-                            }
+                            showLogoutAlert = true
                             return
                         }
                         presentSideMenu = false
@@ -50,6 +49,16 @@ struct SideMenuView: View {
             .padding(.top, 20)
             .transaction { transaction in
                 transaction.disablesAnimations = true
+            }
+            .alert("Logout", isPresented: $showLogoutAlert) {
+                Button("Cancel", role: .cancel) { }
+                Button("Logout", role: .destructive) {
+                    Task {
+                        await viewModel.logout()
+                    }
+                }
+            } message: {
+                Text("Are you sure you want to logout?")
             }
         }
     }
