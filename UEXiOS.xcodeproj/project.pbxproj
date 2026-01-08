@@ -8,11 +8,17 @@
 
 /* Begin PBXBuildFile section */
 		60126B062F0EAADD00549457 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60126B052F0EAADD00549457 /* ThemeManager.swift */; };
+		6083BD5E2F100B8A0040F828 /* FilterDropdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD5D2F100B8A0040F828 /* FilterDropdownView.swift */; };
 		60CBEA112F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA102F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift */; };
 		60CBEA1E2F0EB2D700F93CB6 /* NotificationsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA1D2F0EB2D700F93CB6 /* NotificationsViewModel.swift */; };
 		60CBEA232F0EB2ED00F93CB6 /* NotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA222F0EB2ED00F93CB6 /* NotificationModel.swift */; };
 		60CBEA252F0EB61D00F93CB6 /* NotificationsOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA242F0EB61D00F93CB6 /* NotificationsOverlayView.swift */; };
 		60CBEA272F0EB69F00F93CB6 /* NotificationItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA262F0EB69F00F93CB6 /* NotificationItemView.swift */; };
+		60CBEA2B2F0FB93100F93CB6 /* Notification+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA2A2F0FB93100F93CB6 /* Notification+Extension.swift */; };
+		60CBEA2D2F0FD1B500F93CB6 /* TransactionMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA2C2F0FD1B500F93CB6 /* TransactionMetadata.swift */; };
+		60CBEA2F2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */; };
+		60CBEA322F0FEE4100F93CB6 /* ImageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */; };
+		60CBEA342F0FEE5C00F93CB6 /* RemoteImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */; };
 		60E683F02F0E7CF200BD7F41 /* String+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E683EF2F0E7CF200BD7F41 /* String+Extension.swift */; };
 		8357DA812EDEFA3600EDF4C5 /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA802EDEFA3600EDF4C5 /* Transaction.swift */; };
 		8357DA832EDF03F600EDF4C5 /* TransactionDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA822EDF03F600EDF4C5 /* TransactionDetails.swift */; };
@@ -98,11 +104,17 @@
 
 /* Begin PBXFileReference section */
 		60126B052F0EAADD00549457 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
+		6083BD5D2F100B8A0040F828 /* FilterDropdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterDropdownView.swift; sourceTree = "<group>"; };
 		60CBEA102F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomThemeToggleStyle.swift; sourceTree = "<group>"; };
 		60CBEA1D2F0EB2D700F93CB6 /* NotificationsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsViewModel.swift; sourceTree = "<group>"; };
 		60CBEA222F0EB2ED00F93CB6 /* NotificationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationModel.swift; sourceTree = "<group>"; };
 		60CBEA242F0EB61D00F93CB6 /* NotificationsOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsOverlayView.swift; sourceTree = "<group>"; };
 		60CBEA262F0EB69F00F93CB6 /* NotificationItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationItemView.swift; sourceTree = "<group>"; };
+		60CBEA2A2F0FB93100F93CB6 /* Notification+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Notification+Extension.swift"; sourceTree = "<group>"; };
+		60CBEA2C2F0FD1B500F93CB6 /* TransactionMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionMetadata.swift; sourceTree = "<group>"; };
+		60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaravelPaginationContainer.swift; sourceTree = "<group>"; };
+		60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageManager.swift; sourceTree = "<group>"; };
+		60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImageView.swift; sourceTree = "<group>"; };
 		60E683EF2F0E7CF200BD7F41 /* String+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Extension.swift"; sourceTree = "<group>"; };
 		8357DA802EDEFA3600EDF4C5 /* Transaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transaction.swift; sourceTree = "<group>"; };
 		8357DA822EDF03F600EDF4C5 /* TransactionDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetails.swift; sourceTree = "<group>"; };
@@ -234,6 +246,14 @@
 			path = Model;
 			sourceTree = "<group>";
 		};
+		60CBEA312F0FEE4100F93CB6 /* ImageManager */ = {
+			isa = PBXGroup;
+			children = (
+				60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */,
+			);
+			path = ImageManager;
+			sourceTree = "<group>";
+		};
 		8357DA882EDF1D4900EDF4C5 /* Exchange */ = {
 			isa = PBXGroup;
 			children = (
@@ -304,6 +324,8 @@
 				8377C5712ED8671C0020D547 /* Pagination.swift */,
 				8377C5722ED8671C0020D547 /* PaginationContainer.swift */,
 				8377C5732ED8671C0020D547 /* SortFilter.swift */,
+				60CBEA2C2F0FD1B500F93CB6 /* TransactionMetadata.swift */,
+				60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -505,9 +527,11 @@
 		83F913D32ED4CEBC007BE6CB /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				6083BD5D2F100B8A0040F828 /* FilterDropdownView.swift */,
 				8377C59C2ED898C60020D547 /* TwoCircleSpinner.swift */,
 				83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */,
 				83F914132ED4DC51007BE6CB /* SecuredTextFieldView.swift */,
+				60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */,
 				83F914142ED4DC51007BE6CB /* CustomTextField.swift */,
 				83F913FD2ED4D3D2007BE6CB /* SplashView.swift */,
 				83F913D82ED4CF03007BE6CB /* AsyncButton.swift */,
@@ -541,6 +565,7 @@
 				8377C58A2ED869450020D547 /* Data+Extension.swift */,
 				8377C58C2ED8696C0020D547 /* URLResponse+Extension.swift */,
 				60E683EF2F0E7CF200BD7F41 /* String+Extension.swift */,
+				60CBEA2A2F0FB93100F93CB6 /* Notification+Extension.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -595,6 +620,7 @@
 				8377C57B2ED8671C0020D547 /* Networking */,
 				8377C5652ED865C40020D547 /* Keychain */,
 				83F914002ED4D3F0007BE6CB /* Navigation */,
+				60CBEA312F0FEE4100F93CB6 /* ImageManager */,
 			);
 			path = Managers;
 			sourceTree = "<group>";
@@ -869,11 +895,13 @@
 				8377C5802ED8671C0020D547 /* SortFilter.swift in Sources */,
 				8377C5812ED8671C0020D547 /* APIError.swift in Sources */,
 				838FBD652EDE27D7000C7EAF /* TransactionsViewModel.swift in Sources */,
+				60CBEA2D2F0FD1B500F93CB6 /* TransactionMetadata.swift in Sources */,
 				838FBD4C2EDE1B7E000C7EAF /* SideMenu.swift in Sources */,
 				8357DA872EDF046800EDF4C5 /* TransactionDetailsViewModel.swift in Sources */,
 				838FBD592EDE26D0000C7EAF /* LoggedInView.swift in Sources */,
 				8357DA952EDF484300EDF4C5 /* CreateExchangeOrderView.swift in Sources */,
 				8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */,
+				6083BD5E2F100B8A0040F828 /* FilterDropdownView.swift in Sources */,
 				8377C5832ED8671C0020D547 /* APIManager.swift in Sources */,
 				8377C5842ED8671C0020D547 /* APIManagerProtocol.swift in Sources */,
 				8357DA932EDF47FC00EDF4C5 /* CreateExchangeOrderViewModel.swift in Sources */,
@@ -888,6 +916,7 @@
 				83F9142F2ED4ED46007BE6CB /* ForgotPasswordEmailSentView.swift in Sources */,
 				83F913EA2ED4CFCA007BE6CB /* Window.swift in Sources */,
 				83F914342ED4EF95007BE6CB /* SecurityVerificationViewModel.swift in Sources */,
+				60CBEA322F0FEE4100F93CB6 /* ImageManager.swift in Sources */,
 				83F913FC2ED4D267007BE6CB /* ButtonStyling.swift in Sources */,
 				8357DA852EDF044000EDF4C5 /* TransactionDetailsView.swift in Sources */,
 				83F914252ED4E81B007BE6CB /* ConfirmEmailView.swift in Sources */,
@@ -895,6 +924,7 @@
 				83BBE1122EE58D8F00DDF26B /* ReceiveCryptoView.swift in Sources */,
 				8357DA8C2EDF1D6000EDF4C5 /* ExchangeView.swift in Sources */,
 				83F913DB2ED4CF22007BE6CB /* View+Extension.swift in Sources */,
+				60CBEA342F0FEE5C00F93CB6 /* RemoteImageView.swift in Sources */,
 				8377C58B2ED869450020D547 /* Data+Extension.swift in Sources */,
 				8377C5602ED8528D0020D547 /* RouterView.swift in Sources */,
 				838FBD5D2EDE26E5000C7EAF /* LoggedInViewModel.swift in Sources */,
@@ -906,6 +936,7 @@
 				838FBD522EDE1BFB000C7EAF /* SideMenuRowType.swift in Sources */,
 				83F914382ED4F0CD007BE6CB /* VerficationTextField.swift in Sources */,
 				83F914362ED4EFE3007BE6CB /* SecurityVerificationView.swift in Sources */,
+				60CBEA2F2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift in Sources */,
 				8377C56B2ED866730020D547 /* KeychainManager.swift in Sources */,
 				8377C56C2ED866730020D547 /* KeychainItemAccessibility.swift in Sources */,
 				8377C5942ED88E9B0020D547 /* FocusCancellable.swift in Sources */,
@@ -924,6 +955,7 @@
 				8377C5902ED886E50020D547 /* LoginRequest.swift in Sources */,
 				8377C5992ED897B50020D547 /* DashboardViewModel.swift in Sources */,
 				60126B062F0EAADD00549457 /* ThemeManager.swift in Sources */,
+				60CBEA2B2F0FB93100F93CB6 /* Notification+Extension.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

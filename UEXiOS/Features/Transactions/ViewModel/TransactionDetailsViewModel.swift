@@ -7,48 +7,52 @@
 
 import Foundation
 import Combine
+import UIKit
 
 @MainActor class TransactionDetailsViewModel: ObservableObject {
+    @Published private(set) var transactionDetails: TransactionDetails?
+    @Published private(set) var loadingState: LoadingState = .idle
     
-    private(set) var transactionDetails: TransactionDetails? = TransactionDetails(
-        id: 1,
-        endUserId: 123,
-        currencyId: 1,
-        paymentMethod: PaymentMethod(type: 1, name: "Withdrawal"),
-        merchantId: 1001,
-        referenceId: nil,
-        uuid: "TX-001",
-        transactionType: TransactionType(type: 1, name: "Withdrawal"),
-        amount: "1139.00",
-        totalFee: "0.00",
-        chargePercentage: "0.0",
-        chargeFixed: "0.0",
-        total: "-1140.00",
-        note: nil,
-        status: "Success",
-        createdAt: "2025-12-02 12:31:00",
-        updatedAt: "2025-12-02 12:31:00",
-        detail: DetailWrapper(detail: nil),
-        userEnd: UserEnd(
-            id: 123,
-            firstName: "John",
-            lastName: "Doe",
-            fullName: "John Doe",
-            email: "john.doe@example.com"
-        ),
-        currency: Currency(
-            name: "Tether USD",
-            code: "USDT",
-            symbol: "₮",
-            decimal: 2,
-            logo: "usdt_ic"
-        )
-    )
     private let api: APIManagerProtocol
     private let transaction: Transaction
     
     init(api: APIManagerProtocol, transaction: Transaction) {
         self.api = api
         self.transaction = transaction
+    }
+    
+    func loadTransactionDetails() async {
+        guard loadingState != .loading else { return }
+        loadingState = .loading
+        
+        do {
+            let response = try await api.getTransactionDetails(id: transaction.id)
+            transactionDetails = response.data
+            loadingState = .success
+        } catch {
+            print("Error loading transaction details: \(error)")
+            loadingState = .failure
+        }
+    }
+    
+    func downloadPDF() async {
+        do {
+            let pdfData = try await api.downloadTransactionPDF(id: transaction.id)
+            // Save PDF to documents directory
+            let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            let pdfPath = documentsPath.appendingPathComponent("transaction_\(transaction.id).pdf")
+            try pdfData.write(to: pdfPath)
+            
+            // Share PDF
+            await MainActor.run {
+                let activityVC = UIActivityViewController(activityItems: [pdfPath], applicationActivities: nil)
+                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                   let rootViewController = windowScene.windows.first?.rootViewController {
+                    rootViewController.present(activityVC, animated: true)
+                }
+            }
+        } catch {
+            print("Error downloading PDF: \(error)")
+        }
     }
 }

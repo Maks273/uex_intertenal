@@ -21,31 +21,47 @@ class NotificationsViewModel: ObservableObject {
     }
     
     func loadNotifications() async {
-        // Prevent duplicate calls when overlay preloads + .task triggers.
-        if loadingState == .loading { return }
-        if loadingState == .success, !notifications.isEmpty { return }
+        // Prevent duplicate calls
+        guard loadingState != .loading else { return }
         
         loadingState = .loading
         do {
             let response = try await api.getLatestNotifications()
             notifications = response.data
-            unreadCount = notifications.filter { $0.isRead == false }.count
+            // Debug: Print notification details
+            for notification in notifications {
+                print("Notification ID: \(notification.id), isRead: \(String(describing: notification.isRead)), createdAt: \(String(describing: notification.createdAt))")
+            }
+            unreadCount = notifications.filter { $0.isRead == false || $0.isRead == nil }.count
+            print("Unread count: \(unreadCount)")
             loadingState = .success
         } catch {
             print("Error loading notifications: \(error)")
+            loadingState = .failure
         }
     }
     
     func markAsRead(id: Int) async {
         do {
             _ = try await api.markNotificationAsRead(id: id)
-            // Update local state
+            // Update local state immediately
             if let index = notifications.firstIndex(where: { $0.id == id }) {
-                var updatedNotification = notifications[index]
-                // Create a new notification with isRead = true
-                // Since Notification is a struct, we need to handle this differently
-                // For now, just reload notifications
-                await loadNotifications()
+                // Create updated notification with isRead = true
+                let notification = notifications[index]
+                let updatedNotification = NotificationModel(
+                    id: notification.id,
+                    type: notification.type,
+                    title: notification.title,
+                    message: notification.message,
+                    isModal: notification.isModal,
+                    linkTitle: notification.linkTitle,
+                    linkUrl: notification.linkUrl,
+                    createdAt: notification.createdAt,
+                    isRead: true
+                )
+                notifications[index] = updatedNotification
+                // Update unread count
+                unreadCount = notifications.filter { $0.isRead == false || $0.isRead == nil }.count
             }
         } catch {
             print("Error marking notification as read: \(error)")
@@ -53,10 +69,37 @@ class NotificationsViewModel: ObservableObject {
     }
     
     func markAllAsRead() async {
-        let unreadNotifications = notifications.filter { $0.isRead == false }
+        let unreadNotifications = notifications.filter { $0.isRead == false || $0.isRead == nil }
+        
+        // Mark all as read via API
         for notification in unreadNotifications {
-            await markAsRead(id: notification.id)
+            do {
+                _ = try await api.markNotificationAsRead(id: notification.id)
+            } catch {
+                print("Error marking notification \(notification.id) as read: \(error)")
+            }
         }
+        
+        // Update local state immediately
+        for index in notifications.indices {
+            if notifications[index].isRead == false || notifications[index].isRead == nil {
+                let notification = notifications[index]
+                notifications[index] = NotificationModel(
+                    id: notification.id,
+                    type: notification.type,
+                    title: notification.title,
+                    message: notification.message,
+                    isModal: notification.isModal,
+                    linkTitle: notification.linkTitle,
+                    linkUrl: notification.linkUrl,
+                    createdAt: notification.createdAt,
+                    isRead: true
+                )
+            }
+        }
+        
+        // Update unread count
+        unreadCount = 0
     }
 }
 

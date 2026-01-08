@@ -69,6 +69,52 @@ final class APIManager: APIManagerProtocol {
         return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<SuccessResponse>.self)
     }
     
+    // MARK: - Transactions
+    
+    func getTransactions(page: Int, perPage: Int, dateFrom: String?, dateTo: String?, currency: String?, status: String?, type: String?, paymentMethod: String?) async throws -> DataContainer<LaravelPaginationContainer<Transaction>> {
+        var endpoint = baseUrl + "transactions?page=\(page)&per_page=\(perPage)"
+        if let dateFrom = dateFrom {
+            endpoint += "&filter[date_from]=\(dateFrom)"
+        }
+        if let dateTo = dateTo {
+            endpoint += "&filter[date_to]=\(dateTo)"
+        }
+        if let currency = currency {
+            endpoint += "&filter[currency]=\(currency)"
+        }
+        if let status = status {
+            endpoint += "&filter[status]=\(status)"
+        }
+        if let type = type {
+            endpoint += "&filter[type]=\(type)"
+        }
+        if let paymentMethod = paymentMethod {
+            endpoint += "&filter[payment_method]=\(paymentMethod)"
+        }
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<LaravelPaginationContainer<Transaction>>.self)
+    }
+    
+    func getTransactionDetails(id: Int) async throws -> DataContainer<TransactionDetails> {
+        let endpoint = baseUrl + "transactions/by-id/\(id)"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<TransactionDetails>.self)
+    }
+    
+    func getTransactionsMetadata() async throws -> DataContainer<TransactionMetadata> {
+        let endpoint = baseUrl + "transactions/metadata"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<TransactionMetadata>.self)
+    }
+    
+    func downloadTransactionPDF(id: Int) async throws -> Data {
+        let endpoint = baseUrl + "transactions/\(id)/pdf"
+        let validatedURL = try validate(endpoint)
+        let request = createRequest(url: validatedURL, httpMethod: .GET)
+        let (data, response) = try await session.data(for: request)
+        guard response.isStatusCodeValid() else {
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        }
+        return data
+    }
+    
     // MARK: - Private methods
     
     private func validate(_ url: String) throws -> URL {
@@ -152,6 +198,10 @@ final class APIManager: APIManagerProtocol {
     private func forceLogout() async {
         await deleteDeviceToken()
         KeychainManager.shared.logout()
+        // Post notification to trigger navigation to launch screen
+        await MainActor.run {
+            NotificationCenter.default.post(name: .forceLogout, object: nil)
+        }
     }
     
     private func deleteDeviceToken() async {

@@ -18,16 +18,16 @@ struct NotificationModel: Codable, Identifiable {
     let createdAt: String?
     let isRead: Bool?
     
-    enum CodingKeys: String, CodingKey {
-        case id
-        case type
-        case title
-        case message
-        case isModal = "is_modal"
-        case linkTitle = "link_title"
-        case linkUrl = "link_url"
-        case createdAt = "created_at"
-        case isRead = "is_read"
+    init(id: Int, type: String, title: String, message: String, isModal: Bool?, linkTitle: String?, linkUrl: String?, createdAt: String?, isRead: Bool?) {
+        self.id = id
+        self.type = type
+        self.title = title
+        self.message = message
+        self.isModal = isModal
+        self.linkTitle = linkTitle
+        self.linkUrl = linkUrl
+        self.createdAt = createdAt
+        self.isRead = isRead
     }
     
     var formattedDate: String {
