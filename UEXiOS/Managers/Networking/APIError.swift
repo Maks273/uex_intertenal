@@ -10,6 +10,68 @@ import Foundation
 enum APIError: Error {
     case invalidURL, badResponse(statusCode: Int, data: Data? = nil), cannotDecode, cannotEncode, maxRetriesExceeded
     
+    var errorMessage: String {
+        switch self {
+        case .badResponse(let statusCode, let data):
+            if let data = data {
+                // Parse error message from JSON using JSONSerialization (no MainActor isolation issues)
+                guard let json = try? JSONSerialization.jsonObject(with: data) else {
+                    return "Server error (Code: \(statusCode))"
+                }
+                
+                // Try DataContainer format: { "data": { "errors": [...] }, "status": false }
+                if let dict = json as? [String: Any],
+                   let dataDict = dict["data"] as? [String: Any],
+                   let errors = dataDict["errors"] as? [String] {
+                    return errors.joined(separator: "\n")
+                }
+                
+                // Try OptionalDataContainer format: { "data": null, "code": 400, "message": "..." }
+                if let dict = json as? [String: Any],
+                   let message = dict["message"] as? String, !message.isEmpty {
+                    return message
+                }
+                
+                // Try simple "message" key at root level
+                if let dict = json as? [String: Any],
+                   let message = dict["message"] as? String {
+                    return message
+                }
+                
+                // Try "errors" key at root level (could be array or dictionary)
+                if let dict = json as? [String: Any] {
+                    if let errors = dict["errors"] as? [String] {
+                        return errors.joined(separator: "\n")
+                    }
+                    // Try errors as dictionary of arrays: { "errors": { "email": ["Invalid email"] } }
+                    if let errorsDict = dict["errors"] as? [String: [String]] {
+                        let allErrors = errorsDict.values.flatMap { $0 }
+                        if !allErrors.isEmpty {
+                            return allErrors.joined(separator: "\n")
+                        }
+                    }
+                }
+                
+                // Try array of error strings
+                if let errors = json as? [String] {
+                    return errors.joined(separator: "\n")
+                }
+                
+                // Fallback: show status code
+                return "Server error (Code: \(statusCode))"
+            }
+            return "Server error (Code: \(statusCode))"
+        case .invalidURL:
+            return "Invalid URL"
+        case .cannotDecode:
+            return "Failed to decode response"
+        case .cannotEncode:
+            return "Failed to encode request"
+        case .maxRetriesExceeded:
+            return "Request failed after multiple attempts"
+        }
+    }
+    
     var errorResponse: (title: String?, messages: [String])? {
         switch self {
         case .badResponse(_, let data):

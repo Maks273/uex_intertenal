@@ -33,11 +33,11 @@ struct TransactionDetailsView: View {
     }
     
     private var exchangedAmountText: String {
-        "\(currencyCode) \(amount)"
+        "\(currencyCode) \(amount.formattedDecimal())"
     }
     
     private var totalAmountText: String {
-        "\(currencyCode) \(total)"
+        "\(currencyCode) \(total.formattedDecimal())"
     }
     
     var body: some View {
@@ -159,7 +159,7 @@ struct TransactionDetailsView: View {
                             
                             Text(transactionDetails?.paymentMethod.name ?? "-")
                             
-                            Text(transactionDetails?.totalFee ?? "-")
+                            Text(transactionDetails?.totalFee.formattedDecimal() ?? "-")
                                 
                             Text(currencyCode)
                             

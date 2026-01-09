@@ -7,7 +7,9 @@
 
 import Foundation
 import SwiftUI
+import UIKit
 
+//MARK: Transaction Model
 struct Transaction: Codable, Identifiable {
     let id: Int
     let endUserId: Int?
@@ -110,28 +112,11 @@ struct Transaction: Codable, Identifiable {
     }
     
     var displayPrice: String {
-        return currency.code + " " + amount
+        return currency.code + " " + amount.formattedDecimal()
     }
     
     var formattedDate: String {
-        // Date comes in format "2025-05-23 08:05:16", convert to "05/23/2025 08:05:16"
-        let components = updatedAt.split(separator: " ")
-        guard components.count == 2 else {
-            return updatedAt
-        }
-        
-        let datePart = String(components[0])
-        let timePart = String(components[1])
-        
-        let dateComponents = datePart.split(separator: "-")
-        guard dateComponents.count == 3,
-              let year = Int(dateComponents[0]),
-              let month = Int(dateComponents[1]),
-              let day = Int(dateComponents[2]) else {
-            return updatedAt
-        }
-        
-        return String(format: "%02d/%02d/%04d %@", month, day, year, timePart)
+        updatedAt.formattedDateFromUTC()
     }
     
     var statusColor: Color {
@@ -140,14 +125,17 @@ struct Transaction: Codable, Identifiable {
             return .primaryGreen
         case "pending":
             return .primaryBlue
-        case "failed", "canceled":
+        case "failed", "cancelled":
             return .primaryRed
+        case "active":
+            return .primaryYellow
         default:
             return .gray
         }
     }
 }
 
+//MARK: PaymentMethod Model
 struct PaymentMethod: Codable {
     let type: Int
     let label: String
@@ -163,6 +151,7 @@ struct PaymentMethod: Codable {
     }
 }
 
+//MARK: TransactionType Model
 struct TransactionType: Codable {
     let type: Int
     let label: String
@@ -178,8 +167,70 @@ struct TransactionType: Codable {
     var name: String {
         return label
     }
+    
+    // Helper to get SVG image URL/data from metadata
+    func getSVGImage(metadata: TransactionMetadata?) -> String? {
+        guard let metadata = metadata,
+              let images = metadata.transactionTypeImages else {
+            return nil
+        }
+        // Use type ID as string key
+        return images[String(type)]
+    }
+    
+    // Helper to get fallback image from Assets based on transaction type label
+    @ViewBuilder
+    func getFallbackImage() -> some View {
+        let lowercasedLabel = label.lowercased()
+        
+        // Map transaction type labels to Asset image names
+        let imageName: String? = {
+            if lowercasedLabel.contains("exchange") && (lowercasedLabel.contains("to") || lowercasedLabel.contains("from")) {
+                return "exchange_ic"
+            } else if lowercasedLabel.contains("exchange") {
+                return "exchange_arrows_ic"
+            } else if lowercasedLabel.contains("deposit") {
+                return "deposit_cash_ic"
+            } else if lowercasedLabel.contains("withdrawal") || lowercasedLabel.contains("withdraw") {
+                return "withdraw_dashboard_ic"
+            } else if lowercasedLabel.contains("transferred") || lowercasedLabel.contains("transfer") {
+                return "Transferred"
+            } else if lowercasedLabel.contains("sent") || lowercasedLabel.contains("crypto sent") {
+                return "send_crypto_ic"
+            } else if lowercasedLabel.contains("received") || lowercasedLabel.contains("receive") {
+                return "receive_crypto_ic"
+            } else if lowercasedLabel.contains("sell") {
+                return "Crypto sell"
+            } else if lowercasedLabel.contains("buy") {
+                return "exchange_ic"
+            } else if lowercasedLabel.contains("investment") {
+                return "bx-coin-stack"
+            } else {
+                return nil
+            }
+        }()
+        
+        // Use UIImage to load from Assets, then convert to SwiftUI Image
+        if let imageName = imageName, let uiImage = UIImage(named: imageName) {
+            Image(uiImage: uiImage)
+                .resizable()
+                .renderingMode(.template)
+                .foregroundStyle(.white)
+                .padding(7)
+        } else {
+            // Default placeholder if image not found or type not matched
+            ZStack {
+                Circle()
+                    .fill(Color.white.opacity(0.1))
+                Circle()
+                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
+            }
+        }
+    }
 }
 
+
+//MARK: Currency Model
 struct Currency: Codable {
     let name: String
     let code: String
@@ -192,6 +243,7 @@ struct Currency: Codable {
     }
 }
 
+//MARK: TransactionItemMetadata Model
 // Transaction metadata can be either an object with exchange_pair or an empty array
 struct TransactionItemMetadata: Codable {
     let exchangePair: ExchangePair?
@@ -269,6 +321,8 @@ private struct AnyCodable: Codable {
     }
 }
 
+
+//MARK: ExchangePair Model
 struct ExchangePair: Codable {
     let createdAt: String?
     let toTransactionId: Int?

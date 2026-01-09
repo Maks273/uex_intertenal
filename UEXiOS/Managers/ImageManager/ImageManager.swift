@@ -14,7 +14,7 @@ class ImageManager {
     
     private let cache = NSCache<NSString, UIImage>()
     private let session: URLSession
-    private let baseImageUrl: String
+    private let baseApiUrl: String
     
     private init() {
         let configuration = URLSessionConfiguration.default
@@ -22,20 +22,33 @@ class ImageManager {
         configuration.timeoutIntervalForResource = 30.0
         session = URLSession(configuration: configuration)
         
-        // Base URL for images - try different paths
-        let baseApiUrl = Constants.environment == .DEBUG 
+        // Base URL for API
+        baseApiUrl = Constants.environment == .DEBUG 
             ? "https://api.stage-copr-qtech.site" 
             : "https://api.uex.us"
-        // Try /api/storage/currencies/ first (with API prefix)
-        // If that doesn't work, fallback to /storage/currencies/
-        baseImageUrl = baseApiUrl + "/api/storage/currencies/"
     }
     
     func imageUrl(for logoName: String?) -> URL? {
         guard let logoName = logoName, !logoName.isEmpty else {
             return nil
         }
-        return URL(string: baseImageUrl + logoName)
+        // Use the correct URL format for currency logos: /uploads/currency_logos/${logo}
+        let urlString = baseApiUrl + "/uploads/currency_logos/" + logoName
+        return URL(string: urlString)
+    }
+    
+    func transactionTypeImageUrl(for typeId: Int, svgData: String) -> URL? {
+        // For SVG data, we'll handle it differently - return nil as we'll process SVG directly
+        // But we can also check if it's a URL string
+        if svgData.hasPrefix("http://") || svgData.hasPrefix("https://") {
+            return URL(string: svgData)
+        }
+        // If it's a relative path, construct full URL
+        if svgData.hasPrefix("/") {
+            return URL(string: baseApiUrl + svgData)
+        }
+        // Otherwise, it's inline SVG data - return nil to indicate we need to process it directly
+        return nil
     }
     
     func loadImage(from url: URL) async throws -> UIImage {
@@ -94,7 +107,16 @@ class ImageManager {
             throw ImageError.invalidData
         }
         
-        // Try to create UIImage from data
+        // Check if data is SVG
+        if let dataString = String(data: data, encoding: .utf8), dataString.contains("<svg") {
+            // Try to convert SVG to UIImage
+            if let image = self.convertSVGToUIImage(svgString: dataString) {
+                cache.setObject(image, forKey: cacheKey)
+                return image
+            }
+        }
+        
+        // Try to create UIImage from data (PNG, JPEG, etc.)
         guard let image = UIImage(data: data) else {
             print("ImageManager: Cannot create UIImage from data. Data size: \(data.count) bytes")
             // Log first few bytes to help diagnose
@@ -125,6 +147,54 @@ class ImageManager {
     
     func clearCache() {
         cache.removeAllObjects()
+    }
+    
+    // Convert SVG string to UIImage
+    private func convertSVGToUIImage(svgString: String) -> UIImage? {
+        // For SVG support, we'll use a simple approach:
+        // Try to render SVG using WebKit (requires WebKit import)
+        // For now, return nil - we'll handle SVG rendering in the view layer
+        // This method can be enhanced later with proper SVG rendering library
+        return nil
+    }
+    
+    // Load SVG from URL or inline data
+    func loadSVG(from url: URL) async throws -> String {
+        // Check cache for SVG string
+        let cacheKey = url.absoluteString + "_svg" as NSString
+        if let cachedSVG = UserDefaults.standard.string(forKey: cacheKey as String) {
+            return cachedSVG
+        }
+        
+        // Create request with authorization token
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.addValue("application/json", forHTTPHeaderField: "Accept")
+        
+        // Add authorization token if available
+        if let token = KeychainManager.shared.getAccessToken() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        
+        // Download SVG (off main thread)
+        let (data, response) = try await session.data(for: request)
+        
+        // Check HTTP status code
+        if let httpResponse = response as? HTTPURLResponse {
+            guard (200...299).contains(httpResponse.statusCode) else {
+                throw ImageError.httpError(statusCode: httpResponse.statusCode)
+            }
+        }
+        
+        // Convert data to string
+        guard let svgString = String(data: data, encoding: .utf8) else {
+            throw ImageError.invalidData
+        }
+        
+        // Cache the SVG string
+        UserDefaults.standard.set(svgString, forKey: cacheKey as String)
+        
+        return svgString
     }
 }
 
