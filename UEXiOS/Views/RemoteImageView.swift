@@ -20,30 +20,6 @@ struct RemoteImageView: View {
         self.currencyCode = currencyCode
     }
     
-    private var fallbackImage: Image? {
-        guard let code = currencyCode?.uppercased() else { return nil }
-        
-        // Map currency codes to asset images
-        switch code {
-        case "BTC":
-            return Image(.btcIc)
-        case "USD":
-            return Image(.usdIc)
-        case "USDT":
-            return Image(.usdtIc)
-        case "ETH":
-            return Image(.ethIc)
-        case "BNB":
-            return Image(.bnbIc)
-        case "ADA":
-            return Image(.adaIc)
-        case "DOGE":
-            return Image(.dogeIc)
-        default:
-            return nil
-        }
-    }
-    
     var body: some View {
         Group {
             if let image = loader.image {
@@ -54,10 +30,11 @@ struct RemoteImageView: View {
                 placeholder
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-            } else if let fallback = fallbackImage {
-                fallback
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
+            } else if loader.isLoading {
+                // Show loader while loading
+                ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                    .scaleEffect(0.8)
             } else {
                 // Default placeholder - show a visible circle with border
                 ZStack {
@@ -79,13 +56,16 @@ struct RemoteImageView: View {
 @MainActor
 class ImageLoader: ObservableObject {
     @Published var image: UIImage?
+    @Published var isLoading: Bool = false
     
     func load(from url: URL) async {
+        isLoading = true
         do {
             image = try await ImageManager.shared.loadImage(from: url)
         } catch {
             // Silently fail - placeholder will be shown
             image = nil
         }
+        isLoading = false
     }
 }
