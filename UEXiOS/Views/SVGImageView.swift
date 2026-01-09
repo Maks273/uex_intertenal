@@ -160,21 +160,52 @@ struct SVGImageView: View {
     }
 }
 
+// Shared process pool to reduce WebContent processes
+private let sharedProcessPool = WKProcessPool()
+
+// Shared configuration to reuse across all WebViews
+private let sharedConfiguration: WKWebViewConfiguration = {
+    let config = WKWebViewConfiguration()
+    config.processPool = sharedProcessPool
+    config.allowsInlineMediaPlayback = true
+    config.mediaTypesRequiringUserActionForPlayback = []
+    config.preferences.javaScriptEnabled = false
+    config.preferences.minimumFontSize = 0
+    return config
+}()
+
 struct WebView: UIViewRepresentable {
     let htmlString: String
     let size: CGSize
     
     func makeUIView(context: Context) -> WKWebView {
-        let webView = WKWebView()
+        // Use shared configuration to reduce WebContent processes
+        let webView = WKWebView(frame: .zero, configuration: sharedConfiguration)
         webView.backgroundColor = .clear
         webView.isOpaque = false
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        // Disable user interaction to improve performance
+        webView.isUserInteractionEnabled = false
+        // Disable link preview
+        webView.allowsLinkPreview = false
         return webView
     }
     
     func updateUIView(_ webView: WKWebView, context: Context) {
-        webView.loadHTMLString(htmlString, baseURL: nil)
+        // Only reload if content changed
+        if webView.url == nil || context.coordinator.lastHTML != htmlString {
+            webView.loadHTMLString(htmlString, baseURL: nil)
+            context.coordinator.lastHTML = htmlString
+        }
+    }
+    
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+    
+    class Coordinator {
+        var lastHTML: String?
     }
 }
 

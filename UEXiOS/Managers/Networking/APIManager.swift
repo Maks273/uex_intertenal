@@ -105,14 +105,80 @@ final class APIManager: APIManagerProtocol {
     }
     
     func downloadTransactionPDF(id: Int) async throws -> Data {
-        let endpoint = baseUrl + "transactions/\(id)/pdf"
-        let validatedURL = try validate(endpoint)
-        let request = createRequest(url: validatedURL, httpMethod: .GET)
-        let (data, response) = try await session.data(for: request)
-        guard response.isStatusCodeValid() else {
-            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        // Use the correct endpoint format: /v2/transactions/{id}/pdf
+        // Note: PDF endpoint uses stage-copr-qtech.site (not api.stage-copr-qtech.site)
+        let baseWebUrl = Constants.environment == .DEBUG 
+            ? "https://stage-copr-qtech.site" 
+            : "https://uex.us"
+        
+        let baseApiUrl = Constants.environment == .DEBUG 
+            ? "https://api.stage-copr-qtech.site" 
+            : "https://api.uex.us"
+        
+        // Try v2 endpoint first (as shown in web URL - uses web URL, not API URL)
+        let endpoints = [
+            "\(baseWebUrl)/v2/transactions/\(id)/pdf",
+            "\(baseApiUrl)/v2/transactions/\(id)/pdf",
+            baseUrl + "transactions/by-id/\(id)/pdf",
+            baseUrl + "transactions/\(id)/pdf"
+        ]
+        
+        var lastError: Error?
+        
+        for endpoint in endpoints {
+            do {
+                print("APIManager: Trying PDF endpoint: \(endpoint)")
+                let validatedURL = try validate(endpoint)
+                var request = createRequest(url: validatedURL, httpMethod: .GET)
+                // Add Accept header to request PDF, not HTML
+                request.setValue("application/pdf", forHTTPHeaderField: "Accept")
+                let (data, response) = try await session.data(for: request)
+                
+                // Check Content-Type to ensure we got PDF, not HTML
+                if let httpResponse = response as? HTTPURLResponse {
+                    let contentType = httpResponse.value(forHTTPHeaderField: "Content-Type") ?? ""
+                    print("APIManager: Content-Type: \(contentType)")
+                    
+                    // Check if response is actually PDF
+                    let dataPrefix = String(data: data.prefix(4), encoding: .ascii) ?? ""
+                    if dataPrefix.hasPrefix("%PDF") {
+                        print("APIManager: Successfully downloaded PDF from \(endpoint) (valid PDF header)")
+                        return data
+                    } else if dataPrefix.hasPrefix("<!DO") || contentType.contains("text/html") {
+                        print("APIManager: Endpoint \(endpoint) returned HTML instead of PDF, trying next endpoint")
+                        lastError = APIError.badResponse(statusCode: httpResponse.statusCode, data: data)
+                        continue
+                    } else if contentType.contains("application/json") || dataPrefix.hasPrefix("{") || dataPrefix.hasPrefix("[") {
+                        print("APIManager: Endpoint \(endpoint) returned JSON instead of PDF, trying next endpoint")
+                        lastError = APIError.badResponse(statusCode: httpResponse.statusCode, data: data)
+                        continue
+                    }
+                }
+                
+                if response.isStatusCodeValid() {
+                    print("APIManager: Successfully downloaded PDF from \(endpoint)")
+                    return data
+                } else {
+                    let statusCode = response.getStatusCode()
+                    print("APIManager: PDF endpoint \(endpoint) returned status code \(statusCode)")
+                    lastError = APIError.badResponse(statusCode: statusCode, data: data)
+                    // Continue to next endpoint if 404
+                    if statusCode == 404 {
+                        continue
+                    } else {
+                        throw lastError!
+                    }
+                }
+            } catch {
+                print("APIManager: Error with PDF endpoint \(endpoint): \(error)")
+                lastError = error
+                // Continue to next endpoint
+                continue
+            }
         }
-        return data
+        
+        // If all endpoints failed, throw the last error
+        throw lastError ?? APIError.badResponse(statusCode: 404, data: nil)
     }
     
     // MARK: - Private methods

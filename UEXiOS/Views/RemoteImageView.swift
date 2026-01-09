@@ -45,9 +45,12 @@ struct RemoteImageView: View {
                 }
             }
         }
-        .task {
+        .task(id: imageUrl?.absoluteString) {
             if let url = imageUrl {
+                print("RemoteImageView: Loading image from URL: \(url.absoluteString)")
                 await loader.load(from: url)
+            } else {
+                print("RemoteImageView: No image URL provided. Currency code: \(currencyCode ?? "nil")")
             }
         }
     }
@@ -62,8 +65,10 @@ class ImageLoader: ObservableObject {
         isLoading = true
         do {
             image = try await ImageManager.shared.loadImage(from: url)
+            print("RemoteImageView: Successfully loaded image from \(url.absoluteString)")
         } catch {
-            // Silently fail - placeholder will be shown
+            // Log error for debugging
+            print("RemoteImageView: Failed to load image from \(url.absoluteString), error: \(error)")
             image = nil
         }
         isLoading = false

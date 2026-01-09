@@ -13,14 +13,15 @@ struct TransactionMetadata: Codable {
     let type: [String: String]?
     // Transaction type images: key = transaction_type.id (as String), value = SVG image (as String - can be URL or inline SVG)
     let transactionTypeImages: [String: String]?
+    // Payment method icons
+    let paymentMethodIcons: [String: String]?
     
     enum CodingKeys: String, CodingKey {
         case statuses
         case paymentMethods = "payment_methods"
         case type
-        // The API returns transaction type images where key is transaction_type.id
-        // We'll try to decode from various possible keys
-        case transactionTypeImages = "transaction_type_images"
+        case transactionTypeImages = "icons"
+        case paymentMethodIcons = "payment_method_icons"
     }
     
     // Memberwise initializer
@@ -28,12 +29,14 @@ struct TransactionMetadata: Codable {
         statuses: [String: String]? = nil,
         paymentMethods: [String: String]? = nil,
         type: [String: String]? = nil,
-        transactionTypeImages: [String: String]? = nil
+        transactionTypeImages: [String: String]? = nil,
+        paymentMethodIcons: [String: String]? = nil
     ) {
         self.statuses = statuses
         self.paymentMethods = paymentMethods
         self.type = type
         self.transactionTypeImages = transactionTypeImages
+        self.paymentMethodIcons = paymentMethodIcons
     }
     
     init(from decoder: Decoder) throws {
@@ -42,40 +45,19 @@ struct TransactionMetadata: Codable {
         paymentMethods = try container.decodeIfPresent([String: String].self, forKey: .paymentMethods)
         type = try container.decodeIfPresent([String: String].self, forKey: .type)
         
-        // Try to decode transaction_type_images first
-        if let images = try? container.decodeIfPresent([String: String].self, forKey: .transactionTypeImages) {
-            transactionTypeImages = images
+        // Decode transaction type icons from "icons" field
+        // Some values can be null, so we need to decode as [String: String?] and filter out nil values
+        if let iconsDict = try? container.decodeIfPresent([String: String?].self, forKey: .transactionTypeImages) {
+            transactionTypeImages = iconsDict.compactMapValues { $0 }
         } else {
-            // According to user: "ключ це transaction_type id, значення картинка в svg форматі"
-            // The API returns transaction type images where key is transaction_type.id (as string)
-            // The response structure might have transaction type images directly in the root
-            // Try dynamic decoding - check all keys that might contain SVG images
-            var imagesDict: [String: String] = [:]
-            
-            // Get all keys from the container
-            let allKeys = container.allKeys
-            for key in allKeys {
-                // Skip known keys
-                if key.stringValue == "statuses" || 
-                   key.stringValue == "payment_methods" || 
-                   key.stringValue == "type" ||
-                   key.stringValue == "transaction_type_images" {
-                    continue
-                }
-                
-                // Try to decode as string - it might be SVG
-                if let stringValue = try? container.decode(String.self, forKey: key) {
-                    // Check if the value looks like SVG (contains <svg tag, or is a URL, or ends with .svg)
-                    if stringValue.contains("<svg") || 
-                       stringValue.hasPrefix("http://") || 
-                       stringValue.hasPrefix("https://") || 
-                       stringValue.hasSuffix(".svg") {
-                        imagesDict[key.stringValue] = stringValue
-                    }
-                }
-            }
-            
-            transactionTypeImages = imagesDict.isEmpty ? nil : imagesDict
+            transactionTypeImages = nil
+        }
+        
+        // Decode payment method icons (some values can be null)
+        if let iconsDict = try? container.decodeIfPresent([String: String?].self, forKey: .paymentMethodIcons) {
+            paymentMethodIcons = iconsDict.compactMapValues { $0 }
+        } else {
+            paymentMethodIcons = nil
         }
     }
     

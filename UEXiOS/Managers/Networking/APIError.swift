@@ -10,6 +10,15 @@ import Foundation
 enum APIError: Error {
     case invalidURL, badResponse(statusCode: Int, data: Data? = nil), cannotDecode, cannotEncode, maxRetriesExceeded
     
+    var statusCode: Int? {
+        switch self {
+        case .badResponse(let statusCode, _):
+            return statusCode
+        default:
+            return nil
+        }
+    }
+    
     var errorMessage: String {
         switch self {
         case .badResponse(let statusCode, let data):

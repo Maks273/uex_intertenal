@@ -30,10 +30,12 @@ class ImageManager {
     
     func imageUrl(for logoName: String?) -> URL? {
         guard let logoName = logoName, !logoName.isEmpty else {
+            print("ImageManager: logoName is nil or empty")
             return nil
         }
         // Use the correct URL format for currency logos: /uploads/currency_logos/${logo}
         let urlString = baseApiUrl + "/uploads/currency_logos/" + logoName
+        print("ImageManager: Constructed URL for currency logo: \(urlString)")
         return URL(string: urlString)
     }
     
