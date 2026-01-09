@@ -84,10 +84,16 @@ struct TransactionDetailsView: View {
                         HStack(alignment: .center, spacing: 15) {
                             RemoteImageView(imageUrl: transactionDetails?.currency.logoUrl, currencyCode: transactionDetails?.currency.code)
                                 .frame(width: 60, height: 60, alignment: .center)
+                                .aspectRatio(contentMode: .fit)
                                 .padding(.all, 3)
                                 .background(.primaryGreen.opacity(0.1))
                                 .clipShape(Circle())
                                 .padding(.trailing, -9)
+                                .onAppear {
+                                    print("TransactionDetailsView: Currency logo URL: \(transactionDetails?.currency.logoUrl?.absoluteString ?? "nil")")
+                                    print("TransactionDetailsView: Currency code: \(transactionDetails?.currency.code ?? "nil")")
+                                    print("TransactionDetailsView: Currency logo field: \(transactionDetails?.currency.logo ?? "nil")")
+                                }
                             
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("Exchanged Amount")
@@ -246,6 +252,29 @@ struct TransactionDetailsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .task {
                 await viewModel.loadTransactionDetails()
+            }
+            .alert("PDF Downloaded", isPresented: $viewModel.showPDFSuccessAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(viewModel.pdfSuccessMessage)
+            }
+            .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
+                Button("OK", role: .cancel) { }
+                if viewModel.pdfWebURL != nil {
+                    Button("Open in Browser") {
+                        viewModel.openPDFInBrowser()
+                    }
+                }
+            } message: {
+                Text(viewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
+            }
+            .alert("PDF Not Available", isPresented: $viewModel.showPDFOpenInBrowserAlert) {
+                Button("Cancel", role: .cancel) { }
+                Button("Open in Browser") {
+                    viewModel.openPDFInBrowser()
+                }
+            } message: {
+                Text("PDF is not available for download. Would you like to open it in your browser instead?")
             }
         }
     }

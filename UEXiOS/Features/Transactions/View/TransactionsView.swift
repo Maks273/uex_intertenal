@@ -216,13 +216,25 @@ struct TransactionsView: View {
                 }
             }
             .task {
-                // Load metadata first to get transaction type images
-                if viewModel.metadata == nil {
-                    await viewModel.loadMetadata()
-                }
-                if viewModel.transactions.isEmpty {
-                    await viewModel.loadTransactions()
-                }
+                // Load metadata and transactions in parallel for better performance
+                let needsMetadata = await viewModel.metadata == nil
+                let needsTransactions = await viewModel.transactions.isEmpty
+                
+                async let metadataTask: Void = {
+                    if needsMetadata {
+                        await viewModel.loadMetadata()
+                    }
+                }()
+                
+                async let transactionsTask: Void = {
+                    if needsTransactions {
+                        await viewModel.loadTransactions()
+                    }
+                }()
+                
+                // Wait for both to complete
+                await metadataTask
+                await transactionsTask
             }
         }
         .overlay {
@@ -299,15 +311,15 @@ struct TransactionsView: View {
             HStack(alignment: .top, spacing: 14.5) {
                 // Transaction type image (SVG) - fixed width for alignment
                 Group {
-                    if let svgImage = viewModel.getTransactionTypeSVG(for: transaction.transactionType) {
-                        SVGImageView(svgString: svgImage, size: CGSize(width: 28, height: 28))
-                            .frame(width: 28, height: 28, alignment: .center)
-                    } else {
+                    //if let svgImage = viewModel.getTransactionTypeSVG(for: transaction.transactionType) {
+                   //     SVGImageView(svgString: svgImage, size: CGSize(width: 23, height: 23))
+                   //         .frame(width: 28, height: 28, alignment: .center)
+                   // } else {
                         // Fallback to Assets images
                         transaction.transactionType.getFallbackImage()
                             .frame(width: 28, height: 28)
                             .aspectRatio(contentMode: .fit)
-                    }
+                   // }
                 }
                 .padding(.all, 3)
                 .background(.primaryGreen.opacity(0.1))
