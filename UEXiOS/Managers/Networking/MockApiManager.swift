@@ -174,5 +174,96 @@ class MockApiManager: APIManagerProtocol {
     func downloadTransactionPDF(id: Int) async throws -> Data {
         return Data()
     }
+    
+    func getBalances() async throws -> DataContainer<[BalanceResponse]> {
+        return DataContainer(
+            data: [
+                BalanceResponse(
+                    id: 31927,
+                    currencyId: 1,
+                    balance: "100.00000000",
+                    balanceUsd: "100.00000000",
+                    sort: 1,
+                    address: nil
+                )
+            ],
+            status: true
+        )
+    }
+    
+    func getCurrencies() async throws -> DataContainer<[CurrencyDetail]> {
+        return DataContainer(
+            data: [
+                CurrencyDetail(
+                    id: 1,
+                    name: "US Dollar",
+                    code: "USD",
+                    symbol: "$",
+                    decimal: 8,
+                    logo: "icons8-us-dollar-64.png",
+                    type: "fiat",
+                    isBase: true,
+                    network: "",
+                    chain: Chain(
+                        groupId: 120,
+                        id: 120,
+                        title: "FIAT",
+                        shortName: "FIAT",
+                        fullName: "fiat",
+                        metadata: [],
+                        icon: "icons8-us-dollar-64.png"
+                    )
+                ),
+                CurrencyDetail(
+                    id: 24,
+                    name: "Tether USD",
+                    code: "USDT",
+                    symbol: "USDT",
+                    decimal: 8,
+                    logo: "1736185732.png",
+                    type: "crypto_token",
+                    isBase: true,
+                    network: "TRX",
+                    chain: Chain(
+                        groupId: 29,
+                        id: 29,
+                        title: "Tron",
+                        shortName: "TRX",
+                        fullName: "tron",
+                        metadata: [],
+                        icon: "1736179797.png"
+                    )
+                ),
+                CurrencyDetail(
+                    id: 10,
+                    name: "Bitcoin",
+                    code: "BTC",
+                    symbol: "฿",
+                    decimal: 8,
+                    logo: "1729117947.png",
+                    type: "crypto_asset",
+                    isBase: true,
+                    network: "BTC",
+                    chain: Chain(
+                        groupId: 26,
+                        id: 26,
+                        title: "Bitcoin",
+                        shortName: "BTC",
+                        fullName: "bitcoin",
+                        metadata: [],
+                        icon: "1729117947.png"
+                    )
+                )
+            ],
+            status: true
+        )
+    }
+    
+    func getOrCreateWallet(currencyId: Int) async throws -> DataContainer<WalletResponse> {
+        return DataContainer(
+            data: WalletResponse(currencyId: currencyId, address: "0xabc123..."),
+            status: true
+        )
+    }
 }
 

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import CoreImage.CIFilterBuiltins
 
 struct ReceiveCryptoView: View {
     @StateObject private var viewModel: ReceiveCryptoViewModel
@@ -44,61 +45,65 @@ struct ReceiveCryptoView: View {
                 .background(.white.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 35))
                 
-                VStack(alignment: .leading, spacing: 0) {
-                    //                    HStack(alignment: .center) {
-                    //                        Text("Recent Searches")
-                    //                            .customFont(font: .robotoBold, size: .footnote)
-                    //                            .foregroundStyle(.primaryText)
-                    //
-                    //                        if viewModel.currentStep == 1 {
-                    //                            Text("ADA")
-                    //                                .customFont(font: .robotoRegular, size: .footnote)
-                    //                                .foregroundStyle(.primaryText)
-                    //                                .padding(.vertical, 5)
-                    //                                .padding(.horizontal, 10)
-                    //                                .background(.white.opacity(0.1))
-                    //                                .clipShape(RoundedRectangle(cornerRadius: 15))
-                    //                                .padding(.leading, -5)
-                    //                        }
-                    //
-                    //                        Spacer()
-                    //
-                    //                        Button {
-                    //
-                    //                        } label: {
-                    //                            Image(.trashCanIc)
-                    //                        }
-                    //                    }
-                    //                    .padding(.horizontal, 20)
-                    //                    .padding(.vertical, 8)
-                    //                    .frame(maxWidth: .infinity, alignment: .center)
-                    //                    .background(.white.opacity(0.1))
-                    //                    .cornerRadius(15, corners: [.topLeft, .topRight])
-                    //                    .overlay(
-                    //                        RoundedRectangle(cornerRadius: 15)
-                    //                            .inset(by: 0.5)
-                    //                            .stroke(.white.opacity(0.1), lineWidth: 1)
-                    //                    )
-                    
-                    if viewModel.currentStep == 1 {
-                        CryptoItemView(icon: Image(.adaIc), text1: "ADA", text2: "Cardano")
-                        CryptoItemView(icon: Image(.bnbIc), text1: "BNB", text2: "Binance coin")
-                        CryptoItemView(icon: Image(.btcIc), text1: "BTC", text2: "Bitcion")
-                        CryptoItemView(icon: Image(.ethIc), text1: "ETH", text2: "Ethereum")
-                        CryptoItemView(icon: Image(.dogeIc), text1: "DOGE", text2: "Dogecoin")
-                    } else {
-                        CryptoItemView(icon: Image(.trc20Ic), text1: "TRC20", text2: "")
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if viewModel.currentStep == 1 {
+                            if viewModel.isLoading {
+                                ProgressView()
+                                    .padding(.vertical, 20)
+                                    .frame(maxWidth: .infinity)
+                            } else if viewModel.filteredCryptos.isEmpty {
+                                Text("No cryptocurrencies available")
+                                    .customFont(font: .robotoRegular, size: .body)
+                                    .foregroundStyle(.tertiaryText)
+                                    .padding(.vertical, 20)
+                                    .frame(maxWidth: .infinity)
+                            } else {
+                                ForEach(viewModel.filteredCryptos) { crypto in
+                                    CryptoBalanceItemView(
+                                        balance: crypto,
+                                        isSelected: viewModel.selectedCrypto?.id == crypto.id,
+                                        onTap: {
+                                            viewModel.selectCrypto(crypto)
+                                        }
+                                    )
+                                }
+                            }
+                        } else if viewModel.currentStep == 2 {
+                            if viewModel.isLoading {
+                                ProgressView()
+                                    .padding(.vertical, 20)
+                                    .frame(maxWidth: .infinity)
+                            } else if viewModel.filteredNetworks.isEmpty {
+                                Text("No networks available")
+                                    .customFont(font: .robotoRegular, size: .body)
+                                    .foregroundStyle(.tertiaryText)
+                                    .padding(.vertical, 20)
+                                    .frame(maxWidth: .infinity)
+                            } else {
+                                ForEach(viewModel.filteredNetworks) { network in
+                                    CryptoBalanceItemView(
+                                        balance: network,
+                                        isSelected: viewModel.selectedNetwork?.id == network.id,
+                                        onTap: {
+                                            viewModel.selectNetwork(network)
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
-                .padding(.top, -10)
+                .frame(maxHeight: 400)
             }
             
             Spacer()
             
-            HStack(alignment: .center, spacing: 10) {
-                if viewModel.currentStep > 1 {
+            if viewModel.currentStep == 3 {
+                // Step 3: Show BACK and Copy buttons
+                HStack(alignment: .center, spacing: 10) {
                     Button {
-                        
+                        viewModel.previousStep()
                     } label: {
                         HStack(spacing: 10) {
                             Image(.backSmallIc)
@@ -114,18 +119,67 @@ struct ReceiveCryptoView: View {
                     }
                     
                     Spacer()
+                    
+                    Button {
+                        if let address = viewModel.receivingAddress {
+                            UIPasteboard.general.string = address
+                        }
+                    } label: {
+                        Text("Copy")
+                            .buttonStyle(.primary)
+                    }
                 }
+            } else {
+                // Steps 1 and 2: Show BACK and Confirm buttons
+                let isButtonDisabled = (viewModel.currentStep == 1 && viewModel.selectedCrypto == nil) ||
+                    (viewModel.currentStep == 2 && (viewModel.selectedNetwork == nil || viewModel.receivingAddress == nil))
                 
-                Button {
-                    viewModel.nextStep()
-                } label: {
-                    Text("Confirm")
-                        .buttonStyle(.primary)
+                HStack(alignment: .center, spacing: 10) {
+                    if viewModel.currentStep > 1 {
+                        Button {
+                            viewModel.previousStep()
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(.backSmallIc)
+                                
+                                Text("BACK")
+                            }
+                            .customFont(font: .robotoRegular, size: .footnote)
+                            .foregroundStyle(.tertiaryText)
+                            .padding(.vertical, 10)
+                            .padding(.horizontal, 15)
+                            .background(.white.opacity(0.1))
+                            .clipShape(RoundedRectangle(cornerRadius: 25))
+                        }
+                        
+                        Spacer()
+                    }
+                    
+                    Button {
+                        viewModel.nextStep()
+                    } label: {
+                        Text("Confirm")
+                            .buttonStyle(.primary, isDisabled: isButtonDisabled)
+                    }
+                    .disabled(isButtonDisabled)
                 }
             }
             
         }
         .padding(.all, 20)
+        .task {
+            await viewModel.loadData()
+        }
+        .alert("Error", isPresented: Binding(
+            get: { viewModel.errorMessage != nil },
+            set: { if !$0 { viewModel.errorMessage = nil } }
+        )) {
+            Button("OK") { }
+        } message: {
+            if let error = viewModel.errorMessage {
+                Text(error)
+            }
+        }
         //        .gradientBackground2()
         //        .clipShape(RoundedRectangle(cornerRadius: 35))
         //        .overlay {
@@ -137,73 +191,137 @@ struct ReceiveCryptoView: View {
     }
     
     var ReceiveCryptoInfoView: some View {
-        VStack(alignment: .center, spacing: 10) {
-            Image(.qrIc)
-            
-            Text("Receiving Address Qr Code".uppercased())
-                .customFont(font: .robotoRegular, size: .footnote)
-            
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Receiving Address")
-                    .customFont(font: .robotoBold, size: .body)
-                
-                    .padding(.leading, 20)
-                
-                HStack(alignment: .top, spacing: 10) {
-                    Text("addr1qy2pw6rgzxn4uyp6tzlz3c7480359fpcnm7fkus98lsvdlaqw4p5zjtfnqd")
-                        .customFont()
-                    
-                    Image(.copyIc)
+        ScrollView {
+            VStack(alignment: .center, spacing: 20) {
+                if let address = viewModel.receivingAddress {
+                    QRCodeView(address: address)
+                        .frame(width: 200, height: 200)
+                } else {
+                    ProgressView()
+                        .frame(width: 200, height: 200)
                 }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 20)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 15)
-                        .inset(by: 0.5)
-                        .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
-                }
-            }
-            .padding(.bottom, 10)
-            
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Receive USDT on TRX chain")
-                    .customFont(font: .robotoBold, size: .body)
                 
-                    .padding(.leading, 20)
-                
-                Text("Only receive token balance of USDT to this address, receiving any other Token will result in permanent loss.")
-                    .customFont()
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 20)
-                    .background(.primaryYellow.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-            }
-        }
-        .foregroundStyle(.primaryText)
-    }
-    
-    func CryptoItemView(icon: Image, text1: String, text2: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 10) {
-                icon
-                
-                Text(text1)
-                    .customFont(font: .robotoBold, size: .headline)
+                Text("RECEIVING ADDRESS QR CODE")
+                    .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.primaryText)
                 
-                Text(text2)
-                    .customFont()
-                    .foregroundStyle(.tertiaryText)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Receiving Address")
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                        .padding(.leading, 20)
+                    
+                    HStack(alignment: .top, spacing: 10) {
+                        Text(viewModel.receivingAddress ?? "Loading address...")
+                            .customFont(font: .robotoRegular, size: .body)
+                            .foregroundStyle(.primaryText)
+                            .lineLimit(nil)
+                            .multilineTextAlignment(.leading)
+                        
+                        Spacer()
+                        
+                    Button {
+                        if let address = viewModel.receivingAddress {
+                            UIPasteboard.general.string = address
+                        }
+                    } label: {
+                        Image(.copyIc)
+                            .foregroundStyle(.primaryText)
+                    }
+                    }
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 20)
+                    .background(Color.white.opacity(0.05))
+                    .clipShape(RoundedRectangle(cornerRadius: 15))
+                }
+                .padding(.bottom, 10)
                 
-                Spacer()
+                // Warning messages
+                if let network = viewModel.selectedNetwork {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Receive \(network.currency.code) on \(network.currency.network) chain")
+                            .customFont(font: .robotoBold, size: .body)
+                            .foregroundStyle(.primaryText)
+                            .padding(.leading, 20)
+                            .padding(.bottom, 5)
+                        
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Only receive \(network.currency.code) to this address, receiving any other Token will result in permanent loss.")
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 20)
+                                .background(Color.primaryGreen.opacity(0.1))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                            
+                            Text("DO NOT send anything other than the underlying cryptocurrency asset to this address, if you send assets of another network or NFT to this address - they will be irretrievably lost.")
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 20)
+                                .background(Color.primaryGreen.opacity(0.1))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                }
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 7.5)
-            .background(Color(hex: "#081327"))
-            
-            Rectangle()
-                .frame(height: 1)
-                .foregroundStyle(.white.opacity(0.1))
         }
     }
+    
+    func CryptoBalanceItemView(balance: Balance, isSelected: Bool, onTap: @escaping () -> Void) -> some View {
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center, spacing: 10) {
+                    if viewModel.currentStep == 2, let chainIconUrl = balance.currency.chainIconUrl {
+                        RemoteImageView(imageUrl: chainIconUrl, currencyCode: balance.currency.network)
+                            .frame(width: 28, height: 28)
+                    } else {
+                        RemoteImageView(imageUrl: balance.currency.logoUrl, currencyCode: balance.currency.code)
+                            .frame(width: 28, height: 28)
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 2) {
+                        if viewModel.currentStep == 2 {
+                            Text(balance.currency.network.isEmpty ? balance.currency.code : balance.currency.network)
+                                .customFont(font: .robotoBold, size: .headline)
+                                .foregroundStyle(.primaryText)
+                            
+                            Text("\(balance.currency.code) \(balance.currency.name)")
+                                .customFont(font: .robotoRegular, size: .subheadline)
+                                .foregroundStyle(.tertiaryText)
+                        } else {
+                            Text(balance.currency.code)
+                                .customFont(font: .robotoBold, size: .headline)
+                                .foregroundStyle(.primaryText)
+                            
+                            Text(balance.currency.name)
+                                .customFont(font: .robotoRegular, size: .subheadline)
+                                .foregroundStyle(.tertiaryText)
+                        }
+                    }
+                    
+                    Spacer()
+                    
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.primaryBlue)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 7.5)
+                .background(isSelected ? Color.primaryBlue.opacity(0.1) : Color(hex: "#081327"))
+                
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(.white.opacity(0.1))
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
+#Preview {
+    ReceiveCryptoView(viewModel: ReceiveCryptoViewModel(api: MockApiManager()))
+        .preferredColorScheme(.dark)
 }

@@ -181,6 +181,24 @@ final class APIManager: APIManagerProtocol {
         throw lastError ?? APIError.badResponse(statusCode: 404, data: nil)
     }
     
+    // MARK: - Balances & Wallets
+    
+    func getBalances() async throws -> DataContainer<[BalanceResponse]> {
+        let endpoint = baseUrl + "balances"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[BalanceResponse]>.self)
+    }
+    
+    func getCurrencies() async throws -> DataContainer<[CurrencyDetail]> {
+        let endpoint = baseUrl + "currencies"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[CurrencyDetail]>.self)
+    }
+    
+    func getOrCreateWallet(currencyId: Int) async throws -> DataContainer<WalletResponse> {
+        let endpoint = baseUrl + "wallets/get"
+        let requestBody = ["currency_id": currencyId]
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: requestBody, resultType: DataContainer<WalletResponse>.self)
+    }
+    
     // MARK: - Private methods
     
     private func validate(_ url: String) throws -> URL {
