@@ -12,6 +12,7 @@ import Combine
     @Published var email: String = ""
     @Published var password: String = ""
     @Published private(set) var loadingState: LoadingState = .idle
+    @Published var errorMessage: String?
     
     let api: APIManagerProtocol
     
@@ -23,12 +24,17 @@ import Combine
         guard !email.isEmpty else { return }
         guard !password.isEmpty else { return }
         loadingState = .loading
+        errorMessage = nil
         do {
             let response = try await api.login(LoginRequest(email: email, password: password))
             KeychainManager.shared.setAccessToken(response.data.token)
             loadingState = .success
         } catch {
-            print(error.localizedDescription) // TODO: show alert
+            if let apiError = error as? APIError {
+                errorMessage = apiError.errorMessage
+            } else {
+                errorMessage = error.localizedDescription.isEmpty ? "An error occurred. Please try again." : error.localizedDescription
+            }
             loadingState = .failure
         }
     }

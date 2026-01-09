@@ -46,24 +46,7 @@ struct TransactionDetails: Codable {
     }
     
     var formattedDate: String {
-        // Date comes in format "2025-05-23 08:05:16", convert to "05/23/2025 08:05:16"
-        let components = updatedAt.split(separator: " ")
-        guard components.count == 2 else {
-            return updatedAt
-        }
-        
-        let datePart = String(components[0])
-        let timePart = String(components[1])
-        
-        let dateComponents = datePart.split(separator: "-")
-        guard dateComponents.count == 3,
-              let year = Int(dateComponents[0]),
-              let month = Int(dateComponents[1]),
-              let day = Int(dateComponents[2]) else {
-            return updatedAt
-        }
-        
-        return String(format: "%02d/%02d/%04d %@", month, day, year, timePart)
+        updatedAt.formattedDateFromUTC()
     }
 }
 

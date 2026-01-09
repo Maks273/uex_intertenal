@@ -15,6 +15,7 @@ struct LoginView: View {
     @State private var showEmailError = false
     @State private var showEmailFormatError = false
     @State private var showPasswordError = false
+    @State private var showErrorAlert = false
     
     init(viewModel: LoginViewModel, openedFromEmailConfirmation: Bool = true) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -112,6 +113,18 @@ struct LoginView: View {
         }
         .gradientBackground()
         .focusCancellable()
+        .alert("Error", isPresented: $showErrorAlert) {
+            Button("OK", role: .cancel) {
+                viewModel.errorMessage = nil
+            }
+        } message: {
+            if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
+            }
+        }
+        .onChange(of: viewModel.errorMessage) { oldValue, newValue in
+            showErrorAlert = newValue != nil
+        }
         .onChange(of: viewModel.loadingState) { oldValue, newValue in
             if newValue == .success {
                 router.push(.loggedIn(LoggedInViewModel(api: viewModel.api, windowManager: windowManager)))

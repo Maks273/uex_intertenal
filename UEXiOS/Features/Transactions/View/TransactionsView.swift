@@ -31,9 +31,17 @@ struct TransactionsView: View {
                         ForEach(TimelineTransactionInterval.allCases, id: \.self) { option in
                             Button {
                                 withAnimation(.easeInOut) {
-                                    viewModel.interval = option
-                                    Task {
-                                        await viewModel.refreshTransactions()
+                                    if option == .four {
+                                        // Show date range picker
+                                        viewModel.showDateRangePicker = true
+                                    } else {
+                                        // Reset date range and apply interval
+                                        viewModel.dateFrom = nil
+                                        viewModel.dateTo = nil
+                                        viewModel.interval = option
+                                        Task {
+                                            await viewModel.refreshTransactions()
+                                        }
                                     }
                                 }
                             } label: {
@@ -125,7 +133,7 @@ struct TransactionsView: View {
                             .padding(.vertical, 58)
                     } else {
                         ForEach(viewModel.transactions) { transaction in
-                            TransactionItemView(transaction) { tr in
+                            TransactionItemView(transaction: transaction, viewModel: viewModel) { tr in
                                 viewModel.selectedTransaction = tr
                                 viewModel.navigateToDetails = true
                             }
@@ -208,6 +216,10 @@ struct TransactionsView: View {
                 }
             }
             .task {
+                // Load metadata first to get transaction type images
+                if viewModel.metadata == nil {
+                    await viewModel.loadMetadata()
+                }
                 if viewModel.transactions.isEmpty {
                     await viewModel.loadTransactions()
                 }
@@ -217,6 +229,18 @@ struct TransactionsView: View {
             if viewModel.navigateToDetails, let transaction = viewModel.selectedTransaction {
                 TransactionDetailsView(viewModel: TransactionDetailsViewModel(api: viewModel.api, transaction: transaction), isPresented: $viewModel.navigateToDetails)
                     .transition(.opacity)
+            }
+            
+            if viewModel.showDateRangePicker {
+                DateRangePickerView(
+                    isPresented: $viewModel.showDateRangePicker,
+                    dateFrom: $viewModel.dateFrom,
+                    dateTo: $viewModel.dateTo,
+                    onApply: {
+                        viewModel.applyDateRange()
+                    }
+                )
+                .transition(.opacity)
             }
         }
     }
@@ -249,7 +273,7 @@ struct TransactionsView: View {
     
     var NoTransactionsView: some View {
         VStack(alignment: .center, spacing: 10) {
-            Image(.exchangeIc)
+            Image(.searchIc)
                 .renderingMode(.template)
                 .foregroundStyle(.primaryBlue)
                 .padding(.all, 8)
@@ -257,57 +281,85 @@ struct TransactionsView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 15))
                 .padding(.bottom, 5)
             
-            Text("Your transactions will appear here")
+            Text("No Results Found")
                 .customFont(font: .robotoBold, size: .headline)
                 .foregroundColor(.primaryText)
             
-            Text("All your transactions will be displayed on this page as soon as you start making transactions")
+            Text("Try adjusting your filters or modifying your search term")
                 .customFont()
                 .foregroundColor(.primaryText)
                 .multilineTextAlignment(.center)
         }
     }
     
-    func TransactionItemView(_ transaction: Transaction, onDetailsTap: @escaping (_ transaction: Transaction) -> Void) -> some View {
-        HStack(alignment: .center, spacing: 14.5) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(transaction.transactionType.name)
-                
-                Text(transaction.formattedDate)
-            }
-            .customFont(font: .robotoRegular, size: .footnote)
-            .foregroundStyle(.primaryText)
-            
-            RemoteImageView(imageUrl: transaction.currency.logoUrl, currencyCode: transaction.currency.code)
-                .frame(width: 28, height: 28, alignment: .center)
+    func TransactionItemView(transaction: Transaction, viewModel: TransactionsViewModel, onDetailsTap: @escaping (_ transaction: Transaction) -> Void) -> some View {
+        Button {
+            onDetailsTap(transaction)
+        } label: {
+            HStack(alignment: .top, spacing: 14.5) {
+                // Transaction type image (SVG) - fixed width for alignment
+                Group {
+                    if let svgImage = viewModel.getTransactionTypeSVG(for: transaction.transactionType) {
+                        SVGImageView(svgString: svgImage, size: CGSize(width: 28, height: 28))
+                            .frame(width: 28, height: 28, alignment: .center)
+                    } else {
+                        // Fallback to Assets images
+                        transaction.transactionType.getFallbackImage()
+                            .frame(width: 28, height: 28)
+                            .aspectRatio(contentMode: .fit)
+                    }
+                }
                 .padding(.all, 3)
                 .background(.primaryGreen.opacity(0.1))
                 .clipShape(Circle())
-                .padding(.trailing, -9)
-            
-            VStack(alignment: .leading, spacing: 5) {
-                Text(transaction.displayPrice)
-                    .foregroundStyle(.primaryText)
+                .frame(width: 34, height: 34) // Fixed frame to ensure alignment
                 
-                Text(transaction.status)
-                    .foregroundStyle(transaction.statusColor)
-            }
-            .customFont(font: .robotoRegular, size: .footnote)
-            
-            Spacer()
-            
-            Button {
-                onDetailsTap(transaction)
-            } label: {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(transaction.transactionType.name)
+                        .foregroundStyle(.primaryText)
+                    
+                    Text(transaction.formattedDate)
+                        .foregroundStyle(.primaryText)
+                }
+                .customFont(font: .robotoRegular, size: .footnote)
+                .frame(maxWidth: .infinity, alignment: .leading) // Allow text to take available space
+                
+                // Currency icon
+                RemoteImageView(imageUrl: transaction.currency.logoUrl, currencyCode: transaction.currency.code)
+                    .frame(width: 28, height: 28, alignment: .center)
+                    .padding(.all, 3)
+                    .background(.primaryGreen.opacity(0.1))
+                    .clipShape(Circle())
+                    .frame(width: 34, height: 34) // Fixed frame to ensure alignment
+                
+                // Currency amount and status - vertically aligned column
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(transaction.displayPrice)
+                        .customFont(font: .robotoRegular, size: .footnote)
+                        .foregroundStyle(.primaryText)
+                        .frame(width: 100, alignment: .leading) // Fixed width for currency amount column
+                    
+                    Text(transaction.status.capitalized)
+                        .customFont(font: .robotoRegular, size: .footnote)
+                        .foregroundStyle(transaction.statusColor)
+                        .frame(width: 100, alignment: .leading) // Fixed width for status column
+                }
+                .frame(width: 100, alignment: .leading) // Fixed width for entire column
+                
+                Spacer()
+                
+                // Arrow icon
                 Image(.arrowForwardIc)
                     .padding(.all, 3)
                     .background(.white.opacity(0.1))
                     .clipShape(Circle())
+                    .frame(width: 24, height: 24) // Fixed frame for arrow
             }
+            .padding(.all, 10)
+            .background(.white.opacity(0.1))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
         }
-        .padding(.all, 10)
-        .background(.white.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .buttonStyle(PlainButtonStyle()) // Remove default button styling
     }
 }
 

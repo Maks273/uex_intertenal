@@ -32,6 +32,9 @@ enum TimelineTransactionInterval: String, CaseIterable {
     @Published var selectedCurrencyFilter: String = "All currency"
     @Published var selectedStatusFilter: String = "All Status"
     @Published var selectedTypeFilter: String = "All Type"
+    @Published var showDateRangePicker: Bool = false
+    @Published var dateFrom: Date? = nil
+    @Published var dateTo: Date? = nil
     
     var selectedTransaction: Transaction?
     let perPage: Int = 10
@@ -99,6 +102,13 @@ enum TimelineTransactionInterval: String, CaseIterable {
         await loadTransactions()
     }
     
+    func applyDateRange() {
+        interval = .four
+        Task {
+            await refreshTransactions()
+        }
+    }
+    
     func toggleFilter() {
         if isFilterOpened {
             // When closing filter, reset to default values and reload
@@ -159,7 +169,10 @@ enum TimelineTransactionInterval: String, CaseIterable {
             let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
             return (formatDate(startOfDay), formatDate(endOfDay))
         case .four:
-            // Date range - would need date picker
+            // Date range - use selected dates
+            if let from = dateFrom, let to = dateTo {
+                return (formatDate(from), formatDate(to))
+            }
             return (nil, nil)
         }
     }
@@ -196,5 +209,10 @@ enum TimelineTransactionInterval: String, CaseIterable {
             options.append(contentsOf: types.values.sorted())
         }
         return options
+    }
+    
+    // Get SVG image for transaction type
+    func getTransactionTypeSVG(for transactionType: TransactionType) -> String? {
+        return transactionType.getSVGImage(metadata: metadata)
     }
 }
