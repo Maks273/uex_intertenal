@@ -44,6 +44,7 @@ struct CreateExchangeOrderView: View {
                 Text(error)
             }
         }
+        .focusCancellable()
     }
     
     // MARK: - Views

@@ -249,6 +249,13 @@ final class APIManager: APIManagerProtocol {
                 }
                 guard response.isStatusCodeValid() else {
                     print("API Error: Bad response. Code \(response.getStatusCode()) for \(httpMethod.rawValue) \(url)")
+                    
+                    // Log error details for debugging
+                    if !data.isEmpty {
+                        print("Error response data:")
+                        data.printJson()
+                    }
+                    
                     if response.getStatusCode() == 401 && !skipRetry {
                         print("Retrying due to 401 Unauthorized...")
                         if let response = try await refreshAccessToken()?.data, currentRetry < maxRetries - 1 {
