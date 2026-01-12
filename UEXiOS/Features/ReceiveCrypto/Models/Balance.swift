@@ -36,6 +36,8 @@ struct BalanceCurrency: Codable {
     let isBase: Bool? // true if this is the base currency for the code
     let network: String // Network name (e.g., "BTC", "ETH", "TRX")
     let chainIcon: String? // Chain icon for network display
+    let chainTitle: String? // Chain full title (e.g., "Tron", "Solana")
+    let chainShortName: String? // Chain short name (e.g., "TRX", "SOL")
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -48,6 +50,37 @@ struct BalanceCurrency: Codable {
         case isBase = "is_base"
         case network
         case chainIcon
+    }
+    
+    init(id: Int, name: String, code: String, symbol: String, decimal: Int, logo: String, type: String?, isBase: Bool?, network: String, chainIcon: String?, chainTitle: String? = nil, chainShortName: String? = nil) {
+        self.id = id
+        self.name = name
+        self.code = code
+        self.symbol = symbol
+        self.decimal = decimal
+        self.logo = logo
+        self.type = type
+        self.isBase = isBase
+        self.network = network
+        self.chainIcon = chainIcon
+        self.chainTitle = chainTitle
+        self.chainShortName = chainShortName
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        code = try container.decode(String.self, forKey: .code)
+        symbol = try container.decode(String.self, forKey: .symbol)
+        decimal = try container.decode(Int.self, forKey: .decimal)
+        logo = try container.decode(String.self, forKey: .logo)
+        type = try container.decodeIfPresent(String.self, forKey: .type)
+        isBase = try container.decodeIfPresent(Bool.self, forKey: .isBase)
+        network = try container.decode(String.self, forKey: .network)
+        chainIcon = try container.decodeIfPresent(String.self, forKey: .chainIcon)
+        chainTitle = nil
+        chainShortName = nil
     }
     
     var logoUrl: URL? {
