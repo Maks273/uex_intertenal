@@ -302,24 +302,49 @@ class MockApiManager: APIManagerProtocol {
         )
     }
     
-    func createExchange(request: CreateExchangeRequest) async throws -> DataContainer<CreateExchangeResponse> {
-        let fromCurrency = ExchangeCurrency(id: request.from, code: "USD", name: "US Dollar", symbol: "$", logo: "usd.png", decimal: 8, balance: nil, balanceUsd: nil)
-        let toCurrency = ExchangeCurrency(id: request.to, code: "ADA", name: "Cardano", symbol: "ADA", logo: "ada.png", decimal: 6, balance: "1000.0", balanceUsd: nil)
-        
+    func createExchange(
+        request: CreateExchangeRequest
+    ) async throws -> DataContainer<CreateExchangeResponse> {
+
+        let fromCurrency = ExchangeCurrency(
+            id: request.from,
+            code: "USD",
+            name: "US Dollar",
+            symbol: "$",
+            logo: "icons8-us-dollar-64.png",
+            decimal: 8,
+            balance: "100.00000000",
+            balanceUsd: "100.00"
+        )
+
+        let toCurrency = ExchangeCurrency(
+            id: request.to,
+            code: "GBP",
+            name: "Pound Sterling",
+            symbol: "£",
+            logo: "icons8-british-pound-64.png",
+            decimal: 8,
+            balance: "74.28210000",
+            balanceUsd: "94.50"
+        )
+
+        let response = CreateExchangeResponse(
+            id: Int.random(in: 1000...9999),
+            fromCurrency: fromCurrency,
+            toCurrency: toCurrency,
+            amount: request.amount,
+            convertedAmount: "74.28210000",
+            rate: "0.742821",
+            commission: "0.00",
+            status: "success",
+            createdAt: ISO8601DateFormatter().string(from: Date())
+        )
+
         return DataContainer(
-            data: CreateExchangeResponse(
-                id: 12345,
-                fromCurrency: fromCurrency,
-                toCurrency: toCurrency,
-                amount: request.amount,
-                convertedAmount: "1.359827",
-                rate: "1.359827",
-                commission: "0.01",
-                status: "Success",
-                createdAt: "2026-01-09 12:00:00"
-            ),
+            data: response,
             status: true
         )
     }
+
 }
 

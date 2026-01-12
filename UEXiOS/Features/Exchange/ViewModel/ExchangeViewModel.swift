@@ -335,7 +335,7 @@ import Combine
             let response = try await api.createExchange(request: request)
             exchangeResult = response.data
             isLoading = false
-        currentStep += 1
+            currentStep += 1
         } catch {
             errorMessage = "Failed to create exchange. Please try again."
             isLoading = false

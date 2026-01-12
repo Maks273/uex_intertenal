@@ -2,7 +2,7 @@
 //  ExchangeModels.swift
 //  UEXiOS
 //
-//  Created by Maks Paidych on 12.01.2026.
+//  Created by Maks Paidych on 09.01.2026.
 //
 
 import Foundation
@@ -17,6 +17,28 @@ struct ExchangeCurrency: Codable, Identifiable {
     let decimal: Int
     let balance: String?
     let balanceUsd: String?
+    
+    enum CodingKeys: String, CodingKey {
+        case id
+        case code
+        case name
+        case symbol
+        case logo
+        case decimal
+        case balance
+        case balanceUsd = "balance_usd"
+    }
+    
+    init(id: Int, code: String, name: String, symbol: String, logo: String, decimal: Int, balance: String?, balanceUsd: String?) {
+        self.id = id
+        self.code = code
+        self.name = name
+        self.symbol = symbol
+        self.logo = logo
+        self.decimal = decimal
+        self.balance = balance
+        self.balanceUsd = balanceUsd
+    }
     
     var logoUrl: URL? {
         ImageManager.shared.imageUrl(for: logo)
@@ -61,6 +83,7 @@ struct ExchangeRateResponse: Codable {
     }
 }
 
+// MARK: - Exchange Fee
 struct ExchangeFee: Codable {
     let id: Int
     let code: String
@@ -72,7 +95,7 @@ struct CreateExchangeRequest: Codable {
     let from: Int
     let to: Int
     let amount: String
-    let feeOtherCurrency: Bool
+    let feeOtherCurrency: Bool?
     let oneTimePassword: String?
     
     enum CodingKeys: String, CodingKey {
@@ -81,6 +104,28 @@ struct CreateExchangeRequest: Codable {
         case amount
         case feeOtherCurrency = "fee_other_currency"
         case oneTimePassword = "one_time_password"
+    }
+    
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(from, forKey: .from)
+        try container.encode(to, forKey: .to)
+        try container.encode(amount, forKey: .amount)
+        
+        // Encode feeOtherCurrency: true if true, null if false, omit if nil
+        if let feeOtherCurrency = feeOtherCurrency {
+            if feeOtherCurrency {
+                try container.encode(true, forKey: .feeOtherCurrency)
+            } else {
+                // Encode as null when false - some APIs expect null instead of omitting
+                try container.encodeNil(forKey: .feeOtherCurrency)
+            }
+        }
+        
+        // Only encode oneTimePassword if it's not nil
+        if let oneTimePassword = oneTimePassword {
+            try container.encode(oneTimePassword, forKey: .oneTimePassword)
+        }
     }
 }
 

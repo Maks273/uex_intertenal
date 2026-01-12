@@ -27,9 +27,7 @@ struct CurrencyPickerPopoverView: View {
     }
     
     var body: some View {
-        // Floating popover
         VStack(spacing: 0) {
-            // Header
             HStack {
                 Text("Select Currency")
                     .customFont(font: .robotoBold, size: .headline)
@@ -42,15 +40,18 @@ struct CurrencyPickerPopoverView: View {
                 } label: {
                     Image(systemName: "xmark")
                         .foregroundStyle(.primaryText)
+                        .font(.system(size: 16, weight: .medium))
                         .frame(width: 24, height: 24)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 15)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             
-            // Search bar
             HStack(alignment: .center, spacing: 11) {
                 Image(.searchIc)
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(.tertiaryText)
                 
                 TextField("", text: $searchText)
                     .placeholder(when: searchText.isEmpty) {
@@ -63,14 +64,13 @@ struct CurrencyPickerPopoverView: View {
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7.5)
+            .padding(.horizontal, 15)
+            .padding(.vertical, 10)
             .background(.white.opacity(0.1))
-            .clipShape(RoundedRectangle(cornerRadius: 35))
-            .padding(.horizontal, 20)
-            .padding(.bottom, 10)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
             
-            // Currency list
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if filteredCurrencies.isEmpty {
@@ -84,9 +84,9 @@ struct CurrencyPickerPopoverView: View {
                             Button {
                                 onSelect(currency)
                             } label: {
-                                HStack(alignment: .center, spacing: 10) {
+                                HStack(alignment: .center, spacing: 12) {
                                     RemoteImageView(imageUrl: currency.logoUrl, currencyCode: currency.code)
-                                        .frame(width: 28, height: 28)
+                                        .frame(width: 32, height: 32)
                                         .clipShape(Circle())
                                     
                                     VStack(alignment: .leading, spacing: 2) {
@@ -101,51 +101,38 @@ struct CurrencyPickerPopoverView: View {
                                     
                                     Spacer()
                                     
-                                    if let balance = currency.balance, !balance.isEmpty {
-                                        Text(formatBalance(balance))
-                                            .customFont(font: .robotoRegular, size: .footnote)
-                                            .foregroundStyle(.tertiaryText)
-                                    }
-                                    
                                     if selectedCurrency?.id == currency.id {
                                         Image(systemName: "checkmark")
                                             .foregroundStyle(.primaryGreen)
+                                            .font(.system(size: 16, weight: .semibold))
                                     }
                                 }
-                                .padding(.horizontal, 20)
+                                .padding(.horizontal, 16)
                                 .padding(.vertical, 12)
-                                .background(selectedCurrency?.id == currency.id ? Color.primaryBlue.opacity(0.1) : Color(hex: "#081327"))
-                                
-                                Rectangle()
-                                    .frame(height: 1)
-                                    .foregroundStyle(.white.opacity(0.1))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(selectedCurrency?.id == currency.id ? Color.primaryBlue.opacity(0.15) : Color.clear)
                             }
                             .buttonStyle(PlainButtonStyle())
+                            
+                            if currency.id != filteredCurrencies.last?.id {
+                                Divider()
+                                    .background(.white.opacity(0.1))
+                                    .padding(.leading, 60)
+                            }
                         }
                     }
                 }
             }
-            .frame(maxHeight: 400)
+            .frame(height: 300)
         }
-        .frame(width: UIScreen.main.bounds.width - 40)
+        .frame(width: min(UIScreen.main.bounds.width - 40, 400))
         .background(.primaryBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 15))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(
-            RoundedRectangle(cornerRadius: 15)
+            RoundedRectangle(cornerRadius: 12)
                 .inset(by: 0.5)
                 .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: 5)
-    }
-    
-    private func formatBalance(_ balance: String) -> String {
-        if let value = Double(balance) {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.maximumFractionDigits = 8
-            formatter.minimumFractionDigits = 0
-            return formatter.string(from: NSNumber(value: value)) ?? balance
-        }
-        return balance
     }
 }
