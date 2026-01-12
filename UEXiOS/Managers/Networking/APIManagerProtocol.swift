@@ -12,6 +12,6 @@ protocol APIManagerProtocol: Sendable,
                               AuthAPIManagerProtocol, 
                               NotificationsAPIManagerProtocol, 
                               TransactionsAPIManagerProtocol, 
-                              BalancesAPIManagerProtocol {
-    // All methods are inherited from the composed protocols
+                              BalancesAPIManagerProtocol,
+                              ExchangeAPIManagerProtocol {
 }

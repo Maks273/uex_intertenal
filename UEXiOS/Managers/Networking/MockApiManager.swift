@@ -265,5 +265,61 @@ class MockApiManager: APIManagerProtocol {
             status: true
         )
     }
+    
+    // MARK: - Exchange
+    
+    func getExchangeCurrencies() async throws -> DataContainer<[ExchangeCurrency]> {
+        return DataContainer(
+            data: [
+                ExchangeCurrency(id: 1, code: "USD", name: "US Dollar", symbol: "$", logo: "usd.png", decimal: 8, balance: "1000.00", balanceUsd: "1000.00"),
+                ExchangeCurrency(id: 10, code: "BTC", name: "Bitcoin", symbol: "฿", logo: "btc.png", decimal: 8, balance: "0.5", balanceUsd: "20000.00"),
+                ExchangeCurrency(id: 16, code: "ETH", name: "Ethereum", symbol: "ETH", logo: "eth.png", decimal: 8, balance: "2.5", balanceUsd: "5000.00"),
+                ExchangeCurrency(id: 17, code: "ADA", name: "Cardano", symbol: "ADA", logo: "ada.png", decimal: 6, balance: "1000.0", balanceUsd: "500.00")
+            ],
+            status: true
+        )
+    }
+    
+    func getExchangeRate(request: ExchangeRateRequest) async throws -> DataContainer<ExchangeRateResponse> {
+        // Mock rate calculation
+        let rate = "1.359827"
+        let amount = Double(request.amount) ?? 0.0
+        let convert = amount * (Double(rate) ?? 1.0)
+        let commission = amount * 0.01
+        
+        return DataContainer(
+            data: ExchangeRateResponse(
+                rate: rate,
+                rateWithoutCommission: rate,
+                convert: String(format: "%.8f", convert),
+                convertWithoutCommission: String(format: "%.8f", convert),
+                commission: String(format: "%.8f", commission),
+                rateUsd: "1",
+                dogLimit: 10000,
+                fees: []
+            ),
+            status: true
+        )
+    }
+    
+    func createExchange(request: CreateExchangeRequest) async throws -> DataContainer<CreateExchangeResponse> {
+        let fromCurrency = ExchangeCurrency(id: request.from, code: "USD", name: "US Dollar", symbol: "$", logo: "usd.png", decimal: 8, balance: nil, balanceUsd: nil)
+        let toCurrency = ExchangeCurrency(id: request.to, code: "ADA", name: "Cardano", symbol: "ADA", logo: "ada.png", decimal: 6, balance: "1000.0", balanceUsd: nil)
+        
+        return DataContainer(
+            data: CreateExchangeResponse(
+                id: 12345,
+                fromCurrency: fromCurrency,
+                toCurrency: toCurrency,
+                amount: request.amount,
+                convertedAmount: "1.359827",
+                rate: "1.359827",
+                commission: "0.01",
+                status: "Success",
+                createdAt: "2026-01-09 12:00:00"
+            ),
+            status: true
+        )
+    }
 }
 

@@ -199,6 +199,23 @@ final class APIManager: APIManagerProtocol {
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: requestBody, resultType: DataContainer<WalletResponse>.self)
     }
     
+    // MARK: - Exchange
+    
+    func getExchangeCurrencies() async throws -> DataContainer<[ExchangeCurrency]> {
+        let endpoint = baseUrl + "exchanges/currencies"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[ExchangeCurrency]>.self)
+    }
+    
+    func getExchangeRate(request: ExchangeRateRequest) async throws -> DataContainer<ExchangeRateResponse> {
+        let endpoint = baseUrl + "exchanges/v2/rate"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<ExchangeRateResponse>.self)
+    }
+    
+    func createExchange(request: CreateExchangeRequest) async throws -> DataContainer<CreateExchangeResponse> {
+        let endpoint = baseUrl + "exchanges/create"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<CreateExchangeResponse>.self)
+    }
+    
     // MARK: - Private methods
     
     private func validate(_ url: String) throws -> URL {
