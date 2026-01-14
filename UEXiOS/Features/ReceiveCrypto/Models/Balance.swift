@@ -130,10 +130,12 @@ struct CurrencyDetail: Codable, Identifiable {
 struct WalletResponse: Codable {
     let currencyId: Int
     let address: String
+    let userId: Int? // Optional since it may not always be present
     
     enum CodingKeys: String, CodingKey {
         case currencyId = "currency_id"
         case address
+        case userId = "user_id"
     }
 }
 

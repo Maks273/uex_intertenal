@@ -261,7 +261,7 @@ class MockApiManager: APIManagerProtocol {
     
     func getOrCreateWallet(currencyId: Int) async throws -> DataContainer<WalletResponse> {
         return DataContainer(
-            data: WalletResponse(currencyId: currencyId, address: "0xabc123..."),
+            data: WalletResponse(currencyId: currencyId, address: "0xabc123...", userId: nil),
             status: true
         )
     }
@@ -306,38 +306,59 @@ class MockApiManager: APIManagerProtocol {
         request: CreateExchangeRequest
     ) async throws -> DataContainer<CreateExchangeResponse> {
 
-        let fromCurrency = ExchangeCurrency(
+        let fromCurrencyDetail = ExchangeCurrencyDetail(
             id: request.from,
             code: "USD",
             name: "US Dollar",
             symbol: "$",
             logo: "icons8-us-dollar-64.png",
             decimal: 8,
-            balance: "100.00000000",
-            balanceUsd: "100.00"
+            network: "",
+            type: "fiat",
+            isBase: true,
+            status: true,
+            parent: nil,
+            chain: ExchangeChain(
+                id: 120,
+                groupId: 120,
+                title: "FIAT",
+                shortName: "FIAT",
+                fullName: "fiat",
+                icon: "icons8-us-dollar-64.png",
+                metadata: []
+            ),
+            hasDestinationTag: false
         )
 
-        let toCurrency = ExchangeCurrency(
+        let toCurrencyDetail = ExchangeCurrencyDetail(
             id: request.to,
             code: "GBP",
             name: "Pound Sterling",
             symbol: "£",
             logo: "icons8-british-pound-64.png",
             decimal: 8,
-            balance: "74.28210000",
-            balanceUsd: "94.50"
+            network: "",
+            type: "fiat",
+            isBase: true,
+            status: true,
+            parent: nil,
+            chain: ExchangeChain(
+                id: 120,
+                groupId: 120,
+                title: "FIAT",
+                shortName: "FIAT",
+                fullName: "fiat",
+                icon: "icons8-british-pound-64.png",
+                metadata: []
+            ),
+            hasDestinationTag: false
         )
 
         let response = CreateExchangeResponse(
-            id: Int.random(in: 1000...9999),
-            fromCurrency: fromCurrency,
-            toCurrency: toCurrency,
-            amount: request.amount,
-            convertedAmount: "74.28210000",
-            rate: "0.742821",
-            commission: "0.00",
-            status: "success",
-            createdAt: ISO8601DateFormatter().string(from: Date())
+            convert: "74.28210000",
+            currencyFrom: fromCurrencyDetail,
+            currencyTo: toCurrencyDetail,
+            newBalance: "174.28210000"
         )
 
         return DataContainer(

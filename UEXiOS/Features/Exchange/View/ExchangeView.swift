@@ -321,7 +321,7 @@ struct ExchangeView: View {
                 HStack(alignment: .center, spacing: 15) {
                     Spacer()
                     
-                    Text("\(result.amount) \(result.fromCurrency.code)")
+                    Text("\(viewModel.fromAmount) \(result.currencyFrom.code)")
                     
                     Image(.exchangeArrowsIc)
                         .renderingMode(.template)
@@ -329,7 +329,7 @@ struct ExchangeView: View {
                         .frame(width: 20, height: 20, alignment: .center)
                         .foregroundStyle(.primaryGreen)
                     
-                    Text("\(result.convertedAmount) \(result.toCurrency.code)")
+                    Text("\(result.convert) \(result.currencyTo.code)")
                     
                     Spacer()
                 }
@@ -339,9 +339,9 @@ struct ExchangeView: View {
                 .background(Color.primaryGreen.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
-                if let balance = result.toCurrency.balance, !balance.isEmpty {
-                    let formattedBalance = formatBalance(balance)
-                    Text("New balance wallet \(formattedBalance) \(result.toCurrency.code)")
+                if let newBalance = result.newBalance, !newBalance.isEmpty {
+                    let formattedBalance = formatBalance(newBalance)
+                    Text("New balance wallet \(formattedBalance) \(result.currencyTo.code)")
                         .frame(maxWidth: .infinity, alignment: .center)
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)

@@ -323,20 +323,38 @@ import Combine
         }
         
         isLoading = true
+        errorMessage = nil
         
         do {
             let request = CreateExchangeRequest(
                 from: fromCurrency.id,
                 to: toCurrency.id,
                 amount: fromAmount,
-                feeOtherCurrency: feeOtherCurrency,
-                oneTimePassword: nil
+                feeOtherCurrency: feeOtherCurrency
             )
             let response = try await api.createExchange(request: request)
             exchangeResult = response.data
             isLoading = false
+            // Clear any previous errors and proceed to next step
+            errorMessage = nil
             currentStep += 1
         } catch {
+            print("Exchange creation error: \(error)")
+            if let decodingError = error as? DecodingError {
+                print("Decoding error details: \(decodingError)")
+                switch decodingError {
+                case .keyNotFound(let key, let context):
+                    print("Missing key: \(key.stringValue) at path: \(context.codingPath)")
+                case .typeMismatch(let type, let context):
+                    print("Type mismatch: expected \(type) at path: \(context.codingPath)")
+                case .valueNotFound(let type, let context):
+                    print("Value not found: \(type) at path: \(context.codingPath)")
+                case .dataCorrupted(let context):
+                    print("Data corrupted at path: \(context.codingPath), error: \(context.debugDescription)")
+                @unknown default:
+                    print("Unknown decoding error: \(decodingError)")
+                }
+            }
             errorMessage = "Failed to create exchange. Please try again."
             isLoading = false
         }

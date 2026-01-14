@@ -47,10 +47,17 @@ import UIKit
     }
     
     var filteredNetworks: [Balance] {
-        if searchText.isEmpty {
-            return availableNetworks
+        // Ensure networks belong to selected crypto
+        guard let selectedCrypto = selectedCrypto else { return [] }
+        
+        let networksForCrypto = availableNetworks.filter { balance in
+            balance.currency.code == selectedCrypto.currency.code
         }
-        return availableNetworks.filter { balance in
+        
+        if searchText.isEmpty {
+            return networksForCrypto
+        }
+        return networksForCrypto.filter { balance in
             balance.currency.code.localizedCaseInsensitiveContains(searchText) ||
             balance.currency.name.localizedCaseInsensitiveContains(searchText)
         }
@@ -146,65 +153,18 @@ import UIKit
                 throw NSError(domain: "ReceiveCryptoViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to load data"])
             }
             
-            // Get currencies for sorting - use cached or reload if needed
-            var currenciesForSorting = currencies
-            if currenciesForSorting == nil {
-                currenciesForSorting = await cacheManager.getCachedCurrencies()
-            }
+            // Filter balances where currency.isBase == true (base currencies only)
+            let baseBalances = enrichedBalances.filter { $0.currency.isBase == true && $0.currency.type != "fiat" }
             
-            guard let currenciesForSorting = currenciesForSorting else {
-                throw NSError(domain: "ReceiveCryptoViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to load currencies for sorting"])
-            }
+            // Get unique currencies maintaining the order from balances response
+            var seenCurrencyIds = Set<Int>()
+            var uniqueCryptos: [Balance] = []
             
-            let currencyOrderMap = Dictionary(uniqueKeysWithValues: currenciesForSorting.enumerated().map { ($0.element.id, $0.offset) })
-            
-            let baseCryptoCurrencies = currenciesForSorting.filter { currency in
-                currency.isBase == true && currency.type != "fiat"
-            }
-            
-            let balancesByCode = Dictionary(grouping: enrichedBalances) { $0.currency.code }
-            
-            let uniqueCryptos = baseCryptoCurrencies.map { currency -> Balance in
-                if let balances = balancesByCode[currency.code] {
-                    if let baseBalance = balances.first(where: { $0.currency.isBase == true }) {
-                        return baseBalance
-                    }
-                    if let firstBalance = balances.first {
-                        return firstBalance
-                    }
+            for balance in baseBalances {
+                if !seenCurrencyIds.contains(balance.currency.id) {
+                    seenCurrencyIds.insert(balance.currency.id)
+                    uniqueCryptos.append(balance)
                 }
-                let enrichedCurrency = BalanceCurrency(
-                    id: currency.id,
-                    name: currency.name,
-                    code: currency.code,
-                    symbol: currency.symbol,
-                    decimal: currency.decimal,
-                    logo: currency.logo,
-                    type: currency.type,
-                    isBase: currency.isBase,
-                    network: currency.network,
-                    chainIcon: currency.chain?.icon,
-                    chainTitle: currency.chain?.title,
-                    chainShortName: currency.chain?.shortName
-                )
-                
-                return Balance(
-                    id: currency.id,
-                    balance: "0",
-                    balanceUsd: "0",
-                    sort: 100,
-                    currency: enrichedCurrency,
-                    address: nil
-                )
-            }
-            .sorted { balance1, balance2 in
-                let order1 = currencyOrderMap[balance1.currency.id] ?? Int.max
-                let order2 = currencyOrderMap[balance2.currency.id] ?? Int.max
-                
-                if order1 == order2 {
-                    return balance1.currency.id < balance2.currency.id
-                }
-                return order1 < order2
             }
             
             availableCryptos = uniqueCryptos
@@ -233,74 +193,82 @@ import UIKit
     }
     
     private func loadNetworks(for crypto: Balance) async {
-        var allBalances = await cacheManager.getCachedBalances() ?? []
+        var currencies = await cacheManager.getCachedCurrencies() ?? []
         
-        if allBalances.isEmpty {
+        if currencies.isEmpty {
             do {
-                let balancesResponse = try await api.getBalances()
                 let currenciesResponse = try await api.getCurrencies()
-                
-                let balanceResponses = balancesResponse.data
-                let currencies = currenciesResponse.data
-                
-                let currencyDict = Dictionary(uniqueKeysWithValues: currencies.map { ($0.id, $0) })
-                
-                var enriched: [Balance] = []
-                for balanceResponse in balanceResponses {
-                    guard let currency = currencyDict[balanceResponse.currencyId] else {
-                        continue
-                    }
-                    
-                    if currency.type == "fiat" && currency.isBase == false {
-                        continue
-                    }
-                    
-                    let enrichedCurrency = BalanceCurrency(
-                        id: currency.id,
-                        name: currency.name,
-                        code: currency.code,
-                        symbol: currency.symbol,
-                        decimal: currency.decimal,
-                        logo: currency.logo,
-                        type: currency.type,
-                        isBase: currency.isBase,
-                        network: currency.network,
-                        chainIcon: currency.chain?.icon,
-                        chainTitle: currency.chain?.title,
-                        chainShortName: currency.chain?.shortName
-                    )
-                    
-                    let enrichedBalance = Balance(
-                        id: balanceResponse.currencyId,
-                        balance: balanceResponse.balance,
-                        balanceUsd: balanceResponse.balanceUsd,
-                        sort: balanceResponse.sort,
-                        currency: enrichedCurrency,
-                        address: balanceResponse.address
-                    )
-                    enriched.append(enrichedBalance)
-                }
-                
-                allBalances = enriched
-                await cacheManager.cacheBalances(enriched)
+                currencies = currenciesResponse.data
+                await cacheManager.cacheCurrencies(currencies)
             } catch {
+                let allBalances = await cacheManager.getCachedBalances() ?? []
+                let networks = allBalances.filter { balance in
+                    balance.currency.code == crypto.currency.code
+                }
+                availableNetworks = networks.sorted { balance1, balance2 in
+                    if balance1.sort != balance2.sort {
+                        return balance1.sort < balance2.sort
+                    }
+                    return balance1.currency.id < balance2.currency.id
+                }
+                return
             }
         }
         
-        let networks = allBalances.filter { balance in
-            balance.currency.code == crypto.currency.code
+        let allBalances = await cacheManager.getCachedBalances() ?? []
+        let balanceDict = Dictionary(uniqueKeysWithValues: allBalances.map { ($0.currency.id, $0) })
+        
+        let matchingCurrencies = currencies.filter { currency in
+            currency.code == crypto.currency.code && currency.type != "fiat"
+        }
+        
+        var networks: [Balance] = []
+        for currency in matchingCurrencies {
+            if let existingBalance = balanceDict[currency.id] {
+                networks.append(existingBalance)
+            } else {
+                let balanceCurrency = BalanceCurrency(
+                    id: currency.id,
+                    name: currency.name,
+                    code: currency.code,
+                    symbol: currency.symbol,
+                    decimal: currency.decimal,
+                    logo: currency.logo,
+                    type: currency.type,
+                    isBase: currency.isBase,
+                    network: currency.network,
+                    chainIcon: currency.chain?.icon,
+                    chainTitle: currency.chain?.title,
+                    chainShortName: currency.chain?.shortName
+                )
+                
+                let balance = Balance(
+                    id: currency.id,
+                    balance: "0.00000000",
+                    balanceUsd: "0.00000000",
+                    sort: 100, // Default sort value
+                    currency: balanceCurrency,
+                    address: nil
+                )
+                networks.append(balance)
+            }
         }
         
         availableNetworks = networks.sorted { balance1, balance2 in
-            if balance1.sort != balance2.sort {
-                return balance1.sort < balance2.sort
+            if let balance1Existing = balanceDict[balance1.currency.id],
+               let balance2Existing = balanceDict[balance2.currency.id] {
+                if balance1Existing.sort != balance2Existing.sort {
+                    return balance1Existing.sort < balance2Existing.sort
+                }
             }
             return balance1.currency.id < balance2.currency.id
         }
     }
     
     func selectNetwork(_ network: Balance) {
-        // Cancel previous address loading task if any
+        guard let selectedCrypto = selectedCrypto else { return }
+        guard network.currency.code == selectedCrypto.currency.code else { return }
+        
         addressLoadingTask?.cancel()
         
         selectedNetwork = network
@@ -308,42 +276,41 @@ import UIKit
         receivingAddress = nil
         isLoadingAddress = true
         
-        // Start new address loading task
         addressLoadingTask = Task {
             await getReceivingAddress(for: network)
         }
     }
     
     private func getReceivingAddress(for network: Balance) async {
-        // Check if task was cancelled
         guard !Task.isCancelled else { return }
         
-        // Always fetch from API to ensure we have the most up-to-date and valid address
-        // The address from balance data might be stale or incorrect
+        if let existingAddress = network.address, !existingAddress.isEmpty {
+            receivingAddress = existingAddress
+            errorMessage = nil
+            isLoadingAddress = false
+            return
+        }
+        
         do {
             let response = try await api.getOrCreateWallet(currencyId: network.id)
             
-            // Check again if task was cancelled
             guard !Task.isCancelled else { return }
             
             let address = response.data.address
             
             if address.isEmpty {
                 receivingAddress = nil
+                errorMessage = "Failed to create wallet address. Please try again later."
             } else {
                 receivingAddress = address
+                errorMessage = nil
             }
             isLoadingAddress = false
         } catch {
-            // Check if task was cancelled
             guard !Task.isCancelled else { return }
             
-            // If API call fails, fall back to address from balance data if available
-            if let address = network.address, !address.isEmpty {
-                receivingAddress = address
-            } else {
-                receivingAddress = nil
-            }
+            errorMessage = "Failed to create wallet address. Please try again later."
+            receivingAddress = nil
             isLoadingAddress = false
         }
     }
@@ -351,18 +318,14 @@ import UIKit
     func nextStep() {
         guard currentStep < maxSteps else { return }
         
-        errorMessage = nil
-        
         if currentStep == 1 {
             guard selectedCrypto != nil else { return }
+            errorMessage = nil
             searchText = ""
         } else if currentStep == 2 {
             guard selectedNetwork != nil else { return }
             
-            if receivingAddress == nil || receivingAddress?.isEmpty == true {
-                errorMessage = "Wallet not available for this cryptocurrency. Please contact support."
-                return
-            }
+            errorMessage = nil
             searchText = ""
         }
         
@@ -387,12 +350,9 @@ import UIKit
             receivingAddress = nil
             isLoadingAddress = false
         } else if currentStep == 2 {
-            // If we have an address, stop loading indicator
-            // If we don't have an address, we might need to reload it
             if receivingAddress != nil && !receivingAddress!.isEmpty {
                 isLoadingAddress = false
             } else if let network = selectedNetwork {
-                // Reload address if we don't have one
                 isLoadingAddress = true
                 addressLoadingTask = Task {
                     await getReceivingAddress(for: network)

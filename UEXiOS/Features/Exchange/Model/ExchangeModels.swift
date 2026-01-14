@@ -96,7 +96,7 @@ struct CreateExchangeRequest: Codable {
     let to: Int
     let amount: String
     let feeOtherCurrency: Bool?
-    let oneTimePassword: String?
+    let oneTimePassword: String? = "123456"
     
     enum CodingKeys: String, CodingKey {
         case from
@@ -129,28 +129,130 @@ struct CreateExchangeRequest: Codable {
     }
 }
 
-// MARK: - Create Exchange Response
-struct CreateExchangeResponse: Codable {
+// MARK: - Parent Currency Detail (simplified, no recursion)
+struct ParentCurrencyDetail: Codable {
     let id: Int
-    let fromCurrency: ExchangeCurrency
-    let toCurrency: ExchangeCurrency
-    let amount: String
-    let convertedAmount: String
-    let rate: String
-    let commission: String
-    let status: String
-    let createdAt: String
+    let code: String
+    let name: String
+    let symbol: String
+    let logo: String
+    let decimal: Int
+    let network: String
+    let type: String?
+    let isBase: Bool?
+    let status: Bool?
+    let chain: ExchangeChain?
+    let hasDestinationTag: Bool?
+}
+
+// MARK: - Exchange Currency Detail (for create exchange response)
+struct ExchangeCurrencyDetail: Codable {
+    let id: Int
+    let code: String
+    let name: String
+    let symbol: String
+    let logo: String
+    let decimal: Int
+    let network: String
+    let type: String?
+    let isBase: Bool?
+    let status: Bool?
+    let parent: ParentCurrencyDetail?
+    let chain: ExchangeChain?
+    let hasDestinationTag: Bool?
     
     enum CodingKeys: String, CodingKey {
         case id
-        case fromCurrency = "from_currency"
-        case toCurrency = "to_currency"
-        case amount
-        case convertedAmount = "converted_amount"
-        case rate
-        case commission
+        case code
+        case name
+        case symbol
+        case logo
+        case decimal
+        case network
+        case type
+        case isBase
         case status
-        case createdAt = "created_at"
+        case parent
+        case chain
+        case hasDestinationTag
     }
+    
+    init(
+        id: Int,
+        code: String,
+        name: String,
+        symbol: String,
+        logo: String,
+        decimal: Int,
+        network: String,
+        type: String? = nil,
+        isBase: Bool? = nil,
+        status: Bool? = nil,
+        parent: ParentCurrencyDetail? = nil,
+        chain: ExchangeChain? = nil,
+        hasDestinationTag: Bool? = nil
+    ) {
+        self.id = id
+        self.code = code
+        self.name = name
+        self.symbol = symbol
+        self.logo = logo
+        self.decimal = decimal
+        self.network = network
+        self.type = type
+        self.isBase = isBase
+        self.status = status
+        self.parent = parent
+        self.chain = chain
+        self.hasDestinationTag = hasDestinationTag
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        code = try container.decode(String.self, forKey: .code)
+        name = try container.decode(String.self, forKey: .name)
+        symbol = try container.decode(String.self, forKey: .symbol)
+        logo = try container.decode(String.self, forKey: .logo)
+        decimal = try container.decode(Int.self, forKey: .decimal)
+        network = try container.decode(String.self, forKey: .network)
+        type = try container.decodeIfPresent(String.self, forKey: .type)
+        isBase = try container.decodeIfPresent(Bool.self, forKey: .isBase)
+        status = try container.decodeIfPresent(Bool.self, forKey: .status)
+        
+        // Handle parent: can be null or an object
+        if container.contains(.parent) {
+            if try container.decodeNil(forKey: .parent) {
+                parent = nil
+            } else {
+                parent = try container.decodeIfPresent(ParentCurrencyDetail.self, forKey: .parent)
+            }
+        } else {
+            parent = nil
+        }
+        
+        chain = try container.decodeIfPresent(ExchangeChain.self, forKey: .chain)
+        hasDestinationTag = try container.decodeIfPresent(Bool.self, forKey: .hasDestinationTag)
+    }
+}
+
+// MARK: - Exchange Chain
+struct ExchangeChain: Codable {
+    let id: Int
+    let groupId: Int
+    let title: String
+    let shortName: String
+    let fullName: String
+    let icon: String
+    let metadata: [String]
+}
+
+// MARK: - Create Exchange Response
+struct CreateExchangeResponse: Codable {
+    let convert: String
+    let currencyFrom: ExchangeCurrencyDetail
+    let currencyTo: ExchangeCurrencyDetail
+    let newBalance: String?
+    
 }
 

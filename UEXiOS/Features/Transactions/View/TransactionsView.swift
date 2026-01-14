@@ -309,23 +309,6 @@ struct TransactionsView: View {
             onDetailsTap(transaction)
         } label: {
             HStack(alignment: .top, spacing: 14.5) {
-                // Transaction type image (SVG) - fixed width for alignment
-                Group {
-                    //if let svgImage = viewModel.getTransactionTypeSVG(for: transaction.transactionType) {
-                   //     SVGImageView(svgString: svgImage, size: CGSize(width: 23, height: 23))
-                   //         .frame(width: 28, height: 28, alignment: .center)
-                   // } else {
-                        // Fallback to Assets images
-                        transaction.transactionType.getFallbackImage()
-                            .frame(width: 28, height: 28)
-                            .aspectRatio(contentMode: .fit)
-                   // }
-                }
-                .padding(.all, 3)
-                .background(.primaryGreen.opacity(0.1))
-                .clipShape(Circle())
-                .frame(width: 34, height: 34) // Fixed frame to ensure alignment
-                
                 VStack(alignment: .leading, spacing: 5) {
                     Text(transaction.transactionType.name)
                         .foregroundStyle(.primaryText)
@@ -346,7 +329,7 @@ struct TransactionsView: View {
                 
                 // Currency amount and status - vertically aligned column
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(transaction.displayPrice)
+                    Text(transaction.displayTotalWithSign)
                         .customFont(font: .robotoRegular, size: .footnote)
                         .foregroundStyle(.primaryText)
                         .frame(width: 100, alignment: .leading) // Fixed width for currency amount column

@@ -208,9 +208,9 @@ struct ReceiveCryptoView: View {
         if viewModel.currentStep == 1 {
             isDisabled = viewModel.selectedCrypto == nil
         } else if viewModel.currentStep == 2 {
-            isDisabled = viewModel.selectedNetwork == nil || 
-                        (viewModel.receivingAddress == nil && !viewModel.isLoadingAddress) ||
-                        viewModel.isLoadingAddress
+            // Allow navigation even if address is nil or loading (user can see error/loading on step 3)
+            // Only disable if no network is selected
+            isDisabled = viewModel.selectedNetwork == nil
         } else {
             isDisabled = false
         }
@@ -220,8 +220,7 @@ struct ReceiveCryptoView: View {
         } label: {
             HStack {
                 if viewModel.currentStep == 2 && viewModel.isLoadingAddress {
-                    ProgressView()
-                        .scaleEffect(0.8)
+                    TwoCircleSpinner(size: 16, lineWidth: 2)
                         .padding(.trailing, 8)
                 }
                 Text("Confirm")
@@ -258,9 +257,8 @@ struct ReceiveCryptoView: View {
             if let address = viewModel.receivingAddress {
                 QRCodeView(address: address)
                     .frame(width: 200, height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
             } else {
-                ProgressView()
+                TwoCircleSpinner(size: 40, lineWidth: 4)
                     .frame(width: 200, height: 200)
             }
             
@@ -352,12 +350,6 @@ struct ReceiveCryptoView: View {
                     itemIcon(for: balance)
                     itemText(for: balance)
                     Spacer()
-                    
-                    // Show loading indicator for selected network on step 2
-                    if viewModel.currentStep == 2 && isSelected && viewModel.isLoadingAddress {
-                        ProgressView()
-                            .scaleEffect(0.8)
-                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 7.5)

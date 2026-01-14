@@ -21,15 +21,23 @@ struct TransactionDetailsView: View {
     }
     
     private var currencyCode: String {
-        transactionDetails?.currency.code ?? ""
+        transactionDetails?.currency.code ?? viewModel.transaction.currency.code
     }
     
     private var amount: String {
-        transactionDetails?.amount ?? ""
+        transactionDetails?.amount ?? viewModel.transaction.amount
     }
     
     private var total: String {
-        transactionDetails?.total ?? ""
+        transactionDetails?.total ?? viewModel.transaction.total
+    }
+    
+    private var currencyLogoUrl: URL? {
+        transactionDetails?.currency.logoUrl ?? viewModel.transaction.currency.logoUrl
+    }
+    
+    private var currency: Currency {
+        transactionDetails?.currency ?? viewModel.transaction.currency
     }
     
     private var exchangedAmountText: String {
@@ -37,7 +45,23 @@ struct TransactionDetailsView: View {
     }
     
     private var totalAmountText: String {
-        "\(currencyCode) \(total.formattedDecimal())"
+        let totalValue = total
+        let sign = totalValue.hasPrefix("-") ? "-" : "+"
+        let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
+        return "\(currencyCode) \(sign)\(absoluteValue.formattedDecimal())"
+    }
+    
+    private var transactionTypeLabel: String {
+        transactionDetails?.transactionType.label ?? viewModel.transaction.transactionType.label
+    }
+    
+    private var totalFeeText: String {
+        let fee = transactionDetails?.totalFee ?? viewModel.transaction.totalFee ?? "0"
+        let feeDouble = Double(fee) ?? 0.0
+        if feeDouble == 0.0 {
+            return "-"
+        }
+        return "\(currencyCode) \(fee.formattedDecimal())"
     }
     
     var body: some View {
@@ -82,18 +106,13 @@ struct TransactionDetailsView: View {
                 VStack(spacing: 10) {
                     VStack(alignment: .center, spacing: 20) {
                         HStack(alignment: .center, spacing: 15) {
-                            RemoteImageView(imageUrl: transactionDetails?.currency.logoUrl, currencyCode: transactionDetails?.currency.code)
+                            RemoteImageView(imageUrl: currencyLogoUrl, currencyCode: currency.code)
                                 .frame(width: 60, height: 60, alignment: .center)
                                 .aspectRatio(contentMode: .fit)
                                 .padding(.all, 3)
                                 .background(.primaryGreen.opacity(0.1))
                                 .clipShape(Circle())
                                 .padding(.trailing, -9)
-                                .onAppear {
-                                    print("TransactionDetailsView: Currency logo URL: \(transactionDetails?.currency.logoUrl?.absoluteString ?? "nil")")
-                                    print("TransactionDetailsView: Currency code: \(transactionDetails?.currency.code ?? "nil")")
-                                    print("TransactionDetailsView: Currency logo field: \(transactionDetails?.currency.logo ?? "nil")")
-                                }
                             
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("Exchanged Amount")
@@ -143,9 +162,9 @@ struct TransactionDetailsView: View {
                     
                     HStack(alignment: .center, spacing: 27) {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Exchanged By")
-                            
                             Text("Transaction ID")
+                            
+                            Text("Transaction Type")
                             
                             Text("Payment Method")
                             
@@ -159,18 +178,18 @@ struct TransactionDetailsView: View {
                         .foregroundStyle(.primaryText)
                         
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(transactionDetails?.userEnd?.fullName ?? "-")
+                            Text(transactionDetails?.uuid ?? viewModel.transaction.uuid)
                             
-                            Text(transactionDetails?.uuid ?? "")
+                            Text(transactionTypeLabel)
                             
-                            Text(transactionDetails?.paymentMethod.name ?? "-")
+                            Text(transactionDetails?.paymentMethod.name ?? viewModel.transaction.paymentMethod.name)
                             
-                            Text(transactionDetails?.totalFee.formattedDecimal() ?? "-")
+                            Text(totalFeeText)
                                 
                             Text(currencyCode)
                             
-                            Text(transactionDetails?.status ?? "")
-                                .foregroundStyle(transactionDetails?.statusColor ?? .primaryText)
+                            Text(transactionDetails?.status ?? viewModel.transaction.status)
+                                .foregroundStyle(transactionDetails?.statusColor ?? viewModel.transaction.statusColor)
                         }
                         .customFont()
                         .foregroundStyle(.primaryText)
