@@ -115,6 +115,13 @@ struct Transaction: Codable, Identifiable {
         return currency.code + " " + amount.formattedDecimal()
     }
     
+    var displayTotalWithSign: String {
+        let totalValue = total
+        let sign = totalValue.hasPrefix("-") ? "-" : "+"
+        let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
+        return currency.code + " " + sign + absoluteValue.formattedDecimal()
+    }
+    
     var formattedDate: String {
         updatedAt.formattedDateFromUTC()
     }

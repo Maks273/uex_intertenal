@@ -107,6 +107,16 @@ struct CreateExchangeOrderView: View {
                 .keyboardType(.decimalPad)
                 .foregroundStyle(.primaryText)
                 .focused(isFocused)
+                .toolbar {
+                    ToolbarItem(placement: .keyboard) {
+                        HStack {
+                            Spacer()
+                            Button("Done") {
+                                isFocused.wrappedValue = false
+                            }
+                        }
+                    }
+                }
                 .placeholder(when: amount.wrappedValue.isEmpty) {
                     Text("0")
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -291,23 +301,32 @@ struct CreateExchangeOrderView: View {
         Group {
             if showFromCurrencyPicker || showToCurrencyPicker {
                 ZStack {
+                    // Background that covers entire screen and closes picker on tap
                     Color.black.opacity(0.3)
                         .ignoresSafeArea()
+                        .contentShape(Rectangle())
                         .onTapGesture {
-                            showFromCurrencyPicker = false
-                            showToCurrencyPicker = false
+                            withAnimation {
+                                showFromCurrencyPicker = false
+                                showToCurrencyPicker = false
+                            }
                         }
                     
+                    // Currency picker views
                     if showFromCurrencyPicker {
                         CurrencyPickerPopoverView(
                             currencies: viewModel.filteredCurrencies,
                             selectedCurrency: viewModel.selectedFromCurrency,
                             onSelect: { currency in
-                                viewModel.selectFromCurrency(currency)
-                                showFromCurrencyPicker = false
+                                withAnimation {
+                                    viewModel.selectFromCurrency(currency)
+                                    showFromCurrencyPicker = false
+                                }
                             },
                             onDismiss: {
-                                showFromCurrencyPicker = false
+                                withAnimation {
+                                    showFromCurrencyPicker = false
+                                }
                             }
                         )
                     }
@@ -317,11 +336,15 @@ struct CreateExchangeOrderView: View {
                             currencies: viewModel.filteredCurrencies.filter { $0.id != viewModel.selectedFromCurrency?.id },
                             selectedCurrency: viewModel.selectedToCurrency,
                             onSelect: { currency in
-                                viewModel.selectToCurrency(currency)
-                                showToCurrencyPicker = false
+                                withAnimation {
+                                    viewModel.selectToCurrency(currency)
+                                    showToCurrencyPicker = false
+                                }
                             },
                             onDismiss: {
-                                showToCurrencyPicker = false
+                                withAnimation {
+                                    showToCurrencyPicker = false
+                                }
                             }
                         )
                     }

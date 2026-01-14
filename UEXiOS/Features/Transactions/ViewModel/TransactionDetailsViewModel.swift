@@ -26,7 +26,7 @@ import UIKit
     }
     
     private let api: APIManagerProtocol
-    private let transaction: Transaction
+    let transaction: Transaction
     
     init(api: APIManagerProtocol, transaction: Transaction) {
         self.api = api

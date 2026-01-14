@@ -19,8 +19,11 @@ struct QRCodeView: View {
                     .interpolation(.none)
                     .resizable()
                     .scaledToFit()
+                    .padding(8)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
             } else {
-                ProgressView()
+                TwoCircleSpinner(size: 40, lineWidth: 4)
             }
         }
         .task {
