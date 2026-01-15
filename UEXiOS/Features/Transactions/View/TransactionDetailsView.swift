@@ -46,9 +46,8 @@ struct TransactionDetailsView: View {
     
     private var totalAmountText: String {
         let totalValue = total
-        let sign = totalValue.hasPrefix("-") ? "-" : "+"
         let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
-        return "\(currencyCode) \(sign)\(absoluteValue.formattedDecimal())"
+        return "\(currencyCode) \(absoluteValue.formattedDecimal())"
     }
     
     private var transactionTypeLabel: String {
@@ -66,22 +65,18 @@ struct TransactionDetailsView: View {
     
     var body: some View {
         ZStack {
-            // Blur background
             Color.black.opacity(0.4)
                 .ignoresSafeArea()
-                .background(.ultraThinMaterial)
+                .background(Color.white.opacity(0.5))
                 .onTapGesture {
                     isPresented = false
                 }
             
-            // Centered content
             VStack(spacing: 0) {
-                // Header
                 HStack {
-                    Text("TRANSACTION\nDETAILS")
-                        .customFont(font: .robotoBold, size: .titleXL)
+                    Text("Transaction Details")
+                        .customFont(font: .robotoBold, size: .headline)
                         .foregroundStyle(.primaryText)
-                        .kerning(1.25)
                     
                     Spacer()
                     
@@ -90,43 +85,138 @@ struct TransactionDetailsView: View {
                     } label: {
                         Image(.closeIc)
                             .resizable()
-                            .frame(width: 20, height: 20)
+                            .renderingMode(.template)
+                            .foregroundStyle(.primaryText)
+                            .frame(width: 16, height: 16)
+                            .padding(8)
+                            .background(Color.white.opacity(0.08))
+                            .clipShape(Circle())
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .background(Color(hex: "#00408A").opacity(0.15))
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+                .padding(.bottom, 12)
                 
-                // White line under header
-                Rectangle()
-                    .fill(Color.white.opacity(0.1))
-                    .frame(height: 1)
-                
-                PaddedScrollView(verticalPadding: 12, horizontalPadding: 12) {
-                VStack(spacing: 10) {
-                    VStack(alignment: .center, spacing: 20) {
-                        HStack(alignment: .center, spacing: 15) {
+                PaddedScrollView(verticalPadding: 12, horizontalPadding: 16) {
+                    VStack(spacing: 16) {
+                        HStack(alignment: .center, spacing: 14) {
                             RemoteImageView(imageUrl: currencyLogoUrl, currencyCode: currency.code)
-                                .frame(width: 60, height: 60, alignment: .center)
+                                .frame(width: 54, height: 54)
                                 .aspectRatio(contentMode: .fit)
-                                .padding(.all, 3)
-                                .background(.primaryGreen.opacity(0.1))
+                                .padding(4)
+                                .background(.white.opacity(0.1))
                                 .clipShape(Circle())
-                                .padding(.trailing, -9)
                             
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Exchanged Amount")
+                                    .customFont(font: .robotoRegular, size: .footnote)
+                                    .foregroundStyle(.tertiaryText)
+                                
+                                Text(exchangedAmountText)
+                                    .customFont(font: .robotoBold, size: .body)
+                                    .foregroundStyle(.primaryText)
+                                
+                                Text(transactionDetails?.formattedDate ?? viewModel.transaction.formattedDate)
+                                    .customFont(font: .robotoRegular, size: .footnote)
+                                    .foregroundStyle(.tertiaryText)
+                            }
+                            
+                            Spacer()
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(.white.opacity(0.06))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        
+                        HStack(alignment: .top, spacing: 24) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Exchanged By")
+                                Text("Transaction ID")
+                                Text("Payment Method")
+                                Text("Transaction Fee")
+                                Text("Currency")
+                                Text("Status")
+                            }
+                            .customFont(font: .robotoBold, size: .body)
+                            .foregroundStyle(.primaryText)
+                            
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(transactionDetails?.userEnd?.fullName ?? viewModel.transaction.userEnd?.fullName ?? "-")
+                                Text(transactionDetails?.uuid ?? viewModel.transaction.uuid)
+                                Text(transactionDetails?.paymentMethod.name ?? viewModel.transaction.paymentMethod.name)
+                                Text(totalFeeText)
+                                Text(currencyCode)
+                                Text(transactionDetails?.status ?? viewModel.transaction.status)
+                                    .foregroundStyle(transactionDetails?.statusColor ?? viewModel.transaction.statusColor)
+                            }
+                            .customFont()
+                            .foregroundStyle(.primaryText)
+                            
+                            Spacer()
+                        }
+                        .padding(.vertical, 14)
+                        .padding(.horizontal, 16)
+                        .background(.white.opacity(0.03))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(.white.opacity(0.1), lineWidth: 1)
+                        )
+                        
+                        HStack(alignment: .center, spacing: 10) {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("Exchanged Amount")
                                     .customFont(font: .robotoBold, size: .body)
                                 
-                                Text(exchangedAmountText)
+                                Text("Total Amount")
                                     .customFont(font: .robotoBold, size: .body)
+                            }
+                            .foregroundStyle(.primaryText)
+                            
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(exchangedAmountText)
+                                    .customFont()
                                 
-                                Text(transactionDetails?.formattedDate ?? "")
+                                Text(totalAmountText)
                                     .customFont()
                             }
                             .foregroundStyle(.primaryText)
-
+                            
                             Spacer()
+                        }
+                        .padding(.vertical, 14)
+                        .padding(.horizontal, 16)
+                        .background(.white.opacity(0.06))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        
+                        if let detail = transactionDetails?.detail.detail, !detail.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Withdrawal Account")
+                                    .customFont(font: .robotoBold, size: .body)
+                                    .foregroundStyle(.primaryText)
+                                
+                                HStack(spacing: 10) {
+                                    Text(detail)
+                                        .customFont(font: .robotoRegular, size: .body)
+                                        .foregroundStyle(.primaryText)
+                                        .lineLimit(2)
+                                        .truncationMode(.middle)
+                                    
+                                    Spacer()
+                                    
+                                    Button {
+                                        UIPasteboard.general.string = detail
+                                    } label: {
+                                        Image(.copyIc)
+                                            .resizable()
+                                            .frame(width: 18, height: 18)
+                                    }
+                                }
+                            }
+                            .padding(.vertical, 14)
+                            .padding(.horizontal, 16)
+                            .background(.white.opacity(0.06))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
                         
                         Button {
@@ -137,138 +227,28 @@ struct TransactionDetailsView: View {
                             Text("PDF")
                                 .customFont(font: .robotoBold, size: .headline)
                                 .foregroundStyle(.primaryBlue)
-                                .padding(.vertical, 10)
-                                .padding(.horizontal, 50)
-                                .clipShape(RoundedRectangle(cornerRadius: 35))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 35)
                                         .stroke(Color.primaryBlue, lineWidth: 1)
                                 }
                         }
+                        .padding(.top, 2)
                     }
-                    .padding(.all, 20)
-                    .background(
-                        LinearGradient(
-                            stops: [
-                                Gradient.Stop(color: Color(red: 0, green: 1, blue: 0.68), location: 0.00),
-                                Gradient.Stop(color: Color(red: 0, green: 0.4, blue: 0.87), location: 1.00),
-                            ],
-                            startPoint: UnitPoint(x: 0, y: 0.5),
-                            endPoint: UnitPoint(x: 1, y: 0.5)
-                        )
-                        .opacity(0.1)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 15))
-                    
-                    HStack(alignment: .center, spacing: 27) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Transaction ID")
-                            
-                            Text("Transaction Type")
-                            
-                            Text("Payment Method")
-                            
-                            Text("Transaction Fee")
-                            
-                            Text("Currency")
-                            
-                            Text("Status")
-                        }
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
-                        
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(transactionDetails?.uuid ?? viewModel.transaction.uuid)
-                            
-                            Text(transactionTypeLabel)
-                            
-                            Text(transactionDetails?.paymentMethod.name ?? viewModel.transaction.paymentMethod.name)
-                            
-                            Text(totalFeeText)
-                                
-                            Text(currencyCode)
-                            
-                            Text(transactionDetails?.status ?? viewModel.transaction.status)
-                                .foregroundStyle(transactionDetails?.statusColor ?? viewModel.transaction.statusColor)
-                        }
-                        .customFont()
-                        .foregroundStyle(.primaryText)
-                        
-                        Spacer()
-                    }
-                    .padding(.vertical, 15)
-                    .padding(.horizontal, 20)
-                    .clipShape(RoundedRectangle(cornerRadius: 15))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 15)
-                            .stroke(Color.primaryGreen.opacity(0.1), lineWidth: 1)
-                    }
-                    
-                    HStack(alignment: .center, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Exchanged Amount")
-                                .customFont(font: .robotoBold, size: .body)
-                            
-                            Text("Total Amount")
-                                .customFont(font: .robotoBold, size: .body)
-                        }
-                        .foregroundStyle(.primaryText)
-                        
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(exchangedAmountText)
-                                .customFont()
-                            
-                            Text(totalAmountText)
-                                .customFont()
-                        }
-                        .foregroundStyle(.primaryText)
-                        
-                        Spacer()
-                    }
-                    .padding(.vertical, 15)
-                    .padding(.horizontal, 20)
-                    .background(.white.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 15))
-                    
-                    // Withdrawal Account section if detail exists
-                    if let detail = transactionDetails?.detail.detail, !detail.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Withdrawal Account")
-                                .customFont(font: .robotoBold, size: .body)
-                                .foregroundStyle(.primaryText)
-                            
-                            HStack {
-                                Text(detail)
-                                    .customFont(font: .robotoRegular, size: .body)
-                                    .foregroundStyle(.primaryText)
-                                
-                                Spacer()
-                                
-                                Button {
-                                    UIPasteboard.general.string = detail
-                                } label: {
-                                    Image(.copyIc)
-                                        .resizable()
-                                        .frame(width: 20, height: 20)
-                                }
-                            }
-                        }
-                        .padding(.vertical, 15)
-                        .padding(.horizontal, 20)
-                        .background(.white.opacity(0.1))
-                        .clipShape(RoundedRectangle(cornerRadius: 15))
-                    }
-                }
                 }
             }
-            .background(.primaryBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 15))
-            .overlay(
-                RoundedRectangle(cornerRadius: 15)
-                    .stroke(.white.opacity(0.1), lineWidth: 1)
+            .background(
+                ZStack(alignment: .top) {
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                    Rectangle()
+                        .fill(Color.primaryBackground)
+                }
             )
-            .padding(.horizontal, 12)
+            .clipShape(RoundedRectangle(cornerRadius: 22))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(.container, edges: .bottom)
             .task {
                 await viewModel.loadTransactionDetails()
             }
@@ -296,5 +276,89 @@ struct TransactionDetailsView: View {
                 Text("PDF is not available for download. Would you like to open it in your browser instead?")
             }
         }
+        .onAppear {
+            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+            NotificationCenter.default.post(name: .hideTopBar, object: nil)
+        }
+        .onDisappear {
+            NotificationCenter.default.post(name: .showTabBar, object: nil)
+        }
     }
+}
+
+#Preview {
+    let currency = Currency(
+        name: "Bitcoin",
+        code: "BTC",
+        symbol: "฿",
+        decimal: 8,
+        logo: "1729117947.png"
+    )
+    let transactionType = TransactionType(
+        type: 6,
+        label: "Exchange To",
+        description: ""
+    )
+    let paymentMethod = PaymentMethod(
+        type: 20,
+        label: "Exchange"
+    )
+    let transaction = Transaction(
+        id: 7978,
+        endUserId: nil,
+        paymentMethod: paymentMethod,
+        merchantId: nil,
+        uuid: "6377C488F82CF",
+        transactionType: transactionType,
+        amount: "0.00010292",
+        chargePercentage: "0.00000000",
+        chargeFixed: "0.00000020",
+        total: "0.00010292",
+        totalFee: "0.00000020",
+        status: "Success",
+        createdAt: "2026-01-15 16:18:20",
+        updatedAt: "2026-01-15 16:18:20",
+        currency: currency,
+        confirmations: 0,
+        referenceId: 7977,
+        note: nil,
+        userEnd: nil,
+        metadata: nil
+    )
+    let details = TransactionDetails(
+        id: transaction.id,
+        endUserId: nil,
+        currencyId: 10,
+        paymentMethod: paymentMethod,
+        merchantId: nil,
+        referenceId: 7977,
+        uuid: transaction.uuid,
+        transactionType: transactionType,
+        amount: transaction.amount,
+        totalFee: transaction.totalFee ?? "0",
+        chargePercentage: transaction.chargePercentage,
+        chargeFixed: transaction.chargeFixed,
+        total: transaction.total,
+        note: nil,
+        status: transaction.status,
+        createdAt: transaction.createdAt,
+        updatedAt: transaction.updatedAt,
+        detail: DetailWrapper(detail: "addr1qy2pw6rgzxn4uyp6tzlz3c7480359fpcnm7fkus98lsvdlaqw4p5zjtfndqg"),
+        userEnd: UserEnd(
+            id: 1,
+            firstName: "Alexandr",
+            lastName: "Jonson",
+            fullName: "Alexandr Jonson",
+            email: "alex@example.com"
+        ),
+        currency: currency
+    )
+    let viewModel = TransactionDetailsViewModel(api: MockApiManager(), transaction: transaction)
+    
+    
+    TransactionDetailsView(
+        viewModel: viewModel,
+        isPresented: .constant(true)
+    )
+    .background(.primaryBackground)
 }
