@@ -48,7 +48,6 @@ struct DepositWithdrawSheetOverlay: View {
                         if index < actions.count - 1 {
                             Divider()
                                 .background(Color.white.opacity(0.12))
-                                .padding(.leading, 20)
                         }
                     }
                 }

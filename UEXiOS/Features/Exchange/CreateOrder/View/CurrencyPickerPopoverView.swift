@@ -14,8 +14,35 @@ struct CurrencyPickerPopoverView: View {
     let selectedCurrency: ExchangeCurrency?
     let onSelect: (ExchangeCurrency) -> Void
     let onDismiss: () -> Void
+    let title: String
+    let headerTitle: String
+    let searchPlaceholder: String
+    let showsIcon: Bool
+    let headerOption: ExchangeCurrency?
     @State private var searchText: String = ""
     @FocusState private var isSearchFocused: Bool
+    
+    init(
+        currencies: [ExchangeCurrency],
+        selectedCurrency: ExchangeCurrency?,
+        onSelect: @escaping (ExchangeCurrency) -> Void,
+        onDismiss: @escaping () -> Void,
+        title: String = "Select currencies",
+        headerTitle: String = "All currency",
+        searchPlaceholder: String = "Search",
+        showsIcon: Bool = true,
+        headerOption: ExchangeCurrency? = nil
+    ) {
+        self.currencies = currencies
+        self.selectedCurrency = selectedCurrency
+        self.onSelect = onSelect
+        self.onDismiss = onDismiss
+        self.title = title
+        self.headerTitle = headerTitle
+        self.searchPlaceholder = searchPlaceholder
+        self.showsIcon = showsIcon
+        self.headerOption = headerOption
+    }
     
     var filteredCurrencies: [ExchangeCurrency] {
         if searchText.isEmpty {
@@ -41,7 +68,7 @@ struct CurrencyPickerPopoverView: View {
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     HStack {
-                        Text("Select currencies")
+                        Text(title)
                             .customFont(font: .robotoBold, size: .title2)
                             .foregroundStyle(.primaryText)
                         
@@ -71,7 +98,7 @@ struct CurrencyPickerPopoverView: View {
                         
                         TextField("", text: $searchText)
                             .placeholder(when: searchText.isEmpty) {
-                                Text("Search")
+                                Text(searchPlaceholder)
                                     .customFont(font: .robotoMedium, size: .body)
                                     .foregroundStyle(.tertiaryText)
                             }
@@ -94,23 +121,50 @@ struct CurrencyPickerPopoverView: View {
                 }
                 .background(.primaryBackground)
                 
-                Text("All currency")
-                    .customFont(font: .robotoBold, size: .headline)
-                    .foregroundStyle(.primaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(Color.white.opacity(0.08))
-                    .overlay(alignment: .top) {
-                        Rectangle()
-                            .frame(height: 1)
-                            .foregroundStyle(Color.white.opacity(0.08))
+                Group {
+                    if let headerOption {
+                        Button {
+                            onSelect(headerOption)
+                        } label: {
+                            HStack {
+                                Text(headerTitle)
+                                    .customFont(font: .robotoBold, size: .headline)
+                                    .foregroundStyle(.primaryText)
+                                
+                                Spacer()
+                                
+                                if selectedCurrency?.id == headerOption.id {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(.primaryBlue)
+                                        .font(.system(size: 16, weight: .semibold))
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .background(Color.white.opacity(0.08))
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    } else {
+                        Text(headerTitle)
+                            .customFont(font: .robotoBold, size: .headline)
+                            .foregroundStyle(.primaryText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .background(Color.white.opacity(0.08))
                     }
-                    .overlay(alignment: .bottom) {
-                        Rectangle()
-                            .frame(height: 1)
-                            .foregroundStyle(Color.white.opacity(0.08))
-                    }
+                }
+                .overlay(alignment: .top) {
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundStyle(Color.white.opacity(0.08))
+                }
+                .overlay(alignment: .bottom) {
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundStyle(Color.white.opacity(0.08))
+                }
                 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -126,9 +180,11 @@ struct CurrencyPickerPopoverView: View {
                                     onSelect(currency)
                                 } label: {
                                     HStack(alignment: .center, spacing: 12) {
-                                        RemoteImageView(imageUrl: currency.logoUrl, currencyCode: currency.code)
-                                            .frame(width: 32, height: 32)
-                                            .clipShape(Circle())
+                                        if showsIcon {
+                                            RemoteImageView(imageUrl: currency.logoUrl, currencyCode: currency.code)
+                                                .frame(width: 32, height: 32)
+                                                .clipShape(Circle())
+                                        }
                                         
                                         Text(currency.code)
                                             .customFont(font: .robotoBold, size: .headline)

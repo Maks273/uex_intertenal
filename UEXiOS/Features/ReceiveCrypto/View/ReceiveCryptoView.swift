@@ -31,6 +31,7 @@ struct ReceiveCryptoView: View {
             navigationButtonsView
         }
         .padding(.all, 20)
+        .padding(.bottom, TabBarView.height + 10)
         .task {
             await viewModel.loadData()
         }
