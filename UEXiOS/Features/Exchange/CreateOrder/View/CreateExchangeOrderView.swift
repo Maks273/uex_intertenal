@@ -14,6 +14,10 @@ struct CreateExchangeOrderView: View {
     @FocusState private var isFromAmountFocused: Bool
     @State private var previousAmount: String = ""
     
+    private var isCurrencyPickerVisible: Bool {
+        showFromCurrencyPicker || showToCurrencyPicker
+    }
+    
     init(viewModel: ExchangeViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
@@ -33,7 +37,6 @@ struct CreateExchangeOrderView: View {
         .background(gradientBackground)
         .cornerRadius(35)
         .overlay(borderOverlay)
-        .overlay(currencyPickerOverlay)
         .alert("Error", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
             set: { if !$0 { viewModel.errorMessage = nil } }
@@ -44,7 +47,51 @@ struct CreateExchangeOrderView: View {
                 Text(error)
             }
         }
-        .focusCancellable()
+        .toolbar {
+            ToolbarItem(placement: .keyboard) {
+                HStack {
+                    Spacer()
+                    Button("Done") {
+                        isFromAmountFocused = false
+                    }
+                }
+            }
+        }
+        .onChange(of: showFromCurrencyPicker) { _ in
+            updateTabBarVisibility()
+        }
+        .onChange(of: showToCurrencyPicker) { _ in
+            updateTabBarVisibility()
+        }
+        .onDisappear {
+            NotificationCenter.default.post(name: .showTabBar, object: nil)
+        }
+        .fullScreenCover(isPresented: $showFromCurrencyPicker) {
+            CurrencyPickerPopoverView(
+                currencies: viewModel.filteredCurrencies,
+                selectedCurrency: viewModel.selectedFromCurrency,
+                onSelect: { currency in
+                    viewModel.selectFromCurrency(currency)
+                    showFromCurrencyPicker = false
+                },
+                onDismiss: {
+                    showFromCurrencyPicker = false
+                }
+            )
+        }
+        .fullScreenCover(isPresented: $showToCurrencyPicker) {
+            CurrencyPickerPopoverView(
+                currencies: viewModel.filteredCurrencies.filter { $0.id != viewModel.selectedFromCurrency?.id },
+                selectedCurrency: viewModel.selectedToCurrency,
+                onSelect: { currency in
+                    viewModel.selectToCurrency(currency)
+                    showToCurrencyPicker = false
+                },
+                onDismiss: {
+                    showToCurrencyPicker = false
+                }
+            )
+        }
     }
     
     // MARK: - Views
@@ -107,16 +154,6 @@ struct CreateExchangeOrderView: View {
                 .keyboardType(.decimalPad)
                 .foregroundStyle(.primaryText)
                 .focused(isFocused)
-                .toolbar {
-                    ToolbarItem(placement: .keyboard) {
-                        HStack {
-                            Spacer()
-                            Button("Done") {
-                                isFocused.wrappedValue = false
-                            }
-                        }
-                    }
-                }
                 .placeholder(when: amount.wrappedValue.isEmpty) {
                     Text("0")
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -173,9 +210,21 @@ struct CreateExchangeOrderView: View {
     ) -> some View {
         Button(action: onTap) {
             HStack(alignment: .center, spacing: 25) {
-                Text(currency?.code ?? "Select")
-                    .customFont(font: .robotoBold, size: .headline)
-                    .foregroundStyle(currency != nil ? .primaryText : .tertiaryText)
+                if let currency {
+                    HStack(spacing: 8) {
+                        RemoteImageView(imageUrl: currency.logoUrl, currencyCode: currency.code)
+                            .frame(width: 20, height: 20)
+                            .clipShape(Circle())
+                        
+                        Text(currency.code)
+                            .customFont(font: .robotoBold, size: .headline)
+                            .foregroundStyle(.primaryText)
+                    }
+                } else {
+                    Text("Select")
+                        .customFont(font: .robotoBold, size: .headline)
+                        .foregroundStyle(.tertiaryText)
+                }
                 
                 Image(.dropdownDownArrowIc)
             }
@@ -297,62 +346,6 @@ struct CreateExchangeOrderView: View {
             .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
     }
     
-    private var currencyPickerOverlay: some View {
-        Group {
-            if showFromCurrencyPicker || showToCurrencyPicker {
-                ZStack {
-                    // Background that covers entire screen and closes picker on tap
-                    Color.black.opacity(0.3)
-                        .ignoresSafeArea()
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            withAnimation {
-                                showFromCurrencyPicker = false
-                                showToCurrencyPicker = false
-                            }
-                        }
-                    
-                    // Currency picker views
-                    if showFromCurrencyPicker {
-                        CurrencyPickerPopoverView(
-                            currencies: viewModel.filteredCurrencies,
-                            selectedCurrency: viewModel.selectedFromCurrency,
-                            onSelect: { currency in
-                                withAnimation {
-                                    viewModel.selectFromCurrency(currency)
-                                    showFromCurrencyPicker = false
-                                }
-                            },
-                            onDismiss: {
-                                withAnimation {
-                                    showFromCurrencyPicker = false
-                                }
-                            }
-                        )
-                    }
-                    
-                    if showToCurrencyPicker {
-                        CurrencyPickerPopoverView(
-                            currencies: viewModel.filteredCurrencies.filter { $0.id != viewModel.selectedFromCurrency?.id },
-                            selectedCurrency: viewModel.selectedToCurrency,
-                            onSelect: { currency in
-                                withAnimation {
-                                    viewModel.selectToCurrency(currency)
-                                    showToCurrencyPicker = false
-                                }
-                            },
-                            onDismiss: {
-                                withAnimation {
-                                    showToCurrencyPicker = false
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
-    
     // MARK: - Methods
     private func handleAmountChange(oldValue: String, newValue: String) {
         let filtered = newValue.filter { "0123456789.".contains($0) }
@@ -390,6 +383,14 @@ struct CreateExchangeOrderView: View {
         viewModel.selectedToCurrency != nil &&
         !viewModel.fromAmount.isEmpty &&
         viewModel.exchangeRate != nil
+    }
+    
+    private func updateTabBarVisibility() {
+        if isCurrencyPickerVisible {
+            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+        } else {
+            NotificationCenter.default.post(name: .showTabBar, object: nil)
+        }
     }
     
     private func setPercentage(_ percentage: Double) {

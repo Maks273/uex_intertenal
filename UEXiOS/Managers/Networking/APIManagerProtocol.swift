@@ -13,5 +13,6 @@ protocol APIManagerProtocol: Sendable,
                               NotificationsAPIManagerProtocol, 
                               TransactionsAPIManagerProtocol, 
                               BalancesAPIManagerProtocol,
-                              ExchangeAPIManagerProtocol {
+                              ExchangeAPIManagerProtocol,
+                              FeedbackAPIManagerProtocol {
 }

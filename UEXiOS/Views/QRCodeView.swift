@@ -2,7 +2,7 @@
 //  QRCodeView.swift
 //  UEXiOS
 //
-//  Created by Auto on 09.01.2026.
+//  Created by Maks Paidych on 09.01.2026.
 //
 
 import SwiftUI

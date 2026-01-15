@@ -11,6 +11,10 @@ struct ExchangeView: View {
     // MARK: - Properties
     @StateObject private var viewModel: ExchangeViewModel
     @State private var showUexcBanner: Bool = true
+    @State private var showRatingOverlay: Bool = false
+    @State private var rating: Int = 0
+    @State private var ratingNote: String = ""
+    private let feedbackType: Int = 2
     
     // MARK: - Initialization
     init(viewModel: ExchangeViewModel) {
@@ -18,13 +22,8 @@ struct ExchangeView: View {
     }
     
     var body: some View {
-        VStack(alignment: .center, spacing: 20) {
-            Text(viewModel.title)
-                .customFont(font: .robotoBold, size: .title2)
-                .foregroundStyle(.primaryText)
-                .padding(.top, 20)
-            
-            StepsView(currentStep: viewModel.currentStep, maxStep: viewModel.maxSteps)
+        VStack(alignment: .center, spacing: 15) {
+            headerView
             
             PaddedScrollView(isFixedHeight: true, verticalPadding: 0, horizontalPadding: 0) {
                 VStack(alignment: .center, spacing: 10) {
@@ -32,9 +31,9 @@ struct ExchangeView: View {
                     case 1:
                         CreateExchangeOrderView(viewModel: viewModel)
                     case 2:
-                        ConfirmExchangeView
+                        confirmExchangeView
                     case 3:
-                        ExchangeCompleteView
+                        exchangeCompleteView
                     default: EmptyView()
                     }
                     
@@ -46,6 +45,29 @@ struct ExchangeView: View {
         .task {
             await viewModel.loadCurrencies()
         }
+        .onAppear {
+            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+            NotificationCenter.default.post(name: .hideTopBar, object: nil)
+        }
+        .onDisappear {
+            NotificationCenter.default.post(name: .showTabBar, object: nil)
+            NotificationCenter.default.post(name: .showTopBar, object: nil)
+        }
+        .onChange(of: viewModel.currentStep) { _ in
+            if viewModel.currentStep == 3 {
+                Task {
+                    let alreadySubmitted = await viewModel.checkFeedback(type: feedbackType)
+                    showRatingOverlay = !alreadySubmitted
+                }
+            } else if viewModel.currentStep == 1 {
+                showRatingOverlay = false
+                rating = 0
+                ratingNote = ""
+            }
+        }
+        .onChange(of: showRatingOverlay) { _ in
+            updateChromeVisibility()
+        }
         .alert("Error", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
             set: { if !$0 { viewModel.errorMessage = nil } }
@@ -56,208 +78,104 @@ struct ExchangeView: View {
                 Text(error)
             }
         }
+        .overlay {
+            if showRatingOverlay {
+                ExchangeRatingOverlay(
+                    isPresented: $showRatingOverlay,
+                    rating: $rating,
+                    note: $ratingNote,
+                    onSubmit: { value, note in
+                        let description = note.isEmpty ? nil : note
+                        return await viewModel.submitFeedback(rating: value, type: feedbackType, description: description)
+                    }
+                )
+            }
+        }
+        .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(viewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
+        }
     }
 
     // MARK: - Step Views
-    var ConfirmExchangeView: some View {
-        VStack(alignment: .leading, spacing: 30) {
+    var confirmExchangeView: some View {
+        VStack(alignment: .leading, spacing: 16) {
             if let fromCurrency = viewModel.selectedFromCurrency,
                let toCurrency = viewModel.selectedToCurrency,
-               let rate = viewModel.exchangeRate {
-                HStack(alignment: .bottom, spacing: 10) {
-                    VStack(alignment: .center, spacing: 5) {
-                        Text("Exchanged Amount:")
-                        
-                        Text("\(viewModel.fromAmount) \(fromCurrency.code)")
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.vertical, 10)
-                            .background(.white.opacity(0.1))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                    .customFont(font: .robotoBold, size: .body)
-                    .foregroundStyle(.primaryText)
+               viewModel.exchangeRate != nil {
+                amountRow(title: "Exchanged Amount:", value: "\(viewModel.fromAmount) \(fromCurrency.code)")
+                amountRow(title: "Getting Amount:", value: "\(viewModel.toAmount) \(toCurrency.code)")
+                
+                HStack(spacing: 8) {
+                    Text("Exchange rate")
+                        .customFont(font: .robotoBold, size: .body)
                     
-                    Image(.exchangeArrowsIc)
-                        .renderingMode(.template)
-                        .resizable()
-                        .frame(width: 24, height: 24, alignment: .center)
-                        .foregroundStyle(.primaryGreen)
-                        .padding(.bottom, 6)
+                    Spacer()
                     
-                    VStack(alignment: .center, spacing: 5) {
-                        Text("Getting Amount:")
-                        
-                        Text("\(viewModel.toAmount) \(toCurrency.code)")
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.vertical, 10)
-                            .background(.white.opacity(0.1))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                    .customFont(font: .robotoBold, size: .body)
-                    .foregroundStyle(.primaryText)
-                }
-            
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(alignment: .center, spacing: 5) {
-                        Text("Exchanged rate")
-                            .customFont(font: .robotoBold, size: .body)
-                        
-                        Spacer()
-                        
-                        Text(viewModel.formattedExchangeRate)
-                            .customFont()
-                    }
-                    
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundStyle(.primaryGreen.opacity(0.1))
-                    
-                    // Fee currency selection
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Fee currency")
-                            .customFont(font: .robotoBold, size: .body)
-                            .foregroundStyle(.primaryText)
-                        
-                        HStack(spacing: 20) {
-                            if let feeCurrency = viewModel.feeCurrency {
-                                Button {
-                                    guard !viewModel.feeOtherCurrency else { return }
-                                    viewModel.feeOtherCurrency = true
-                                    showUexcBanner = false
-                                    Task {
-                                        await viewModel.calculateRate()
-                                    }
-                                } label: {
-                                    HStack(spacing: 8) {
-                                        ZStack {
-                                            Circle()
-                                                .fill(viewModel.feeOtherCurrency ? Color.primaryGreen : Color.clear)
-                                                .frame(width: 16, height: 16)
-                                            
-                                            Circle()
-                                                .stroke(Color.primaryGreen, lineWidth: 2)
-                                                .frame(width: 16, height: 16)
-                                        }
-                                        
-                                        Text(feeCurrency.code)
-                                            .customFont(font: .robotoRegular, size: .body)
-                                            .foregroundStyle(.primaryText)
-                                    }
-                                }
-                            }
-                            
-                            Button {
-                                if viewModel.feeOtherCurrency {
-                                    viewModel.feeOtherCurrency = false
-                                    showUexcBanner = true
-                                    Task {
-                                        await viewModel.calculateRate()
-                                    }
-                                }
-                            } label: {
-                                HStack(spacing: 8) {
-                                    ZStack {
-                                        Circle()
-                                            .fill(!viewModel.feeOtherCurrency ? Color.primaryGreen : Color.clear)
-                                            .frame(width: 16, height: 16)
-                                        
-                                        Circle()
-                                            .stroke(Color.primaryGreen, lineWidth: 2)
-                                            .frame(width: 16, height: 16)
-                                    }
-                                    
-                                    Text(toCurrency.code)
-                                        .customFont(font: .robotoRegular, size: .body)
-                                        .foregroundStyle(.primaryText)
-                                }
-                            }
-                        }
-                    }
-                    .padding(.vertical, 5)
-                    
-                    HStack(alignment: .center, spacing: 5) {
-                        Text("Total fee")
-                            .customFont(font: .robotoBold, size: .body)
-                        
-                        Spacer()
-                        
-                        Text(viewModel.totalFee)
-                            .customFont()
-                    }
-                    .padding(.bottom, 5)
-                    
-                    // UEXC fee saving banner
-                    if !viewModel.feeOtherCurrency, let feeCurrency = viewModel.feeCurrency, feeCurrency.code == "UEXC", showUexcBanner {
-                        HStack(alignment: .center, spacing: 10) {
-                            Circle()
-                                .fill(Color.primaryGreen.opacity(0.2))
-                                .frame(width: 24, height: 24)
-                                .overlay(
-                                    Text("C")
-                                        .customFont(font: .robotoBold, size: .footnote)
-                                        .foregroundStyle(.primaryGreen)
-                                )
-                            
-                            Text("Pay fees in UEXC and save on exchange costs")
-                                .customFont(font: .robotoRegular, size: .footnote)
-                                .foregroundStyle(.primaryText)
-                            
-                            Spacer()
-                            
-                            Button {
-                                showUexcBanner = false
-                            } label: {
-                                Image(systemName: "xmark")
-                                    .foregroundStyle(.primaryText)
-                                    .font(.system(size: 12))
-                            }
-                        }
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, 15)
-                        .background(Color.primaryGreen.opacity(0.1))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .inset(by: 0.5)
-                                .stroke(Color.primaryGreen, lineWidth: 1)
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .padding(.bottom, 5)
-                    }
-                    
-                    HStack(alignment: .center, spacing: 5) {
-                        Text("Total")
-                        
-                        Spacer()
-                        
-                        Text(viewModel.totalAmount)
-                    }
-                    .padding(.all, 10)
-                    .foregroundStyle(.primaryBlue)
-                    .background(Color.white.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    Text(viewModel.formattedExchangeRate)
+                        .customFont()
                 }
                 .foregroundStyle(.primaryText)
-                .customFont(font: .robotoBold, size: .body)
-            }
-            
-            HStack(alignment: .center, spacing: 5) {
-                Button {
-                    viewModel.previousStep()
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(.backSmallIc)
-                        
-                        Text("BACK")
+                
+                HStack(spacing: 12) {
+                    Text("Fee payment")
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                    
+                    Spacer()
+                    
+                    if let feeCurrency = viewModel.feeCurrency {
+                        feeOptionButton(title: feeCurrency.code, isSelected: viewModel.feeOtherCurrency) {
+                            guard !viewModel.feeOtherCurrency else { return }
+                            viewModel.feeOtherCurrency = true
+                            showUexcBanner = true
+                            Task {
+                                await viewModel.calculateRate()
+                            }
+                        }
                     }
-                    .customFont(font: .robotoRegular, size: .footnote)
-                    .foregroundStyle(.tertiaryText)
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 15)
-                    .background(.white.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 25))
+                    
+                    feeOptionButton(title: fromCurrency.code, isSelected: !viewModel.feeOtherCurrency) {
+                        if viewModel.feeOtherCurrency {
+                            viewModel.feeOtherCurrency = false
+                            showUexcBanner = true
+                            Task {
+                                await viewModel.calculateRate()
+                            }
+                        }
+                    }
                 }
                 
-                Spacer(minLength: 30)
+                HStack {
+                    Text("Total Fee")
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                    
+                    Spacer()
+                    
+                    Text(viewModel.totalFee)
+                        .customFont()
+                        .foregroundStyle(.primaryText)
+                }
+                
+                feeBannerView
+                
+                HStack {
+                    Text("Total")
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                    
+                    Spacer()
+                    
+                    Text(viewModel.totalAmount)
+                        .customFont()
+                        .foregroundStyle(.primaryText)
+                }
+                .padding(.vertical, 10)
+                .padding(.horizontal, 14)
+                .background(Color.white.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
                 
                 Button {
                     viewModel.nextStep()
@@ -271,17 +189,11 @@ struct ExchangeView: View {
                     }
                 }
                 .disabled(viewModel.isLoading)
+                .padding(.top, 8)
             }
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 30)
-        .background(Image(.background3Ic).resizable())
-        .clipShape(RoundedRectangle(cornerRadius: 35))
-        .overlay {
-            RoundedRectangle(cornerRadius: 35)
-                .inset(by: 0.5)
-                .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
-        }
+        .padding(.top, 10)
     }
     
     // MARK: - Helper Methods
@@ -296,77 +208,233 @@ struct ExchangeView: View {
         return balance
     }
     
-    var ExchangeCompleteView: some View {
-        VStack(alignment: .center, spacing: 10) {
-            HStack(alignment: .center, spacing: 30) {
-                Spacer()
-                
+    var exchangeCompleteView: some View {
+        VStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .center, spacing: 16) {
                 Image(.successIc)
                 
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("SUCCESS!")
                         .customFont(font: .robotoBold, size: .title2)
+                        .foregroundStyle(.primaryText)
                     
                     Text("Currency exchange has been completed successfully")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .multilineTextAlignment(.leading)
+                        .customFont(font: .robotoRegular, size: .body)
+                        .foregroundStyle(.primaryText)
                 }
-                .foregroundStyle(.primaryText)
-                
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.bottom, 10)
             
             if let result = viewModel.exchangeResult {
-                HStack(alignment: .center, spacing: 15) {
-                    Spacer()
-                    
+                HStack(alignment: .center, spacing: 12) {
                     Text("\(viewModel.fromAmount) \(result.currencyFrom.code)")
-                    
                     Image(.exchangeArrowsIc)
                         .renderingMode(.template)
                         .resizable()
-                        .frame(width: 20, height: 20, alignment: .center)
+                        .frame(width: 16, height: 16)
                         .foregroundStyle(.primaryGreen)
-                    
-                    Text("\(result.convert) \(result.currencyTo.code)")
-                    
-                    Spacer()
+                    Text("\(result.currencyTo.code) \(result.convert)")
                 }
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryGreen)
-                .padding(.vertical, 15)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
                 .background(Color.primaryGreen.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
                 if let newBalance = result.newBalance, !newBalance.isEmpty {
                     let formattedBalance = formatBalance(newBalance)
-                    Text("New balance wallet \(formattedBalance) \(result.currencyTo.code)")
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
-                        .padding(.vertical, 15)
-                        .background(Color.white.opacity(0.1))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    HStack {
+                        Text("New balance wallet")
+                        Spacer()
+                        Text("\(result.currencyTo.code) \(formattedBalance)")
+                    }
+                    .customFont(font: .robotoBold, size: .body)
+                    .foregroundStyle(.primaryText)
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 14)
+                    .background(Color.white.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
             }
             
-            Button {
-                viewModel.exchangeAgain()
-            } label: {
-                Text("Exchange Again")
-                    .buttonStyle(.primary)
+            HStack(spacing: 12) {
+                Button {
+                    viewModel.openExchangePDF()
+                } label: {
+                    Text("PDF")
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryBlue)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 35)
+                                .stroke(.primaryBlue, lineWidth: 1)
+                        )
+                }
+                
+                Button {
+                    viewModel.exchangeAgain()
+                } label: {
+                    Text("Exchange Again")
+                        .buttonStyle(.primary)
+                }
             }
-            .padding(.top, 20)
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 30)
-        .background(Image(.background3Ic).resizable())
-        .clipShape(RoundedRectangle(cornerRadius: 35))
-        .overlay {
-            RoundedRectangle(cornerRadius: 35)
-                .inset(by: 0.5)
-                .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
+        .padding(.top, 10)
+    }
+
+    private var headerView: some View {
+        HStack(spacing: 12) {
+            Button {
+                if viewModel.currentStep > 1 {
+                    viewModel.previousStep()
+                } else {
+                    NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
+                }
+            } label: {
+                Image(.backSmallIc)
+                    .renderingMode(.template)
+                    .foregroundStyle(.primaryText)
+                    .frame(width: 40, height: 40)
+                    .background(.white.opacity(0.1))
+                    .clipShape(Circle())
+            }
+            
+            Spacer()
+            
+            Text(viewModel.title)
+                .customFont(font: .robotoBold, size: .headline)
+                .foregroundStyle(.primaryText)
+            
+            Spacer()
+            
+            Color.clear
+                .frame(width: 40, height: 40)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+    }
+
+    private func updateChromeVisibility() {
+        if showRatingOverlay {
+            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+            NotificationCenter.default.post(name: .hideTopBar, object: nil)
+        }
+    }
+
+    private func amountRow(title: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .customFont(font: .robotoBold, size: .body)
+                .foregroundStyle(.primaryText)
+            
+            HStack {
+                Text(value)
+                    .customFont(font: .robotoBold, size: .body)
+                    .foregroundStyle(.primaryText)
+                Spacer()
+            }
+            .padding(.vertical, 10)
+            .padding(.horizontal, 14)
+            .background(Color.white.opacity(0.1))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+    }
+
+    private func feeOptionButton(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+        } label: {
+            HStack(spacing: 6) {
+                ZStack {
+                    Circle()
+                        .fill(isSelected ? Color.primaryGreen : Color.clear)
+                        .frame(width: 14, height: 14)
+                    
+                    Circle()
+                        .stroke(Color.primaryGreen, lineWidth: 2)
+                        .frame(width: 14, height: 14)
+                }
+                
+                Text(title)
+                    .customFont(font: .robotoRegular, size: .body)
+                    .foregroundStyle(.primaryText)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var feeBannerView: some View {
+        if let feeCurrency = viewModel.feeCurrency, feeCurrency.code == "UEXC", showUexcBanner {
+            if viewModel.feeOtherCurrency {
+                HStack(spacing: 10) {
+                    Circle()
+                        .fill(Color.primaryGreen.opacity(0.2))
+                        .frame(width: 28, height: 28)
+                        .overlay(
+                            Text("C")
+                                .customFont(font: .robotoBold, size: .footnote)
+                                .foregroundStyle(.primaryGreen)
+                        )
+                    
+                    Text("You need UEXC to pay the fee.")
+                        .customFont(font: .robotoRegular, size: .footnote)
+                        .foregroundStyle(.primaryText)
+                    
+                    Spacer()
+                    
+                    Button {
+                        // TODO: Buy UEXC action
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("Buy UEXC")
+                                .customFont(font: .robotoBold, size: .footnote)
+                            Image(.arrowForwardIc)
+                                .renderingMode(.template)
+                        }
+                        .foregroundStyle(.primaryButtonText)
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .background(Color.primaryGreen.opacity(0.25))
+                        .clipShape(Capsule())
+                    }
+                }
+                .padding(.vertical, 10)
+                .padding(.horizontal, 12)
+                .background(Color.primaryGreen.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            } else {
+                HStack(spacing: 10) {
+                    Circle()
+                        .fill(Color.primaryGreen.opacity(0.2))
+                        .frame(width: 28, height: 28)
+                        .overlay(
+                            Text("C")
+                                .customFont(font: .robotoBold, size: .footnote)
+                                .foregroundStyle(.primaryGreen)
+                        )
+                    
+                    Text("Pay fees in UEXC and save on exchange costs.")
+                        .customFont(font: .robotoRegular, size: .footnote)
+                        .foregroundStyle(.primaryText)
+                    
+                    Spacer()
+                    
+                    Button {
+                        showUexcBanner = false
+                    } label: {
+                        Image(systemName: "xmark")
+                            .foregroundStyle(.primaryText)
+                            .font(.system(size: 12))
+                    }
+                }
+                .padding(.vertical, 10)
+                .padding(.horizontal, 12)
+                .background(Color.primaryGreen.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
         }
     }
 }

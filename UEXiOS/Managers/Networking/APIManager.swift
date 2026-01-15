@@ -215,6 +215,18 @@ final class APIManager: APIManagerProtocol {
         let endpoint = baseUrl + "exchanges/create"
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<CreateExchangeResponse>.self)
     }
+
+    // MARK: - Feedback
+    
+    func checkFeedback(type: Int) async throws -> DataContainer<FeedbackCheckResponse> {
+        let endpoint = baseUrl + "feedback/check/\(type)"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<FeedbackCheckResponse>.self)
+    }
+    
+    func addFeedback(request: FeedbackRequest) async throws -> DataContainer<FeedbackResponse> {
+        let endpoint = baseUrl + "feedback/add"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<FeedbackResponse>.self)
+    }
     
     // MARK: - Private methods
     

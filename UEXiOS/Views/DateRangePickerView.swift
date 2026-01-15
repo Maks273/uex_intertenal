@@ -27,20 +27,15 @@ struct DateRangePickerView: View {
     
     var body: some View {
         ZStack {
-            // Blur background
             Color.black.opacity(0.4)
                 .ignoresSafeArea()
                 .onTapGesture {
                     isPresented = false
                 }
             
-            // Centered content
             VStack(spacing: 0) {
-                // Calendar container
                 VStack(spacing: 16) {
-                    // Navigation header with month/year
                     HStack {
-                        // Previous month button
                         Button {
                             withAnimation {
                                 currentMonth = calendar.date(byAdding: .month, value: -1, to: currentMonth) ?? currentMonth
@@ -54,7 +49,6 @@ struct DateRangePickerView: View {
                         
                         Spacer()
                         
-                        // Month/Year pill
                         Text(dateFormatter.string(from: currentMonth))
                             .customFont(font: .robotoRegular, size: .body)
                             .foregroundStyle(.primaryText)
@@ -65,7 +59,6 @@ struct DateRangePickerView: View {
                         
                         Spacer()
                         
-                        // Next month button
                         Button {
                             withAnimation {
                                 currentMonth = calendar.date(byAdding: .month, value: 1, to: currentMonth) ?? currentMonth
