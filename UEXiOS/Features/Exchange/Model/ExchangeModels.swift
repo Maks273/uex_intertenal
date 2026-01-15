@@ -253,6 +253,94 @@ struct CreateExchangeResponse: Codable {
     let currencyFrom: ExchangeCurrencyDetail
     let currencyTo: ExchangeCurrencyDetail
     let newBalance: String?
+    let id: Int?
+    let transactionId: Int?
+    let pdfUrl: String?
     
+    enum CodingKeys: String, CodingKey {
+        case convert
+        case currencyFrom
+        case currencyTo
+        case newBalance
+        case id
+        case transactionId = "transaction_id"
+        case pdfUrl = "pdf_url"
+        case transaction
+    }
+    
+    enum TransactionKeys: String, CodingKey {
+        case id
+        case transactionId = "transaction_id"
+        case pdfUrl = "pdf_url"
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        convert = try container.decode(String.self, forKey: .convert)
+        currencyFrom = try container.decode(ExchangeCurrencyDetail.self, forKey: .currencyFrom)
+        currencyTo = try container.decode(ExchangeCurrencyDetail.self, forKey: .currencyTo)
+        newBalance = try container.decodeIfPresent(String.self, forKey: .newBalance)
+        var idValue = Self.decodeOptionalInt(from: container, forKey: .id)
+        var transactionIdValue = Self.decodeOptionalInt(from: container, forKey: .transactionId)
+        var pdfUrlValue = try container.decodeIfPresent(String.self, forKey: .pdfUrl)
+        
+        if container.contains(.transaction) {
+            let transactionContainer = try container.nestedContainer(keyedBy: TransactionKeys.self, forKey: .transaction)
+            let nestedId = Self.decodeOptionalInt(from: transactionContainer, forKey: .id)
+            let nestedTransactionId = Self.decodeOptionalInt(from: transactionContainer, forKey: .transactionId)
+            let nestedPdfUrl = try transactionContainer.decodeIfPresent(String.self, forKey: .pdfUrl)
+            
+            if idValue == nil { idValue = nestedId }
+            if transactionIdValue == nil { transactionIdValue = nestedTransactionId }
+            if pdfUrlValue == nil || pdfUrlValue?.isEmpty == true { pdfUrlValue = nestedPdfUrl }
+        }
+        
+        id = idValue
+        transactionId = transactionIdValue
+        pdfUrl = pdfUrlValue
+    }
+
+    init(
+        convert: String,
+        currencyFrom: ExchangeCurrencyDetail,
+        currencyTo: ExchangeCurrencyDetail,
+        newBalance: String?,
+        id: Int?,
+        transactionId: Int?,
+        pdfUrl: String?
+    ) {
+        self.convert = convert
+        self.currencyFrom = currencyFrom
+        self.currencyTo = currencyTo
+        self.newBalance = newBalance
+        self.id = id
+        self.transactionId = transactionId
+        self.pdfUrl = pdfUrl
+    }
+    
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(convert, forKey: .convert)
+        try container.encode(currencyFrom, forKey: .currencyFrom)
+        try container.encode(currencyTo, forKey: .currencyTo)
+        try container.encodeIfPresent(newBalance, forKey: .newBalance)
+        try container.encodeIfPresent(id, forKey: .id)
+        try container.encodeIfPresent(transactionId, forKey: .transactionId)
+        try container.encodeIfPresent(pdfUrl, forKey: .pdfUrl)
+    }
+    
+    private static func decodeOptionalInt<K: CodingKey>(
+        from container: KeyedDecodingContainer<K>,
+        forKey key: K
+    ) -> Int? {
+        if let value = try? container.decodeIfPresent(Int.self, forKey: key) {
+            return value
+        }
+        if let stringValue = try? container.decodeIfPresent(String.self, forKey: key),
+           let intValue = Int(stringValue) {
+            return intValue
+        }
+        return nil
+    }
 }
 

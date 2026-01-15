@@ -358,11 +358,38 @@ class MockApiManager: APIManagerProtocol {
             convert: "74.28210000",
             currencyFrom: fromCurrencyDetail,
             currencyTo: toCurrencyDetail,
-            newBalance: "174.28210000"
+            newBalance: "174.28210000",
+            id: 101,
+            transactionId: 101,
+            pdfUrl: "https://stage-copr-qtech.site/v2/transactions/101/pdf"
         )
 
         return DataContainer(
             data: response,
+            status: true
+        )
+    }
+
+    // MARK: - Feedback
+    
+    func checkFeedback(type: Int) async throws -> DataContainer<FeedbackCheckResponse> {
+        return DataContainer(
+            data: FeedbackCheckResponse(result: false),
+            status: true
+        )
+    }
+    
+    func addFeedback(request: FeedbackRequest) async throws -> DataContainer<FeedbackResponse> {
+        return DataContainer(
+            data: FeedbackResponse(
+                id: 1,
+                rating: request.rating,
+                type: request.type,
+                userId: 1,
+                description: request.description,
+                createdAt: "2026-01-15T12:00:00.000000Z",
+                updatedAt: "2026-01-15T12:00:00.000000Z"
+            ),
             status: true
         )
     }
