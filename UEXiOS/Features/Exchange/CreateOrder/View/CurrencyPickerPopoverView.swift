@@ -21,6 +21,7 @@ struct CurrencyPickerPopoverView: View {
     let headerOption: ExchangeCurrency?
     @State private var searchText: String = ""
     @FocusState private var isSearchFocused: Bool
+    private let prefetchLimit: Int = 30
     
     init(
         currencies: [ExchangeCurrency],
@@ -55,21 +56,16 @@ struct CurrencyPickerPopoverView: View {
     }
     
     var body: some View {
-        ZStack(alignment: .top) {
-            Color.primaryBackground
-                .ignoresSafeArea()
-
-            VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
-                .frame(height: 80)
-                .frame(maxWidth: .infinity, alignment: .top)
-                .ignoresSafeArea(edges: .top)
-                .allowsHitTesting(false)
-            
-            VStack(spacing: 0) {
+        GeometryReader { proxy in
+            ZStack(alignment: .top) {
+                VisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+                    .ignoresSafeArea()
+                
+                VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     HStack {
                         Text(title)
-                            .customFont(font: .robotoBold, size: .title2)
+                            .customFont(font: .robotoBold, sizeValue: 20)
                             .foregroundStyle(.primaryText)
                         
                         Spacer()
@@ -93,13 +89,14 @@ struct CurrencyPickerPopoverView: View {
                     HStack(alignment: .center, spacing: 11) {
                         Image(.searchIc)
                             .resizable()
-                            .frame(width: 26, height: 26)
+                            .scaledToFit()
+                            .frame(width: 30, height: 30)
                             .foregroundStyle(.tertiaryText)
                         
                         TextField("", text: $searchText)
                             .placeholder(when: searchText.isEmpty) {
                                 Text(searchPlaceholder)
-                                    .customFont(font: .robotoMedium, size: .body)
+                                    .customFont(font: .robotoMedium, sizeValue: 14)
                                     .foregroundStyle(.tertiaryText)
                             }
                             .customFont(font: .robotoMedium, size: .body)
@@ -128,30 +125,25 @@ struct CurrencyPickerPopoverView: View {
                         } label: {
                             HStack {
                                 Text(headerTitle)
-                                    .customFont(font: .robotoBold, size: .headline)
+                                    .customFont(font: .robotoBold, sizeValue: 16)
                                     .foregroundStyle(.primaryText)
                                 
                                 Spacer()
-                                
-                                if selectedCurrency?.id == headerOption.id {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(.primaryBlue)
-                                        .font(.system(size: 16, weight: .semibold))
-                                }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 10)
                             .background(Color.white.opacity(0.08))
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(PlainButtonStyle())
                     } else {
                         Text(headerTitle)
-                            .customFont(font: .robotoBold, size: .headline)
+                            .customFont(font: .robotoBold, sizeValue: 16)
                             .foregroundStyle(.primaryText)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+                            .padding(.horizontal, 23)
+                            .padding(.vertical, 12.5)
                             .background(Color.white.opacity(0.08))
                     }
                 }
@@ -179,29 +171,24 @@ struct CurrencyPickerPopoverView: View {
                                 Button {
                                     onSelect(currency)
                                 } label: {
-                                    HStack(alignment: .center, spacing: 12) {
+                                    HStack(alignment: .center, spacing: 15) {
                                         if showsIcon {
                                             RemoteImageView(imageUrl: currency.logoUrl, currencyCode: currency.code)
-                                                .frame(width: 32, height: 32)
+                                                .frame(width: 28, height: 28)
                                                 .clipShape(Circle())
                                         }
                                         
                                         Text(currency.code)
-                                            .customFont(font: .robotoBold, size: .headline)
+                                            .customFont(font: .robotoBold, sizeValue: 16)
                                             .foregroundStyle(.primaryText)
                                         
-                                        Spacer()
-                                        
-                                        if selectedCurrency?.id == currency.id {
-                                            Image(systemName: "checkmark")
-                                                .foregroundStyle(.primaryGreen)
-                                                .font(.system(size: 16, weight: .semibold))
-                                        }
+                                        Spacer()     
                                     }
-                                    .padding(.horizontal, 16)
+                                    .padding(.horizontal, 23)
                                     .padding(.vertical, 12)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(selectedCurrency?.id == currency.id ? Color.primaryBlue.opacity(0.15) : Color.clear)
+                                    .background(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.clear)
+                                    .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PlainButtonStyle())
                                 
@@ -213,12 +200,40 @@ struct CurrencyPickerPopoverView: View {
                         }
                     }
                 }
+                .scrollDismissesKeyboard(.immediately)
             }
-            .background(.primaryBackground)
-            .clipShape(RoundedCorner(radius: 18, corners: [.topLeft, .topRight]))
-            .padding(.top, 12)
-            .padding(.bottom, 20)
+            .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
+            .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea(edges: .bottom)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if isSearchFocused {
+                    isSearchFocused = false
+                }
+                hideKeyboard()
+            }
+            .onAppear {
+                NotificationCenter.default.post(name: .hideTabBar, object: nil)
+                NotificationCenter.default.post(name: .hideTopBar, object: nil)
+                prefetchLogos(for: filteredCurrencies)
+            }
+            .onDisappear {
+                NotificationCenter.default.post(name: .showTabBar, object: nil)
+                NotificationCenter.default.post(name: .showTopBar, object: nil)
+            }
+            .onChange(of: searchText) { _ in
+                prefetchLogos(for: filteredCurrencies)
+            }
         }
+    }
+
+    private func prefetchLogos(for currencies: [ExchangeCurrency]) {
+        guard showsIcon else { return }
+        let urls = currencies.compactMap { $0.logoUrl }
+        guard !urls.isEmpty else { return }
+        ImageManager.shared.prefetchImages(urls: Array(urls.prefix(prefetchLimit)))
     }
 }
 

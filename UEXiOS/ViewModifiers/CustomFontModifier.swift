@@ -10,9 +10,11 @@ import SwiftUI
 struct CustomFontModifier: ViewModifier {
     let font: FontName
     let size: FontSize
+    let sizeValue: Int?
     
     func body(content: Content) -> some View {
-        content
-            .font(Font.custom(font.rawValue, size: size.rawValue))
+        let resolvedSize = sizeValue.map { CGFloat($0) } ?? size.rawValue
+        return content
+            .font(Font.custom(font.rawValue, size: resolvedSize))
     }
 }

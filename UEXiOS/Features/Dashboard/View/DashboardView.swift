@@ -86,18 +86,16 @@ struct DashboardView: View {
                 Text(error)
             }
         }
-        .overlay {
-            if showRatingOverlay {
-                ExchangeRatingOverlay(
-                    isPresented: $showRatingOverlay,
-                    rating: $rating,
-                    note: $ratingNote,
-                    onSubmit: { value, note in
-                        let description = note.isEmpty ? nil : note
-                        return await exchangeViewModel.submitFeedback(rating: value, type: feedbackType, description: description)
-                    }
-                )
-            }
+        .fullScreenCover(isPresented: $showRatingOverlay) {
+            ExchangeRatingOverlay(
+                isPresented: $showRatingOverlay,
+                rating: $rating,
+                note: $ratingNote,
+                onSubmit: { value, note in
+                    let description = note.isEmpty ? nil : note
+                    return await exchangeViewModel.submitFeedback(rating: value, type: feedbackType, description: description)
+                }
+            )
         }
         .alert("Error", isPresented: $exchangeViewModel.showPDFErrorAlert) {
             Button("OK", role: .cancel) { }
@@ -186,7 +184,7 @@ struct DashboardView: View {
     
     private var depositWithdrawSection: some View {
         HStack(alignment: .center, spacing: 14) {
-            actionButton(title: "Deposit", icon: Image(.depositCashIc)) {
+            actionButton(title: "Deposit", icon: Image(.arrowLeftdownWhiteIc)) {
                 withAnimation(.easeInOut) {
                     activeActionSheet = .deposit
                 }
@@ -206,15 +204,18 @@ struct DashboardView: View {
         Button {
             action()
         } label: {
-            HStack(alignment: .center, spacing: 8) {
+            HStack(alignment: .center, spacing: 5) {
                 icon
-                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 20, height: 20)
+                
                 
                 Text(title)
-                    .customFont(font: .robotoBold, size: .body)
+                    .customFont(font: .robotoBold, sizeValue: 16)
             }
             .foregroundStyle(.primaryText)
-            .frame(maxWidth: .infinity, minHeight: 40)
+            .frame(maxWidth: .infinity)
+            .frame(height: 40)
             .background(.white.opacity(0.12))
             .clipShape(Capsule())
         }

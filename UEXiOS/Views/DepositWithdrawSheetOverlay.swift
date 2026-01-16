@@ -58,7 +58,7 @@ struct DepositWithdrawSheetOverlay: View {
                 .background(
                     ZStack {
                         VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
-                        Color.black
+                        Color.primaryBackground
                     }
                 )
                 .cornerRadius(26, corners: [.topLeft, .topRight])
@@ -73,11 +73,13 @@ struct DepositWithdrawSheetOverlay: View {
         } label: {
             HStack(spacing: 12) {
                 icon
-                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
                     .foregroundStyle(.primaryText)
                 
                 Text(title)
-                    .customFont(font: .robotoRegular, size: .body)
+                    .customFont(font: .robotoRegular, sizeValue: 16)
                     .foregroundStyle(.primaryText)
                 
                 Spacer()
@@ -111,7 +113,7 @@ enum DepositWithdrawActionSheet {
         switch self {
         case .deposit:
             return [
-                DepositWithdrawAction(title: "Deposit Cash", icon: Image(.depositCashIc)) {
+                DepositWithdrawAction(title: "Deposit Cash", icon: Image(.withdrawDashboardIc)) {
                     navigate(.transactions)
                 },
                 DepositWithdrawAction(title: "Send Crypto", icon: Image(.sendCryptoIc)) {
