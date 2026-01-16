@@ -10,28 +10,38 @@ import CoreImage.CIFilterBuiltins
 
 struct ReceiveCryptoView: View {
     @StateObject private var viewModel: ReceiveCryptoViewModel
+    @Environment(\.dismiss) private var dismiss
     
     init(viewModel: ReceiveCryptoViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
     
     var body: some View {
-        VStack(alignment: .center, spacing: 20) {
+        VStack(alignment: .center, spacing: 16) {
             headerView
-            StepsView(currentStep: viewModel.currentStep, maxStep: viewModel.maxSteps)
             
             if viewModel.currentStep == 3 {
                 ReceiveCryptoInfoView
             } else {
                 searchBarView
                 contentListView
+                    .padding(.horizontal, -20)
             }
-            
-            Spacer()
-            navigationButtonsView
         }
-        .padding(.all, 20)
-        .padding(.bottom, TabBarView.height + 10)
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            hideKeyboard()
+        }
+        .onAppear {
+            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+            NotificationCenter.default.post(name: .hideTopBar, object: nil)
+        }
+        .onDisappear {
+            NotificationCenter.default.post(name: .showTabBar, object: nil)
+            NotificationCenter.default.post(name: .showTopBar, object: nil)
+        }
         .task {
             await viewModel.loadData()
         }
@@ -58,10 +68,34 @@ struct ReceiveCryptoView: View {
     // MARK: - Header
     
     private var headerView: some View {
-        Text(viewModel.title)
-            .customFont(font: .robotoBold, size: .title2)
-            .foregroundStyle(.primaryText)
-            .padding(.top, 20)
+        HStack {
+            Button {
+                if viewModel.currentStep > 1 {
+                    viewModel.previousStep()
+                } else {
+                    NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
+                    dismiss()
+                }
+            } label: {
+                Image(.backSmallIc)
+                    .foregroundStyle(.primaryText)
+                    .frame(width: 25, height: 25)
+                    .padding(10)
+                    .background(Color.white.opacity(0.1))
+                    .clipShape(Circle())
+            }
+            
+            Spacer()
+            
+            Text(viewModel.title.capitalized)
+                .customFont(font: .robotoBold, sizeValue: 20)
+                .foregroundStyle(.primaryText)
+            
+            Spacer()
+            
+            Color.clear
+                .frame(width: 36, height: 36)
+        }
     }
     
     // MARK: - Search Bar
@@ -73,7 +107,7 @@ struct ReceiveCryptoView: View {
             TextField("", text: $viewModel.searchText)
                 .placeholder(when: viewModel.searchText.isEmpty) {
                     Text("Search")
-                        .customFont(font: .robotoMedium, size: .body)
+                        .customFont(font: .robotoMedium, sizeValue: 14)
                         .foregroundStyle(.tertiaryText)
                 }
                 .customFont(font: .robotoMedium, size: .body)
@@ -82,10 +116,10 @@ struct ReceiveCryptoView: View {
                 .textInputAutocapitalization(.never)
                 .padding(.trailing, 10)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7.5)
-        .background(.white.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 35))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(.white.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
     }
     
     // MARK: - Content List
@@ -100,7 +134,6 @@ struct ReceiveCryptoView: View {
                 }
             }
         }
-        .frame(maxHeight: 400)
     }
     
     private var cryptosListContent: some View {
@@ -116,6 +149,7 @@ struct ReceiveCryptoView: View {
                         isSelected: viewModel.selectedCrypto?.id == crypto.id,
                         onTap: {
                             viewModel.selectCrypto(crypto)
+                            viewModel.nextStep()
                         }
                     )
                 }
@@ -136,6 +170,7 @@ struct ReceiveCryptoView: View {
                         isSelected: viewModel.selectedNetwork?.id == network.id,
                         onTap: {
                             viewModel.selectNetwork(network)
+                            viewModel.nextStep()
                         }
                     )
                 }
@@ -157,89 +192,6 @@ struct ReceiveCryptoView: View {
             .frame(maxWidth: .infinity)
     }
     
-    // MARK: - Navigation Buttons
-    
-    private var navigationButtonsView: some View {
-        Group {
-            if viewModel.currentStep == 3 {
-                step3ButtonsView
-            } else {
-                step1And2ButtonsView
-            }
-        }
-    }
-    
-    private var step3ButtonsView: some View {
-        HStack(alignment: .center, spacing: 10) {
-            backButton
-            Spacer()
-            copyButton
-        }
-    }
-    
-    private var step1And2ButtonsView: some View {
-        HStack(alignment: .center, spacing: 10) {
-            if viewModel.currentStep > 1 {
-                backButton
-                Spacer()
-            }
-            confirmButton
-        }
-    }
-    
-    private var backButton: some View {
-        Button {
-            viewModel.previousStep()
-        } label: {
-            HStack(spacing: 10) {
-                Image(.backSmallIc)
-                Text("BACK")
-            }
-            .customFont(font: .robotoRegular, size: .footnote)
-            .foregroundStyle(.tertiaryText)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 15)
-            .background(.white.opacity(0.1))
-            .clipShape(RoundedRectangle(cornerRadius: 25))
-        }
-    }
-    
-    private var confirmButton: some View {
-        let isDisabled: Bool
-        if viewModel.currentStep == 1 {
-            isDisabled = viewModel.selectedCrypto == nil
-        } else if viewModel.currentStep == 2 {
-            // Allow navigation even if address is nil or loading (user can see error/loading on step 3)
-            // Only disable if no network is selected
-            isDisabled = viewModel.selectedNetwork == nil
-        } else {
-            isDisabled = false
-        }
-        
-        return Button {
-            viewModel.nextStep()
-        } label: {
-            HStack {
-                if viewModel.currentStep == 2 && viewModel.isLoadingAddress {
-                    TwoCircleSpinner(size: 16, lineWidth: 2)
-                        .padding(.trailing, 8)
-                }
-                Text("Confirm")
-            }
-            .buttonStyle(.primary, isDisabled: isDisabled)
-        }
-        .disabled(isDisabled)
-    }
-    
-    private var copyButton: some View {
-        Button {
-            viewModel.copyAddress()
-        } label: {
-            Text("Copy")
-                .buttonStyle(.primary)
-        }
-    }
-    
     // MARK: - Step 3 Info View
     
     private var ReceiveCryptoInfoView: some View {
@@ -248,8 +200,10 @@ struct ReceiveCryptoView: View {
                 qrCodeSection
                 receivingAddressSection
                 warningMessagesSection
+                copyButtonSection
             }
             .padding(.horizontal, 20)
+            .padding(.bottom, 20)
         }
     }
     
@@ -279,7 +233,7 @@ struct ReceiveCryptoView: View {
                 Text(viewModel.receivingAddress ?? "Loading address...")
                     .customFont(font: .robotoRegular, size: .body)
                     .foregroundStyle(.primaryText)
-                    .lineLimit(nil)
+                    .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 
                 Spacer()
@@ -307,11 +261,7 @@ struct ReceiveCryptoView: View {
                     
                     VStack(alignment: .leading, spacing: 10) {
                         warningMessage(
-                            text: "Only receive \(network.currency.code) to this address, receiving any other Token will result in permanent loss."
-                        )
-                        
-                        warningMessage(
-                            text: "DO NOT send anything other than the underlying cryptocurrency asset to this address, if you send assets of another network or NFT to this address - they will be irretrievably lost."
+                            text: "Only receive token balance of \(network.currency.code) to this address, receiving any other Token will result in permanent loss."
                         )
                     }
                 }
@@ -330,16 +280,41 @@ struct ReceiveCryptoView: View {
     }
     
     private func warningMessage(text: String) -> some View {
-        Text(text)
-            .customFont(font: .robotoRegular, size: .body)
-            .foregroundStyle(.primaryText)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 20)
-            .background(Color.primaryYellow.opacity(0.1))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(Color.primaryYellow, lineWidth: 1)
-            )
+        HStack(alignment: .center, spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(Color.primaryYellow.opacity(0.2))
+                    .frame(width: 23, height: 23)
+                
+                Circle()
+                    .fill(Color.primaryYellow)
+                    .frame(width: 21, height: 21)
+                
+                Image(systemName: "exclamationmark")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Color.black.opacity(0.8))
+            }
+            
+            Text(text)
+                .customFont(font: .robotoRegular, size: .body)
+                .foregroundStyle(.primaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 20)
+        .background(Color.primaryYellow.opacity(0.1))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    private var copyButtonSection: some View {
+        Button {
+            viewModel.copyAddress()
+        } label: {
+            Text("Copy")
+                .buttonStyle(.primary)
+                .customFont(font: .robotoBold, sizeValue: 16)
+                .padding(.vertical, 15)
+        }
     }
     
     // MARK: - Crypto Balance Item View

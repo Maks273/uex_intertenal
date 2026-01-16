@@ -15,7 +15,7 @@ struct TwoCircleSpinner: View {
     var arcLength: CGFloat = 0.12
     var rotationDuration: Double = 1.0
 
-    @State private var isAnimating = false
+    @State private var rotation: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -31,16 +31,19 @@ struct TwoCircleSpinner: View {
                 .trim(from: 0, to: arcLength)
                 .stroke(highlightColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .frame(width: size, height: size)
-                .rotationEffect(.degrees(isAnimating ? 360 : 0))
+                .rotationEffect(.degrees(rotation))
                 .animation(
                     reduceMotion
                         ? .none
                         : .linear(duration: rotationDuration).repeatForever(autoreverses: false),
-                    value: isAnimating
+                    value: rotation
                 )
         }
         .frame(width: size, height: size)
-        .onAppear { if !reduceMotion { isAnimating = true } }
-        .onDisappear { isAnimating = false }
+        .onAppear {
+            guard !reduceMotion else { return }
+            rotation = 360
+        }
+        .onDisappear { rotation = 0 }
     }
 }

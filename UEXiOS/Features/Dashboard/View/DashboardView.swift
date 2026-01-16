@@ -353,7 +353,8 @@ struct DashboardView: View {
                     }
                 }
                 .disabled(exchangeViewModel.isLoading)
-                .padding(.top, 8)
+                .padding(.top, 25)
+                .frame(height: 50)
             }
         }
         .padding(.horizontal, 20)

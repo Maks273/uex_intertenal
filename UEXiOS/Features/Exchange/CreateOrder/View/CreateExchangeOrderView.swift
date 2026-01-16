@@ -328,7 +328,7 @@ struct CreateExchangeOrderView: View {
         .disabled(!canProceed)
         .padding(.bottom, 15)
         .padding(.top, 20)
-        .padding(.horizontal, 65)
+        .padding(.horizontal, 50)
     }
     
     // MARK: - Background & Overlays

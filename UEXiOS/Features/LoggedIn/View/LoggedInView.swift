@@ -24,7 +24,7 @@ struct LoggedInView: View {
     }
     
     var body: some View {
-        let isExchangeScreen = viewModel.currentScreen == .exchange
+        let isExchangeScreen = viewModel.currentScreen == .exchange || viewModel.currentScreen == .receiveCrypto
         ZStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 if !isTopBarHidden && !isExchangeScreen {
