@@ -28,8 +28,8 @@ extension View {
         }
     }
     
-    func customFont(font: FontName = .robotoRegular, size: FontSize = .body) -> some View {
-        modifier(CustomFontModifier(font: font, size: size))
+    func customFont(font: FontName = .robotoRegular, size: FontSize = .body, sizeValue: Int? = nil) -> some View {
+        modifier(CustomFontModifier(font: font, size: size, sizeValue: sizeValue))
     }
     
     func gradientBackground() -> some View {

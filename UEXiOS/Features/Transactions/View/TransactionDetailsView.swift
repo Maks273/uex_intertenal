@@ -63,42 +63,47 @@ struct TransactionDetailsView: View {
         return "\(currencyCode) \(fee.formattedDecimal())"
     }
     
+    private var topSafeAreaInset: CGFloat {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let keyWindow = scenes.flatMap { $0.windows }.first { $0.isKeyWindow }
+        return keyWindow?.safeAreaInsets.top ?? 0
+    }
+    
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.4)
+        ZStack(alignment: .top) {
+            VisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
                 .ignoresSafeArea()
-                .background(Color.white.opacity(0.5))
                 .onTapGesture {
                     isPresented = false
                 }
-            
+        
             VStack(spacing: 0) {
-                HStack {
-                    Text("Transaction Details")
-                        .customFont(font: .robotoBold, size: .headline)
-                        .foregroundStyle(.primaryText)
-                    
-                    Spacer()
-                    
-                    Button {
-                        isPresented = false
-                    } label: {
-                        Image(.closeIc)
-                            .resizable()
-                            .renderingMode(.template)
+                    HStack {
+                        Text("Transaction Details")
+                            .customFont(font: .robotoBold, sizeValue: 20)
                             .foregroundStyle(.primaryText)
-                            .frame(width: 16, height: 16)
-                            .padding(8)
-                            .background(Color.white.opacity(0.08))
-                            .clipShape(Circle())
+                        
+                        Spacer()
+                        
+                        Button {
+                            isPresented = false
+                        } label: {
+                            Image(.closeIc)
+                                .resizable()
+                                .renderingMode(.template)
+                                .foregroundStyle(.primaryText)
+                                .frame(width: 16, height: 16)
+                                .padding(8)
+                                .background(Color.white.opacity(0.08))
+                                .clipShape(Circle())
+                        }
                     }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
-                
-                PaddedScrollView(verticalPadding: 12, horizontalPadding: 16) {
-                    VStack(spacing: 16) {
+                    .padding(.horizontal, 23)
+                    .padding(.top, 16)
+                    .padding(.bottom, 15)
+                    
+                    PaddedScrollView(ignoresSafeArea: false, verticalPadding: 12, horizontalPadding: 16) {
+                        VStack(spacing: 16) {
                         HStack(alignment: .center, spacing: 14) {
                             RemoteImageView(imageUrl: currencyLogoUrl, currencyCode: currency.code)
                                 .frame(width: 54, height: 54)
@@ -129,7 +134,7 @@ struct TransactionDetailsView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         
                         HStack(alignment: .top, spacing: 24) {
-                            VStack(alignment: .leading, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 15) {
                                 Text("Exchanged By")
                                 Text("Transaction ID")
                                 Text("Payment Method")
@@ -154,7 +159,7 @@ struct TransactionDetailsView: View {
                             
                             Spacer()
                         }
-                        .padding(.vertical, 14)
+                        .padding(.vertical, 15)
                         .padding(.horizontal, 16)
                         .background(.white.opacity(0.03))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -163,8 +168,8 @@ struct TransactionDetailsView: View {
                                 .stroke(.white.opacity(0.1), lineWidth: 1)
                         )
                         
-                        HStack(alignment: .center, spacing: 10) {
-                            VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .center, spacing: 15) {
+                            VStack(alignment: .leading, spacing: 15) {
                                 Text("Exchanged Amount")
                                     .customFont(font: .robotoBold, size: .body)
                                 
@@ -173,7 +178,7 @@ struct TransactionDetailsView: View {
                             }
                             .foregroundStyle(.primaryText)
                             
-                            VStack(alignment: .leading, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 15) {
                                 Text(exchangedAmountText)
                                     .customFont()
                                 
@@ -184,7 +189,7 @@ struct TransactionDetailsView: View {
                             
                             Spacer()
                         }
-                        .padding(.vertical, 14)
+                        .padding(.vertical, 15)
                         .padding(.horizontal, 16)
                         .background(.white.opacity(0.06))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -235,56 +240,50 @@ struct TransactionDetailsView: View {
                                 }
                         }
                         .padding(.top, 2)
+                        }
                     }
                 }
-            }
-            .background(
-                ZStack(alignment: .top) {
-                    Rectangle()
-                        .fill(.ultraThinMaterial)
-                    Rectangle()
-                        .fill(Color.primaryBackground)
+            .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
+            .clipShape(RoundedCorner(radius: 22, corners: [.topLeft, .topRight]))
+                .task {
+                    await viewModel.loadTransactionDetails()
                 }
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 22))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .ignoresSafeArea(.container, edges: .bottom)
-            .task {
-                await viewModel.loadTransactionDetails()
-            }
-            .alert("PDF Downloaded", isPresented: $viewModel.showPDFSuccessAlert) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text(viewModel.pdfSuccessMessage)
-            }
-            .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
-                Button("OK", role: .cancel) { }
-                if viewModel.pdfWebURL != nil {
+                .alert("PDF Downloaded", isPresented: $viewModel.showPDFSuccessAlert) {
+                    Button("OK", role: .cancel) { }
+                } message: {
+                    Text(viewModel.pdfSuccessMessage)
+                }
+                .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
+                    Button("OK", role: .cancel) { }
+                    if viewModel.pdfWebURL != nil {
+                        Button("Open in Browser") {
+                            viewModel.openPDFInBrowser()
+                        }
+                    }
+                } message: {
+                    Text(viewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
+                }
+                .alert("PDF Not Available", isPresented: $viewModel.showPDFOpenInBrowserAlert) {
+                    Button("Cancel", role: .cancel) { }
                     Button("Open in Browser") {
                         viewModel.openPDFInBrowser()
                     }
+                } message: {
+                    Text("PDF is not available for download. Would you like to open it in your browser instead?")
                 }
-            } message: {
-                Text(viewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
-            }
-            .alert("PDF Not Available", isPresented: $viewModel.showPDFOpenInBrowserAlert) {
-                Button("Cancel", role: .cancel) { }
-                Button("Open in Browser") {
-                    viewModel.openPDFInBrowser()
-                }
-            } message: {
-                Text("PDF is not available for download. Would you like to open it in your browser instead?")
-            }
         }
-        .onAppear {
-            NotificationCenter.default.post(name: .hideTabBar, object: nil)
-            NotificationCenter.default.post(name: .hideTopBar, object: nil)
-        }
-        .onDisappear {
-            NotificationCenter.default.post(name: .showTabBar, object: nil)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea(edges: .bottom)
+            .onAppear {
+                NotificationCenter.default.post(name: .hideTabBar, object: nil)
+                NotificationCenter.default.post(name: .hideTopBar, object: nil)
+            }
+            .onDisappear {
+                NotificationCenter.default.post(name: .showTabBar, object: nil)
+            }
         }
     }
-}
+
 
 #Preview {
     let currency = Currency(

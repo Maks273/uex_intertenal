@@ -96,7 +96,7 @@ struct CreateExchangeOrderView: View {
     
     // MARK: - Views
     private var fromSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 5) {
             sectionHeader("FROM")
             currencyInputField(
                 currency: viewModel.selectedFromCurrency,
@@ -109,7 +109,7 @@ struct CreateExchangeOrderView: View {
     }
     
     private var toSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 5) {
             sectionHeader("TO")
             currencyDisplayField(
                 currency: viewModel.selectedToCurrency,
@@ -157,7 +157,7 @@ struct CreateExchangeOrderView: View {
                 .placeholder(when: amount.wrappedValue.isEmpty) {
                     Text("0")
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                        .foregroundStyle(.tertiaryText)
+                        .foregroundStyle(.primaryText)
                 }
                 .onChange(of: amount.wrappedValue) { newValue in
                     onAmountChange(previousAmount, newValue)
@@ -194,7 +194,7 @@ struct CreateExchangeOrderView: View {
             } else {
                 Text(amount.isEmpty ? "0" : amount)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    .foregroundStyle(amount.isEmpty ? .tertiaryText : .primaryText)
+                    .foregroundStyle(.primaryText)
             }
         }
         .customFont(font: .robotoBold, size: .headline)
@@ -254,10 +254,11 @@ struct CreateExchangeOrderView: View {
             }
         }
         .padding(.horizontal, 10)
+        .padding(.top, 5)
     }
     
     private var percentageButtons: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 3) {
             percentageButton(0.1, label: "10%")
             percentageButton(0.5, label: "50%")
             percentageButton(0.8, label: "80%")
@@ -315,16 +316,19 @@ struct CreateExchangeOrderView: View {
         Button {
             viewModel.nextStep()
         } label: {
-            HStack(spacing: 10) {
+            HStack(alignment: .center,spacing: 10) {
                 Text("Review order")
                 Image(.arrowForwardIc)
                     .renderingMode(.template)
                     .foregroundStyle(.primaryButtonText)
             }
+            .padding(.vertical, 7)
             .buttonStyle(.primary, isDisabled: !canProceed)
         }
         .disabled(!canProceed)
-        .padding(.top, 15)
+        .padding(.bottom, 15)
+        .padding(.top, 20)
+        .padding(.horizontal, 65)
     }
     
     // MARK: - Background & Overlays

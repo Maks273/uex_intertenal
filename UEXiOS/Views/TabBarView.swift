@@ -21,7 +21,7 @@ struct TabBarView: View {
     @Binding var selectedTab: SideMenuRowType
     
     private let tabs: [TabItem] = [
-        TabItem(title: "Home", icon: Image(.dashboardIc), route: .dashboard, isEnabled: true),
+        TabItem(title: "Home", icon: Image(.homeIc), route: .dashboard, isEnabled: true),
         TabItem(title: "Cash wallets", icon: Image(.cardIc), route: .exchange, isEnabled: false),
         TabItem(title: "Transactions", icon: Image(.transactionIc), route: .transactions, isEnabled: true),
         TabItem(title: "Account", icon: Image(.personIc), route: .receiveCrypto, isEnabled: false)

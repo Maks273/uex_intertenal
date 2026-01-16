@@ -78,18 +78,16 @@ struct ExchangeView: View {
                 Text(error)
             }
         }
-        .overlay {
-            if showRatingOverlay {
-                ExchangeRatingOverlay(
-                    isPresented: $showRatingOverlay,
-                    rating: $rating,
-                    note: $ratingNote,
-                    onSubmit: { value, note in
-                        let description = note.isEmpty ? nil : note
-                        return await viewModel.submitFeedback(rating: value, type: feedbackType, description: description)
-                    }
-                )
-            }
+        .fullScreenCover(isPresented: $showRatingOverlay) {
+            ExchangeRatingOverlay(
+                isPresented: $showRatingOverlay,
+                rating: $rating,
+                note: $ratingNote,
+                onSubmit: { value, note in
+                    let description = note.isEmpty ? nil : note
+                    return await viewModel.submitFeedback(rating: value, type: feedbackType, description: description)
+                }
+            )
         }
         .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
             Button("OK", role: .cancel) { }
@@ -295,9 +293,9 @@ struct ExchangeView: View {
                 }
             } label: {
                 Image(.backSmallIc)
-                    .renderingMode(.template)
                     .foregroundStyle(.primaryText)
-                    .frame(width: 40, height: 40)
+                    .scaledToFit()
+                    .frame(width: 45, height: 45)
                     .background(.white.opacity(0.1))
                     .clipShape(Circle())
             }
@@ -305,7 +303,7 @@ struct ExchangeView: View {
             Spacer()
             
             Text(viewModel.title)
-                .customFont(font: .robotoBold, size: .headline)
+                .customFont(font: .robotoBold, sizeValue: 20)
                 .foregroundStyle(.primaryText)
             
             Spacer()

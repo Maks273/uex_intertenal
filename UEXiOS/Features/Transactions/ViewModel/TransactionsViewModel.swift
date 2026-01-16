@@ -39,6 +39,7 @@ enum TimelineTransactionInterval: String, CaseIterable {
     var selectedTransaction: Transaction?
     let perPage: Int = 10
     let api: APIManagerProtocol
+    private var loadNextPageTask: Task<Void, Never>?
     
     init(api: APIManagerProtocol) {
         self.api = api
@@ -53,7 +54,7 @@ enum TimelineTransactionInterval: String, CaseIterable {
         }
     }
     
-    func loadTransactions() async {
+    func loadTransactions(append: Bool = false) async {
         guard loadingState != .loading else { return }
         loadingState = .loading
         
@@ -70,8 +71,11 @@ enum TimelineTransactionInterval: String, CaseIterable {
                 paymentMethod: nil
             )
             
-            // Always replace transactions when loading a specific page
-            transactions = response.data.data
+            if append {
+                transactions.append(contentsOf: response.data.data)
+            } else {
+                transactions = response.data.data
+            }
             
             totalCount = response.data.total
             hasNextPage = response.data.hasNextPage
@@ -85,8 +89,14 @@ enum TimelineTransactionInterval: String, CaseIterable {
     
     func loadNextPage() async {
         guard hasNextPage && loadingState != .loading else { return }
-        currentPage += 1
-        await loadTransactions()
+        loadNextPageTask?.cancel()
+        loadNextPageTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard let self, !Task.isCancelled else { return }
+            guard self.hasNextPage && self.loadingState != .loading else { return }
+            self.currentPage += 1
+            await self.loadTransactions(append: true)
+        }
     }
     
     func goToPage(_ page: Int) async {

@@ -51,7 +51,7 @@ struct TransactionsView: View {
                             } label: {
                                 VStack(alignment: .center, spacing: 8) {
                                     Text(option.rawValue)
-                                        .customFont(font: .robotoRegular, size: .footnote)
+                                        .customFont(font: .robotoRegular, sizeValue: 14)
                                         .foregroundColor(viewModel.interval == option ? .primaryBlue : .tertiaryText)
                                     
                                     Rectangle()
@@ -67,7 +67,7 @@ struct TransactionsView: View {
             .padding(.horizontal, 25)
             .padding(.top, 8)
             
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 FilterPillButton(
                     title: viewModel.selectedCurrencyFilter,
                     onTap: {
@@ -104,7 +104,7 @@ struct TransactionsView: View {
                     }
                 )
             }
-            .padding(.horizontal, 25)
+            .padding(.horizontal, 23)
             
             PaddedScrollView(verticalPadding: 0) {
                 VStack {
@@ -112,86 +112,37 @@ struct TransactionsView: View {
                         NoTransactionsView
                             .padding(.vertical, 58)
                     } else if viewModel.loadingState == .loading && viewModel.transactions.isEmpty {
-                        ProgressView()
-                            .padding(.vertical, 58)
+                        Color.clear
+                            .frame(height: 120)
                     } else {
                         ForEach(viewModel.transactions) { transaction in
                             TransactionItemView(transaction: transaction, viewModel: viewModel) { tr in
                                 viewModel.selectedTransaction = tr
                                 viewModel.navigateToDetails = true
                             }
-                        }
-                        
-                        // Pagination controls
-                        if viewModel.lastPage > 1 {
-                            VStack(spacing: 10) {
-                                // Page numbers with arrows
-                                HStack(spacing: 8) {
-                                    // Previous button
-                                    Button {
-                                        Task {
-                                            await viewModel.goToPage(viewModel.currentPage - 1)
-                                        }
-                                    } label: {
-                                        Text("<")
-                                            .customFont(font: .robotoRegular, size: .body)
-                                            .foregroundStyle(viewModel.currentPage > 1 ? .primaryText : .tertiaryText)
+                            .onAppear {
+                                if transaction.id == viewModel.transactions.last?.id {
+                                    Task {
+                                        await viewModel.loadNextPage()
                                     }
-                                    .disabled(viewModel.currentPage <= 1)
-                                    
-                                    // Page numbers
-                                    ForEach(visiblePageNumbers, id: \.self) { page in
-                                        Button {
-                                            Task {
-                                                await viewModel.goToPage(page)
-                                            }
-                                        } label: {
-                                            Text("\(page)")
-                                                .customFont(font: .robotoRegular, size: .body)
-                                                .foregroundStyle(viewModel.currentPage == page ? .primaryText : .tertiaryText)
-                                                .frame(minWidth: 32, minHeight: 32)
-                                                .padding(.horizontal, 8)
-                                                .background(viewModel.currentPage == page ? Color.white.opacity(0.2) : Color.clear)
-                                                .clipShape(Capsule())
-                                        }
-                                    }
-                                    
-                                    // Next button
-                                    Button {
-                                        Task {
-                                            await viewModel.goToPage(viewModel.currentPage + 1)
-                                        }
-                                    } label: {
-                                        Text(">")
-                                            .customFont(font: .robotoRegular, size: .body)
-                                            .foregroundStyle(viewModel.currentPage < viewModel.lastPage ? .primaryText : .tertiaryText)
-                                    }
-                                    .disabled(viewModel.currentPage >= viewModel.lastPage)
-                                }
-                                
-                                // Showing text
-                                if viewModel.totalCount > 0 {
-                                    let from = (viewModel.currentPage - 1) * viewModel.perPage + 1
-                                    let to = min(viewModel.currentPage * viewModel.perPage, viewModel.totalCount)
-                                    Text("Showing \(from)-\(to) of \(viewModel.totalCount)")
-                                        .customFont(font: .robotoRegular, size: .footnote)
-                                        .foregroundStyle(.tertiaryText)
                                 }
                             }
-                            .padding(.top, 20)
-                        } else if viewModel.totalCount > 0 {
-                            // Show only text if there's only one page
-                            let from = (viewModel.currentPage - 1) * viewModel.perPage + 1
-                            let to = min(viewModel.currentPage * viewModel.perPage, viewModel.totalCount)
-                            Text("Showing \(from)-\(to) of \(viewModel.totalCount)")
-                                .customFont(font: .robotoRegular, size: .footnote)
-                                .foregroundStyle(.tertiaryText)
-                                .padding(.top, 10)
                         }
+                        
+                        if viewModel.loadingState == .loading && !viewModel.transactions.isEmpty {
+                            TwoCircleSpinner(size: 24, lineWidth: 3, bgColor: .white.opacity(0.15), highlightColor: .white)
+                                .padding(.vertical, 20)
+                        }
+                        
                     }
                 }
                 .padding(.vertical, 20)
                 .padding(.bottom, TabBarView.height + 10)
+            }
+            .overlay(alignment: .center) {
+                if viewModel.loadingState == .loading && viewModel.transactions.isEmpty {
+                    TwoCircleSpinner(size: 40, lineWidth: 4, bgColor: .white.opacity(0.15), highlightColor: .white)
+                }
             }
             .task {
                 // Load metadata and transactions in parallel for better performance
@@ -216,11 +167,6 @@ struct TransactionsView: View {
             }
         }
         .overlay {
-            if viewModel.navigateToDetails, let transaction = viewModel.selectedTransaction {
-                TransactionDetailsView(viewModel: TransactionDetailsViewModel(api: viewModel.api, transaction: transaction), isPresented: $viewModel.navigateToDetails)
-                    .transition(.opacity)
-            }
-            
             if viewModel.showDateRangePicker {
                 DateRangePickerView(
                     isPresented: $viewModel.showDateRangePicker,
@@ -233,6 +179,23 @@ struct TransactionsView: View {
                 .transition(.opacity)
             }
             
+        }
+        .fullScreenCover(isPresented: $viewModel.navigateToDetails) {
+            if let transaction = viewModel.selectedTransaction {
+                TransactionDetailsView(
+                    viewModel: TransactionDetailsViewModel(api: viewModel.api, transaction: transaction),
+                    isPresented: $viewModel.navigateToDetails
+                )
+            }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { activeFilterSheet != nil },
+            set: { isPresented in
+                if !isPresented {
+                    activeFilterSheet = nil
+                }
+            }
+        )) {
             if let activeSheet = activeFilterSheet {
                 CurrencyPickerPopoverView(
                     currencies: selectionCurrencies(for: activeSheet),
@@ -249,7 +212,6 @@ struct TransactionsView: View {
                     showsIcon: activeSheet == .currency,
                     headerOption: headerOption(for: activeSheet)
                 )
-                .transition(.opacity)
             }
         }
         .onAppear {
@@ -258,32 +220,6 @@ struct TransactionsView: View {
         .onDisappear {
             NotificationCenter.default.post(name: .showTopBar, object: nil)
         }
-    }
-    
-    private var visiblePageNumbers: [Int] {
-        let current = viewModel.currentPage
-        let last = viewModel.lastPage
-        var pages: [Int] = []
-        
-        // Show up to 5 page numbers
-        if last <= 5 {
-            // Show all pages if 5 or fewer
-            pages = Array(1...last)
-        } else {
-            // Show pages around current page
-            if current <= 3 {
-                // Show first 5 pages
-                pages = Array(1...5)
-            } else if current >= last - 2 {
-                // Show last 5 pages
-                pages = Array((last - 4)...last)
-            } else {
-                // Show current page with 2 pages on each side
-                pages = Array((current - 2)...(current + 2))
-            }
-        }
-        
-        return pages
     }
     
     var NoTransactionsView: some View {
@@ -487,6 +423,7 @@ private struct FilterPillButton: View {
                     .frame(width: 12, height: 12)
                     .foregroundStyle(.primaryText)
             }
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(.white.opacity(0.08))
@@ -573,7 +510,7 @@ private struct FilterSelectionSheetView: View {
                         } label: {
                             HStack {
                                 Text(headerTitle)
-                                    .customFont(font: .robotoBold, size: .body)
+                                    .customFont(font: .robotoRegular, sizeValue: 12)
                                     .foregroundStyle(.primaryText)
                                 
                                 Spacer()

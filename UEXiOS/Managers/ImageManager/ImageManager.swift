@@ -8,6 +8,7 @@
 import Foundation
 import UIKit
 import SwiftUI
+import CryptoKit
 
 class ImageManager {
     static let shared = ImageManager()
@@ -15,6 +16,9 @@ class ImageManager {
     private let cache = NSCache<NSString, UIImage>()
     private let session: URLSession
     private let baseApiUrl: String
+    private let diskCache = DiskImageCache()
+    private var inFlightTasks: [String: Task<UIImage, Error>] = [:]
+    private let inFlightLock = NSLock()
     
     private init() {
         let configuration = URLSessionConfiguration.default
@@ -60,83 +64,96 @@ class ImageManager {
         if let cachedImage = cache.object(forKey: cacheKey) {
             return cachedImage
         }
-        
-        // Create request with authorization token
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.addValue("application/json", forHTTPHeaderField: "Accept")
-        
-        // Add authorization token if available
-        if let token = KeychainManager.shared.getAccessToken() {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            print("ImageManager: Loading image with auth token from \(url.absoluteString)")
-        } else {
-            print("ImageManager: Loading image without auth token from \(url.absoluteString)")
+
+        if let diskData = await diskCache.data(forKey: url.absoluteString) {
+            if let diskImage = try? await decodeImage(from: diskData) {
+                cache.setObject(diskImage, forKey: cacheKey)
+                return diskImage
+            }
+        }
+
+        if let inFlightTask = getInFlightTask(forKey: url.absoluteString) {
+            return try await inFlightTask.value
         }
         
-        // Download image (off main thread)
-        let (data, response) = try await session.data(for: request)
-        
-        // Check HTTP status code
-        if let httpResponse = response as? HTTPURLResponse {
-            guard (200...299).contains(httpResponse.statusCode) else {
-                // Log all errors for debugging
-                let errorMessage = String(data: data, encoding: .utf8) ?? "Unknown error"
-                print("ImageManager: HTTP \(httpResponse.statusCode) for \(url.absoluteString)")
-                print("ImageManager: Response: \(errorMessage.prefix(500))")
-                
-                // Try one alternative URL if 404 (without /api/ prefix)
-                if httpResponse.statusCode == 404 && url.absoluteString.contains("/api/storage/") {
-                    let alternativeUrlString = url.absoluteString.replacingOccurrences(of: "/api/storage/", with: "/storage/")
-                    if let alternativeUrl = URL(string: alternativeUrlString) {
-                        print("ImageManager: Trying alternative URL: \(alternativeUrlString)")
-                        do {
-                            return try await loadImage(from: alternativeUrl)
-                        } catch {
-                            // If alternative also fails, throw error
-                            print("ImageManager: Alternative URL also failed for \(url.absoluteString)")
-                            throw ImageError.httpError(statusCode: httpResponse.statusCode)
+        let task = Task<UIImage, Error> { [weak self] in
+            guard let self else {
+                throw ImageError.invalidData
+            }
+            defer {
+                removeInFlightTask(forKey: url.absoluteString)
+            }
+
+            // Create request with authorization token
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.addValue("application/json", forHTTPHeaderField: "Accept")
+
+            // Add authorization token if available
+            if let token = KeychainManager.shared.getAccessToken() {
+                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                print("ImageManager: Loading image with auth token from \(url.absoluteString)")
+            } else {
+                print("ImageManager: Loading image without auth token from \(url.absoluteString)")
+            }
+
+            // Download image (off main thread)
+            let (data, response) = try await session.data(for: request)
+
+            // Check HTTP status code
+            if let httpResponse = response as? HTTPURLResponse {
+                guard (200...299).contains(httpResponse.statusCode) else {
+                    // Log all errors for debugging
+                    let errorMessage = String(data: data, encoding: .utf8) ?? "Unknown error"
+                    print("ImageManager: HTTP \(httpResponse.statusCode) for \(url.absoluteString)")
+                    print("ImageManager: Response: \(errorMessage.prefix(500))")
+
+                    // Try one alternative URL if 404 (without /api/ prefix)
+                    if httpResponse.statusCode == 404 && url.absoluteString.contains("/api/storage/") {
+                        let alternativeUrlString = url.absoluteString.replacingOccurrences(of: "/api/storage/", with: "/storage/")
+                        if let alternativeUrl = URL(string: alternativeUrlString) {
+                            print("ImageManager: Trying alternative URL: \(alternativeUrlString)")
+                            do {
+                                return try await loadImage(from: alternativeUrl)
+                            } catch {
+                                // If alternative also fails, throw error
+                                print("ImageManager: Alternative URL also failed for \(url.absoluteString)")
+                                throw ImageError.httpError(statusCode: httpResponse.statusCode)
+                            }
                         }
                     }
-                }
-                throw ImageError.httpError(statusCode: httpResponse.statusCode)
-            }
-        }
-        
-        // Validate data is not empty
-        guard !data.isEmpty else {
-            print("ImageManager: Empty data received from \(url.absoluteString)")
-            throw ImageError.invalidData
-        }
-        
-        // Check if data is SVG
-        if let dataString = String(data: data, encoding: .utf8), dataString.contains("<svg") {
-            // Try to convert SVG to UIImage
-            if let image = self.convertSVGToUIImage(svgString: dataString) {
-                cache.setObject(image, forKey: cacheKey)
-                return image
-            }
-        }
-        
-        // Try to create UIImage from data (PNG, JPEG, etc.)
-        guard let image = UIImage(data: data) else {
-            print("ImageManager: Cannot create UIImage from data. Data size: \(data.count) bytes")
-            // Log first few bytes to help diagnose
-            if data.count > 0 {
-                let preview = data.prefix(100).map { String(format: "%02x", $0) }.joined(separator: " ")
-                print("ImageManager: First 100 bytes (hex): \(preview)")
-                if let stringPreview = String(data: data.prefix(200), encoding: .utf8) {
-                    print("ImageManager: First 200 bytes (as string): \(stringPreview)")
+                    throw ImageError.httpError(statusCode: httpResponse.statusCode)
                 }
             }
-            throw ImageError.invalidData
+
+            // Validate data is not empty
+            guard !data.isEmpty else {
+                print("ImageManager: Empty data received from \(url.absoluteString)")
+                throw ImageError.invalidData
+            }
+
+            // Check if data is SVG
+            if let dataString = String(data: data, encoding: .utf8), dataString.contains("<svg") {
+                // Try to convert SVG to UIImage
+                if let image = self.convertSVGToUIImage(svgString: dataString) {
+                    cache.setObject(image, forKey: cacheKey)
+                    return image
+                }
+            }
+
+            // Try to create UIImage from data (PNG, JPEG, etc.) off main thread
+            let image = try await decodeImage(from: data)
+
+            // Cache the image
+            // NSCache is thread-safe for basic operations
+            cache.setObject(image, forKey: cacheKey)
+            await diskCache.store(data: data, forKey: url.absoluteString)
+
+            return image
         }
-        
-        // Cache the image
-        // NSCache is thread-safe for basic operations
-        cache.setObject(image, forKey: cacheKey)
-        
-        return image
+
+        setInFlightTask(task, forKey: url.absoluteString)
+        return try await task.value
     }
     
     func loadImage(from urlString: String?) async throws -> UIImage? {
@@ -149,6 +166,35 @@ class ImageManager {
     
     func clearCache() {
         cache.removeAllObjects()
+        Task {
+            await diskCache.clear()
+        }
+    }
+
+    func prefetchImages(urls: [URL], maxConcurrent: Int = 4) {
+        let uniqueUrls = Array(
+            Set(urls.map { $0.absoluteString })
+        ).compactMap { URL(string: $0) }
+        guard !uniqueUrls.isEmpty else { return }
+
+        let concurrency = max(1, maxConcurrent)
+        Task.detached(priority: .utility) { [weak self] in
+            guard let self else { return }
+            var index = 0
+            while index < uniqueUrls.count {
+                let end = min(index + concurrency, uniqueUrls.count)
+                let slice = uniqueUrls[index..<end]
+                await withTaskGroup(of: Void.self) { group in
+                    for url in slice {
+                        group.addTask { [weak self] in
+                            guard let self else { return }
+                            _ = try? await self.loadImage(from: url)
+                        }
+                    }
+                }
+                index = end
+            }
+        }
     }
     
     // Convert SVG string to UIImage
@@ -158,6 +204,33 @@ class ImageManager {
         // For now, return nil - we'll handle SVG rendering in the view layer
         // This method can be enhanced later with proper SVG rendering library
         return nil
+    }
+
+    private func decodeImage(from data: Data) async throws -> UIImage {
+        try await Task.detached(priority: .utility) {
+            guard let image = UIImage(data: data) else {
+                throw ImageError.invalidData
+            }
+            return image
+        }.value
+    }
+
+    private func getInFlightTask(forKey key: String) -> Task<UIImage, Error>? {
+        inFlightLock.lock()
+        defer { inFlightLock.unlock() }
+        return inFlightTasks[key]
+    }
+
+    private func setInFlightTask(_ task: Task<UIImage, Error>, forKey key: String) {
+        inFlightLock.lock()
+        inFlightTasks[key] = task
+        inFlightLock.unlock()
+    }
+
+    private func removeInFlightTask(forKey key: String) {
+        inFlightLock.lock()
+        inFlightTasks[key] = nil
+        inFlightLock.unlock()
     }
     
     // Load SVG from URL or inline data
@@ -197,6 +270,49 @@ class ImageManager {
         UserDefaults.standard.set(svgString, forKey: cacheKey as String)
         
         return svgString
+    }
+}
+
+private actor DiskImageCache {
+    private let directory: URL
+
+    init(folderName: String = "UEXImageCache") {
+        let cachesDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
+        directory = cachesDirectory.appendingPathComponent(folderName, isDirectory: true)
+        if !FileManager.default.fileExists(atPath: directory.path) {
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
+    }
+
+    func data(forKey key: String) -> Data? {
+        let fileURL = cacheFileURL(forKey: key)
+        return try? Data(contentsOf: fileURL)
+    }
+
+    func store(data: Data, forKey key: String) {
+        let fileURL = cacheFileURL(forKey: key)
+        try? data.write(to: fileURL, options: [.atomic])
+    }
+
+    func clear() {
+        let fileManager = FileManager.default
+        guard let contents = try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {
+            return
+        }
+        for url in contents {
+            try? fileManager.removeItem(at: url)
+        }
+    }
+
+    private func cacheFileURL(forKey key: String) -> URL {
+        let hashedKey = sha256Hex(key)
+        return directory.appendingPathComponent(hashedKey).appendingPathExtension("img")
+    }
+
+    private func sha256Hex(_ input: String) -> String {
+        let data = Data(input.utf8)
+        let hash = SHA256.hash(data: data)
+        return hash.map { String(format: "%02x", $0) }.joined()
     }
 }
 
