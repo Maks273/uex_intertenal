@@ -50,112 +50,78 @@ import UIKit
     func downloadPDF() async {
         do {
             let pdfData = try await api.downloadTransactionPDF(id: transaction.id)
-            
-            // Check if PDF data is not empty
-            print("TransactionDetailsViewModel: PDF data size: \(pdfData.count) bytes")
-            guard !pdfData.isEmpty else {
-                print("TransactionDetailsViewModel: PDF data is empty!")
-                await MainActor.run {
-                    pdfErrorMessage = "PDF file is empty. Please try again later."
-                    showPDFErrorAlert = true
-                }
-                return
-            }
-            
-            // Verify PDF header (should start with %PDF)
-            let pdfHeader = String(data: pdfData.prefix(4), encoding: .ascii) ?? ""
-            print("TransactionDetailsViewModel: PDF header: \(pdfHeader)")
-            guard pdfHeader.hasPrefix("%PDF") else {
-                print("TransactionDetailsViewModel: Invalid PDF format! Header: \(pdfHeader)")
-                await MainActor.run {
-                    pdfErrorMessage = "Invalid PDF file format. Please try again later."
-                    showPDFErrorAlert = true
-                }
-                return
-            }
-            
-            // Save PDF to documents directory
-            let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            let pdfPath = documentsPath.appendingPathComponent("transaction_\(transaction.id).pdf")
-            try pdfData.write(to: pdfPath)
-            
-            // Verify file was saved correctly
-            guard FileManager.default.fileExists(atPath: pdfPath.path) else {
-                await MainActor.run {
-                    pdfErrorMessage = "Failed to save PDF file. Please try again."
-                    showPDFErrorAlert = true
-                }
-                return
-            }
+            let pdfPath = try await preparePDFFile(from: pdfData, transactionId: transaction.id)
             
             // Share PDF using UIActivityViewController
-            await MainActor.run {
-                let activityVC = UIActivityViewController(activityItems: [pdfPath], applicationActivities: nil)
+            let activityVC = UIActivityViewController(activityItems: [pdfPath], applicationActivities: nil)
+            
+            // Configure for iPad
+            if let popover = activityVC.popoverPresentationController {
+                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                   let window = windowScene.windows.first {
+                    popover.sourceView = window
+                    popover.sourceRect = CGRect(x: window.bounds.midX, y: window.bounds.midY, width: 0, height: 0)
+                    popover.permittedArrowDirections = []
+                }
+            }
+            
+            // Set completion handler to detect if user shared the file
+            activityVC.completionWithItemsHandler = { [weak self] activityType, completed, returnedItems, error in
+                guard let self = self else { return }
                 
-                // Configure for iPad
-                if let popover = activityVC.popoverPresentationController {
-                    if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                       let window = windowScene.windows.first {
-                        popover.sourceView = window
-                        popover.sourceRect = CGRect(x: window.bounds.midX, y: window.bounds.midY, width: 0, height: 0)
-                        popover.permittedArrowDirections = []
-                    }
+                // Only show alert if user completed an action (not if they cancelled)
+                guard completed else {
+                    // User cancelled - don't show any alert
+                    return
                 }
                 
-                // Set completion handler to detect if user shared the file
-                activityVC.completionWithItemsHandler = { [weak self] activityType, completed, returnedItems, error in
-                    guard let self = self else { return }
-                    
-                    // Only show alert if user completed an action (not if they cancelled)
-                    guard completed else {
-                        // User cancelled - don't show any alert
-                        return
-                    }
-                    
-                    // Check activity types that indicate sharing/sending
-                    let sharingActivityTypes: [UIActivity.ActivityType] = [
-                        .mail, .message, .postToFacebook, .postToTwitter, .postToWeibo,
-                        .postToFlickr, .postToVimeo, .postToTencentWeibo, .airDrop
-                    ]
-                    
-                    // Check if it's a sharing activity
-                    if let activityType = activityType {
-                        if sharingActivityTypes.contains(activityType) || activityType.rawValue.lowercased().contains("share") || activityType.rawValue.lowercased().contains("message") {
-                            // User shared/sent the file
-                            self.pdfSuccessMessage = "File has been sent successfully."
-                        } else if activityType == .saveToCameraRoll || activityType.rawValue.lowercased().contains("save") {
-                            // User saved the file
-                            self.pdfSuccessMessage = "Transaction PDF has been saved successfully."
-                        } else {
-                            // User completed some other action (like copy, print, etc.)
-                            // For actions like "Save to Files" or "Copy", show download message
-                            self.pdfSuccessMessage = "Transaction PDF has been downloaded successfully."
-                        }
+                // Check activity types that indicate sharing/sending
+                let sharingActivityTypes: [UIActivity.ActivityType] = [
+                    .mail, .message, .postToFacebook, .postToTwitter, .postToWeibo,
+                    .postToFlickr, .postToVimeo, .postToTencentWeibo, .airDrop
+                ]
+                
+                // Check if it's a sharing activity
+                if let activityType = activityType {
+                    if sharingActivityTypes.contains(activityType) || activityType.rawValue.lowercased().contains("share") || activityType.rawValue.lowercased().contains("message") {
+                        // User shared/sent the file
+                        self.pdfSuccessMessage = "File has been sent successfully."
+                    } else if activityType == .saveToCameraRoll || activityType.rawValue.lowercased().contains("save") {
+                        // User saved the file
+                        self.pdfSuccessMessage = "Transaction PDF has been saved successfully."
                     } else {
-                        // No activity type specified, but completed - assume download
+                        // User completed some other action (like copy, print, etc.)
+                        // For actions like "Save to Files" or "Copy", show download message
                         self.pdfSuccessMessage = "Transaction PDF has been downloaded successfully."
                     }
-                    
-                    // Show alert after a small delay to ensure share sheet is fully dismissed
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        self.showPDFSuccessAlert = true
-                    }
-                }
-                
-                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                   let rootViewController = windowScene.windows.first?.rootViewController {
-                    rootViewController.present(activityVC, animated: true)
                 } else {
                     // If we can't present the share sheet, still show success
                     self.pdfSuccessMessage = "Transaction PDF has been downloaded successfully."
+                }
+                
+                // Show alert after a small delay to ensure share sheet is fully dismissed
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     self.showPDFSuccessAlert = true
                 }
+            }
+            
+            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let rootViewController = windowScene.windows.first?.rootViewController {
+                rootViewController.present(activityVC, animated: true)
+            } else {
+                // If we can't present the share sheet, still show success
+                pdfSuccessMessage = "Transaction PDF has been downloaded successfully."
+                showPDFSuccessAlert = true
             }
         } catch {
             print("Error downloading PDF: \(error)")
             await MainActor.run {
                 // Extract error message
-                if let apiError = error as? APIError {
+                let nsError = error as NSError
+                if nsError.domain == "TransactionDetailsViewModel" {
+                    pdfErrorMessage = nsError.localizedDescription
+                    showPDFErrorAlert = true
+                } else if let apiError = error as? APIError {
                     let statusCode = apiError.statusCode ?? 0
                     if statusCode == 404 {
                         // PDF not available via API, offer to open in browser
@@ -170,6 +136,33 @@ import UIKit
                 }
             }
         }
+    }
+
+    private func preparePDFFile(from data: Data, transactionId: Int) async throws -> URL {
+        try await Task.detached(priority: .utility) {
+            // Check if PDF data is not empty
+            guard !data.isEmpty else {
+                throw NSError(domain: "TransactionDetailsViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "PDF file is empty. Please try again later."])
+            }
+            
+            // Verify PDF header (should start with %PDF)
+            let pdfHeader = String(data: data.prefix(4), encoding: .ascii) ?? ""
+            guard pdfHeader.hasPrefix("%PDF") else {
+                throw NSError(domain: "TransactionDetailsViewModel", code: -2, userInfo: [NSLocalizedDescriptionKey: "Invalid PDF file format. Please try again later."])
+            }
+            
+            // Save PDF to documents directory
+            let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            let pdfPath = documentsPath.appendingPathComponent("transaction_\(transactionId).pdf")
+            try data.write(to: pdfPath, options: [.atomic])
+            
+            // Verify file was saved correctly
+            guard FileManager.default.fileExists(atPath: pdfPath.path) else {
+                throw NSError(domain: "TransactionDetailsViewModel", code: -3, userInfo: [NSLocalizedDescriptionKey: "Failed to save PDF file. Please try again."])
+            }
+            
+            return pdfPath
+        }.value
     }
     
     func openPDFInBrowser() {

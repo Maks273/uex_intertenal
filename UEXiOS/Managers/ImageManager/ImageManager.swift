@@ -25,6 +25,8 @@ class ImageManager {
         configuration.timeoutIntervalForRequest = 30.0
         configuration.timeoutIntervalForResource = 30.0
         session = URLSession(configuration: configuration)
+        cache.countLimit = 200
+        cache.totalCostLimit = 50 * 1024 * 1024
         
         // Base URL for API
         baseApiUrl = Constants.environment == .DEBUG 
@@ -67,7 +69,7 @@ class ImageManager {
 
         if let diskData = await diskCache.data(forKey: url.absoluteString) {
             if let diskImage = try? await decodeImage(from: diskData) {
-                cache.setObject(diskImage, forKey: cacheKey)
+                cache.setObject(diskImage, forKey: cacheKey, cost: diskData.count)
                 return diskImage
             }
         }
@@ -136,7 +138,7 @@ class ImageManager {
             if let dataString = String(data: data, encoding: .utf8), dataString.contains("<svg") {
                 // Try to convert SVG to UIImage
                 if let image = self.convertSVGToUIImage(svgString: dataString) {
-                    cache.setObject(image, forKey: cacheKey)
+                    cache.setObject(image, forKey: cacheKey, cost: data.count)
                     return image
                 }
             }
@@ -146,7 +148,7 @@ class ImageManager {
 
             // Cache the image
             // NSCache is thread-safe for basic operations
-            cache.setObject(image, forKey: cacheKey)
+            cache.setObject(image, forKey: cacheKey, cost: data.count)
             await diskCache.store(data: data, forKey: url.absoluteString)
 
             return image

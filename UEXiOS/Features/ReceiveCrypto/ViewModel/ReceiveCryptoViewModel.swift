@@ -66,6 +66,10 @@ import UIKit
     init(api: APIManagerProtocol) {
         self.api = api
     }
+
+    deinit {
+        addressLoadingTask?.cancel()
+    }
     
     func loadData() async {
         guard !isLoading else { return }
@@ -81,19 +85,12 @@ import UIKit
             }
             
             if enrichedBalances == nil || currencies == nil {
-                let balancesTask = Task { @MainActor [api] in
-                    try await api.getBalances()
-                }
+                async let balancesResponse = api.getBalances()
+                async let currenciesResponse = api.getCurrencies()
+                let (balancesResult, currenciesResult) = try await (balancesResponse, currenciesResponse)
                 
-                let currenciesTask = Task { @MainActor [api] in
-                    try await api.getCurrencies()
-                }
-                
-                let balancesResponse = try await balancesTask.value
-                let currenciesResponse = try await currenciesTask.value
-                
-                let balanceResponses = balancesResponse.data
-                currencies = currenciesResponse.data
+                let balanceResponses = balancesResult.data
+                currencies = currenciesResult.data
                 
                 if let currencies = currencies {
                     await cacheManager.cacheCurrencies(currencies)

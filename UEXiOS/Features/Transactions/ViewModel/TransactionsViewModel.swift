@@ -47,6 +47,10 @@ enum TimelineTransactionInterval: String, CaseIterable {
     init(api: APIManagerProtocol) {
         self.api = api
     }
+
+    deinit {
+        loadNextPageTask?.cancel()
+    }
     
     func loadMetadata() async {
         do {

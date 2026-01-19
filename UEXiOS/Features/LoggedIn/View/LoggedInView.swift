@@ -142,8 +142,20 @@ struct LoggedInView: View {
         .background(
             Image(.backgraundIc)
                 .resizable()
-                .ignoresSafeArea(edges: .bottom)
+                .ignoresSafeArea()
         )
+        .overlay {
+            GeometryReader { proxy in
+                Color.clear
+                    .overlay(alignment: .top) {
+                        if viewModel.currentScreen == .dashboard {
+                            Color.black
+                                .frame(height: proxy.safeAreaInsets.top)
+                        }
+                    }
+                    .ignoresSafeArea()
+            }
+        }
         .fullScreenCover(isPresented: $showNotifications) {
             NotificationsView(viewModel: notificationsVM, isPresented: $showNotifications)
         }
