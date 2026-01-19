@@ -53,13 +53,23 @@ struct TransactionDetails: Codable {
 struct DetailWrapper: Codable {
     let detail: String?
     
+    enum CodingKeys: String, CodingKey {
+        case detail
+    }
+    
     init(detail: String?) {
         self.detail = detail
     }
     
     init(from decoder: Decoder) throws {
+        // Handle object like { "detail": "..." }
+        if let keyed = try? decoder.container(keyedBy: CodingKeys.self) {
+            self.detail = try keyed.decodeIfPresent(String.self, forKey: .detail)
+            return
+        }
+        
+        // Handle null, empty object {}, or string payload
         let container = try decoder.singleValueContainer()
-        // Handle both null and empty object {}
         if container.decodeNil() {
             self.detail = nil
         } else if let dict = try? container.decode([String: String].self), dict.isEmpty {

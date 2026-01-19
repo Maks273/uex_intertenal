@@ -33,35 +33,24 @@ struct TransactionsView: View {
                         .foregroundStyle(Color.white.opacity(0.08))
                         .padding(.horizontal, -25)
                     
-                    HStack(spacing: 16) {
-                        ForEach(TimelineTransactionInterval.allCases, id: \.self) { option in
-                            Button {
-                                withAnimation(.easeInOut) {
-                                    if option == .four {
-                                        viewModel.showDateRangePicker = true
-                                    } else {
-                                        viewModel.dateFrom = nil
-                                        viewModel.dateTo = nil
-                                        viewModel.interval = option
-                                        Task {
-                                            await viewModel.refreshTransactions()
-                                        }
-                                    }
-                                }
-                            } label: {
-                                VStack(alignment: .center, spacing: 8) {
-                                    Text(option.rawValue)
-                                        .customFont(font: .robotoRegular, sizeValue: 14)
-                                        .foregroundColor(viewModel.interval == option ? .primaryBlue : .tertiaryText)
-                                    
-                                    Rectangle()
-                                        .frame(height: 1)
-                                        .foregroundStyle(viewModel.interval == option ? .primaryBlue : .clear)
-                                        .padding(.horizontal, 6)
-                                }
+            CustomHorizontalSelector(
+                selectedInterval: viewModel.interval,
+                onSelect: { option in
+                    withAnimation(.easeInOut) {
+                        if option == .four {
+                            viewModel.showDateRangePicker = true
+                        } else {
+                            viewModel.dateFrom = nil
+                            viewModel.dateTo = nil
+                            viewModel.interval = option
+                            Task {
+                                await viewModel.refreshTransactions()
                             }
                         }
                     }
+                }
+            )
+            .padding(.top, 10)
                 }
             }
             .padding(.horizontal, 25)
@@ -106,7 +95,9 @@ struct TransactionsView: View {
             }
             .padding(.horizontal, 23)
             
-            PaddedScrollView(verticalPadding: 0) {
+            PaddedScrollView(onRefresh: {
+                await viewModel.refreshTransactions()
+            }, verticalPadding: 0) {
                 VStack {
                     if viewModel.transactions.isEmpty && viewModel.loadingState == .success {
                         NoTransactionsView
@@ -136,7 +127,6 @@ struct TransactionsView: View {
                         
                     }
                 }
-                .padding(.vertical, 20)
                 .padding(.bottom, TabBarView.height + 10)
             }
             .overlay(alignment: .center) {
@@ -193,6 +183,7 @@ struct TransactionsView: View {
             set: { isPresented in
                 if !isPresented {
                     activeFilterSheet = nil
+                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
                 }
             }
         )) {
@@ -210,6 +201,11 @@ struct TransactionsView: View {
                     headerTitle: activeSheet.headerTitle,
                     searchPlaceholder: "Search",
                     showsIcon: activeSheet == .currency,
+                    showsHeaderTitle: true,
+                    showsTopBarOnDismiss: false,
+                    onRefresh: {
+                        await viewModel.loadMetadata()
+                    },
                     headerOption: headerOption(for: activeSheet)
                 )
             }
@@ -224,7 +220,7 @@ struct TransactionsView: View {
     
     var NoTransactionsView: some View {
         VStack(alignment: .center, spacing: 10) {
-            Image(.searchIc)
+            Image(.exchangeIc)
                 .renderingMode(.template)
                 .foregroundStyle(.primaryBlue)
                 .padding(.all, 8)
@@ -233,11 +229,11 @@ struct TransactionsView: View {
                 .padding(.bottom, 5)
             
             Text("Your transactions will appear here")
-                .customFont(font: .robotoBold, size: .headline)
+                .customFont(font: .robotoBold, sizeValue: 16)
                 .foregroundColor(.primaryText)
             
             Text("All your transactions will be displayed on this page as soon as you start making transactions")
-                .customFont()
+                .customFont(font: .robotoRegular, sizeValue: 14)
                 .foregroundColor(.primaryText)
                 .multilineTextAlignment(.center)
         }
@@ -379,7 +375,7 @@ struct TransactionsView: View {
         let totalValue = transaction.total
         let sign = totalValue.hasPrefix("-") ? "-" : "+"
         let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
-        return "\(sign)\(absoluteValue.formattedDecimal())"
+        return "\(sign)\(absoluteValue.formattedDecimal(precision: transaction.currency.decimal))"
     }
 }
 
@@ -413,161 +409,28 @@ private struct FilterPillButton: View {
         Button {
             onTap()
         } label: {
-            HStack(spacing: 6) {
+            HStack {
                 Text(title)
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.primaryText)
+                    .lineLimit(1)
+                
+                 Spacer()
                 
                 Image(.dropdownDownArrowIc)
                     .resizable()
-                    .frame(width: 12, height: 12)
+                    .scaledToFill()
+                    .frame(width: 12, height: 14)
                     .foregroundStyle(.primaryText)
             }
             .frame(maxWidth: .infinity)
+            .frame(height: 25)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(.white.opacity(0.08))
             .clipShape(Capsule())
         }
         .buttonStyle(PlainButtonStyle())
-    }
-}
-
-private struct FilterSelectionSheetView: View {
-    let title: String
-    let headerTitle: String
-    let searchPlaceholder: String
-    @Binding var searchText: String
-    let options: [String]
-    @Binding var selectedValue: String
-    let onClose: () -> Void
-    let onSelectionChanged: () -> Void
-    
-    private var filteredOptions: [String] {
-        let filtered = searchText.isEmpty
-            ? options
-            : options.filter { $0.localizedCaseInsensitiveContains(searchText) }
-        return filtered.filter { !$0.localizedCaseInsensitiveContains(headerTitle) }
-    }
-    
-    var body: some View {
-        ZStack {
-            Color.black.opacity(0.45)
-                .ignoresSafeArea()
-                .background(.ultraThinMaterial)
-                .onTapGesture {
-                    onClose()
-                }
-            
-            VStack(spacing: 0) {
-                HStack {
-                    Text(title)
-                        .customFont(font: .robotoBold, size: .headline)
-                        .foregroundStyle(.primaryText)
-                    
-                    Spacer()
-                    
-                    Button {
-                        onClose()
-                    } label: {
-                        Image(.closeIc)
-                            .renderingMode(.template)
-                            .foregroundStyle(.primaryText)
-                            .frame(width: 16, height: 16)
-                            .padding(8)
-                            .background(Color.white.opacity(0.08))
-                            .clipShape(Circle())
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
-                .background(Color.white.opacity(0.04))
-                
-                HStack(spacing: 10) {
-                    Image(.searchIc)
-                        .renderingMode(.template)
-                        .foregroundStyle(.tertiaryText)
-                    
-                    TextField(searchPlaceholder, text: $searchText)
-                        .customFont(font: .robotoRegular, size: .body)
-                        .foregroundStyle(.primaryText)
-                        .textInputAutocapitalization(.never)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(Color.white.opacity(0.06))
-                .clipShape(Capsule())
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                
-                ScrollView {
-                    VStack(spacing: 0) {
-                        Button {
-                            selectedValue = headerTitle
-                            onSelectionChanged()
-                            onClose()
-                        } label: {
-                            HStack {
-                                Text(headerTitle)
-                                    .customFont(font: .robotoRegular, sizeValue: 12)
-                                    .foregroundStyle(.primaryText)
-                                
-                                Spacer()
-                                
-                                if selectedValue == headerTitle {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(.primaryBlue)
-                                }
-                            }
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 12)
-                            .background(Color.white.opacity(0.06))
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        
-                        Divider()
-                            .background(Color.white.opacity(0.06))
-                        
-                        ForEach(filteredOptions, id: \.self) { option in
-                            Button {
-                                selectedValue = option
-                                onSelectionChanged()
-                                onClose()
-                            } label: {
-                                HStack {
-                                    Text(option)
-                                        .customFont(font: .robotoRegular, size: .body)
-                                        .foregroundStyle(.primaryText)
-                                    
-                                    Spacer()
-                                    
-                                    if selectedValue == option {
-                                        Image(systemName: "checkmark")
-                                            .foregroundStyle(.primaryGreen)
-                                    }
-                                }
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 12)
-                                .background(selectedValue == option ? Color.primaryBlue.opacity(0.15) : Color.clear)
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            
-                            Divider()
-                                .background(Color.white.opacity(0.06))
-                        }
-                    }
-                }
-                .frame(maxHeight: 420)
-            }
-            .background(.primaryBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(.white.opacity(0.1), lineWidth: 1)
-            )
-            .padding(.horizontal, 20)
-        }
     }
 }
 

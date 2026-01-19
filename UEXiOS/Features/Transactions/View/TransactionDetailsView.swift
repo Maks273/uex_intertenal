@@ -41,13 +41,13 @@ struct TransactionDetailsView: View {
     }
     
     private var exchangedAmountText: String {
-        "\(currencyCode) \(amount.formattedDecimal())"
+        "\(currencyCode) \(amount.formattedDecimal(precision: currency.decimal))"
     }
     
     private var totalAmountText: String {
         let totalValue = total
         let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
-        return "\(currencyCode) \(absoluteValue.formattedDecimal())"
+        return "\(currencyCode) \(absoluteValue.formattedDecimal(precision: currency.decimal))"
     }
     
     private var transactionTypeLabel: String {
@@ -60,7 +60,14 @@ struct TransactionDetailsView: View {
         if feeDouble == 0.0 {
             return "-"
         }
-        return "\(currencyCode) \(fee.formattedDecimal())"
+        return "\(currencyCode) \(fee.formattedDecimal(precision: currency.decimal))"
+    }
+
+    private var withdrawalAccountDetail: String? {
+        let rawDetail = transactionDetails?.detail.detail
+        let trimmedDetail = rawDetail?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let trimmedDetail, !trimmedDetail.isEmpty else { return nil }
+        return trimmedDetail
     }
     
     private var topSafeAreaInset: CGFloat {
@@ -91,8 +98,8 @@ struct TransactionDetailsView: View {
                             Image(.closeIc)
                                 .resizable()
                                 .renderingMode(.template)
-                                .foregroundStyle(.primaryText)
-                                .frame(width: 16, height: 16)
+                                .foregroundStyle(.primaryGrayIcons)
+                                .frame(width: 20, height: 20)
                                 .padding(8)
                                 .background(Color.white.opacity(0.08))
                                 .clipShape(Circle())
@@ -106,31 +113,41 @@ struct TransactionDetailsView: View {
                         VStack(spacing: 16) {
                         HStack(alignment: .center, spacing: 14) {
                             RemoteImageView(imageUrl: currencyLogoUrl, currencyCode: currency.code)
-                                .frame(width: 54, height: 54)
+                                .frame(width: 60, height: 60)
                                 .aspectRatio(contentMode: .fit)
                                 .padding(4)
                                 .background(.white.opacity(0.1))
                                 .clipShape(Circle())
                             
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: 10) {
                                 Text("Exchanged Amount")
-                                    .customFont(font: .robotoRegular, size: .footnote)
+                                    .customFont(font: .robotoRegular, sizeValue: 14)
                                     .foregroundStyle(.tertiaryText)
                                 
                                 Text(exchangedAmountText)
-                                    .customFont(font: .robotoBold, size: .body)
+                                    .customFont(font: .robotoBold, sizeValue: 16)
                                     .foregroundStyle(.primaryText)
                                 
                                 Text(transactionDetails?.formattedDate ?? viewModel.transaction.formattedDate)
                                     .customFont(font: .robotoRegular, size: .footnote)
-                                    .foregroundStyle(.tertiaryText)
+                                    .foregroundStyle(.primaryText)
                             }
                             
                             Spacer()
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 14)
-                        .background(.white.opacity(0.06))
+                        .background(
+                            LinearGradient(
+                                gradient: Gradient(colors: [
+                                    Color(red: 0.06, green: 0.25, blue: 0.26).opacity(0.3),
+                                    Color(red: 0.05, green: 0.15, blue: 0.30).opacity(0.3),
+                                    Color(red: 0.03, green: 0.06, blue: 0.18).opacity(0.3)
+                                ]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         
                         HStack(alignment: .top, spacing: 24) {
@@ -142,7 +159,7 @@ struct TransactionDetailsView: View {
                                 Text("Currency")
                                 Text("Status")
                             }
-                            .customFont(font: .robotoBold, size: .body)
+                            .customFont(font: .robotoBold, sizeValue: 14)
                             .foregroundStyle(.primaryText)
                             
                             VStack(alignment: .leading, spacing: 10) {
@@ -154,36 +171,36 @@ struct TransactionDetailsView: View {
                                 Text(transactionDetails?.status ?? viewModel.transaction.status)
                                     .foregroundStyle(transactionDetails?.statusColor ?? viewModel.transaction.statusColor)
                             }
-                            .customFont()
+                            .customFont(font: .robotoRegular, sizeValue: 14)
                             .foregroundStyle(.primaryText)
                             
                             Spacer()
                         }
                         .padding(.vertical, 15)
                         .padding(.horizontal, 16)
-                        .background(.white.opacity(0.03))
+                        //.background(.white.opacity(0.03))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .overlay(
                             RoundedRectangle(cornerRadius: 12)
                                 .stroke(.white.opacity(0.1), lineWidth: 1)
                         )
                         
-                        HStack(alignment: .center, spacing: 15) {
-                            VStack(alignment: .leading, spacing: 15) {
+                        HStack(alignment: .center, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 10) {
                                 Text("Exchanged Amount")
-                                    .customFont(font: .robotoBold, size: .body)
+                                    .customFont(font: .robotoBold, sizeValue: 14)
                                 
                                 Text("Total Amount")
-                                    .customFont(font: .robotoBold, size: .body)
+                                    .customFont(font: .robotoBold, sizeValue: 14)
                             }
                             .foregroundStyle(.primaryText)
                             
-                            VStack(alignment: .leading, spacing: 15) {
+                            VStack(alignment: .leading, spacing: 10) {
                                 Text(exchangedAmountText)
-                                    .customFont()
+                                    .customFont(font: .robotoRegular, sizeValue: 14)
                                 
                                 Text(totalAmountText)
-                                    .customFont()
+                                    .customFont(font: .robotoRegular, sizeValue: 14)
                             }
                             .foregroundStyle(.primaryText)
                             
@@ -191,10 +208,10 @@ struct TransactionDetailsView: View {
                         }
                         .padding(.vertical, 15)
                         .padding(.horizontal, 16)
-                        .background(.white.opacity(0.06))
+                        .background(.white.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         
-                        if let detail = transactionDetails?.detail.detail, !detail.isEmpty {
+                        if let detail = withdrawalAccountDetail {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("Withdrawal Account")
                                     .customFont(font: .robotoBold, size: .body)

@@ -102,8 +102,10 @@ struct ExchangeView: View {
             if let fromCurrency = viewModel.selectedFromCurrency,
                let toCurrency = viewModel.selectedToCurrency,
                viewModel.exchangeRate != nil {
-                amountRow(title: "Exchanged Amount:", value: "\(viewModel.fromAmount) \(fromCurrency.code)")
-                amountRow(title: "Getting Amount:", value: "\(viewModel.toAmount) \(toCurrency.code)")
+                let formattedFrom = viewModel.fromAmount.formattedDecimal(precision: fromCurrency.decimal)
+                let formattedTo = viewModel.toAmount.formattedDecimal(precision: toCurrency.decimal)
+                amountRow(title: "Exchanged Amount:", value: "\(formattedFrom) \(fromCurrency.code)")
+                amountRow(title: "Getting Amount:", value: "\(formattedTo) \(toCurrency.code)")
                 
                 HStack(spacing: 8) {
                     Text("Exchange rate")
@@ -194,18 +196,6 @@ struct ExchangeView: View {
         .padding(.top, 10)
     }
     
-    // MARK: - Helper Methods
-    private func formatBalance(_ balance: String) -> String {
-        if let value = Double(balance) {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.maximumFractionDigits = 8
-            formatter.minimumFractionDigits = 0
-            return formatter.string(from: NSNumber(value: value)) ?? balance
-        }
-        return balance
-    }
-    
     var exchangeCompleteView: some View {
         VStack(alignment: .center, spacing: 16) {
             HStack(alignment: .center, spacing: 16) {
@@ -225,13 +215,15 @@ struct ExchangeView: View {
             
             if let result = viewModel.exchangeResult {
                 HStack(alignment: .center, spacing: 12) {
-                    Text("\(viewModel.fromAmount) \(result.currencyFrom.code)")
+                    let formattedFrom = viewModel.fromAmount.formattedDecimal(precision: result.currencyFrom.decimal)
+                    Text("\(formattedFrom) \(result.currencyFrom.code)")
                     Image(.exchangeArrowsIc)
                         .renderingMode(.template)
                         .resizable()
                         .frame(width: 16, height: 16)
                         .foregroundStyle(.primaryGreen)
-                    Text("\(result.currencyTo.code) \(result.convert)")
+                    let formattedConvert = result.convert.formattedDecimal(precision: result.currencyTo.decimal)
+                    Text("\(result.currencyTo.code) \(formattedConvert)")
                 }
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryGreen)
@@ -241,7 +233,10 @@ struct ExchangeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
                 if let newBalance = result.newBalance, !newBalance.isEmpty {
-                    let formattedBalance = formatBalance(newBalance)
+                    let formattedBalance = newBalance.formattedDecimal(
+                        precision: result.currencyTo.decimal,
+                        usesGroupingSeparator: true
+                    )
                     HStack {
                         Text("New balance wallet")
                         Spacer()

@@ -76,6 +76,9 @@ struct CreateExchangeOrderView: View {
                 },
                 onDismiss: {
                     showFromCurrencyPicker = false
+                },
+                onRefresh: {
+                    await viewModel.loadCurrencies()
                 }
             )
         }
@@ -89,6 +92,9 @@ struct CreateExchangeOrderView: View {
                 },
                 onDismiss: {
                     showToCurrencyPicker = false
+                },
+                onRefresh: {
+                    await viewModel.loadCurrencies()
                 }
             )
         }
@@ -244,7 +250,7 @@ struct CreateExchangeOrderView: View {
     private var balanceAndPercentageButtons: some View {
         HStack(alignment: .center, spacing: 5) {
             Text("Balance: \(viewModel.fromCurrencyBalance)")
-                .customFont()
+                .customFont(font: .robotoRegular ,sizeValue: 14)
                 .foregroundStyle(.primaryText)
             
             Spacer()
@@ -298,7 +304,7 @@ struct CreateExchangeOrderView: View {
     
     private var exchangeRateView: some View {
         Group {
-            if !viewModel.formattedExchangeRate.isEmpty {
+            //if !viewModel.formattedExchangeRate.isEmpty {
                 Text("Exchange rate \(viewModel.formattedExchangeRate)")
                     .frame(maxWidth: .infinity, alignment: .center)
                     .customFont(font: .robotoRegular, size: .footnote)
@@ -307,8 +313,8 @@ struct CreateExchangeOrderView: View {
                     .padding(.vertical, 10)
                     .background(.primaryGreen.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .padding(.top, 2)
-            }
+                    .padding(.top, 5)
+           // }
         }
     }
     
@@ -316,17 +322,17 @@ struct CreateExchangeOrderView: View {
         Button {
             viewModel.nextStep()
         } label: {
-            HStack(alignment: .center,spacing: 10) {
+            HStack(alignment: .center,spacing: 15) {
                 Text("Review order")
+                    .customFont(font: .robotoBold, sizeValue: 16)
                 Image(.arrowForwardIc)
                     .renderingMode(.template)
                     .foregroundStyle(.primaryButtonText)
             }
-            .padding(.vertical, 7)
-            .buttonStyle(.primary, isDisabled: !canProceed)
+            .padding(.vertical, 2 )
+            .buttonStyle(.primary)
         }
         .disabled(!canProceed)
-        .padding(.bottom, 15)
         .padding(.top, 20)
         .padding(.horizontal, 50)
     }

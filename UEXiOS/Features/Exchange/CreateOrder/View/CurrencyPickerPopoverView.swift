@@ -18,6 +18,9 @@ struct CurrencyPickerPopoverView: View {
     let headerTitle: String
     let searchPlaceholder: String
     let showsIcon: Bool
+    let showsHeaderTitle: Bool
+    let showsTopBarOnDismiss: Bool
+    let onRefresh: (() async -> Void)?
     let headerOption: ExchangeCurrency?
     @State private var searchText: String = ""
     @FocusState private var isSearchFocused: Bool
@@ -32,6 +35,9 @@ struct CurrencyPickerPopoverView: View {
         headerTitle: String = "All currency",
         searchPlaceholder: String = "Search",
         showsIcon: Bool = true,
+        showsHeaderTitle: Bool = false,
+        showsTopBarOnDismiss: Bool = true,
+        onRefresh: (() async -> Void)? = nil,
         headerOption: ExchangeCurrency? = nil
     ) {
         self.currencies = currencies
@@ -42,6 +48,9 @@ struct CurrencyPickerPopoverView: View {
         self.headerTitle = headerTitle
         self.searchPlaceholder = searchPlaceholder
         self.showsIcon = showsIcon
+        self.showsHeaderTitle = showsHeaderTitle
+        self.showsTopBarOnDismiss = showsTopBarOnDismiss
+        self.onRefresh = onRefresh
         self.headerOption = headerOption
     }
     
@@ -74,7 +83,7 @@ struct CurrencyPickerPopoverView: View {
                             onDismiss()
                         } label: {
                             Image(systemName: "xmark")
-                                .foregroundStyle(.primaryText)
+                                .foregroundStyle(.primaryGrayIcons)
                                 .font(.system(size: 16, weight: .medium))
                                 .frame(width: 18, height: 18)
                                 .padding(12)
@@ -112,7 +121,7 @@ struct CurrencyPickerPopoverView: View {
                     .padding(.horizontal, 15)
                     .padding(.vertical, 10)
                     .background(.white.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .clipShape(RoundedRectangle(cornerRadius: 35))
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
                 }
@@ -137,7 +146,7 @@ struct CurrencyPickerPopoverView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(PlainButtonStyle())
-                    } else {
+                    } else if showsHeaderTitle {
                         Text(headerTitle)
                             .customFont(font: .robotoBold, sizeValue: 16)
                             .foregroundStyle(.primaryText)
@@ -148,14 +157,18 @@ struct CurrencyPickerPopoverView: View {
                     }
                 }
                 .overlay(alignment: .top) {
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundStyle(Color.white.opacity(0.08))
+                    if headerOption != nil || showsHeaderTitle {
+                        Rectangle()
+                            .frame(height: 1)
+                            .foregroundStyle(Color.white.opacity(0.08))
+                    }
                 }
                 .overlay(alignment: .bottom) {
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundStyle(Color.white.opacity(0.08))
+                    if headerOption != nil || showsHeaderTitle {
+                        Rectangle()
+                            .frame(height: 1)
+                            .foregroundStyle(Color.white.opacity(0.08))
+                    }
                 }
                 
                 ScrollView {
@@ -200,6 +213,11 @@ struct CurrencyPickerPopoverView: View {
                         }
                     }
                 }
+                .refreshable {
+                    if let onRefresh {
+                        await onRefresh()
+                    }
+                }
                 .scrollDismissesKeyboard(.immediately)
             }
             .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
@@ -221,7 +239,9 @@ struct CurrencyPickerPopoverView: View {
             }
             .onDisappear {
                 NotificationCenter.default.post(name: .showTabBar, object: nil)
-                NotificationCenter.default.post(name: .showTopBar, object: nil)
+                if showsTopBarOnDismiss {
+                    NotificationCenter.default.post(name: .showTopBar, object: nil)
+                }
             }
             .onChange(of: searchText) { _ in
                 prefetchLogos(for: filteredCurrencies)

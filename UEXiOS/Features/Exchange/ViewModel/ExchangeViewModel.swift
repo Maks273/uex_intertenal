@@ -56,7 +56,7 @@ import UIKit
         guard let currency = selectedFromCurrency else { return "0" }
         
         if let balance = currency.balance, !balance.isEmpty, balance != "0", balance != "0.0", balance != "0.00" {
-            return formatBalance(balance)
+            return formatBalance(balance, decimal: currency.decimal)
         }
         
         return "0"
@@ -66,21 +66,14 @@ import UIKit
         guard let currency = selectedToCurrency else { return "0" }
         
         if let balance = currency.balance, !balance.isEmpty, balance != "0", balance != "0.0", balance != "0.00" {
-            return formatBalance(balance)
+            return formatBalance(balance, decimal: currency.decimal)
         }
         
         return "0"
     }
     
-    private func formatBalance(_ balance: String) -> String {
-        if let value = Double(balance) {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.maximumFractionDigits = 8
-            formatter.minimumFractionDigits = 0
-            return formatter.string(from: NSNumber(value: value)) ?? balance
-        }
-        return balance
+    private func formatBalance(_ balance: String, decimal: Int) -> String {
+        balance.formattedDecimal(precision: decimal, usesGroupingSeparator: true)
     }
     
     var feeCurrency: ExchangeCurrency? {
@@ -115,7 +108,8 @@ import UIKit
     
     var totalAmount: String {
         guard let fromCurrency = selectedFromCurrency else { return "0" }
-        return "\(fromAmount) \(fromCurrency.code)"
+        let formattedAmount = fromAmount.formattedDecimal(precision: fromCurrency.decimal)
+        return "\(formattedAmount) \(fromCurrency.code)"
     }
     
     var formattedExchangeRate: String {
@@ -124,16 +118,11 @@ import UIKit
               let toCurrency = selectedToCurrency else {
             return ""
         }
-        // Format rate to remove unnecessary trailing zeros
-        if let rateValue = Double(rate.rate) {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.maximumFractionDigits = 8
-            formatter.minimumFractionDigits = 0
-            let formattedRate = formatter.string(from: NSNumber(value: rateValue)) ?? rate.rate
-            return "1 \(fromCurrency.code) = \(formattedRate) \(toCurrency.code)"
-        }
-        return "1 \(fromCurrency.code) = \(rate.rate) \(toCurrency.code)"
+        let formattedRate = rate.rate.formattedDecimal(
+            precision: toCurrency.decimal,
+            usesGroupingSeparator: true
+        )
+        return "1 \(fromCurrency.code) = \(formattedRate) \(toCurrency.code)"
     }
     
     // MARK: - Initialization
