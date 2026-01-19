@@ -8,24 +8,38 @@
 import SwiftUI
 import UIKit
 
-struct TabBarView: View {
-    static let height: CGFloat = 85
-    struct TabItem: Identifiable {
-        let id = UUID()
-        let title: String
-        let icon: Image
-        let route: SideMenuRowType
-        let isEnabled: Bool
+enum Tab: CaseIterable, Identifiable {
+    case home
+    case wallets
+    case transactions
+    case account
+    
+    var id: Self { self }
+    
+    var title: String {
+        switch self {
+        case .home: return "Home"
+        case .wallets: return "Cash wallets"
+        case .transactions: return "Transactions"
+        case .account: return "Account"
+        }
     }
     
-    @Binding var selectedTab: SideMenuRowType
+    var icon: Image {
+        switch self {
+        case .home: return Image(.homeIc)
+        case .wallets: return Image(.cardIc)
+        case .transactions: return Image(.transactionIc)
+        case .account: return Image(.personIc)
+        }
+    }
     
-    private let tabs: [TabItem] = [
-        TabItem(title: "Home", icon: Image(.homeIc), route: .dashboard, isEnabled: true),
-        TabItem(title: "Cash wallets", icon: Image(.cardIc), route: .exchange, isEnabled: false),
-        TabItem(title: "Transactions", icon: Image(.transactionIc), route: .transactions, isEnabled: true),
-        TabItem(title: "Account", icon: Image(.personIc), route: .receiveCrypto, isEnabled: false)
-    ]
+}
+
+struct TabBarView: View {
+    static let height: CGFloat = 85
+    
+    @Binding var selectedTab: Tab
     
     var body: some View {
         tabContent
@@ -40,24 +54,21 @@ struct TabBarView: View {
     private var tabContent: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                ForEach(tabs) { tab in
+                ForEach(Tab.allCases) { tab in
                     tabButton(for: tab)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.top, 14)
-            .padding(.bottom, 0)
             
             Color.clear
                 .frame(height: bottomSafeAreaInset)
         }
     }
     
-    private func tabButton(for tab: TabItem) -> some View {
+    private func tabButton(for tab: Tab) -> some View {
         Button {
-            if tab.isEnabled {
-                selectedTab = tab.route
-            }
+            selectedTab = tab
         } label: {
             VStack(spacing: 6) {
                 tab.icon
@@ -65,19 +76,20 @@ struct TabBarView: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 24, height: 24)
-                    .foregroundStyle(selectedTab == tab.route ? .white : .white.opacity(0.6))
+                    .foregroundStyle(
+                        selectedTab == tab ? .white : .white.opacity(0.6)
+                    )
                 
                 Text(tab.title)
                     .customFont(font: .robotoRegular, size: .body)
-                    .foregroundStyle(selectedTab == tab.route ? .white : .white.opacity(0.6))
+                    .foregroundStyle(
+                        selectedTab == tab ? .white : .white.opacity(0.6)
+                    )
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .opacity(tab.isEnabled ? 1 : 0.5)
         }
-        .buttonStyle(PlainButtonStyle())
-        .disabled(!tab.isEnabled)
     }
     
     private var tabBackground: some View {
@@ -104,7 +116,6 @@ struct TabBarView: View {
         let keyWindow = windowScene?.windows.first { $0.isKeyWindow }
         return keyWindow?.safeAreaInsets.bottom ?? 0
     }
-    
 }
 
 // Helper view for background blur (for iOS)
@@ -119,16 +130,3 @@ struct VisualEffectView: UIViewRepresentable {
         uiView.effect = effect
     }
 }
-
-
-#Preview {
-    ZStack {
-        Color.black.ignoresSafeArea()
-        VStack {
-            Spacer()
-            TabBarView(selectedTab: .constant(.dashboard))
-        }
-        .ignoresSafeArea(edges: .bottom)
-    }
-}
-

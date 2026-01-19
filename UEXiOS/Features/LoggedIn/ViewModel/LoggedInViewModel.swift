@@ -9,7 +9,7 @@ import Combine
 import Foundation
 
 @MainActor class LoggedInViewModel: ObservableObject {
-    @Published var currentScreen: SideMenuRowType = .dashboard
+    @Published var selectedTab: Tab = .home
     @Published private(set) var notificationsCount: Int = 0
     @Published private(set) var shouldLogout: Bool = false
     @Published private(set) var isLoggingOut: Bool = false

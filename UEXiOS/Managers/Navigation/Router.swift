@@ -91,6 +91,12 @@ final class Router: ObservableObject {
             } else {
                 LoggedInView(viewModel: loggedInViewModel)
             }
+        case .notifications(let notificationsViewModel):
+            NotificationsView(viewModel: notificationsViewModel)
+        case .exchange(let exchangeViewModel):
+            ExchangeView(viewModel: exchangeViewModel)
+        case .receiveCrypto(let receiveCryptoViewModel):
+            ReceiveCryptoView(viewModel: receiveCryptoViewModel)
         }
     }
     

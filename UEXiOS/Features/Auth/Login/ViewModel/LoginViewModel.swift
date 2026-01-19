@@ -13,6 +13,10 @@ import Combine
     @Published var password: String = ""
     @Published private(set) var loadingState: LoadingState = .idle
     @Published var errorMessage: String?
+    @Published var showEmailError = false
+    @Published var showEmailFormatError = false
+    @Published var showPasswordError = false
+    @Published var showErrorAlert = false
     
     let api: APIManagerProtocol
     
@@ -21,8 +25,21 @@ import Combine
     }
     
     func login() async {
-        guard !email.isEmpty else { return }
-        guard !password.isEmpty else { return }
+        guard !email.isEmpty else {
+            showEmailError = true
+            return
+        }
+        
+        guard email.isValidEmail() else {
+            showEmailFormatError = true
+            return
+        }
+        
+        guard !password.isEmpty else {
+            showPasswordError = true
+            return
+        }
+        
         loadingState = .loading
         errorMessage = nil
         do {

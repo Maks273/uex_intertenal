@@ -15,6 +15,9 @@ enum AppRoute: Hashable {
     case forgotPassword(ForgotPasswordViewModel)
     case dashboard(DashboardViewModel)
     case loggedIn(LoggedInViewModel)
+    case notifications(NotificationsViewModel)
+    case receiveCrypto(ReceiveCryptoViewModel)
+    case exchange(ExchangeViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
         switch (lhs, rhs) {
@@ -29,6 +32,12 @@ enum AppRoute: Hashable {
         case let (.dashboard(vm1), .dashboard(vm2)):
             return vm1 === vm2
         case let (.loggedIn(vm1), .loggedIn(vm2)):
+            return vm1 === vm2
+        case let (.notifications(vm1), .notifications(vm2)):
+            return vm1 === vm2
+        case let (.receiveCrypto(vm1), .receiveCrypto(vm2)):
+            return vm1 === vm2
+        case let (.exchange(vm1), .exchange(vm2)):
             return vm1 === vm2
         default:
             return false
@@ -48,6 +57,12 @@ enum AppRoute: Hashable {
         case let .dashboard(vm):
             hasher.combine(ObjectIdentifier(vm))
         case let .loggedIn(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .notifications(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .receiveCrypto(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .exchange(vm):
             hasher.combine(ObjectIdentifier(vm))
         default:
             break

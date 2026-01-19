@@ -12,10 +12,6 @@ struct LoginView: View {
     @EnvironmentObject private var windowManager: WindowManager
     @StateObject private var viewModel: LoginViewModel
     private var openedFromEmailConfirmation: Bool
-    @State private var showEmailError = false
-    @State private var showEmailFormatError = false
-    @State private var showPasswordError = false
-    @State private var showErrorAlert = false
     
     init(viewModel: LoginViewModel, openedFromEmailConfirmation: Bool = true) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -61,9 +57,9 @@ struct LoginView: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 25) {
-                        CustomTextField(text: $viewModel.email, placeholder: "Email", isMandatory: true, showError: $showEmailError, isEmailField: true, showFormatError: $showEmailFormatError)
+                        CustomTextField(text: $viewModel.email, placeholder: "Email", isMandatory: true, showError: $viewModel.showEmailError, isEmailField: true, showFormatError: $viewModel.showEmailFormatError)
                         
-                        CustomTextField(text: $viewModel.password, placeholder: "Password", isMandatory: true, secureField: true, showError: $showPasswordError)
+                        CustomTextField(text: $viewModel.password, placeholder: "Password", isMandatory: true, secureField: true, showError: $viewModel.showPasswordError)
                     }
                     
                     HStack {
@@ -80,24 +76,7 @@ struct LoginView: View {
                     .padding(.top, -5)
                     
                     AsyncButton {
-                        var hasError = false
-                        
-                        if viewModel.email.isEmpty {
-                            showEmailError = true
-                            hasError = true
-                        } else if !viewModel.email.isValidEmail() {
-                            showEmailFormatError = true
-                            hasError = true
-                        }
-                        
-                        if viewModel.password.isEmpty {
-                            showPasswordError = true
-                            hasError = true
-                        }
-                        
-                        if !hasError {
-                            await viewModel.login()
-                        }
+                        await viewModel.login()
                     } label: {
                         HStack(spacing: 12) {
                             if viewModel.loadingState == .loading {
@@ -113,7 +92,7 @@ struct LoginView: View {
         }
         .gradientBackground()
         .focusCancellable()
-        .alert("Error", isPresented: $showErrorAlert) {
+        .alert("Error", isPresented: $viewModel.showErrorAlert) {
             Button("OK", role: .cancel) {
                 viewModel.errorMessage = nil
             }
@@ -123,7 +102,7 @@ struct LoginView: View {
             }
         }
         .onChange(of: viewModel.errorMessage) { oldValue, newValue in
-            showErrorAlert = newValue != nil
+            viewModel.showErrorAlert = newValue != nil
         }
         .onChange(of: viewModel.loadingState) { oldValue, newValue in
             if newValue == .success {

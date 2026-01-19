@@ -9,6 +9,7 @@ import SwiftUI
 import CoreImage.CIFilterBuiltins
 
 struct ReceiveCryptoView: View {
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: ReceiveCryptoViewModel
     @Environment(\.dismiss) private var dismiss
     
@@ -78,6 +79,7 @@ struct ReceiveCryptoView: View {
                 image: Image(.backSmallIc),
                 imageSize: CGSize(width: 6, height: 16),
             ) {
+                router.pop()
                 if viewModel.currentStep > 1 {
                     viewModel.previousStep()
                 } else {
