@@ -107,61 +107,65 @@ struct ExchangeView: View {
                 amountRow(title: "Exchanged Amount:", value: "\(formattedFrom) \(fromCurrency.code)")
                 amountRow(title: "Getting Amount:", value: "\(formattedTo) \(toCurrency.code)")
                 
-                HStack(spacing: 8) {
-                    Text("Exchange rate")
-                        .customFont(font: .robotoBold, sizeValue: 14)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 8) {
+                        Text("Exchange rate")
+                            .customFont(font: .robotoBold, sizeValue: 14)
+                        
+                        Spacer()
+                        
+                        Text(viewModel.formattedExchangeRate)
+                            .customFont()
+                    }
+                    .foregroundStyle(.primaryText)
                     
-                    Spacer()
+                    dividerLine
                     
-                    Text(viewModel.formattedExchangeRate)
-                        .customFont()
-                }
-                .foregroundStyle(.primaryText)
-                
-                dividerLine
-                
-                HStack(spacing: 12) {
-                    Text("Fee payment")
-                        .customFont(font: .robotoBold, sizeValue: 14)
-                        .foregroundStyle(.primaryText)
-                    
-                    Spacer()
-                    
-                    if let feeCurrency = viewModel.feeCurrency {
-                        feeOptionButton(title: feeCurrency.code, isSelected: viewModel.feeOtherCurrency) {
-                            guard !viewModel.feeOtherCurrency else { return }
-                            viewModel.feeOtherCurrency = true
-                            showUexcBanner = true
-                            Task {
-                                await viewModel.calculateRate()
+                    HStack(spacing: 12) {
+                        Text("Fee payment")
+                            .customFont(font: .robotoBold, sizeValue: 14)
+                            .foregroundStyle(.primaryText)
+                        
+                        Spacer()
+                        
+                        if let feeCurrency = viewModel.feeCurrency {
+                            feeOptionButton(title: feeCurrency.code, isSelected: viewModel.feeOtherCurrency) {
+                                guard !viewModel.feeOtherCurrency else { return }
+                                viewModel.feeOtherCurrency = true
+                                showUexcBanner = true
+                                Task {
+                                    await viewModel.calculateRate()
+                                }
+                            }
+                        }
+                        
+                        feeOptionButton(title: fromCurrency.code, isSelected: !viewModel.feeOtherCurrency) {
+                            if viewModel.feeOtherCurrency {
+                                viewModel.feeOtherCurrency = false
+                                showUexcBanner = true
+                                Task {
+                                    await viewModel.calculateRate()
+                                }
                             }
                         }
                     }
                     
-                    feeOptionButton(title: fromCurrency.code, isSelected: !viewModel.feeOtherCurrency) {
-                        if viewModel.feeOtherCurrency {
-                            viewModel.feeOtherCurrency = false
-                            showUexcBanner = true
-                            Task {
-                                await viewModel.calculateRate()
-                            }
-                        }
+                    dividerLine
+                    
+                    HStack {
+                        Text("Total Fee")
+                            .customFont(font: .robotoBold, sizeValue: 14)
+                            .foregroundStyle(.primaryText)
+                        
+                        Spacer()
+                        
+                        Text(viewModel.totalFee)
+                            .customFont()
+                            .foregroundStyle(.primaryText)
                     }
                 }
-                
-                dividerLine
-                
-                HStack {
-                    Text("Total Fee")
-                        .customFont(font: .robotoBold, sizeValue: 14)
-                        .foregroundStyle(.primaryText)
-                    
-                    Spacer()
-                    
-                    Text(viewModel.totalFee)
-                        .customFont()
-                        .foregroundStyle(.primaryText)
-                }
+                .padding(.horizontal, 10)
+                .padding(.top, 10)
                 
                 dividerLine
                 
@@ -169,16 +173,17 @@ struct ExchangeView: View {
                 
                 HStack {
                     Text("Total")
-                        .customFont(font: .robotoBold, size: .body)
+                        .customFont(font: .robotoBold, sizeValue: 14)
                         .foregroundStyle(.primaryText)
                     
                     Spacer()
                     
                     Text(viewModel.totalAmount)
-                        .customFont()
+                        .customFont(font: .robotoBold, sizeValue: 14)
                         .foregroundStyle(.primaryText)
                 }
-                .padding(10)    
+                .padding(.vertical, 12)
+                .padding(.horizontal, 12)
                 .background(Color.white.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
@@ -191,11 +196,12 @@ struct ExchangeView: View {
                     } else {
                         Text("Confirm & Exchange")
                             .customFont(font: .robotoBold, sizeValue: 16)
+                            .padding(.vertical, 8)
                             .buttonStyle(.primary)
                     }
                 }
                 .disabled(viewModel.isLoading)
-                .padding(.vertical, 15)
+                .padding(.top, 12)
             }
         }
         .padding(.horizontal, 16)
@@ -296,10 +302,11 @@ struct ExchangeView: View {
                 }
             } label: {
                 Image(.backSmallIc)
-                    .foregroundStyle(.primaryText)
+                    .resizable()
                     .scaledToFill()
-                    .frame(width: 6, height: 12)
-                    .padding(16.5)
+                    .foregroundStyle(.primaryText)
+                    .frame(width: 8, height: 14)
+                    .padding(16)
                     .background(.white.opacity(0.1))
                     .clipShape(Circle())
             }
@@ -447,6 +454,47 @@ struct ExchangeView: View {
 }
 
 // MARK: - Preview
-#Preview {
-    ExchangeView(viewModel: ExchangeViewModel(api: MockApiManager()))
+private struct ExchangeViewPreviewWrapper: View {
+    let step: Int
+    @StateObject private var viewModel = ExchangeViewModel(api: MockApiManager())
+    @State private var didSetup = false
+    
+    var body: some View {
+        ExchangeView(viewModel: viewModel)
+            .task {
+                guard !didSetup else { return }
+                didSetup = true
+                
+                await viewModel.loadCurrencies()
+                
+                guard step > 1,
+                      let fromCurrency = viewModel.availableCurrencies.first(where: { $0.code == "USD" }) ?? viewModel.availableCurrencies.first,
+                      let toCurrency = viewModel.availableCurrencies.first(where: { $0.code == "BTC" }) ?? viewModel.availableCurrencies.dropFirst().first
+                else {
+                    return
+                }
+                
+                viewModel.selectFromCurrency(fromCurrency)
+                viewModel.selectToCurrency(toCurrency)
+                viewModel.fromAmount = "1"
+                await viewModel.calculateRate()
+                
+                viewModel.nextStep()
+                if step >= 3 {
+                    viewModel.nextStep()
+                }
+            }
+    }
+}
+
+#Preview("Exchange Step 1") {
+    ExchangeViewPreviewWrapper(step: 1)
+}
+
+#Preview("Exchange Step 2") {
+    ExchangeViewPreviewWrapper(step: 2)
+}
+
+#Preview("Exchange Step 3") {
+    ExchangeViewPreviewWrapper(step: 3)
 }
