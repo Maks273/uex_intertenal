@@ -29,7 +29,6 @@ struct ReceiveCryptoView: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 12)
         .contentShape(Rectangle())
         .onTapGesture {
             hideKeyboard()
@@ -150,10 +149,11 @@ struct ReceiveCryptoView: View {
             } else if viewModel.filteredCryptos.isEmpty {
                 emptyStateView(message: "No cryptocurrencies available")
             } else {
-                ForEach(viewModel.filteredCryptos) { crypto in
+                ForEach(Array(viewModel.filteredCryptos.enumerated()), id: \.element.id) { index, crypto in
                     CryptoBalanceItemView(
                         balance: crypto,
                         isSelected: viewModel.selectedCrypto?.id == crypto.id,
+                        showTopDivider: index == 0,
                         onTap: {
                             viewModel.selectCrypto(crypto)
                             viewModel.nextStep()
@@ -171,10 +171,11 @@ struct ReceiveCryptoView: View {
             } else if viewModel.filteredNetworks.isEmpty {
                 emptyStateView(message: "No networks available")
             } else {
-                ForEach(viewModel.filteredNetworks) { network in
+                ForEach(Array(viewModel.filteredNetworks.enumerated()), id: \.element.id) { index, network in
                     CryptoBalanceItemView(
                         balance: network,
                         isSelected: viewModel.selectedNetwork?.id == network.id,
+                        showTopDivider: index == 0,
                         onTap: {
                             viewModel.selectNetwork(network)
                             viewModel.nextStep()
@@ -238,7 +239,7 @@ struct ReceiveCryptoView: View {
                 .foregroundStyle(.primaryText)
                 .padding(.leading, 10)
             
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .center, spacing: 10) {
                 Text(viewModel.receivingAddress ?? "Loading address...")
                     .customFont(font: .robotoRegular, size: .body)
                     .foregroundStyle(.primaryText)
@@ -252,7 +253,10 @@ struct ReceiveCryptoView: View {
                     viewModel.copyAddress()
                 } label: {
                     Image(.copyIc)
-                        .foregroundStyle(.primaryText)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 30, height: 30)
+                        .foregroundStyle(.primaryGrayIcons)
                 }
             }
             .padding(.vertical, 10)
@@ -334,9 +338,20 @@ struct ReceiveCryptoView: View {
     
     // MARK: - Crypto Balance Item View
     
-    private func CryptoBalanceItemView(balance: Balance, isSelected: Bool, onTap: @escaping () -> Void) -> some View {
+    private func CryptoBalanceItemView(
+        balance: Balance,
+        isSelected: Bool,
+        showTopDivider: Bool,
+        onTap: @escaping () -> Void
+    ) -> some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 0) {
+                if showTopDivider {
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundStyle(.white.opacity(0.1))
+                }
+                
                 HStack(alignment: .center, spacing: 10) {
                     itemIcon(for: balance)
                     itemText(for: balance)
@@ -350,6 +365,8 @@ struct ReceiveCryptoView: View {
                     .frame(height: 1)
                     .foregroundStyle(.white.opacity(0.1))
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
     }
