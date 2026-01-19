@@ -44,16 +44,11 @@ struct ExchangeRatingOverlay: View {
             VStack(spacing: 14) {
                 HStack {
                     Spacer()
-                    Button {
+                    RoundIconButton(
+                        image: Image(systemName: "xmark"),
+                        imageSize: CGSize(width: 12, height: 12),
+                    ) {
                         isPresented = false
-                    } label: {
-                        Image(systemName: "xmark")
-                            .foregroundStyle(.primaryText)
-                            .font(.system(size: 14, weight: .medium))
-                            .frame(width: 18, height: 18)
-                            .padding(10)
-                            .background(.white.opacity(0.1))
-                            .clipShape(Circle())
                     }
                 }
                 

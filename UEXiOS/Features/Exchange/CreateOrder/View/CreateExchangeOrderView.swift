@@ -63,9 +63,6 @@ struct CreateExchangeOrderView: View {
         .onChange(of: showToCurrencyPicker) { _ in
             updateTabBarVisibility()
         }
-        .onDisappear {
-            NotificationCenter.default.post(name: .showTabBar, object: nil)
-        }
         .fullScreenCover(isPresented: $showFromCurrencyPicker) {
             CurrencyPickerPopoverView(
                 currencies: viewModel.filteredCurrencies,
@@ -164,6 +161,16 @@ struct CreateExchangeOrderView: View {
                 .keyboardType(.decimalPad)
                 .foregroundStyle(.primaryText)
                 .focused(isFocused)
+                .toolbar {
+                    ToolbarItem(placement: .keyboard) {
+                        HStack {
+                            Spacer()
+                            Button("Done") {
+                                isFocused.wrappedValue = false
+                            }
+                        }
+                    }
+                }
                 .placeholder(when: amount.wrappedValue.isEmpty) {
                     Text("0")
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -368,6 +375,11 @@ struct CreateExchangeOrderView: View {
         let filtered = newValue.filter { "0123456789.".contains($0) }
         if filtered != newValue {
             viewModel.fromAmount = filtered
+            return
+        }
+        
+        if filtered.hasPrefix(".") {
+            viewModel.fromAmount = "0" + filtered
             return
         }
         
