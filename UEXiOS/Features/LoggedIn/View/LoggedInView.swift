@@ -29,66 +29,69 @@ struct LoggedInView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if !isTopBarHidden && !isExchangeScreen {
                     HStack(alignment: .center, spacing: 5) {
-                    /*Button {
-                        presentSideMenu.toggle()
-                    } label: {
-                        Image(presentSideMenu ? .closeIc : .menuIc)
-                    }*/
-                    
-                    Image(.logoIc)
-                        .resizable()
-                        .frame(width: 84, height: 30)
-                    
-                    Spacer()
-                    HStack(spacing: 10) {
-                        HStack(spacing: 5) {
-                            /*
-                            Button {
-                                //TODO: Navigate to user profile
-                            } label: {
-                                Image(.personIcon)
-                                    .padding(.all, 3.0)
-                                    .background(.white.opacity(0.1))
-                                    .clipShape(Circle())
-                                    .frame(width: 35, height: 35)
-                            }
-                            */
-                            Button {
-                                if notificationsVM.loadingState == .idle {
-                                    Task { await notificationsVM.loadNotifications() }
-                                }
-                                showNotifications = true
-                            } label: {
-                                Image(.bellIc)
-                                    .padding(.all, 7.5)
-                                    .background(.white.opacity(0.1))
-                                    .clipShape(Circle())
-                                    .frame(width: 35, height: 35)
-                                    .overlay(alignment: .topTrailing) {
-                                        if viewModel.notificationsCount > 0 {
-                                            Text("\(viewModel.notificationsCount)")
-                                                .customFont(font: .robotoBold, size: .body)
-                                                .foregroundStyle(.primaryText)
-                                                .padding(.horizontal, 6)
-                                                .background(Color.primaryBlue)
-                                                .clipShape(Circle())
-                                        }
+                        /*Button {
+                         presentSideMenu.toggle()
+                         } label: {
+                         Image(presentSideMenu ? .closeIc : .menuIc)
+                         }*/
+                        
+                        Image(.logoIc)
+                            .resizable()
+                            .frame(width: 84, height: 30)
+                            .frame(maxHeight: .infinity, alignment: .center)
+                        
+                        Spacer()
+                        HStack(spacing: 10) {
+                            HStack(spacing: 5) {
+                                /*
+                                 Button {
+                                 //TODO: Navigate to user profile
+                                 } label: {
+                                 Image(.personIcon)
+                                 .padding(.all, 3.0)
+                                 .background(.white.opacity(0.1))
+                                 .clipShape(Circle())
+                                 .frame(width: 35, height: 35)
+                                 }
+                                 */
+                                Button {
+                                    if notificationsVM.loadingState == .idle {
+                                        Task { await notificationsVM.loadNotifications() }
                                     }
+                                    showNotifications = true
+                                } label: {
+                                    Image(.bellIc)
+                                        .padding(.all, 7.5)
+                                        .background(.white.opacity(0.1))
+                                        .clipShape(Circle())
+                                        .frame(width: 35, height: 35)
+                                        .overlay(alignment: .topTrailing) {
+                                            if viewModel.notificationsCount > 0 {
+                                                Text("\(viewModel.notificationsCount)")
+                                                    .customFont(font: .robotoBold, size: .body)
+                                                    .foregroundStyle(.primaryText)
+                                                    .padding(.horizontal, 6)
+                                                    .background(Color.primaryBlue)
+                                                    .clipShape(Circle())
+                                            }
+                                        }
+                                }
+                                .frame(maxHeight: .infinity, alignment: .center)
                             }
+                            /*
+                             Toggle("", isOn: Binding(
+                             get: { themeManager.colorScheme == .dark },
+                             set: { _ in themeManager.toggle() }
+                             ))
+                             .toggleStyle(CustomThemeToggleStyle())
+                             .labelsHidden()
+                             */
                         }
-                        /*
-                        Toggle("", isOn: Binding(
-                            get: { themeManager.colorScheme == .dark },
-                            set: { _ in themeManager.toggle() }
-                        ))
-                        .toggleStyle(CustomThemeToggleStyle())
-                        .labelsHidden()
-                         */
-                    }
                     }
                     .padding(.horizontal, 25)
-                    .padding(.bottom, 17)
+                    .padding(.vertical, 17)
                     .background(Color(hex: "#00408A").opacity(0.15))
+                    .frame(height: 64, alignment: .center)
                 }
                 
                 ZStack {
@@ -136,7 +139,11 @@ struct LoggedInView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea(edges: .bottom)
         .navigationBarBackButtonHidden()
-        .gradientBackground()
+        .background(
+            Image(.backgraundIc)
+                .resizable()
+                .ignoresSafeArea(edges: .bottom)
+        )
         .fullScreenCover(isPresented: $showNotifications) {
             NotificationsView(viewModel: notificationsVM, isPresented: $showNotifications)
         }
