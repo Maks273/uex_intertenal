@@ -77,6 +77,8 @@ struct CreateExchangeOrderView: View {
                 onDismiss: {
                     showFromCurrencyPicker = false
                 },
+                showsTopBarOnAppear: false,
+                showsTopBarOnDismiss: false,
                 onRefresh: {
                     await viewModel.loadCurrencies()
                 }
@@ -93,6 +95,8 @@ struct CreateExchangeOrderView: View {
                 onDismiss: {
                     showToCurrencyPicker = false
                 },
+                showsTopBarOnAppear: false,
+                showsTopBarOnDismiss: false,
                 onRefresh: {
                     await viewModel.loadCurrencies()
                 }
@@ -215,9 +219,9 @@ struct CreateExchangeOrderView: View {
         onTap: @escaping () -> Void
     ) -> some View {
         Button(action: onTap) {
-            HStack(alignment: .center, spacing: 25) {
+            HStack(alignment: .center, spacing: 5) {
                 if let currency {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 5) {
                         RemoteImageView(imageUrl: currency.logoUrl, currencyCode: currency.code)
                             .frame(width: 20, height: 20)
                             .clipShape(Circle())
@@ -235,7 +239,7 @@ struct CreateExchangeOrderView: View {
                 Image(.dropdownDownArrowIc)
             }
             .padding(.vertical, 7.5)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 15)
             .background(.white.opacity(0.1))
             .clipShape(RoundedRectangle(cornerRadius: 15))
         }
@@ -305,7 +309,7 @@ struct CreateExchangeOrderView: View {
     private var exchangeRateView: some View {
         Group {
             //if !viewModel.formattedExchangeRate.isEmpty {
-                Text("Exchange rate \(viewModel.formattedExchangeRate)")
+                Text("Exchange rate - \(viewModel.formattedExchangeRate)")
                     .frame(maxWidth: .infinity, alignment: .center)
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.primaryText)
@@ -322,14 +326,17 @@ struct CreateExchangeOrderView: View {
         Button {
             viewModel.nextStep()
         } label: {
-            HStack(alignment: .center,spacing: 15) {
+            HStack(alignment: .center,spacing: 10) {
                 Text("Review order")
                     .customFont(font: .robotoBold, sizeValue: 16)
                 Image(.arrowForwardIc)
                     .renderingMode(.template)
                     .foregroundStyle(.primaryButtonText)
+                    .scaleEffect(1.1)
+                    .shadow(color: .primaryButtonText.opacity(0.6), radius: 0.5)
             }
-            .padding(.vertical, 2 )
+            .padding(.vertical, 2)
+            .padding(.horizontal, 25)
             .buttonStyle(.primary)
         }
         .disabled(!canProceed)

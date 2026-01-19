@@ -19,6 +19,7 @@ struct CurrencyPickerPopoverView: View {
     let searchPlaceholder: String
     let showsIcon: Bool
     let showsHeaderTitle: Bool
+    let showsTopBarOnAppear: Bool
     let showsTopBarOnDismiss: Bool
     let onRefresh: (() async -> Void)?
     let headerOption: ExchangeCurrency?
@@ -36,6 +37,7 @@ struct CurrencyPickerPopoverView: View {
         searchPlaceholder: String = "Search",
         showsIcon: Bool = true,
         showsHeaderTitle: Bool = false,
+        showsTopBarOnAppear: Bool = true,
         showsTopBarOnDismiss: Bool = true,
         onRefresh: (() async -> Void)? = nil,
         headerOption: ExchangeCurrency? = nil
@@ -49,6 +51,7 @@ struct CurrencyPickerPopoverView: View {
         self.searchPlaceholder = searchPlaceholder
         self.showsIcon = showsIcon
         self.showsHeaderTitle = showsHeaderTitle
+        self.showsTopBarOnAppear = showsTopBarOnAppear
         self.showsTopBarOnDismiss = showsTopBarOnDismiss
         self.onRefresh = onRefresh
         self.headerOption = headerOption
@@ -67,7 +70,8 @@ struct CurrencyPickerPopoverView: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .top) {
-                VisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+                Image(.backgraundBlur)
+                    .resizable()
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {
@@ -85,15 +89,15 @@ struct CurrencyPickerPopoverView: View {
                             Image(systemName: "xmark")
                                 .foregroundStyle(.primaryGrayIcons)
                                 .font(.system(size: 16, weight: .medium))
-                                .frame(width: 18, height: 18)
-                                .padding(12)
+                                .frame(width: 12, height: 12)
+                                .padding(16.5)
                                 .background(.white.opacity(0.1))
                                 .clipShape(Circle())
                         }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 10)
+                    .padding(.horizontal, 27)
+                    .padding(.top, 23)
+                    .padding(.bottom, 16)
                     
                     HStack(alignment: .center, spacing: 11) {
                         Image(.searchIc)
@@ -123,7 +127,7 @@ struct CurrencyPickerPopoverView: View {
                     .background(.white.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 35))
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 16)
                 }
                 .background(.primaryBackground)
                 
@@ -141,7 +145,7 @@ struct CurrencyPickerPopoverView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+                            .padding(.vertical, 12)
                             .background(Color.white.opacity(0.08))
                             .contentShape(Rectangle())
                         }
@@ -151,8 +155,8 @@ struct CurrencyPickerPopoverView: View {
                             .customFont(font: .robotoBold, sizeValue: 16)
                             .foregroundStyle(.primaryText)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 23)
-                            .padding(.vertical, 12.5)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
                             .background(Color.white.opacity(0.08))
                     }
                 }
@@ -197,10 +201,20 @@ struct CurrencyPickerPopoverView: View {
                                         
                                         Spacer()     
                                     }
-                                    .padding(.horizontal, 23)
+                                    .padding(.horizontal, 16)
                                     .padding(.vertical, 12)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .background(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.clear)
+                                    .overlay(alignment: .top) {
+                                        Rectangle()
+                                            .frame(height: 1)
+                                            .foregroundStyle(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
+                                    }
+                                    .overlay(alignment: .bottom) {
+                                        Rectangle()
+                                            .frame(height: 1)
+                                            .foregroundStyle(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
+                                    }
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PlainButtonStyle())
@@ -234,7 +248,9 @@ struct CurrencyPickerPopoverView: View {
             }
             .onAppear {
                 NotificationCenter.default.post(name: .hideTabBar, object: nil)
-                NotificationCenter.default.post(name: .hideTopBar, object: nil)
+                if showsTopBarOnAppear {
+                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
+                }
                 prefetchLogos(for: filteredCurrencies)
             }
             .onDisappear {

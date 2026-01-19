@@ -98,18 +98,18 @@ struct ExchangeView: View {
 
     // MARK: - Step Views
     var confirmExchangeView: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             if let fromCurrency = viewModel.selectedFromCurrency,
                let toCurrency = viewModel.selectedToCurrency,
                viewModel.exchangeRate != nil {
-                let formattedFrom = viewModel.fromAmount.formattedDecimal(precision: fromCurrency.decimal)
-                let formattedTo = viewModel.toAmount.formattedDecimal(precision: toCurrency.decimal)
+                let formattedFrom = viewModel.fromAmount.formattedDecimal()
+                let formattedTo = viewModel.toAmount.formattedDecimal()
                 amountRow(title: "Exchanged Amount:", value: "\(formattedFrom) \(fromCurrency.code)")
                 amountRow(title: "Getting Amount:", value: "\(formattedTo) \(toCurrency.code)")
                 
                 HStack(spacing: 8) {
                     Text("Exchange rate")
-                        .customFont(font: .robotoBold, size: .body)
+                        .customFont(font: .robotoBold, sizeValue: 14)
                     
                     Spacer()
                     
@@ -118,9 +118,11 @@ struct ExchangeView: View {
                 }
                 .foregroundStyle(.primaryText)
                 
+                dividerLine
+                
                 HStack(spacing: 12) {
                     Text("Fee payment")
-                        .customFont(font: .robotoBold, size: .body)
+                        .customFont(font: .robotoBold, sizeValue: 14)
                         .foregroundStyle(.primaryText)
                     
                     Spacer()
@@ -147,9 +149,11 @@ struct ExchangeView: View {
                     }
                 }
                 
+                dividerLine
+                
                 HStack {
                     Text("Total Fee")
-                        .customFont(font: .robotoBold, size: .body)
+                        .customFont(font: .robotoBold, sizeValue: 14)
                         .foregroundStyle(.primaryText)
                     
                     Spacer()
@@ -158,6 +162,8 @@ struct ExchangeView: View {
                         .customFont()
                         .foregroundStyle(.primaryText)
                 }
+                
+                dividerLine
                 
                 feeBannerView
                 
@@ -172,8 +178,7 @@ struct ExchangeView: View {
                         .customFont()
                         .foregroundStyle(.primaryText)
                 }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 14)
+                .padding(10)    
                 .background(Color.white.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
@@ -185,15 +190,16 @@ struct ExchangeView: View {
                             .buttonStyle(.primary)
                     } else {
                         Text("Confirm & Exchange")
+                            .customFont(font: .robotoBold, sizeValue: 16)
                             .buttonStyle(.primary)
                     }
                 }
                 .disabled(viewModel.isLoading)
-                .padding(.top, 8)
+                .padding(.vertical, 15)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
     }
     
     var exchangeCompleteView: some View {
@@ -281,7 +287,9 @@ struct ExchangeView: View {
     private var headerView: some View {
         HStack(spacing: 12) {
             Button {
-                if viewModel.currentStep > 1 {
+                if viewModel.currentStep == 3 {
+                    viewModel.exchangeAgain()
+                } else if viewModel.currentStep > 1 {
                     viewModel.previousStep()
                 } else {
                     NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
@@ -289,8 +297,9 @@ struct ExchangeView: View {
             } label: {
                 Image(.backSmallIc)
                     .foregroundStyle(.primaryText)
-                    .scaledToFit()
-                    .frame(width: 45, height: 45)
+                    .scaledToFill()
+                    .frame(width: 6, height: 12)
+                    .padding(16.5)
                     .background(.white.opacity(0.1))
                     .clipShape(Circle())
             }
@@ -307,7 +316,6 @@ struct ExchangeView: View {
                 .frame(width: 40, height: 40)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 12)
     }
 
     private func updateChromeVisibility() {
@@ -317,20 +325,26 @@ struct ExchangeView: View {
         }
     }
 
+    private var dividerLine: some View {
+        Rectangle()
+            .frame(height: 1)
+            .foregroundStyle(Color.white.opacity(0.1))
+    }
+
     private func amountRow(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .customFont(font: .robotoBold, size: .body)
+                .customFont(font: .robotoBold, sizeValue: 14)
                 .foregroundStyle(.primaryText)
             
             HStack {
                 Text(value)
-                    .customFont(font: .robotoBold, size: .body)
+                    .customFont(font: .robotoBold, sizeValue: 14)
                     .foregroundStyle(.primaryText)
                 Spacer()
             }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 14)
+            .padding(.vertical, 15)
+            .padding(.horizontal, 20)
             .background(Color.white.opacity(0.1))
             .clipShape(RoundedRectangle(cornerRadius: 10))
         }
@@ -435,37 +449,4 @@ struct ExchangeView: View {
 // MARK: - Preview
 #Preview {
     ExchangeView(viewModel: ExchangeViewModel(api: MockApiManager()))
-}
-
-// MARK: - StepsView
-struct StepsView: View {
-    let currentStep: Int
-    let maxStep: Int
-    
-    var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            ForEach(1...maxStep, id: \.self) { step in
-                Text(currentStep == step ? "STEP \(step)" : "\(step)")
-                    .customFont(font: .robotoBold, size: .title2)
-                    .foregroundStyle(currentStep == step ? .primaryBlue : .tertiaryText)
-                    .padding(.vertical, 5)
-                    .padding(.horizontal, currentStep == step ? 30 : 14)
-                    .background(currentStep == step ? .white.opacity(0.1) : .clear)
-                    .clipShape(RoundedRectangle(cornerRadius: currentStep == step ? 55 : 0))
-                    .overlay {
-                        Circle()
-                            .inset(by: 0.5)
-                            .stroke(.primaryGreen.opacity(0.1), lineWidth: currentStep == step ? 0 : 1)
-                    }
-            }
-        }
-        .padding(.all, 5)
-        .background(Color.primaryBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 55))
-        .overlay {
-            RoundedRectangle(cornerRadius: 55)
-                .inset(by: 0.5)
-                .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
-        }
-    }
 }

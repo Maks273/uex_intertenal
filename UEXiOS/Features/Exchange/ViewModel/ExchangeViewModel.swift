@@ -86,30 +86,22 @@ import UIKit
     
     var totalFee: String {
         guard let rate = exchangeRate,
-              let fromCurrency = selectedFromCurrency,
-              let toCurrency = selectedToCurrency else { return "0" }
+              let fromCurrency = selectedFromCurrency else { return "0" }
         
         if feeOtherCurrency, let fees = rate.fees, !fees.isEmpty {
-            if let uexcFee = fees.first(where: { $0.code == "UEXC" }) {
-                let commissionValue = Double(rate.commission) ?? 0
-                let formattedCommission = String(format: "%.\(toCurrency.decimal)f", commissionValue)
-                return "\(uexcFee.amount) UEXC, \(formattedCommission) \(toCurrency.code)"
-            } else if let firstFee = fees.first {
-                let commissionValue = Double(rate.commission) ?? 0
-                let formattedCommission = String(format: "%.\(toCurrency.decimal)f", commissionValue)
-                return "\(firstFee.amount) \(firstFee.code), \(formattedCommission) \(toCurrency.code)"
-            }
+            let fee = fees.first(where: { $0.code == "UEXC" }) ?? fees[0]
+            let formattedFee = fee.amount.formattedDecimal()
+            return "\(fee.code) \(formattedFee)"
         }
         
-        let commissionValue = Double(rate.commission) ?? 0
-        let formattedCommission = String(format: "%.\(toCurrency.decimal)f", commissionValue)
-        return "\(formattedCommission) \(toCurrency.code)"
+        let formattedCommission = rate.commission.formattedDecimal()
+        return "\(fromCurrency.code) \(formattedCommission)"
     }
     
     var totalAmount: String {
         guard let fromCurrency = selectedFromCurrency else { return "0" }
-        let formattedAmount = fromAmount.formattedDecimal(precision: fromCurrency.decimal)
-        return "\(formattedAmount) \(fromCurrency.code)"
+        let formattedAmount = fromAmount.formattedDecimal()
+        return "\(fromCurrency.code) \(formattedAmount)"
     }
     
     var formattedExchangeRate: String {
@@ -118,11 +110,8 @@ import UIKit
               let toCurrency = selectedToCurrency else {
             return ""
         }
-        let formattedRate = rate.rate.formattedDecimal(
-            precision: toCurrency.decimal,
-            usesGroupingSeparator: true
-        )
-        return "1 \(fromCurrency.code) = \(formattedRate) \(toCurrency.code)"
+        let formattedRate = rate.rate.formattedDecimal()
+        return "1 \(fromCurrency.code) = \(toCurrency.code) \(formattedRate)"
     }
     
     // MARK: - Initialization
