@@ -367,3 +367,44 @@ import UIKit
         showCopySuccessAlert = true
     }
 }
+
+#if DEBUG
+extension ReceiveCryptoViewModel {
+    static func previewStep3() -> ReceiveCryptoViewModel {
+        let viewModel = ReceiveCryptoViewModel(api: MockApiManager())
+        let currency = BalanceCurrency(
+            id: 1,
+            name: "Tether USD",
+            code: "USDT",
+            symbol: "USDT",
+            decimal: 6,
+            logo: "1736185732.png",
+            type: "crypto",
+            isBase: true,
+            network: "TRX",
+            chainIcon: nil,
+            chainTitle: "Tron",
+            chainShortName: "TRX"
+        )
+        let network = Balance(
+            id: 1,
+            balance: "0.00000000",
+            balanceUsd: "0.00000000",
+            sort: 1,
+            currency: currency,
+            address: "addr1qy2pw6rgzxn4uyp6tzlz3c7480359fpcnm7fkus98lsvdlaqw4p5zjtfndqg"
+        )
+        
+        viewModel.availableCryptos = [network]
+        viewModel.availableNetworks = [network]
+        viewModel.selectedCrypto = network
+        viewModel.selectedNetwork = network
+        viewModel.receivingAddress = network.address
+        viewModel.currentStep = 3
+        viewModel.isLoading = false
+        viewModel.isLoadingAddress = false
+        
+        return viewModel
+    }
+}
+#endif

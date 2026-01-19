@@ -63,6 +63,12 @@ struct ReceiveCryptoView: View {
         } message: {
             Text("Address copied to clipboard")
         }
+        .background(
+            Image(.background2Ic)
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+        )
     }
     
     // MARK: - Header
@@ -70,7 +76,10 @@ struct ReceiveCryptoView: View {
     private var headerView: some View {
         HStack {
             Button {
-                if viewModel.currentStep > 1 {
+                if viewModel.currentStep == 3 {
+                    NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
+                    dismiss()
+                } else if viewModel.currentStep > 1 {
                     viewModel.previousStep()
                 } else {
                     NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
@@ -78,9 +87,10 @@ struct ReceiveCryptoView: View {
                 }
             } label: {
                 Image(.backSmallIc)
-                    .foregroundStyle(.primaryText)
-                    .frame(width: 25, height: 25)
-                    .padding(10)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 12, height: 12)
+                    .padding(15)
                     .background(Color.white.opacity(0.1))
                     .clipShape(Circle())
             }
@@ -133,6 +143,11 @@ struct ReceiveCryptoView: View {
                     networksListContent
                 }
             }
+            .background(Color.clear)
+        }
+        .background(Color.clear)
+        .refreshable {
+            await viewModel.loadData()
         }
     }
     
@@ -202,8 +217,9 @@ struct ReceiveCryptoView: View {
                 warningMessagesSection
                 copyButtonSection
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
+        }
+        .refreshable {
+            await viewModel.loadData()
         }
     }
     
@@ -228,6 +244,7 @@ struct ReceiveCryptoView: View {
             Text("Receiving Address")
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryText)
+                .padding(.leading, 10)
             
             HStack(alignment: .top, spacing: 10) {
                 Text(viewModel.receivingAddress ?? "Loading address...")
@@ -235,6 +252,7 @@ struct ReceiveCryptoView: View {
                     .foregroundStyle(.primaryText)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
+                    .padding(8)
                 
                 Spacer()
                 
@@ -249,6 +267,10 @@ struct ReceiveCryptoView: View {
             .padding(.horizontal, 20)
             .background(Color.white.opacity(0.05))
             .clipShape(RoundedRectangle(cornerRadius: 15))
+            .overlay(
+                RoundedRectangle(cornerRadius: 15)
+                    .stroke(Color.primaryGreenBorder.opacity(0.1), lineWidth: 1)
+            )
         }
         .padding(.bottom, 10)
     }
@@ -273,10 +295,11 @@ struct ReceiveCryptoView: View {
         let networkTitle = network.currency.chainTitle ?? network.currency.network
         let networkCode = network.currency.chainShortName ?? network.currency.network
         
-        return Text("Receive \(network.currency.code) on \(networkTitle)(\(networkCode)) chain")
-            .customFont(font: .robotoBold, size: .body)
+        return Text("Receive \(network.currency.code) on \(networkCode) chain")
+            .customFont(font: .robotoBold, sizeValue: 14)
             .foregroundStyle(.primaryText)
             .padding(.bottom, 5)
+            .padding(.leading, 10)
     }
     
     private func warningMessage(text: String) -> some View {
@@ -300,7 +323,7 @@ struct ReceiveCryptoView: View {
                 .foregroundStyle(.primaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 15)
         .padding(.horizontal, 20)
         .background(Color.primaryYellow.opacity(0.1))
         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -311,9 +334,9 @@ struct ReceiveCryptoView: View {
             viewModel.copyAddress()
         } label: {
             Text("Copy")
-                .buttonStyle(.primary)
                 .customFont(font: .robotoBold, sizeValue: 16)
-                .padding(.vertical, 15)
+                .padding(.vertical, 8)
+                .buttonStyle(.primary)
         }
     }
     
@@ -329,7 +352,7 @@ struct ReceiveCryptoView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 7.5)
-                .background(isSelected ? Color.primaryBlue.opacity(0.1) : Color(hex: "#081327"))
+                .background(isSelected ? Color.primaryBlue.opacity(0.1) : .clear)
                 
                 Rectangle()
                     .frame(height: 1)
@@ -372,6 +395,6 @@ struct ReceiveCryptoView: View {
 }
 
 #Preview {
-    ReceiveCryptoView(viewModel: ReceiveCryptoViewModel(api: MockApiManager()))
+    ReceiveCryptoView(viewModel: .previewStep3())
         .preferredColorScheme(.dark)
 }

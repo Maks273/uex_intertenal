@@ -105,78 +105,24 @@ struct DashboardView: View {
     }
     
     private var headerSection: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Button {
-                        // TODO: handle total balance tap
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text("Total Balance")
-                                .customFont(font: .robotoBold, size: .headline)
-                                .foregroundStyle(.primaryText)
-                            
-                            Image(.dropdownDownArrowIc)
-                                .renderingMode(.template)
-                                .foregroundStyle(.primaryText)
-                        }
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                    
-                    Spacer()
-                    
-                    HStack(spacing: 12) {
-                        Spacer()
-                        
-                        Button {
-                            //TODO: need to add action
-                        } label: {
-                            Image(.eyeClosedIc)
-                        }
-                       
-                        Spacer()
-                        
-                        Button {
-                            //TODO: need to add action
-                        } label: {
-                            Image(.enlarge)
-                        }
-                        .foregroundStyle(.primaryText)
-                    }
-                }
-                HStack {
-                    Text("$23,540.00")
-                        .customFont(font: .robotoBold, size: .title2)
-                        .foregroundStyle(.primaryText)
-                    Spacer()
-                    
-                    Image(.chartMockIc)
-                        .resizable()
-                        .frame(width: 64, height: 46)
-                }
-                
-                Button {
-                    // TODO: handle on-hold tap
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("On hold: $1,240.50 · 2 reasons")
-                            .customFont()
-                            .foregroundStyle(.tertiaryText)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.9)
-                        
-                        Image(.arrowForwardIc)
-                            .renderingMode(.template)
-                            .foregroundStyle(.tertiaryText)
-                    }
-                }
-                .buttonStyle(PlainButtonStyle())
+        TotalBalanceHeaderView(
+            title: "Total Balance",
+            amountText: "$23,540.00",
+            onHoldText: "On hold: $1,240.50 · 2 reasons",
+            chartImage: Image(.chartMockIc),
+            onTitleTap: {
+                // TODO: handle total balance tap
+            },
+            onToggleBalance: {
+                // TODO: need to add action
+            },
+            onExpand: {
+                // TODO: need to add action
+            },
+            onHoldTap: {
+                // TODO: handle on-hold tap
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            
-            
-           
-        }
+        )
         .padding(.horizontal, 38)
         .padding(.top, 20)
         .frame(height: 115, alignment: .topLeading)
@@ -217,7 +163,7 @@ struct DashboardView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 40)
             .background(.white.opacity(0.12))
-            .clipShape(Capsule())
+            .cornerRadius(15)
         }
     }
 
@@ -268,8 +214,10 @@ struct DashboardView: View {
             if let fromCurrency = exchangeViewModel.selectedFromCurrency,
                let toCurrency = exchangeViewModel.selectedToCurrency,
                exchangeViewModel.exchangeRate != nil {
-                amountRow(title: "Exchanged Amount:", value: "\(exchangeViewModel.fromAmount) \(fromCurrency.code)")
-                amountRow(title: "Getting Amount:", value: "\(exchangeViewModel.toAmount) \(toCurrency.code)")
+                let formattedFrom = exchangeViewModel.fromAmount.formattedDecimal(precision: fromCurrency.decimal)
+                let formattedTo = exchangeViewModel.toAmount.formattedDecimal(precision: toCurrency.decimal)
+                amountRow(title: "Exchanged Amount:", value: "\(formattedFrom) \(fromCurrency.code)")
+                amountRow(title: "Getting Amount:", value: "\(formattedTo) \(toCurrency.code)")
                 
                 HStack(spacing: 8) {
                     Text("Exchange rate")
@@ -380,13 +328,15 @@ struct DashboardView: View {
             
             if let result = exchangeViewModel.exchangeResult {
                 HStack(alignment: .center, spacing: 12) {
-                    Text("\(exchangeViewModel.fromAmount) \(result.currencyFrom.code)")
+                    let formattedFrom = exchangeViewModel.fromAmount.formattedDecimal(precision: result.currencyFrom.decimal)
+                    Text("\(formattedFrom) \(result.currencyFrom.code)")
                     Image(.exchangeArrowsIc)
                         .renderingMode(.template)
                         .resizable()
                         .frame(width: 16, height: 16)
                         .foregroundStyle(.primaryGreen)
-                    Text("\(result.currencyTo.code) \(result.convert)")
+                    let formattedConvert = result.convert.formattedDecimal(precision: result.currencyTo.decimal)
+                    Text("\(result.currencyTo.code) \(formattedConvert)")
                 }
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryGreen)
@@ -396,7 +346,10 @@ struct DashboardView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
                 if let newBalance = result.newBalance, !newBalance.isEmpty {
-                    let formattedBalance = formatBalance(newBalance)
+                    let formattedBalance = newBalance.formattedDecimal(
+                        precision: result.currencyTo.decimal,
+                        usesGroupingSeparator: true
+                    )
                     HStack {
                         Text("New balance wallet")
                         Spacer()
@@ -552,16 +505,7 @@ struct DashboardView: View {
         }
     }
 
-    private func formatBalance(_ balance: String) -> String {
-        if let value = Double(balance) {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.maximumFractionDigits = 8
-            formatter.minimumFractionDigits = 0
-            return formatter.string(from: NSNumber(value: value)) ?? balance
-        }
-        return balance
-    }
+    
 }
 
 #Preview {

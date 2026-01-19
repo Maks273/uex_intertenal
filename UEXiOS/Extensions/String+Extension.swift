@@ -39,6 +39,23 @@ extension String {
         // Otherwise, return the original string unchanged
         return self
     }
+
+    /// Formats a decimal string to a fixed precision.
+    func formattedDecimal(precision: Int, usesGroupingSeparator: Bool = false) -> String {
+        let clampedPrecision = max(0, precision)
+        let sanitized = self.replacingOccurrences(of: ",", with: "")
+        guard let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) else {
+            return self
+        }
+
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = usesGroupingSeparator
+        formatter.minimumFractionDigits = clampedPrecision
+        formatter.maximumFractionDigits = clampedPrecision
+        formatter.locale = .current
+        return formatter.string(from: decimal as NSDecimalNumber) ?? self
+    }
     
     /// Converts UTC date string to local timezone and formats it
     /// Input format: "yyyy-MM-dd HH:mm:ss" (UTC)
@@ -47,16 +64,16 @@ extension String {
         let inputFormatter = DateFormatter()
         inputFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         inputFormatter.timeZone = TimeZone(identifier: "UTC")
-        
+        inputFormatter.locale = Locale(identifier: "en_US_POSIX")
         guard let date = inputFormatter.date(from: self) else {
             return self
         }
         
         let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd.MM.yyyy, HH:mm:ss"
-        outputFormatter.timeZone = TimeZone.current
+        outputFormatter.dateFormat = "MM/dd/yyyy hh:mm a"
+        outputFormatter.timeZone = .current
         outputFormatter.locale = Locale(identifier: "en_US_POSIX")
-        
+
         return outputFormatter.string(from: date)
     }
 }
