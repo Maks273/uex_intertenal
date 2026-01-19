@@ -15,13 +15,12 @@ enum NotificationFilterType: String, CaseIterable {
 }
 
 struct NotificationsView: View {
-    @Binding var isPresented: Bool
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: NotificationsViewModel
     @State private var selectedFilter: NotificationFilterType = .all
     
-    init(viewModel: NotificationsViewModel, isPresented: Binding<Bool>) {
+    init(viewModel: NotificationsViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
-        _isPresented = isPresented
     }
     
     // Keep old name for backward compatibility
@@ -58,7 +57,7 @@ struct NotificationsView: View {
                 VStack(spacing: 0) {
                     HStack {
                         Button {
-                            isPresented = false
+                            router.pop()
                         } label: {
                             Image(.backIc)
                                 .resizable()
@@ -223,12 +222,6 @@ struct NotificationsView: View {
             .task {
                 await viewModel.loadNotifications()
             }
+            .navigationBarBackButtonHidden()
         }
-}
-
-#Preview {
-    NotificationsView(
-        viewModel: NotificationsViewModel(api: MockApiManager()),
-        isPresented: .constant(true)
-    )
 }

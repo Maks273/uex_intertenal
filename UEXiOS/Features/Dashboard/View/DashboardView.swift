@@ -10,7 +10,7 @@ import SwiftUI
 struct DashboardView: View {
     @StateObject private var viewModel: DashboardViewModel
     @StateObject private var exchangeViewModel: ExchangeViewModel
-    @Binding private var activeActionSheet: DepositWithdrawActionSheet?
+    @Binding private var activeActionSheet: DashboardActionSheetItem?
     @State private var showUexcBanner: Bool = true
     @State private var showRatingOverlay: Bool = false
     @State private var rating: Int = 0
@@ -19,7 +19,7 @@ struct DashboardView: View {
     
     init(
         viewModel: DashboardViewModel,
-        activeActionSheet: Binding<DepositWithdrawActionSheet?> = .constant(nil)
+        activeActionSheet: Binding<DashboardActionSheetItem?> = .constant(nil)
     ) {
         _viewModel = StateObject(wrappedValue: viewModel)
         _exchangeViewModel = StateObject(wrappedValue: ExchangeViewModel(api: viewModel.api))

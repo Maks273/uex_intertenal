@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ExchangeView: View {
-    // MARK: - Properties
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: ExchangeViewModel
     @State private var showUexcBanner: Bool = true
     @State private var showRatingOverlay: Bool = false
@@ -16,7 +16,6 @@ struct ExchangeView: View {
     @State private var ratingNote: String = ""
     private let feedbackType: Int = 2
     
-    // MARK: - Initialization
     init(viewModel: ExchangeViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
@@ -114,6 +113,7 @@ struct ExchangeView: View {
                 image: Image(.backSmallIc),
                 imageSize: CGSize(width: 6, height: 16),
             ) {
+                router.pop()
                 if viewModel.currentStep == 3 {
                     viewModel.exchangeAgain()
                 } else if viewModel.currentStep > 1 {

@@ -92,6 +92,7 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
                                 }
                                 .customFont(font: .robotoRegular, size: .headline)
                             }
+                            .textInputAutocapitalization(.never)
                             .focused($isFocused)
                             .onChange(of: text) { oldValue, newValue in
                                 if !newValue.isEmpty && showError {
