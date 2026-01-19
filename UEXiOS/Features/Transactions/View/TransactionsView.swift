@@ -149,6 +149,11 @@ struct TransactionsView: View {
                 await transactionsTask
             }
         }
+        .background(
+            Image(.backgraundIc)
+                .resizable()
+                .ignoresSafeArea()
+        )
         .overlay {
             if viewModel.showDateRangePicker {
                 DateRangePickerView(
