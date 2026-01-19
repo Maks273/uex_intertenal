@@ -75,21 +75,16 @@ struct ReceiveCryptoView: View {
     
     private var headerView: some View {
         HStack {
-            Button {
+            RoundIconButton(
+                image: Image(.backSmallIc),
+                imageSize: CGSize(width: 6, height: 16),
+            ) {
                 if viewModel.currentStep > 1 {
                     viewModel.previousStep()
                 } else {
                     NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
                     dismiss()
                 }
-            } label: {
-                Image(.backSmallIc)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 12, height: 12)
-                    .padding(15)
-                    .background(Color.white.opacity(0.1))
-                    .clipShape(Circle())
             }
             
             Spacer()

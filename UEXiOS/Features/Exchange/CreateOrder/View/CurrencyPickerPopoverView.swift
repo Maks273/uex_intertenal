@@ -83,16 +83,9 @@ struct CurrencyPickerPopoverView: View {
                         
                         Spacer()
                         
-                        Button {
+                        RoundIconButton(image: Image(systemName: "xmark"),
+                                        imageSize:  CGSize(width: 12, height: 12)) {
                             onDismiss()
-                        } label: {
-                            Image(systemName: "xmark")
-                                .foregroundStyle(.primaryGrayIcons)
-                                .font(.system(size: 16, weight: .medium))
-                                .frame(width: 12, height: 12)
-                                .padding(16.5)
-                                .background(.white.opacity(0.1))
-                                .clipShape(Circle())
                         }
                     }
                     .padding(.horizontal, 27)

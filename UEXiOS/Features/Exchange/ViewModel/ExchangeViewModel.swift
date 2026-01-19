@@ -73,7 +73,14 @@ import UIKit
     }
     
     private func formatBalance(_ balance: String, decimal: Int) -> String {
-        balance.formattedDecimal(precision: decimal, usesGroupingSeparator: true)
+        let sanitized = balance
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
+        if let value = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")),
+           value == 0 {
+            return "0.0"
+        }
+        return balance.formattedDecimal(precision: decimal, usesGroupingSeparator: true)
     }
     
     var feeCurrency: ExchangeCurrency? {
