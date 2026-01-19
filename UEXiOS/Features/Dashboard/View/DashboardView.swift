@@ -170,7 +170,9 @@ struct DashboardView: View {
     private var exchangeHeaderView: some View {
         HStack(spacing: 12) {
             Button {
-                if exchangeViewModel.currentStep > 1 {
+                if exchangeViewModel.currentStep == 3 {
+                    exchangeViewModel.exchangeAgain()
+                } else if exchangeViewModel.currentStep > 1 {
                     exchangeViewModel.previousStep()
                 }
             } label: {
@@ -209,13 +211,19 @@ struct DashboardView: View {
         }
     }
 
+    private var dividerLine: some View {
+        Rectangle()
+            .frame(height: 1)
+            .foregroundStyle(Color.white.opacity(0.1))
+    }
+
     private var confirmExchangeView: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             if let fromCurrency = exchangeViewModel.selectedFromCurrency,
                let toCurrency = exchangeViewModel.selectedToCurrency,
                exchangeViewModel.exchangeRate != nil {
-                let formattedFrom = exchangeViewModel.fromAmount.formattedDecimal(precision: fromCurrency.decimal)
-                let formattedTo = exchangeViewModel.toAmount.formattedDecimal(precision: toCurrency.decimal)
+                let formattedFrom = exchangeViewModel.fromAmount.formattedDecimal()
+                let formattedTo = exchangeViewModel.toAmount.formattedDecimal()
                 amountRow(title: "Exchanged Amount:", value: "\(formattedFrom) \(fromCurrency.code)")
                 amountRow(title: "Getting Amount:", value: "\(formattedTo) \(toCurrency.code)")
                 
@@ -229,6 +237,8 @@ struct DashboardView: View {
                         .customFont()
                 }
                 .foregroundStyle(.primaryText)
+                
+                dividerLine
                 
                 HStack(spacing: 12) {
                     Text("Fee payment")
@@ -259,6 +269,8 @@ struct DashboardView: View {
                     }
                 }
                 
+                dividerLine
+                
                 HStack {
                     Text("Total Fee")
                         .customFont(font: .robotoBold, size: .body)
@@ -270,6 +282,8 @@ struct DashboardView: View {
                         .customFont()
                         .foregroundStyle(.primaryText)
                 }
+                
+                dividerLine
                 
                 feeBannerView
                 
@@ -305,8 +319,8 @@ struct DashboardView: View {
                 .frame(height: 50)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
     }
 
     private var exchangeCompleteView: some View {

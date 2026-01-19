@@ -40,6 +40,9 @@ enum TimelineTransactionInterval: String, CaseIterable {
     let perPage: Int = 10
     let api: APIManagerProtocol
     private var loadNextPageTask: Task<Void, Never>?
+    private var cachedCurrencyOptions: [String] = ["All currency"]
+    private var cachedStatusOptions: [String] = ["All Status"]
+    private var cachedTypeOptions: [String] = ["All Type"]
     
     init(api: APIManagerProtocol) {
         self.api = api
@@ -49,6 +52,12 @@ enum TimelineTransactionInterval: String, CaseIterable {
         do {
             let response = try await api.getTransactionsMetadata()
             metadata = response.data
+            if let statuses = response.data.statuses {
+                cachedStatusOptions = ["All Status"] + statuses.values.sorted()
+            }
+            if let types = response.data.type {
+                cachedTypeOptions = ["All Type"] + types.values.sorted()
+            }
         } catch {
             print("Error loading metadata: \(error)")
         }
@@ -75,6 +84,11 @@ enum TimelineTransactionInterval: String, CaseIterable {
                 transactions.append(contentsOf: response.data.data)
             } else {
                 transactions = response.data.data
+            }
+            
+            if !transactions.isEmpty {
+                let uniqueCurrencies = Set(transactions.map { $0.currency.code })
+                cachedCurrencyOptions = ["All currency"] + uniqueCurrencies.sorted()
             }
             
             totalCount = response.data.total
@@ -196,29 +210,26 @@ enum TimelineTransactionInterval: String, CaseIterable {
     
     // Filter options for UI
     var currencyOptions: [String] {
-        var options = ["All currency"]
-        // Get unique currencies from transactions
-        if !transactions.isEmpty {
-            let uniqueCurrencies = Set(transactions.map { $0.currency.code })
-            options.append(contentsOf: uniqueCurrencies.sorted())
+        if transactions.isEmpty {
+            return cachedCurrencyOptions
         }
-        return options
+        
+        let uniqueCurrencies = Set(transactions.map { $0.currency.code })
+        return ["All currency"] + uniqueCurrencies.sorted()
     }
     
     var statusOptions: [String] {
-        var options = ["All Status"]
         if let statuses = metadata?.statuses {
-            options.append(contentsOf: statuses.values.sorted())
+            return ["All Status"] + statuses.values.sorted()
         }
-        return options
+        return cachedStatusOptions
     }
     
     var typeOptions: [String] {
-        var options = ["All Type"]
         if let types = metadata?.type {
-            options.append(contentsOf: types.values.sorted())
+            return ["All Type"] + types.values.sorted()
         }
-        return options
+        return cachedTypeOptions
     }
     
     // Get SVG image for transaction type

@@ -14,36 +14,39 @@ extension String {
         return emailPredicate.evaluate(with: self)
     }
     
-    /// Formats a decimal string by removing decimal point and zeros only when ALL fractional digits are zeros
+    /// Formats a decimal string while preserving precision and removing trailing zeros.
     func formattedDecimal() -> String {
-        // Check if string contains a decimal point
-        guard self.contains(".") else {
+        let sanitized = self
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
+        guard let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) else {
             return self
         }
         
-        // Split into integer and fractional parts
-        let parts = self.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
-        guard parts.count == 2 else {
-            return self
+        let precision: Int
+        if let dotIndex = sanitized.firstIndex(of: ".") {
+            let fractional = sanitized[sanitized.index(after: dotIndex)...]
+            let trimmedFractional = fractional.reversed().drop(while: { $0 == "0" })
+            precision = trimmedFractional.count
+        } else {
+            precision = 0
         }
         
-        let integerPart = String(parts[0])
-        let fractionalPart = String(parts[1])
-        
-        // Only remove decimal point and zeros if ALL fractional digits are zeros
-        if fractionalPart.trimmingCharacters(in: CharacterSet(charactersIn: "0")).isEmpty && !fractionalPart.isEmpty {
-            // All digits after decimal are zeros, return just the integer part
-            return integerPart.isEmpty ? "0" : integerPart
-        }
-        
-        // Otherwise, return the original string unchanged
-        return self
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = self.contains(",")
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = max(0, precision)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: decimal as NSDecimalNumber) ?? self
     }
 
     /// Formats a decimal string to a fixed precision.
     func formattedDecimal(precision: Int, usesGroupingSeparator: Bool = false) -> String {
         let clampedPrecision = max(0, precision)
-        let sanitized = self.replacingOccurrences(of: ",", with: "")
+        let sanitized = self
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
         guard let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) else {
             return self
         }
@@ -53,7 +56,7 @@ extension String {
         formatter.usesGroupingSeparator = usesGroupingSeparator
         formatter.minimumFractionDigits = clampedPrecision
         formatter.maximumFractionDigits = clampedPrecision
-        formatter.locale = .current
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.string(from: decimal as NSDecimalNumber) ?? self
     }
     

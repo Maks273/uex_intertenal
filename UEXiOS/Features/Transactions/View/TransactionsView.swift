@@ -33,28 +33,28 @@ struct TransactionsView: View {
                         .foregroundStyle(Color.white.opacity(0.08))
                         .padding(.horizontal, -25)
                     
-            CustomHorizontalSelector(
-                selectedInterval: viewModel.interval,
-                onSelect: { option in
-                    withAnimation(.easeInOut) {
-                        if option == .four {
-                            viewModel.showDateRangePicker = true
-                        } else {
-                            viewModel.dateFrom = nil
-                            viewModel.dateTo = nil
-                            viewModel.interval = option
-                            Task {
-                                await viewModel.refreshTransactions()
+                    CustomHorizontalSelector(
+                        selectedInterval: viewModel.interval,
+                        onSelect: { option in
+                            withAnimation(.easeInOut) {
+                                if option == .four {
+                                    viewModel.showDateRangePicker = true
+                                } else {
+                                    viewModel.dateFrom = nil
+                                    viewModel.dateTo = nil
+                                    viewModel.interval = option
+                                    Task {
+                                        await viewModel.refreshTransactions()
+                                    }
+                                }
                             }
                         }
-                    }
-                }
-            )
-            .padding(.top, 10)
+                    )
+                    .padding(.vertical, 10)
                 }
             }
             .padding(.horizontal, 25)
-            .padding(.top, 8)
+            .padding(.top, 12)
             
             HStack(spacing: 8) {
                 FilterPillButton(
@@ -251,7 +251,7 @@ struct TransactionsView: View {
                         .frame(width: 34, height: 34)
                     
                     if let svg = viewModel.getTransactionTypeSVG(for: transaction.transactionType) {
-                        SVGImageView(svgString: svg, size: CGSize(width: 18, height: 18))
+                        SVGImageView(svgString: svg, size: CGSize(width: 26, height: 26))
                     } else {
                         Image(.exchangeArrowsIc)
                             .renderingMode(.template)
@@ -262,11 +262,11 @@ struct TransactionsView: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(transaction.currency.code)
-                        .customFont(font: .robotoBold, size: .body)
+                        .customFont(font: .robotoBold, sizeValue: 14)
                         .foregroundStyle(.primaryText)
                     
                     Text(transaction.formattedDate)
-                        .customFont(font: .robotoRegular, size: .footnote)
+                        .customFont(font: .robotoRegular, sizeValue: 12)
                         .foregroundStyle(.tertiaryText)
                 }
                 
@@ -276,6 +276,8 @@ struct TransactionsView: View {
                     Text(transactionAmountText(transaction))
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     
                     Text(transaction.status.capitalized)
                         .customFont(font: .robotoRegular, size: .footnote)
@@ -287,10 +289,15 @@ struct TransactionsView: View {
                     .foregroundStyle(.primaryText)
                     .padding(.leading, 6)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 15)
+            .padding(.vertical, 15)
             .background(.white.opacity(0.08))
             .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 15)
+                    .inset(by: 0.5)
+                    .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
+            }
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -375,7 +382,35 @@ struct TransactionsView: View {
         let totalValue = transaction.total
         let sign = totalValue.hasPrefix("-") ? "-" : "+"
         let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
-        return "\(sign)\(absoluteValue.formattedDecimal(precision: transaction.currency.decimal))"
+        let formattedAmount = formatTransactionAmount(
+            absoluteValue,
+            precision: transaction.currency.decimal
+        )
+        return "\(sign)\(formattedAmount)"
+    }
+    
+    private func formatTransactionAmount(_ value: String, precision: Int) -> String {
+        let sanitized = value
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
+        
+        if let dotIndex = sanitized.firstIndex(of: ".") {
+            let fractional = sanitized[sanitized.index(after: dotIndex)...]
+            if fractional.allSatisfy({ $0 == "0" }) {
+                let integerPart = String(sanitized[..<dotIndex])
+                let normalized = integerPart.isEmpty ? "0" : integerPart
+                return normalized.formattedDecimal(precision: 0, usesGroupingSeparator: true)
+            }
+        }
+        
+        if sanitized == "0" {
+            return "0".formattedDecimal(precision: 0, usesGroupingSeparator: true)
+        }
+        
+        return sanitized.formattedDecimal(
+            precision: precision,
+            usesGroupingSeparator: true
+        )
     }
 }
 
@@ -411,24 +446,24 @@ private struct FilterPillButton: View {
         } label: {
             HStack {
                 Text(title)
-                    .customFont(font: .robotoRegular, size: .footnote)
+                    .customFont(font: .robotoRegular, sizeValue: 12)
                     .foregroundStyle(.primaryText)
                     .lineLimit(1)
                 
-                 Spacer()
+                Spacer()
                 
                 Image(.dropdownDownArrowIc)
                     .resizable()
                     .scaledToFill()
                     .frame(width: 12, height: 14)
                     .foregroundStyle(.primaryText)
+                    .scaleEffect(1.5)
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 25)
-            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 15)
+            .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(.white.opacity(0.08))
-            .clipShape(Capsule())
+            .cornerRadius(35)
         }
         .buttonStyle(PlainButtonStyle())
     }

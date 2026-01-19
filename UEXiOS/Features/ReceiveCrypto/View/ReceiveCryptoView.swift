@@ -76,10 +76,7 @@ struct ReceiveCryptoView: View {
     private var headerView: some View {
         HStack {
             Button {
-                if viewModel.currentStep == 3 {
-                    NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
-                    dismiss()
-                } else if viewModel.currentStep > 1 {
+                if viewModel.currentStep > 1 {
                     viewModel.previousStep()
                 } else {
                     NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
