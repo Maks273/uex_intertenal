@@ -237,6 +237,7 @@ struct DashboardView: View {
                         .customFont()
                 }
                 .foregroundStyle(.primaryText)
+                .padding(.vertical, 4)
                 
                 dividerLine
                 
@@ -268,6 +269,7 @@ struct DashboardView: View {
                         }
                     }
                 }
+                .padding(.vertical, 4)
                 
                 dividerLine
                 
@@ -282,6 +284,7 @@ struct DashboardView: View {
                         .customFont()
                         .foregroundStyle(.primaryText)
                 }
+                .padding(.vertical, 4)
                 
                 dividerLine
                 
@@ -298,8 +301,8 @@ struct DashboardView: View {
                         .customFont()
                         .foregroundStyle(.primaryText)
                 }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .padding(.horizontal, 12)
                 .background(Color.white.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
@@ -315,8 +318,7 @@ struct DashboardView: View {
                     }
                 }
                 .disabled(exchangeViewModel.isLoading)
-                .padding(.top, 25)
-                .frame(height: 50)
+                .padding(.top, 12)
             }
         }
         .padding(.horizontal, 16)
