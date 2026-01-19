@@ -27,34 +27,27 @@ struct TransactionsView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, alignment: .center)
                 
-                ZStack(alignment: .bottom) {
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundStyle(Color.white.opacity(0.08))
-                        .padding(.horizontal, -25)
-                    
-                    CustomHorizontalSelector(
-                        selectedInterval: viewModel.interval,
-                        onSelect: { option in
-                            withAnimation(.easeInOut) {
-                                if option == .four {
-                                    viewModel.showDateRangePicker = true
-                                } else {
-                                    viewModel.dateFrom = nil
-                                    viewModel.dateTo = nil
-                                    viewModel.interval = option
-                                    Task {
-                                        await viewModel.refreshTransactions()
-                                    }
+                CustomHorizontalSelector(
+                    selectedInterval: viewModel.interval,
+                    baseLineHorizontalInset: -25,
+                    onSelect: { option in
+                        withAnimation(.easeInOut) {
+                            if option == .four {
+                                viewModel.showDateRangePicker = true
+                            } else {
+                                viewModel.dateFrom = nil
+                                viewModel.dateTo = nil
+                                viewModel.interval = option
+                                Task {
+                                    await viewModel.refreshTransactions()
                                 }
                             }
                         }
-                    )
-                    .padding(.vertical, 10)
-                }
+                    }
+                )
+                .padding(.vertical, 10)
             }
             .padding(.horizontal, 25)
-            .padding(.top, 12)
             
             HStack(spacing: 8) {
                 FilterPillButton(

@@ -202,6 +202,7 @@ struct CurrencyPickerPopoverView: View {
                                         Rectangle()
                                             .frame(height: 1)
                                             .foregroundStyle(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
+                                            .opacity(currency.id == filteredCurrencies.first?.id ? 1 : 0)
                                     }
                                     .overlay(alignment: .bottom) {
                                         Rectangle()
