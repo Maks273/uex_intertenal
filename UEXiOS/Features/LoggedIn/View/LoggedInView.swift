@@ -25,42 +25,43 @@ struct LoggedInView: View {
                 .ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 0) {
-                
-                HStack(alignment: .center, spacing: 5) {
-                    Image(.logoIc)
-                        .resizable()
-                        .frame(width: 84, height: 30)
-                    
-                    Spacer()
-                    
-                    HStack(spacing: 10) {
-                        HStack(spacing: 5) {
-                            Button {
-                                router.push(.notifications(NotificationsViewModel(api: viewModel.api)))
-                            } label: {
-                                Image(.bellIc)
-                                    .padding(.all, 7.5)
-                                    .background(.white.opacity(0.1))
-                                    .clipShape(Circle())
-                                    .frame(width: 35, height: 35)
-                                    .overlay(alignment: .topTrailing) {
-                                        if viewModel.notificationsCount > 0 {
-                                            Text("\(viewModel.notificationsCount)")
-                                                .customFont(font: .robotoBold, size: .body)
-                                                .foregroundStyle(.primaryText)
-                                                .padding(.horizontal, 6)
-                                                .background(Color.primaryBlue)
-                                                .clipShape(Circle())
+                if viewModel.selectedTab == .home {
+                    HStack(alignment: .center, spacing: 5) {
+                        Image(.logoIc)
+                            .resizable()
+                            .frame(width: 84, height: 30)
+                        
+                        Spacer()
+                        
+                        HStack(spacing: 10) {
+                            HStack(spacing: 5) {
+                                Button {
+                                    router.push(.notifications(NotificationsViewModel(api: viewModel.api)))
+                                } label: {
+                                    Image(.bellIc)
+                                        .padding(.all, 7.5)
+                                        .background(.white.opacity(0.1))
+                                        .clipShape(Circle())
+                                        .frame(width: 35, height: 35)
+                                        .overlay(alignment: .topTrailing) {
+                                            if viewModel.notificationsCount > 0 {
+                                                Text("\(viewModel.notificationsCount)")
+                                                    .customFont(font: .robotoBold, size: .body)
+                                                    .foregroundStyle(.primaryText)
+                                                    .padding(.horizontal, 6)
+                                                    .background(Color.primaryBlue)
+                                                    .clipShape(Circle())
+                                            }
                                         }
-                                    }
+                                }
                             }
                         }
                     }
+                    .padding(.horizontal, 25)
+                    .padding(.vertical, 17)
+                    .background(Color(hex: "#00408A").opacity(0.15))
+                    .padding(.top, 1)
                 }
-                .padding(.horizontal, 25)
-                .padding(.vertical, 17)
-                .background(Color(hex: "#00408A").opacity(0.15))
-                .padding(.top, 1)
                 
                 ZStack {
                     Group {
