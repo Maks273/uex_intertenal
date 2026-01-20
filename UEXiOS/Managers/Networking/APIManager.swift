@@ -199,6 +199,20 @@ final class APIManager: APIManagerProtocol {
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: requestBody, resultType: DataContainer<WalletResponse>.self)
     }
     
+    func getBalanceHistory(interval: String) async throws -> DataContainer<[BalanceHistoryPointResponse]> {
+        let endpoint = baseUrl + "balances/history?interval=\(interval)"
+        return try await createRequest(
+            url: endpoint,
+            httpMethod: .GET,
+            resultType: DataContainer<[BalanceHistoryPointResponse]>.self
+        )
+    }
+    
+    func getUexHolds() async throws -> UexHoldsResponse {
+        let endpoint = baseUrl + "holds/type"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: UexHoldsResponse.self)
+    }
+
     // MARK: - Exchange
     
     func getExchangeCurrencies() async throws -> DataContainer<[ExchangeCurrency]> {

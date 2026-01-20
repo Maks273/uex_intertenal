@@ -15,6 +15,8 @@ struct DashboardView: View {
     @State private var showRatingOverlay: Bool = false
     @State private var rating: Int = 0
     @State private var ratingNote: String = ""
+    @State private var showExpandedChart: Bool = false
+    @State private var showFundsOnHold: Bool = false
     private let feedbackType: Int = 2
     
     init(viewModel: DashboardViewModel, activeActionSheet: Binding<DashboardActionSheetItem?> = .constant(nil)) {
@@ -27,13 +29,15 @@ struct DashboardView: View {
         VStack(alignment: .center, spacing: 0) {
             if exchangeViewModel.currentStep > 1 {
                 exchangeHeaderView
-            } else {
-                headerSection
             }
             
             ZStack(alignment: .bottom) {
                 PaddedScrollView(isFixedHeight: true, verticalPadding: 15, horizontalPadding: 15) {
                     VStack(alignment: .center, spacing: 35) {
+                        if exchangeViewModel.currentStep <= 1 {
+                            headerSection
+                        }
+                        
                         switch exchangeViewModel.currentStep {
                         case 1:
                             CreateExchangeOrderView(viewModel: exchangeViewModel)
@@ -58,10 +62,11 @@ struct DashboardView: View {
             }
         }
         .task {
-            await exchangeViewModel.loadCurrencies()
+            async let loadExchangeCurrencies: Void = exchangeViewModel.loadCurrencies()
+            async let loadHeader: Void = viewModel.loadHeaderData()
+            _ = await (loadExchangeCurrencies, loadHeader)
         }
         .onChange(of: exchangeViewModel.currentStep) { _ in
-            updateChromeVisibility()
             if exchangeViewModel.currentStep == 3 {
                 Task {
                     let alreadySubmitted = await exchangeViewModel.checkFeedback(type: feedbackType)
@@ -72,9 +77,6 @@ struct DashboardView: View {
                 rating = 0
                 ratingNote = ""
             }
-        }
-        .onChange(of: showRatingOverlay) { _ in
-            updateChromeVisibility()
         }
         .alert("Error", isPresented: Binding(
             get: { exchangeViewModel.errorMessage != nil },
@@ -97,6 +99,12 @@ struct DashboardView: View {
                 }
             )
         }
+        .fullScreenCover(isPresented: $showFundsOnHold) {
+            FundsOnHoldView(
+                viewModel: FundsOnHoldViewModel(api: viewModel.api),
+                isPresented: $showFundsOnHold
+            )
+        }
         .alert("Error", isPresented: $exchangeViewModel.showPDFErrorAlert) {
             Button("OK", role: .cancel) { }
         } message: {
@@ -105,27 +113,42 @@ struct DashboardView: View {
     }
     
     private var headerSection: some View {
-        TotalBalanceHeaderView(
-            title: "Total Balance",
-            amountText: "$23,540.00",
-            onHoldText: "On hold: $1,240.50 · 2 reasons",
-            chartImage: Image(.chartMockIc),
-            onTitleTap: {
-                // TODO: handle total balance tap
-            },
-            onToggleBalance: {
-                // TODO: need to add action
-            },
-            onExpand: {
-                // TODO: need to add action
-            },
-            onHoldTap: {
-                // TODO: handle on-hold tap
+        VStack(alignment: .leading, spacing: showExpandedChart ? 12 : 0) {
+            TotalBalanceHeaderView(
+                title: "Total Balance",
+                amountText: viewModel.totalBalanceText,
+                onHoldText: viewModel.onHoldText,
+                chartContent: BalanceLineChartView(points: viewModel.balanceHistory)
+                    .frame(width: 64, height: 46),
+                isExpanded: showExpandedChart,
+                onToggleBalance: {
+                    viewModel.toggleBalanceVisibility()
+                },
+                onExpand: {
+                    withAnimation(.easeInOut) {
+                        showExpandedChart.toggle()
+                    }
+                },
+                onHoldTap: {
+                    showFundsOnHold = true
+                }
+            )
+
+            if showExpandedChart {
+                BalanceHistoryInlineView(
+                    viewModel: viewModel,
+                    onCollapse: {
+                        withAnimation(.easeInOut) {
+                            showExpandedChart = false
+                        }
+                    },
+                    showsCollapseButton: true
+                )
             }
-        )
-        .padding(.horizontal, 38)
+        }
+        .padding(.horizontal, 23)
         .padding(.top, 20)
-        .frame(height: 115, alignment: .topLeading)
+        .frame(height: showExpandedChart ? nil : 115, alignment: .topLeading)
     }
     
     private var depositWithdrawSection: some View {
@@ -196,15 +219,6 @@ struct DashboardView: View {
         .padding(.horizontal, 20)
     }
 
-    private func updateChromeVisibility() {
-        if exchangeViewModel.currentStep > 1 || showRatingOverlay {
-//            NotificationCenter.default.post(name: .hideTabBar, object: nil)
-//            NotificationCenter.default.post(name: .hideTopBar, object: nil)
-        } else {
-//            NotificationCenter.default.post(name: .showTabBar, object: nil)
-//            NotificationCenter.default.post(name: .showTopBar, object: nil)
-        }
-    }
 }
 
 #Preview {
