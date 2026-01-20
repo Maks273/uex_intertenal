@@ -240,19 +240,19 @@ struct CurrencyPickerPopoverView: View {
                 }
                 hideKeyboard()
             }
-            .onAppear {
-                NotificationCenter.default.post(name: .hideTabBar, object: nil)
-                if showsTopBarOnAppear {
-                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
-                }
-                prefetchLogos(for: filteredCurrencies)
-            }
-            .onDisappear {
-                NotificationCenter.default.post(name: .showTabBar, object: nil)
-                if showsTopBarOnDismiss {
-                    NotificationCenter.default.post(name: .showTopBar, object: nil)
-                }
-            }
+//            .onAppear {
+//                NotificationCenter.default.post(name: .hideTabBar, object: nil)
+//                if showsTopBarOnAppear {
+//                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
+//                }
+//                prefetchLogos(for: filteredCurrencies)
+//            }
+//            .onDisappear {
+//                NotificationCenter.default.post(name: .showTabBar, object: nil)
+//                if showsTopBarOnDismiss {
+//                    NotificationCenter.default.post(name: .showTopBar, object: nil)
+//                }
+//            }
             .onChange(of: searchText) { _ in
                 prefetchLogos(for: filteredCurrencies)
             }

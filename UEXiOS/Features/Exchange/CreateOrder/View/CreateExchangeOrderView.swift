@@ -416,9 +416,9 @@ struct CreateExchangeOrderView: View {
     
     private func updateTabBarVisibility() {
         if isCurrencyPickerVisible {
-            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+//            NotificationCenter.default.post(name: .hideTabBar, object: nil)
         } else {
-            NotificationCenter.default.post(name: .showTabBar, object: nil)
+//            NotificationCenter.default.post(name: .showTabBar, object: nil)
         }
     }
     

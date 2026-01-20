@@ -92,7 +92,7 @@ struct LoggedInView: View {
                 DepositWithdrawSheetOverlay(activeActionSheet: $activeActionSheet) { screen in
                     switch screen {
                     case .receiveCrypto:
-                        router.push(.receiveCrypto(ReceiveCryptoViewModel(api: viewModel.api)))
+                        router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
                     case .exchange:
                         router.push(.exchange(ExchangeViewModel(api: viewModel.api)))
                     default: break

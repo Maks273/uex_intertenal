@@ -287,11 +287,11 @@ struct TransactionDetailsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea(edges: .bottom)
             .onAppear {
-                NotificationCenter.default.post(name: .hideTabBar, object: nil)
-                NotificationCenter.default.post(name: .hideTopBar, object: nil)
+//                NotificationCenter.default.post(name: .hideTabBar, object: nil)
+//                NotificationCenter.default.post(name: .hideTopBar, object: nil)
             }
             .onDisappear {
-                NotificationCenter.default.post(name: .showTabBar, object: nil)
+//                NotificationCenter.default.post(name: .showTabBar, object: nil)
             }
         }
     }

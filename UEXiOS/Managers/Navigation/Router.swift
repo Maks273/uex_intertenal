@@ -95,8 +95,12 @@ final class Router: ObservableObject {
             NotificationsView(viewModel: notificationsViewModel)
         case .exchange(let exchangeViewModel):
             ExchangeView(viewModel: exchangeViewModel)
-        case .receiveCrypto(let receiveCryptoViewModel):
-            ReceiveCryptoView(viewModel: receiveCryptoViewModel)
+        case .receiveCryptoStep1(let receiveCryptoViewModel):
+            ReceiveCryptoStep1View(viewModel: receiveCryptoViewModel)
+        case .receiveCryptoStep2(let receiveCryptoViewModel):
+            ReceiveCryptoStep2View(viewModel: receiveCryptoViewModel)
+        case .receiveCryptoStep3(let receiveCryptoViewModel):
+            ReceiveCryptoStep3View(viewModel: receiveCryptoViewModel)
         }
     }
     

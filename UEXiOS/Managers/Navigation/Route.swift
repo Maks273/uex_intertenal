@@ -16,7 +16,9 @@ enum AppRoute: Hashable {
     case dashboard(DashboardViewModel)
     case loggedIn(LoggedInViewModel)
     case notifications(NotificationsViewModel)
-    case receiveCrypto(ReceiveCryptoViewModel)
+    case receiveCryptoStep1(ReceiveCryptoViewModel)
+    case receiveCryptoStep2(ReceiveCryptoViewModel)
+    case receiveCryptoStep3(ReceiveCryptoViewModel)
     case exchange(ExchangeViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
@@ -35,7 +37,11 @@ enum AppRoute: Hashable {
             return vm1 === vm2
         case let (.notifications(vm1), .notifications(vm2)):
             return vm1 === vm2
-        case let (.receiveCrypto(vm1), .receiveCrypto(vm2)):
+        case let (.receiveCryptoStep1(vm1), .receiveCryptoStep1(vm2)):
+            return vm1 === vm2
+        case let (.receiveCryptoStep2(vm1), .receiveCryptoStep2(vm2)):
+            return vm1 === vm2
+        case let (.receiveCryptoStep3(vm1), .receiveCryptoStep3(vm2)):
             return vm1 === vm2
         case let (.exchange(vm1), .exchange(vm2)):
             return vm1 === vm2
@@ -60,7 +66,11 @@ enum AppRoute: Hashable {
             hasher.combine(ObjectIdentifier(vm))
         case let .notifications(vm):
             hasher.combine(ObjectIdentifier(vm))
-        case let .receiveCrypto(vm):
+        case let .receiveCryptoStep1(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .receiveCryptoStep2(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .receiveCryptoStep3(vm):
             hasher.combine(ObjectIdentifier(vm))
         case let .exchange(vm):
             hasher.combine(ObjectIdentifier(vm))

@@ -181,7 +181,7 @@ struct TransactionsView: View {
             set: { isPresented in
                 if !isPresented {
                     activeFilterSheet = nil
-                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
+//                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
                 }
             }
         )) {
@@ -208,12 +208,12 @@ struct TransactionsView: View {
                 )
             }
         }
-        .onAppear {
-            NotificationCenter.default.post(name: .hideTopBar, object: nil)
-        }
-        .onDisappear {
-            NotificationCenter.default.post(name: .showTopBar, object: nil)
-        }
+//        .onAppear {
+//            NotificationCenter.default.post(name: .hideTopBar, object: nil)
+//        }
+//        .onDisappear {
+//            NotificationCenter.default.post(name: .showTopBar, object: nil)
+//        }
     }
     
     var NoTransactionsView: some View {

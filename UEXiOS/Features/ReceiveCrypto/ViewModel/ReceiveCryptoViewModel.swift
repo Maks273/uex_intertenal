@@ -24,14 +24,6 @@ import UIKit
     
     private var addressLoadingTask: Task<Void, Never>?
     
-    var title: String {
-        switch currentStep {
-        case 1: return "SELECT CRYPTO"
-        case 2: return "SELECT NETWORK"
-        case 3: return "RECEIVE CRYPTO"
-        default: return ""
-        }
-    }
     let maxSteps: Int = 3
     private let api: APIManagerProtocol
     private let cacheManager = BalanceCacheManager.shared
@@ -314,16 +306,13 @@ import UIKit
     
     func nextStep() {
         guard currentStep < maxSteps else { return }
-        
+        searchText = ""
         if currentStep == 1 {
             guard selectedCrypto != nil else { return }
             errorMessage = nil
-            searchText = ""
         } else if currentStep == 2 {
             guard selectedNetwork != nil else { return }
-            
             errorMessage = nil
-            searchText = ""
         }
         
         currentStep += 1

@@ -17,10 +17,7 @@ struct DashboardView: View {
     @State private var ratingNote: String = ""
     private let feedbackType: Int = 2
     
-    init(
-        viewModel: DashboardViewModel,
-        activeActionSheet: Binding<DashboardActionSheetItem?> = .constant(nil)
-    ) {
+    init(viewModel: DashboardViewModel, activeActionSheet: Binding<DashboardActionSheetItem?> = .constant(nil)) {
         _viewModel = StateObject(wrappedValue: viewModel)
         _exchangeViewModel = StateObject(wrappedValue: ExchangeViewModel(api: viewModel.api))
         _activeActionSheet = activeActionSheet
@@ -201,16 +198,13 @@ struct DashboardView: View {
 
     private func updateChromeVisibility() {
         if exchangeViewModel.currentStep > 1 || showRatingOverlay {
-            NotificationCenter.default.post(name: .hideTabBar, object: nil)
-            NotificationCenter.default.post(name: .hideTopBar, object: nil)
+//            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+//            NotificationCenter.default.post(name: .hideTopBar, object: nil)
         } else {
-            NotificationCenter.default.post(name: .showTabBar, object: nil)
-            NotificationCenter.default.post(name: .showTopBar, object: nil)
+//            NotificationCenter.default.post(name: .showTabBar, object: nil)
+//            NotificationCenter.default.post(name: .showTopBar, object: nil)
         }
     }
-
-    
-    
 }
 
 #Preview {

@@ -48,12 +48,12 @@ struct ExchangeView: View {
             await viewModel.loadCurrencies()
         }
         .onAppear {
-            NotificationCenter.default.post(name: .hideTabBar, object: nil)
-            NotificationCenter.default.post(name: .hideTopBar, object: nil)
+//            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+//            NotificationCenter.default.post(name: .hideTopBar, object: nil)
         }
         .onDisappear {
-            NotificationCenter.default.post(name: .showTabBar, object: nil)
-            NotificationCenter.default.post(name: .showTopBar, object: nil)
+//            NotificationCenter.default.post(name: .showTabBar, object: nil)
+//            NotificationCenter.default.post(name: .showTopBar, object: nil)
         }
         .onChange(of: viewModel.currentStep) { _ in
             if viewModel.currentStep == 3 {
@@ -119,7 +119,7 @@ struct ExchangeView: View {
                 } else if viewModel.currentStep > 1 {
                     viewModel.previousStep()
                 } else {
-                    NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
+//                    NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
                 }
             }
             
@@ -138,8 +138,8 @@ struct ExchangeView: View {
 
     private func updateChromeVisibility() {
         if showRatingOverlay {
-            NotificationCenter.default.post(name: .hideTabBar, object: nil)
-            NotificationCenter.default.post(name: .hideTopBar, object: nil)
+//            NotificationCenter.default.post(name: .hideTabBar, object: nil)
+//            NotificationCenter.default.post(name: .hideTopBar, object: nil)
         }
     }
 
