@@ -17,7 +17,7 @@ struct ReceiveCryptoStep3View: View {
     
     var body: some View {
         VStack(alignment: .center, spacing: 16) {
-            UexNavigationView(title: "Select crypto") {
+            UexNavigationView(title: "Receive crypto") {
                 router.pop()
             }
             

@@ -208,12 +208,6 @@ struct TransactionsView: View {
                 )
             }
         }
-//        .onAppear {
-//            NotificationCenter.default.post(name: .hideTopBar, object: nil)
-//        }
-//        .onDisappear {
-//            NotificationCenter.default.post(name: .showTopBar, object: nil)
-//        }
     }
     
     var NoTransactionsView: some View {
