@@ -8,12 +8,12 @@
 import SwiftUI
 
 
-struct TotalBalanceHeaderView: View {
+struct TotalBalanceHeaderView<ChartContent: View>: View {
     let title: String
     let amountText: String
     let onHoldText: String
-    let chartImage: Image
-    let onTitleTap: () -> Void
+    let chartContent: ChartContent
+    let isExpanded: Bool
     let onToggleBalance: () -> Void
     let onExpand: () -> Void
     let onHoldTap: () -> Void
@@ -22,34 +22,21 @@ struct TotalBalanceHeaderView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
+                    Text(title)
+                        .customFont(font: .robotoBold, sizeValue: 16)
+                        .foregroundStyle(.primaryText)
+                    Spacer()
+                    
                     Button {
-                        onTitleTap()
+                        onToggleBalance()
                     } label: {
-                        HStack(spacing: 6) {
-                            Text(title)
-                                .customFont(font: .robotoBold, size: .headline)
-                                .foregroundStyle(.primaryText)
-                            
-                            Image(.dropdownDownArrowIc)
-                                .renderingMode(.template)
-                                .foregroundStyle(.primaryText)
-                        }
+                        Image(.eyeClosedIc)
                     }
                     .buttonStyle(PlainButtonStyle())
                     
                     Spacer()
                     
-                    HStack(spacing: 12) {
-                        Spacer()
-                        
-                        Button {
-                            onToggleBalance()
-                        } label: {
-                            Image(.eyeClosedIc)
-                        }
-                        
-                        Spacer()
-                        
+                    if !isExpanded {
                         Button {
                             onExpand()
                         } label: {
@@ -58,6 +45,7 @@ struct TotalBalanceHeaderView: View {
                         .foregroundStyle(.primaryText)
                     }
                 }
+            
                 
                 HStack {
                     Text(amountText)
@@ -65,9 +53,9 @@ struct TotalBalanceHeaderView: View {
                         .foregroundStyle(.primaryText)
                     Spacer()
                     
-                    chartImage
-                        .resizable()
-                        .frame(width: 64, height: 46)
+                    if !isExpanded {
+                        chartContent
+                    }
                 }
                 
                 Button {

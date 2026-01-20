@@ -23,9 +23,8 @@ struct CurrencyPickerPopoverView: View {
     let showsTopBarOnDismiss: Bool
     let onRefresh: (() async -> Void)?
     let headerOption: ExchangeCurrency?
-    @State private var searchText: String = ""
+    @StateObject private var viewModel: CurrencySelectionViewModel
     @FocusState private var isSearchFocused: Bool
-    private let prefetchLimit: Int = 30
     
     init(
         currencies: [ExchangeCurrency],
@@ -55,20 +54,12 @@ struct CurrencyPickerPopoverView: View {
         self.showsTopBarOnDismiss = showsTopBarOnDismiss
         self.onRefresh = onRefresh
         self.headerOption = headerOption
-    }
-    
-    var filteredCurrencies: [ExchangeCurrency] {
-        if searchText.isEmpty {
-            return currencies
-        }
-        return currencies.filter { currency in
-            currency.code.localizedCaseInsensitiveContains(searchText) ||
-            currency.name.localizedCaseInsensitiveContains(searchText)
-        }
+        _viewModel = StateObject(wrappedValue: CurrencySelectionViewModel(currencies: currencies, showsIcon: showsIcon))
     }
     
     var body: some View {
         GeometryReader { proxy in
+            let filteredCurrencies = viewModel.filteredCurrencies
             ZStack(alignment: .top) {
                 Image(.backgraundBlur)
                     .resizable()
@@ -76,98 +67,98 @@ struct CurrencyPickerPopoverView: View {
                 
                 VStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    HStack {
-                        Text(title)
-                            .customFont(font: .robotoBold, sizeValue: 20)
-                            .foregroundStyle(.primaryText)
-                        
-                        Spacer()
-                        
-                        RoundIconButton(image: Image(systemName: "xmark"),
-                                        imageSize:  CGSize(width: 12, height: 12)) {
-                            onDismiss()
+                        HStack {
+                            Text(title)
+                                .customFont(font: .robotoBold, sizeValue: 20)
+                                .foregroundStyle(.primaryText)
+                            
+                            Spacer()
+                            
+                            RoundIconButton(image: Image(systemName: "xmark"),
+                                            imageSize:  CGSize(width: 12, height: 12)) {
+                                onDismiss()
+                            }
                         }
+                        .padding(.horizontal, 27)
+                        .padding(.top, 23)
+                        .padding(.bottom, 16)
+                        
+                        HStack(alignment: .center, spacing: 11) {
+                            Image(.searchIc)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 30, height: 30)
+                                .foregroundStyle(.tertiaryText)
+                            
+                            TextField("", text: $viewModel.searchText)
+                                .placeholder(when: viewModel.searchText.isEmpty) {
+                                    Text(searchPlaceholder)
+                                        .customFont(font: .robotoMedium, sizeValue: 14)
+                                        .foregroundStyle(.tertiaryText)
+                                }
+                                .customFont(font: .robotoMedium, size: .body)
+                                .foregroundStyle(.primaryText)
+                                .autocorrectionDisabled()
+                                .textInputAutocapitalization(.never)
+                                .submitLabel(.done)
+                                .focused($isSearchFocused)
+                                .onSubmit {
+                                    hideKeyboard()
+                                }
+                        }
+                        .padding(.horizontal, 15)
+                        .padding(.vertical, 10)
+                        .background(.white.opacity(0.1))
+                        .clipShape(RoundedRectangle(cornerRadius: 35))
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 16)
                     }
-                    .padding(.horizontal, 27)
-                    .padding(.top, 23)
-                    .padding(.bottom, 16)
+                    .background(.primaryBackground)
                     
-                    HStack(alignment: .center, spacing: 11) {
-                        Image(.searchIc)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 30, height: 30)
-                            .foregroundStyle(.tertiaryText)
-                        
-                        TextField("", text: $searchText)
-                            .placeholder(when: searchText.isEmpty) {
-                                Text(searchPlaceholder)
-                                    .customFont(font: .robotoMedium, sizeValue: 14)
-                                    .foregroundStyle(.tertiaryText)
+                    Group {
+                        if let headerOption {
+                            Button {
+                                onSelect(headerOption)
+                            } label: {
+                                HStack {
+                                    Text(headerTitle)
+                                        .customFont(font: .robotoBold, sizeValue: 16)
+                                        .foregroundStyle(.primaryText)
+                                    
+                                    Spacer()
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
+                                .background(Color.white.opacity(0.08))
+                                .contentShape(Rectangle())
                             }
-                            .customFont(font: .robotoMedium, size: .body)
-                            .foregroundStyle(.primaryText)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                            .submitLabel(.done)
-                            .focused($isSearchFocused)
-                            .onSubmit {
-                                hideKeyboard()
-                            }
-                    }
-                    .padding(.horizontal, 15)
-                    .padding(.vertical, 10)
-                    .background(.white.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 35))
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 16)
-                }
-                .background(.primaryBackground)
-                
-                Group {
-                    if let headerOption {
-                        Button {
-                            onSelect(headerOption)
-                        } label: {
-                            HStack {
-                                Text(headerTitle)
-                                    .customFont(font: .robotoBold, sizeValue: 16)
-                                    .foregroundStyle(.primaryText)
-                                
-                                Spacer()
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                            .background(Color.white.opacity(0.08))
-                            .contentShape(Rectangle())
+                            .buttonStyle(PlainButtonStyle())
+                        } else if showsHeaderTitle {
+                            Text(headerTitle)
+                                .customFont(font: .robotoBold, sizeValue: 16)
+                                .foregroundStyle(.primaryText)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
+                                .background(Color.white.opacity(0.08))
                         }
-                        .buttonStyle(PlainButtonStyle())
-                    } else if showsHeaderTitle {
-                        Text(headerTitle)
-                            .customFont(font: .robotoBold, sizeValue: 16)
-                            .foregroundStyle(.primaryText)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                            .background(Color.white.opacity(0.08))
                     }
-                }
-                .overlay(alignment: .top) {
-                    if headerOption != nil || showsHeaderTitle {
-                        Rectangle()
-                            .frame(height: 1)
-                            .foregroundStyle(Color.white.opacity(0.08))
+                    .overlay(alignment: .top) {
+                        if headerOption != nil || showsHeaderTitle {
+                            Rectangle()
+                                .frame(height: 1)
+                                .foregroundStyle(Color.white.opacity(0.08))
+                        }
                     }
-                }
-                .overlay(alignment: .bottom) {
-                    if headerOption != nil || showsHeaderTitle {
-                        Rectangle()
-                            .frame(height: 1)
-                            .foregroundStyle(Color.white.opacity(0.08))
+                    .overlay(alignment: .bottom) {
+                        if headerOption != nil || showsHeaderTitle {
+                            Rectangle()
+                                .frame(height: 1)
+                                .foregroundStyle(Color.white.opacity(0.08))
+                        }
                     }
-                }
-                
+                    
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if filteredCurrencies.isEmpty {
@@ -178,60 +169,26 @@ struct CurrencyPickerPopoverView: View {
                                 .frame(maxWidth: .infinity)
                         } else {
                             ForEach(filteredCurrencies) { currency in
-                                Button {
-                                    onSelect(currency)
-                                } label: {
-                                    HStack(alignment: .center, spacing: 15) {
-                                        if showsIcon {
-                                            RemoteImageView(imageUrl: currency.logoUrl, currencyCode: currency.code)
-                                                .frame(width: 28, height: 28)
-                                                .clipShape(Circle())
-                                        }
-                                        
-                                        Text(currency.code)
-                                            .customFont(font: .robotoBold, sizeValue: 16)
-                                            .foregroundStyle(.primaryText)
-                                        
-                                        Spacer()     
-                                    }
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 12)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.clear)
-                                    .overlay(alignment: .top) {
-                                        Rectangle()
-                                            .frame(height: 1)
-                                            .foregroundStyle(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
-                                            .opacity(currency.id == filteredCurrencies.first?.id ? 1 : 0)
-                                    }
-                                    .overlay(alignment: .bottom) {
-                                        Rectangle()
-                                            .frame(height: 1)
-                                            .foregroundStyle(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
-                                    }
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(PlainButtonStyle())
-                                
-                                if currency.id != filteredCurrencies.last?.id {
-                                    Divider()
-                                        .background(.white.opacity(0.1))
-                                }
+                                currencyRow(
+                                    currency,
+                                    isFirst: currency.id == filteredCurrencies.first?.id,
+                                    isLast: currency.id == filteredCurrencies.last?.id
+                                )
                             }
                         }
                     }
                 }
-                .refreshable {
-                    if let onRefresh {
-                        await onRefresh()
+                    .refreshable {
+                        if let onRefresh {
+                            await onRefresh()
+                        }
                     }
+                    .scrollDismissesKeyboard(.immediately)
                 }
-                .scrollDismissesKeyboard(.immediately)
-            }
-            .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
-            .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .ignoresSafeArea(edges: .bottom)
+                .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
+                .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .ignoresSafeArea(edges: .bottom)
             }
             .contentShape(Rectangle())
             .onTapGesture {
@@ -240,33 +197,58 @@ struct CurrencyPickerPopoverView: View {
                 }
                 hideKeyboard()
             }
-//            .onAppear {
-//                NotificationCenter.default.post(name: .hideTabBar, object: nil)
-//                if showsTopBarOnAppear {
-//                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
-//                }
-//                prefetchLogos(for: filteredCurrencies)
-//            }
-//            .onDisappear {
-//                NotificationCenter.default.post(name: .showTabBar, object: nil)
-//                if showsTopBarOnDismiss {
-//                    NotificationCenter.default.post(name: .showTopBar, object: nil)
-//                }
-//            }
-            .onChange(of: searchText) { _ in
-                prefetchLogos(for: filteredCurrencies)
+            .onChange(of: currencies.map(\.id)) { _ in
+                viewModel.updateCurrencies(currencies)
             }
         }
     }
 
-    private func prefetchLogos(for currencies: [ExchangeCurrency]) {
-        guard showsIcon else { return }
-        let urls = currencies.compactMap { $0.logoUrl }
-        guard !urls.isEmpty else { return }
-        ImageManager.shared.prefetchImages(urls: Array(urls.prefix(prefetchLimit)))
+    //MARK: currencyRow
+    @ViewBuilder
+    private func currencyRow(_ currency: ExchangeCurrency, isFirst: Bool, isLast: Bool) -> some View {
+        Button {
+            onSelect(currency)
+        } label: {
+            HStack(alignment: .center, spacing: 15) {
+                if showsIcon {
+                    RemoteImageView(imageUrl: currency.logoUrl, currencyCode: currency.code)
+                        .frame(width: 28, height: 28)
+                        .clipShape(Circle())
+                }
+
+                Text(currency.code)
+                    .customFont(font: .robotoBold, sizeValue: 16)
+                    .foregroundStyle(.primaryText)
+
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.clear)
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
+                    .opacity(isFirst ? 1 : 0)
+            }
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(selectedCurrency?.id == currency.id ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PlainButtonStyle())
+
+        if !isLast {
+            Divider()
+                .background(.white.opacity(0.1))
+        }
     }
 }
 
+//MARK: Preview
 #Preview {
     CurrencyPickerPopoverView(
         currencies: [

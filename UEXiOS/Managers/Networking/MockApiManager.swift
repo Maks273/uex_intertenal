@@ -181,13 +181,79 @@ class MockApiManager: APIManagerProtocol {
                 BalanceResponse(
                     id: 31927,
                     currencyId: 1,
-                    balance: "100.00000000",
-                    balanceUsd: "100.00000000",
+                    balance: "12000.00000000",
+                    balanceUsd: "12000.00000000",
                     sort: 1,
+                    address: nil
+                ),
+                BalanceResponse(
+                    id: 31928,
+                    currencyId: 10,
+                    balance: "0.57500000",
+                    balanceUsd: "11540.00000000",
+                    sort: 2,
                     address: nil
                 )
             ],
             status: true
+        )
+    }
+
+    func getBalanceHistory(interval: String) async throws -> DataContainer<[BalanceHistoryPointResponse]> {
+        let points = Self.makeMockHistoryPoints(interval: interval)
+        return DataContainer(data: points, status: true)
+    }
+
+    func getUexHolds() async throws -> UexHoldsResponse {
+        return UexHoldsResponse(
+            status: true,
+            data: UexHoldsData(
+                holds: [
+                    UexHoldItem(
+                        type: 1,
+                        typeName: "CARD_DEPOSIT",
+                        holdDays: 3,
+                        totalAmountUsd: 84,
+                        currencies: [
+                            UexHoldCurrency(
+                                currencyId: 1,
+                                currencyCode: "USD",
+                                amount: 84,
+                                usdAmount: 84
+                            )
+                        ]
+                    ),
+                    UexHoldItem(
+                        type: 3,
+                        typeName: "UEXC",
+                        holdDays: 14,
+                        totalAmountUsd: 0,
+                        currencies: [
+                            UexHoldCurrency(
+                                currencyFrom: "$UEX",
+                                currencyTo: "USD",
+                                amount: 1,
+                                usdAmount: 2.5
+                            ),
+                            UexHoldCurrency(
+                                currencyFrom: "$UEX",
+                                currencyTo: "USD",
+                                amount: 1,
+                                usdAmount: 2.5
+                            ),
+                            UexHoldCurrency(
+                                currencyFrom: "$UEX",
+                                currencyTo: "USD",
+                                amount: 1,
+                                usdAmount: 2.5
+                            )
+                        ]
+                    )
+                ],
+                totalAmount: 84,
+                totalAmountUsd: 84,
+                count: 7
+            )
         )
     }
     
@@ -257,6 +323,41 @@ class MockApiManager: APIManagerProtocol {
             ],
             status: true
         )
+    }
+
+    private static func makeMockHistoryPoints(interval: String) -> [BalanceHistoryPointResponse] {
+        let count: Int
+        let daysStep: Int
+
+        switch interval {
+        case "7d":
+            count = 7
+            daysStep = 1
+        case "30d":
+            count = 30
+            daysStep = 1
+        case "365d":
+            count = 12
+            daysStep = 30
+        default:
+            count = 24
+            daysStep = 30
+        }
+
+        let baseValue = Decimal(22_500)
+        let calendar = Calendar.current
+        var points: [BalanceHistoryPointResponse] = []
+
+        for index in 0..<count {
+            let dayOffset = -((count - 1 - index) * daysStep)
+            let baseDate = calendar.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+            let date = calendar.date(byAdding: .day, value: dayOffset, to: baseDate) ?? Date()
+            let fluctuation = Decimal(index % 5) * 120
+            let value = baseValue + fluctuation + Decimal(index * 15)
+            points.append(BalanceHistoryPointResponse(date: date, value: value))
+        }
+
+        return points
     }
     
     func getOrCreateWallet(currencyId: Int) async throws -> DataContainer<WalletResponse> {
