@@ -239,20 +239,16 @@ struct TransactionsView: View {
             onDetailsTap(transaction)
         } label: {
             HStack(alignment: .center, spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(Color.white.opacity(0.08))
-                        .frame(width: 34, height: 34)
-                    
-                    if let svg = viewModel.getTransactionTypeSVG(for: transaction.transactionType) {
-                        SVGImageView(svgString: svg, size: CGSize(width: 26, height: 26))
+                if let svg = viewModel.getTransactionTypeSVG(for: transaction.transactionType) {
+                        SVGView(svgString: svg)
+                            .frame(width: 34, height: 34)
+                            .foregroundStyle(Color.white)
+                            .tint(Color.white)
                     } else {
-                        Image(.exchangeArrowsIc)
-                            .renderingMode(.template)
-                            .foregroundStyle(.primaryText)
-                            .frame(width: 16, height: 16)
+                        Circle()
+                            .fill(Color.white.opacity(0.08))
+                            .frame(width: 34, height: 34)
                     }
-                }
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(transaction.currency.code)
