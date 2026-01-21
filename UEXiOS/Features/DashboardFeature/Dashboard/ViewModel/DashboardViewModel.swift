@@ -139,11 +139,11 @@ import Combine
     }
     
     private func formatUsd(_ value: Decimal) -> String {
-        FormatterCache.usd.string(from: value as NSDecimalNumber) ?? "0.00"
+        NumberFormatterCache.usd.string(from: value as NSDecimalNumber) ?? "0.00"
     }
 
     private func formatPercent(_ value: Decimal) -> String {
-        FormatterCache.percent.string(from: value as NSDecimalNumber) ?? "0.00"
+        NumberFormatterCache.percent.string(from: value as NSDecimalNumber) ?? "0.00"
     }
 
     private func updateHistorySummary(firstValue: Decimal?, currentValue: Decimal) {
@@ -181,27 +181,6 @@ import Combine
         }
     }
 
-    private enum FormatterCache {
-        static let usd: NumberFormatter = {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.usesGroupingSeparator = true
-            formatter.minimumFractionDigits = 2
-            formatter.maximumFractionDigits = 2
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            return formatter
-        }()
-
-        static let percent: NumberFormatter = {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.usesGroupingSeparator = false
-            formatter.minimumFractionDigits = 2
-            formatter.maximumFractionDigits = 2
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            return formatter
-        }()
-    }
 }
 
 extension DashboardViewModel: BalanceHistoryProviding {}
