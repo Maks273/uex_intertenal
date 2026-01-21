@@ -114,7 +114,7 @@ import Combine
         return (fallbackTitle, "Funds are on hold while the operation is being processed.")
     }
 
-    private enum FormatterCache {
+    private enum FormatterCache { // TODO: fix duplication in other views, make it global
         static let usd: NumberFormatter = {
             let formatter = NumberFormatter()
             formatter.numberStyle = .decimal

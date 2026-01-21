@@ -22,28 +22,33 @@ struct CashWalletsView: View {
             ScrollView {
                 VStack(spacing: 12) {
                     headerBalanceSection
+                        .padding(.horizontal, 23)
                     
                     actionButtons
+                        .padding(.horizontal, 23)
                     
                     filterSelector
                     
                     UexSearchBar(searchText: $viewModel.searchText)
+                        .padding(.horizontal, 23)
                     
-                    if viewModel.loadingState == .loading {
-                        TwoCircleSpinner()
-                            .padding(.top, 40)
-                    } else if viewModel.filteredBalances.isEmpty {
-                        Text("No currencies found")
-                            .customFont(font: .robotoRegular, size: .body)
-                            .foregroundStyle(.tertiaryText)
-                            .padding(.top, 40)
-                    } else {
-                        ForEach(Array(viewModel.filteredBalances.enumerated()), id: \.element.id) { _, balance in
-                            walletRow(balance)
+                    Group {
+                        if viewModel.loadingState == .loading {
+                            TwoCircleSpinner()
+                                .padding(.top, 40)
+                        } else if viewModel.filteredBalances.isEmpty {
+                            Text("No currencies found")
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.tertiaryText)
+                                .padding(.top, 40)
+                        } else {
+                            ForEach(Array(viewModel.filteredBalances.enumerated()), id: \.element.id) { _, balance in
+                                walletRow(balance)
+                            }
                         }
                     }
+                    .padding(.horizontal, 23)
                 }
-                .padding(.horizontal, 23)
                 .padding(.bottom, TabBarView.height + 20)
             }
             .refreshable {
@@ -120,21 +125,31 @@ struct CashWalletsView: View {
     
     private var actionButtons: some View {
         HStack(spacing: 0) {
+            Spacer()
+            
             walletActionButton(title: "Deposit", icon: Image(.depositDashboardIc)) {
                 // TODO: route to deposit flow
             }
+            
             Spacer()
+            
             walletActionButton(title: "Withdraw", icon: Image(.withdrawDashboardIc)) {
                 // TODO: route to withdraw flow
             }
+            
             Spacer()
+            
             walletActionButton(title: "Receive", icon: Image(.sendDashboardIc)) {
                 router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
             }
+            
             Spacer()
+            
             walletActionButton(title: "Exchange", icon: Image(.exchangeArrowsIc)) {
                 router.push(.exchange(ExchangeViewModel(api: viewModel.api)))
             }
+            
+            Spacer()
         }
         .padding(.vertical, 10)
     }
