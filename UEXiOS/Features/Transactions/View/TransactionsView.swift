@@ -28,8 +28,10 @@ struct TransactionsView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                 
                 CustomHorizontalSelector(
-                    selectedInterval: viewModel.interval,
+                    options: TimelineTransactionInterval.allCases,
+                    selectedOption: viewModel.interval,
                     baseLineHorizontalInset: -25,
+                    title: { $0.rawValue },
                     onSelect: { option in
                         withAnimation(.easeInOut) {
                             if option == .four {

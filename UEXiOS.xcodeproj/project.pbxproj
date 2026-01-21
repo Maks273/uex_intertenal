@@ -12,6 +12,7 @@
 		600B45022F19414300326F0D /* FeedbackAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B45012F19414300326F0D /* FeedbackAPIManagerProtocol.swift */; };
 		600B45042F19416B00326F0D /* FeedbackModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B45032F19416B00326F0D /* FeedbackModels.swift */; };
 		60126B062F0EAADD00549457 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60126B052F0EAADD00549457 /* ThemeManager.swift */; };
+		60287F9A2F2100310004EE17 /* BalancesRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60287F982F2100310004EE17 /* BalancesRepository.swift */; };
 		603439882F1FBEE80077C62E /* HoldsAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439872F1FBEE80077C62E /* HoldsAPIManagerProtocol.swift */; };
 		6034398A2F1FBF050077C62E /* UexHoldsResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439892F1FBF050077C62E /* UexHoldsResponse.swift */; };
 		6034398C2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6034398B2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift */; };
@@ -35,6 +36,8 @@
 		6061DA0C2F1521010016E335 /* ExchangeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6061DA0B2F1521010016E335 /* ExchangeModels.swift */; };
 		6061DA0E2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6061DA0D2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift */; };
 		6061DA102F1526F80016E335 /* CurrencyPickerPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6061DA0F2F1526F80016E335 /* CurrencyPickerPopoverView.swift */; };
+		606D44682F20E71500CA21B2 /* CashWalletsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606D44672F20E71500CA21B2 /* CashWalletsView.swift */; };
+		606D446A2F20E71700CA21B2 /* CashWalletsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606D44692F20E71700CA21B2 /* CashWalletsViewModel.swift */; };
 		6083BD5E2F100B8A0040F828 /* FilterDropdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD5D2F100B8A0040F828 /* FilterDropdownView.swift */; };
 		6083BD602F104C990040F828 /* DateRangePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD5F2F104C990040F828 /* DateRangePickerView.swift */; };
 		6083BD622F10F5FF0040F828 /* SVGImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD612F10F5FF0040F828 /* SVGImageView.swift */; };
@@ -150,6 +153,7 @@
 		600B45012F19414300326F0D /* FeedbackAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		600B45032F19416B00326F0D /* FeedbackModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackModels.swift; sourceTree = "<group>"; };
 		60126B052F0EAADD00549457 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
+		60287F982F2100310004EE17 /* BalancesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalancesRepository.swift; sourceTree = "<group>"; };
 		603439872F1FBEE80077C62E /* HoldsAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldsAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		603439892F1FBF050077C62E /* UexHoldsResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UexHoldsResponse.swift; sourceTree = "<group>"; };
 		6034398B2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceHistoryPointResponse.swift; sourceTree = "<group>"; };
@@ -173,6 +177,8 @@
 		6061DA0B2F1521010016E335 /* ExchangeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeModels.swift; sourceTree = "<group>"; };
 		6061DA0D2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		6061DA0F2F1526F80016E335 /* CurrencyPickerPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyPickerPopoverView.swift; sourceTree = "<group>"; };
+		606D44672F20E71500CA21B2 /* CashWalletsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CashWalletsView.swift; sourceTree = "<group>"; };
+		606D44692F20E71700CA21B2 /* CashWalletsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CashWalletsViewModel.swift; sourceTree = "<group>"; };
 		6083BD5D2F100B8A0040F828 /* FilterDropdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterDropdownView.swift; sourceTree = "<group>"; };
 		6083BD5F2F104C990040F828 /* DateRangePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRangePickerView.swift; sourceTree = "<group>"; };
 		6083BD612F10F5FF0040F828 /* SVGImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGImageView.swift; sourceTree = "<group>"; };
@@ -295,6 +301,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		60287F992F2100310004EE17 /* Repositories */ = {
+			isa = PBXGroup;
+			children = (
+				60287F982F2100310004EE17 /* BalancesRepository.swift */,
+			);
+			path = Repositories;
+			sourceTree = "<group>";
+		};
 		6034398E2F1FCDB80077C62E /* Model */ = {
 			isa = PBXGroup;
 			children = (
@@ -309,6 +323,31 @@
 				6061DA0B2F1521010016E335 /* ExchangeModels.swift */,
 			);
 			path = Model;
+			sourceTree = "<group>";
+		};
+		606D44642F20E69500CA21B2 /* CashWallets */ = {
+			isa = PBXGroup;
+			children = (
+				606D44662F20E6A300CA21B2 /* ViewModels */,
+				606D44652F20E69C00CA21B2 /* Views */,
+			);
+			path = CashWallets;
+			sourceTree = "<group>";
+		};
+		606D44652F20E69C00CA21B2 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				606D44672F20E71500CA21B2 /* CashWalletsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		606D44662F20E6A300CA21B2 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				606D44692F20E71700CA21B2 /* CashWalletsViewModel.swift */,
+			);
+			path = ViewModels;
 			sourceTree = "<group>";
 		};
 		6083BD632F1126D60040F828 /* Models */ = {
@@ -472,6 +511,7 @@
 				8377C5782ED8671C0020D547 /* ErrorResponse.swift */,
 				8377C5792ED8671C0020D547 /* APIError.swift */,
 				8377C57A2ED8671C0020D547 /* APIManager.swift */,
+				60287F992F2100310004EE17 /* Repositories */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -741,6 +781,7 @@
 		83F913D42ED4CEC4007BE6CB /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				606D44642F20E69500CA21B2 /* CashWallets */,
 				60CBEA162F0EB2B700F93CB6 /* Notifications */,
 				83BBE10E2EE58D6300DDF26B /* ReceiveCrypto */,
 				8357DA882EDF1D4900EDF4C5 /* Exchange */,
@@ -1138,12 +1179,15 @@
 				600B45042F19416B00326F0D /* FeedbackModels.swift in Sources */,
 				603439972F2043290077C62E /* FundsOnHoldViewModel.swift in Sources */,
 				83F913EA2ED4CFCA007BE6CB /* Window.swift in Sources */,
+				606D446A2F20E71700CA21B2 /* CashWalletsViewModel.swift in Sources */,
+				606D44682F20E71500CA21B2 /* CashWalletsView.swift in Sources */,
 				603439A32F20D3CD0077C62E /* CryptoBalanceItemView.swift in Sources */,
 				83F914342ED4EF95007BE6CB /* SecurityVerificationViewModel.swift in Sources */,
 				60CBEA322F0FEE4100F93CB6 /* ImageManager.swift in Sources */,
 				83F913FC2ED4D267007BE6CB /* ButtonStyling.swift in Sources */,
 				8357DA852EDF044000EDF4C5 /* TransactionDetailsView.swift in Sources */,
 				83F914252ED4E81B007BE6CB /* ConfirmEmailView.swift in Sources */,
+				60287F9A2F2100310004EE17 /* BalancesRepository.swift in Sources */,
 				8377C5922ED887590020D547 /* LoginResponse.swift in Sources */,
 				83BBE1122EE58D8F00DDF26B /* ReceiveCryptoView.swift in Sources */,
 				603DC9742F1A8F7C0021F82D /* CustomHorizontalSelector.swift in Sources */,

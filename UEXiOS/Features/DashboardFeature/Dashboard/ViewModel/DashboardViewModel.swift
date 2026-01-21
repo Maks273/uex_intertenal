@@ -28,52 +28,27 @@ import Combine
     let feedbackType: Int = 2
     
     let api: APIManagerProtocol
-    private let cacheManager = BalanceCacheManager.shared
+    private let repository: BalancesRepository
     private var totalBalanceValue: Decimal = 0
     private var onHoldTotalValue: Decimal = 0
     private var onHoldCountValue: Int = 0
     
     init(api: APIManagerProtocol) {
         self.api = api
+        self.repository = BalancesRepository(api: api)
     }
     
     func loadHeaderData() async {
-        var enrichedBalances: [Balance]? = nil
-        var cachedBalances: [Balance]? = nil
-
-        if await cacheManager.hasValidCache {
-            cachedBalances = await cacheManager.getCachedBalances()
-        }
-
-        do {
-            async let balancesResponse = api.getBalances()
-            async let currenciesResponse = api.getCurrencies()
-            let (balancesResult, currenciesResult) = try await (balancesResponse, currenciesResponse)
-
-            let freshBalances = buildEnrichedBalances(
-                balances: balancesResult.data,
-                currencies: currenciesResult.data
-            )
-            await cacheManager.cacheBalances(freshBalances)
-            await cacheManager.cacheCurrencies(currenciesResult.data)
-            enrichedBalances = freshBalances
-        } catch {
-            enrichedBalances = cachedBalances
-        }
-
-        if let finalBalances = enrichedBalances {
+        if let finalBalances = await repository.loadEnrichedBalances() {
             let totalUsd = sumBaseBalancesUsd(from: finalBalances)
             totalBalanceValue = totalUsd
         }
 
-        do {
-            let holdsResult = try await api.getUexHolds()
-            onHoldTotalValue = holdsResult.data.totalAmountUsd?.value
-                ?? holdsResult.data.totalAmount?.value
+        if let holds = await repository.loadHolds() {
+            onHoldTotalValue = holds.totalAmountUsd
+                ?? holds.totalAmount
                 ?? Decimal(0)
-            onHoldCountValue = holdsResult.data.holds?.count ?? 0
-        } catch {
-            // Keep previous on-hold text if holds API fails
+            onHoldCountValue = holds.holds.count
         }
 
         updateDisplayTexts()
@@ -196,51 +171,6 @@ import Combine
         historyChangeAmountText = (historyChangeIsPositive ? "+" : "-") + formatUsd(absoluteDelta) + " USD"
     }
 
-    private func buildEnrichedBalances(
-        balances: [BalanceResponse],
-        currencies: [CurrencyDetail]
-    ) -> [Balance] {
-        let currencyDict = Dictionary(uniqueKeysWithValues: currencies.map { ($0.id, $0) })
-        var enriched: [Balance] = []
-
-        for balanceResponse in balances {
-            guard let currency = currencyDict[balanceResponse.currencyId] else {
-                continue
-            }
-
-            if currency.type == "fiat" && currency.isBase == false {
-                continue
-            }
-
-            let enrichedCurrency = BalanceCurrency(
-                id: currency.id,
-                name: currency.name,
-                code: currency.code,
-                symbol: currency.symbol,
-                decimal: currency.decimal,
-                logo: currency.logo,
-                type: currency.type,
-                isBase: currency.isBase,
-                network: currency.network,
-                chainIcon: currency.chain?.icon,
-                chainTitle: currency.chain?.title,
-                chainShortName: currency.chain?.shortName
-            )
-
-            let enrichedBalance = Balance(
-                id: balanceResponse.currencyId,
-                balance: balanceResponse.balance,
-                balanceUsd: balanceResponse.balanceUsd,
-                sort: balanceResponse.sort,
-                currency: enrichedCurrency,
-                address: balanceResponse.address
-            )
-            enriched.append(enrichedBalance)
-        }
-
-        return enriched
-    }
-
     private func sumBaseBalancesUsd(from balances: [Balance]) -> Decimal {
         balances.reduce(Decimal(0)) { partial, balance in
             guard balance.currency.isBase == true,
@@ -273,3 +203,5 @@ import Combine
         }()
     }
 }
+
+extension DashboardViewModel: BalanceHistoryProviding {}

@@ -7,10 +7,22 @@
 
 import SwiftUI
 
+@MainActor
+protocol BalanceHistoryProviding: ObservableObject {
+    var historyChangePercentText: String { get }
+    var historyChangePercentValue: Decimal { get }
+    var historyChangeAmountText: String { get }
+    var historyChangeIsPositive: Bool { get }
+    var balanceHistory: [BalanceChartPoint] { get }
+    var selectedHistoryInterval: BalanceHistoryInterval { get }
+    
+    func handleBalanceHistoryAppear()
+    func selectHistoryInterval(_ interval: BalanceHistoryInterval)
+}
 
 //MARK: BalanceHistoryInlineView
-struct BalanceHistoryInlineView: View {
-    @ObservedObject var viewModel: DashboardViewModel
+struct BalanceHistoryInlineView<ViewModel: BalanceHistoryProviding>: View {
+    @ObservedObject var viewModel: ViewModel
     let onCollapse: () -> Void
     let showsCollapseButton: Bool
 
