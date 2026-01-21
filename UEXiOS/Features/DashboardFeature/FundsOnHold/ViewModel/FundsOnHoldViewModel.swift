@@ -39,7 +39,7 @@ import Combine
         let totalUsd = response.data.totalAmountUsd?.value
             ?? response.data.totalAmount?.value
             ?? Decimal(0)
-        totalAmountText = "$" + (FormatterCache.usd.string(from: totalUsd as NSDecimalNumber) ?? "0.00")
+        totalAmountText = "$" + (NumberFormatterCache.usd.string(from: totalUsd as NSDecimalNumber) ?? "0.00")
         items = (response.data.holds ?? []).map { mapHold($0) }
     }
 
@@ -66,12 +66,12 @@ import Combine
                 ?? currency.currencyTo
                 ?? currency.currencyFrom
                 ?? "USD"
-            let amountText = FormatterCache.amount.string(from: amountValue as NSDecimalNumber) ?? "0"
+            let amountText = NumberFormatterCache.amount.string(from: amountValue as NSDecimalNumber) ?? "0"
             return amountText + " " + code
         }
 
         if let totalUsd = hold.totalAmountUsd?.value {
-            return (FormatterCache.usd.string(from: totalUsd as NSDecimalNumber) ?? "0.00") + " USD"
+            return (NumberFormatterCache.usd.string(from: totalUsd as NSDecimalNumber) ?? "0.00") + " USD"
         }
 
         return "0.00 USD"
@@ -114,25 +114,4 @@ import Combine
         return (fallbackTitle, "Funds are on hold while the operation is being processed.")
     }
 
-    private enum FormatterCache { // TODO: fix duplication in other views, make it global
-        static let usd: NumberFormatter = {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.usesGroupingSeparator = true
-            formatter.minimumFractionDigits = 2
-            formatter.maximumFractionDigits = 2
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            return formatter
-        }()
-
-        static let amount: NumberFormatter = {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.usesGroupingSeparator = true
-            formatter.minimumFractionDigits = 0
-            formatter.maximumFractionDigits = 8
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            return formatter
-        }()
-    }
 }
