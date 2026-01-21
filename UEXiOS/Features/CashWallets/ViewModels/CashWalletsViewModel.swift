@@ -10,7 +10,7 @@ import Combine
 
 enum CashWalletsFilter: String, CaseIterable, Identifiable {
     case all = "All"
-    case favorite = "Favorite"
+//    case favorite = "Favorite"
     case crypto = "Crypto"
     case fiat = "Fiat"
     
@@ -53,8 +53,8 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
         switch selectedFilter {
         case .all:
             break
-        case .favorite:
-            items = items.filter { favoriteCurrencyIds.contains($0.id) }
+//        case .favorite:
+//            items = items.filter { favoriteCurrencyIds.contains($0.id) }
         case .crypto:
             items = items.filter { ($0.currency.type ?? "").lowercased() != "fiat" }
         case .fiat:
