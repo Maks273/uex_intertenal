@@ -19,7 +19,7 @@ import UIKit
     @Published private(set) var selectedFromCurrency: ExchangeCurrency?
     @Published private(set) var selectedToCurrency: ExchangeCurrency?
     @Published private(set) var exchangeRate: ExchangeRateResponse?
-    @Published private(set) var isLoading: Bool = false
+    @Published private(set) var loadingState: LoadingState = .idle
     @Published private(set) var isLoadingRate: Bool = false
     @Published var errorMessage: String?
     @Published private(set) var exchangeResult: CreateExchangeResponse?
@@ -128,8 +128,8 @@ import UIKit
     
     // MARK: - API Methods
     func loadCurrencies() async {
-        guard !isLoading else { return }
-        isLoading = true
+        guard loadingState != .loading else { return }
+        loadingState = .loading
         
         do {
             // Load currencies and balances in parallel
@@ -185,10 +185,10 @@ import UIKit
                 }
             }
             
-            isLoading = false
+            loadingState = .success
         } catch {
             errorMessage = "Failed to load currencies. Please try again."
-            isLoading = false
+            loadingState = .failure
         }
     }
     
@@ -293,7 +293,7 @@ import UIKit
             return
         }
         
-        isLoading = true
+        loadingState = .loading
         errorMessage = nil
         
         do {
@@ -305,7 +305,7 @@ import UIKit
             )
             let response = try await api.createExchange(request: request)
             exchangeResult = response.data
-            isLoading = false
+            loadingState = .success
             errorMessage = nil
             currentStep += 1
         } catch {
@@ -326,7 +326,7 @@ import UIKit
                 }
             }
             errorMessage = "Failed to create exchange. Please try again."
-            isLoading = false
+            loadingState = .failure
         }
     }
     

@@ -221,11 +221,11 @@ struct TransactionsView: View {
                 .padding(.bottom, 5)
             
             Text("Your transactions will appear here")
-                .customFont(font: .robotoBold, sizeValue: 16)
+                .customFont(font: .robotoBold, size: .headline)
                 .foregroundColor(.primaryText)
             
             Text("All your transactions will be displayed on this page as soon as you start making transactions")
-                .customFont(font: .robotoRegular, sizeValue: 14)
+                .customFont(font: .robotoRegular, size: .body)
                 .foregroundColor(.primaryText)
                 .multilineTextAlignment(.center)
         }
@@ -254,11 +254,11 @@ struct TransactionsView: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(transaction.currency.code)
-                        .customFont(font: .robotoBold, sizeValue: 14)
+                        .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
                     
                     Text(transaction.formattedDate)
-                        .customFont(font: .robotoRegular, sizeValue: 12)
+                        .customFont(font: .robotoRegular, size: .footnote)
                         .foregroundStyle(.tertiaryText)
                 }
                 
@@ -428,38 +428,6 @@ private enum FilterSheetType {
     }
 }
 
-private struct FilterPillButton: View {
-    let title: String
-    let onTap: () -> Void
-    
-    var body: some View {
-        Button {
-            onTap()
-        } label: {
-            HStack {
-                Text(title)
-                    .customFont(font: .robotoRegular, sizeValue: 12)
-                    .foregroundStyle(.primaryText)
-                    .lineLimit(1)
-                
-                Spacer()
-                
-                Image(.dropdownDownArrowIc)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 12, height: 14)
-                    .foregroundStyle(.primaryText)
-                    .scaleEffect(1.5)
-            }
-            .frame(maxWidth: .infinity, minHeight: 15)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(.white.opacity(0.08))
-            .cornerRadius(35)
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-}
 
 #Preview {
     TransactionsView(viewModel: TransactionsViewModel(api: MockApiManager()))

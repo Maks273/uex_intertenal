@@ -17,7 +17,7 @@ import UIKit
     @Published private(set) var selectedCrypto: Balance?
     @Published private(set) var selectedNetwork: Balance?
     @Published private(set) var receivingAddress: String?
-    @Published private(set) var isLoading: Bool = false
+    @Published private(set) var loadingState: LoadingState = .idle
     @Published private(set) var isLoadingAddress: Bool = false
     @Published var errorMessage: String?
     @Published var showCopySuccessAlert: Bool = false
@@ -64,8 +64,8 @@ import UIKit
     }
     
     func loadData() async {
-        guard !isLoading else { return }
-        isLoading = true
+        guard loadingState != .loading else { return }
+        loadingState = .loading
         
         do {
             var enrichedBalances: [Balance]?
@@ -158,10 +158,10 @@ import UIKit
             
             availableCryptos = uniqueCryptos
             
-            isLoading = false
+            loadingState = .success
         } catch {
             errorMessage = "Failed to load cryptocurrencies. Please try again."
-            isLoading = false
+            loadingState = .failure
         }
     }
     
@@ -387,7 +387,7 @@ extension ReceiveCryptoViewModel {
         viewModel.selectedNetwork = network
         viewModel.receivingAddress = network.address
         viewModel.currentStep = 3
-        viewModel.isLoading = false
+        viewModel.loadingState = .idle
         viewModel.isLoadingAddress = false
         
         return viewModel

@@ -85,7 +85,7 @@ struct TransactionDetailsView: View {
             VStack {
                     HStack {
                         Text("Transaction Details")
-                            .customFont(font: .robotoBold, sizeValue: 20)
+                            .customFont(font: .robotoBold, size: .title2)
                             .foregroundStyle(.primaryText)
                         
                         Spacer()
@@ -119,15 +119,15 @@ struct TransactionDetailsView: View {
                                 
                                 VStack(alignment: .leading, spacing: 10) {
                                     Text("Exchanged Amount")
-                                        .customFont(font: .robotoRegular, sizeValue: 14)
+                                        .customFont(font: .robotoRegular, size: .body)
                                         .foregroundStyle(.tertiaryText)
                                     
                                     Text(exchangedAmountText)
-                                        .customFont(font: .robotoBold, sizeValue: 16)
+                                        .customFont(font: .robotoBold, size: .headline)
                                         .foregroundStyle(.primaryText)
                                     
                                     Text(transactionDetails?.formattedDate ?? viewModel.transaction.formattedDate)
-                                        .customFont(font: .robotoRegular, sizeValue: 14)
+                                        .customFont(font: .robotoRegular, size: .body)
                                         .foregroundStyle(.primaryText)
                                 }
                                 
@@ -155,7 +155,7 @@ struct TransactionDetailsView: View {
                                     Text("Currency")
                                     Text("Status")
                                 }
-                                .customFont(font: .robotoBold, sizeValue: 14)
+                                .customFont(font: .robotoBold, size: .body)
                                 .foregroundStyle(.primaryText)
                                 
                                 VStack(alignment: .leading, spacing: 15) {
@@ -167,7 +167,7 @@ struct TransactionDetailsView: View {
                                     Text(transactionDetails?.status ?? viewModel.transaction.status)
                                         .foregroundStyle(transactionDetails?.statusColor ?? viewModel.transaction.statusColor)
                                 }
-                                .customFont(font: .robotoRegular, sizeValue: 14)
+                                .customFont(font: .robotoRegular, size: .body)
                                 .foregroundStyle(.primaryText)
                                 
                                 Spacer()
@@ -184,19 +184,19 @@ struct TransactionDetailsView: View {
                             HStack(alignment: .center, spacing: 10) {
                                 VStack(alignment: .leading, spacing: 10) {
                                     Text("Exchanged Amount")
-                                        .customFont(font: .robotoBold, sizeValue: 14)
+                                        .customFont(font: .robotoBold, size: .body)
                                     
                                     Text("Total Amount")
-                                        .customFont(font: .robotoBold, sizeValue: 14)
+                                        .customFont(font: .robotoBold, size: .body)
                                 }
                                 .foregroundStyle(.primaryText)
                                 
                                 VStack(alignment: .leading, spacing: 10) {
                                     Text(exchangedAmountText)
-                                        .customFont(font: .robotoRegular, sizeValue: 14)
+                                        .customFont(font: .robotoRegular, size: .body)
                                     
                                     Text(totalAmountText)
-                                        .customFont(font: .robotoRegular, sizeValue: 14)
+                                        .customFont(font: .robotoRegular, size: .body)
                                 }
                                 .foregroundStyle(.primaryText)
                                 
@@ -242,7 +242,7 @@ struct TransactionDetailsView: View {
                                 }
                             } label: {
                                 Text("PDF")
-                                    .customFont(font: .robotoBold, sizeValue: 16)
+                                    .customFont(font: .robotoBold, size: .headline)
                                     .foregroundStyle(.primaryBlue)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)

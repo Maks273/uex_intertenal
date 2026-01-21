@@ -20,6 +20,12 @@
 		603439972F2043290077C62E /* FundsOnHoldViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439962F2043290077C62E /* FundsOnHoldViewModel.swift */; };
 		603439992F2043340077C62E /* FundsOnHoldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439982F2043340077C62E /* FundsOnHoldView.swift */; };
 		6034399B2F20472D0077C62E /* CurrencySelectionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6034399A2F20472D0077C62E /* CurrencySelectionViewModel.swift */; };
+		6034399D2F20CDF10077C62E /* BalanceHistoryInlineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6034399C2F20CDF10077C62E /* BalanceHistoryInlineView.swift */; };
+		6034399F2F20CDFF0077C62E /* BalanceHistoryIntervalSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6034399E2F20CDFF0077C62E /* BalanceHistoryIntervalSelector.swift */; };
+		603439A12F20D38A0077C62E /* FilterPillButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439A02F20D38A0077C62E /* FilterPillButton.swift */; };
+		603439A32F20D3CD0077C62E /* CryptoBalanceItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439A22F20D3CD0077C62E /* CryptoBalanceItemView.swift */; };
+		603439A52F20D4E50077C62E /* DayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439A42F20D4E50077C62E /* DayView.swift */; };
+		603439A72F20D5360077C62E /* VisualEffectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439A62F20D5360077C62E /* VisualEffectView.swift */; };
 		603DC9742F1A8F7C0021F82D /* CustomHorizontalSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603DC9732F1A8F7C0021F82D /* CustomHorizontalSelector.swift */; };
 		603DC9762F1A90E40021F82D /* TotalBalanceHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603DC9752F1A90E40021F82D /* TotalBalanceHeaderView.swift */; };
 		603DC9782F1E21D90021F82D /* FilterSelectionSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603DC9772F1E21D90021F82D /* FilterSelectionSheetView.swift */; };
@@ -152,6 +158,12 @@
 		603439962F2043290077C62E /* FundsOnHoldViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FundsOnHoldViewModel.swift; sourceTree = "<group>"; };
 		603439982F2043340077C62E /* FundsOnHoldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FundsOnHoldView.swift; sourceTree = "<group>"; };
 		6034399A2F20472D0077C62E /* CurrencySelectionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencySelectionViewModel.swift; sourceTree = "<group>"; };
+		6034399C2F20CDF10077C62E /* BalanceHistoryInlineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceHistoryInlineView.swift; sourceTree = "<group>"; };
+		6034399E2F20CDFF0077C62E /* BalanceHistoryIntervalSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceHistoryIntervalSelector.swift; sourceTree = "<group>"; };
+		603439A02F20D38A0077C62E /* FilterPillButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterPillButton.swift; sourceTree = "<group>"; };
+		603439A22F20D3CD0077C62E /* CryptoBalanceItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoBalanceItemView.swift; sourceTree = "<group>"; };
+		603439A42F20D4E50077C62E /* DayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayView.swift; sourceTree = "<group>"; };
+		603439A62F20D5360077C62E /* VisualEffectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectView.swift; sourceTree = "<group>"; };
 		603DC9732F1A8F7C0021F82D /* CustomHorizontalSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomHorizontalSelector.swift; sourceTree = "<group>"; };
 		603DC9752F1A90E40021F82D /* TotalBalanceHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TotalBalanceHeaderView.swift; sourceTree = "<group>"; };
 		603DC9772F1E21D90021F82D /* FilterSelectionSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterSelectionSheetView.swift; sourceTree = "<group>"; };
@@ -485,6 +497,8 @@
 		8377C5962ED897A50020D547 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				6034399E2F20CDFF0077C62E /* BalanceHistoryIntervalSelector.swift */,
+				6034399C2F20CDF10077C62E /* BalanceHistoryInlineView.swift */,
 				8377C59A2ED897D40020D547 /* DashboardView.swift */,
 				603439902F1FCDF00077C62E /* BalanceHistoryChartView.swift */,
 			);
@@ -600,6 +614,7 @@
 		83BBE10F2EE58D7400DDF26B /* View */ = {
 			isa = PBXGroup;
 			children = (
+				603439A22F20D3CD0077C62E /* CryptoBalanceItemView.swift */,
 				83E255362F1EFB01006BF209 /* ReceiveCryptoStep3View.swift */,
 				83E255342F1EF9B9006BF209 /* ReceiveCryptoStep2View.swift */,
 				83BBE1112EE58D8F00DDF26B /* ReceiveCryptoView.swift */,
@@ -695,6 +710,9 @@
 		83F913D32ED4CEBC007BE6CB /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				603439A62F20D5360077C62E /* VisualEffectView.swift */,
+				603439A42F20D4E50077C62E /* DayView.swift */,
+				603439A02F20D38A0077C62E /* FilterPillButton.swift */,
 				83E255322F1EF628006BF209 /* UexSearchBar.swift */,
 				83E255302F1EF61A006BF209 /* UexNavigationView.swift */,
 				603DC9772F1E21D90021F82D /* FilterSelectionSheetView.swift */,
@@ -1058,6 +1076,7 @@
 				6061DA0C2F1521010016E335 /* ExchangeModels.swift in Sources */,
 				6083BD662F1126F10040F828 /* Balance.swift in Sources */,
 				6083BD672F1126F10040F828 /* BalanceCacheManager.swift in Sources */,
+				603439A52F20D4E50077C62E /* DayView.swift in Sources */,
 				83F913D72ED4CEEC007BE6CB /* PaddedScrollView.swift in Sources */,
 				83F913E62ED4CFCA007BE6CB /* FontNames.swift in Sources */,
 				83F9141D2ED4E6C9007BE6CB /* LoginView.swift in Sources */,
@@ -1091,12 +1110,14 @@
 				603439992F2043340077C62E /* FundsOnHoldView.swift in Sources */,
 				60CBEA2D2F0FD1B500F93CB6 /* TransactionMetadata.swift in Sources */,
 				838FBD4C2EDE1B7E000C7EAF /* SideMenu.swift in Sources */,
+				603439A12F20D38A0077C62E /* FilterPillButton.swift in Sources */,
 				8357DA872EDF046800EDF4C5 /* TransactionDetailsViewModel.swift in Sources */,
 				838FBD592EDE26D0000C7EAF /* LoggedInView.swift in Sources */,
 				8357DA952EDF484300EDF4C5 /* CreateExchangeOrderView.swift in Sources */,
 				8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */,
 				6083BD5E2F100B8A0040F828 /* FilterDropdownView.swift in Sources */,
 				6083BD6E2F1128250040F828 /* AuthAPIManagerProtocol.swift in Sources */,
+				6034399F2F20CDFF0077C62E /* BalanceHistoryIntervalSelector.swift in Sources */,
 				6083BD6F2F1128250040F828 /* TransactionsAPIManagerProtocol.swift in Sources */,
 				6083BD702F1128250040F828 /* BalancesAPIManagerProtocol.swift in Sources */,
 				6083BD712F1128250040F828 /* NotificationsAPIManagerProtocol.swift in Sources */,
@@ -1117,6 +1138,7 @@
 				600B45042F19416B00326F0D /* FeedbackModels.swift in Sources */,
 				603439972F2043290077C62E /* FundsOnHoldViewModel.swift in Sources */,
 				83F913EA2ED4CFCA007BE6CB /* Window.swift in Sources */,
+				603439A32F20D3CD0077C62E /* CryptoBalanceItemView.swift in Sources */,
 				83F914342ED4EF95007BE6CB /* SecurityVerificationViewModel.swift in Sources */,
 				60CBEA322F0FEE4100F93CB6 /* ImageManager.swift in Sources */,
 				83F913FC2ED4D267007BE6CB /* ButtonStyling.swift in Sources */,
@@ -1159,11 +1181,13 @@
 				83F9142C2ED4EBBC007BE6CB /* ForgotPasswordViewModel.swift in Sources */,
 				83F913D12ED4CAC9007BE6CB /* UEXiOSApp.swift in Sources */,
 				8357DA8E2EDF1D6900EDF4C5 /* ExchangeViewModel.swift in Sources */,
+				603439A72F20D5360077C62E /* VisualEffectView.swift in Sources */,
 				8377C58D2ED8696C0020D547 /* URLResponse+Extension.swift in Sources */,
 				60CBEA232F0EB2ED00F93CB6 /* NotificationModel.swift in Sources */,
 				83F913DE2ED4CF37007BE6CB /* Color+Extension.swift in Sources */,
 				83F913DF2ED4CF37007BE6CB /* Font+Extension.swift in Sources */,
 				8377C5892ED8682B0020D547 /* AppEnvironment.swift in Sources */,
+				6034399D2F20CDF10077C62E /* BalanceHistoryInlineView.swift in Sources */,
 				8377C5902ED886E50020D547 /* LoginRequest.swift in Sources */,
 				8377C5992ED897B50020D547 /* DashboardViewModel.swift in Sources */,
 				60126B062F0EAADD00549457 /* ThemeManager.swift in Sources */,

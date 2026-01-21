@@ -85,7 +85,7 @@ struct FilterSelectionSheetView: View {
                         } label: {
                             HStack() {
                                 Text(headerTitle)
-                                    .customFont(font: .robotoRegular, sizeValue: 12)
+                                    .customFont(font: .robotoRegular, size: .footnote)
                                     .foregroundStyle(.primaryText)
                                 
                                 Spacer()
