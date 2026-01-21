@@ -41,9 +41,14 @@ struct ExchangeRatingOverlay: View {
             Color.black.opacity(0.25)
                 .ignoresSafeArea()
             
-            VStack(spacing: 14) {
+            VStack(alignment: .center, spacing: 14) {
                 HStack {
                     Spacer()
+                    Text("Rate your experience")
+                        .customFont(font: .robotoBold, size: .headline)
+                        .foregroundStyle(.primaryText)
+                        .padding(.trailing, 25)
+                    
                     RoundIconButton(
                         image: Image(systemName: "xmark"),
                         imageSize: CGSize(width: 12, height: 12),
@@ -52,17 +57,14 @@ struct ExchangeRatingOverlay: View {
                     }
                 }
                 
-                Text("Rate your experience")
-                    .customFont(font: .robotoBold, size: .headline)
-                    .foregroundStyle(.primaryText)
                 
                 Text("Help us make UEX better.")
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.tertiaryText)
                 
-                HStack(spacing: 8) {
+                HStack(spacing: 11) {
                     ForEach(1...5, id: \.self) { value in
-                        Image(systemName: rating >= value ? "star.fill" : "star")
+                        Image(rating >= value ? .starFilled : .starEmpty)
                             .foregroundStyle(rating >= value ? Color.yellow : Color.white.opacity(0.25))
                             .font(.system(size: 22))
                             .onTapGesture {
@@ -127,6 +129,8 @@ struct ExchangeRatingOverlay: View {
                             .buttonStyle(.primary)
                     } else {
                         Text("Submit review")
+                            .padding(.vertical, 5)
+                            .customFont(font: .robotoBold, size: .headline)
                             .buttonStyle(.primary)
                     }
                 }
@@ -144,3 +148,30 @@ struct ExchangeRatingOverlay: View {
     }
 }
 
+#if DEBUG
+#Preview("Exchange Rating Overlay") {
+    struct ExchangeRatingOverlayPreviewWrapper: View {
+        @State private var isPresented = true
+        @State private var rating: Int = 0
+        @State private var note: String = ""
+        
+        var body: some View {
+            ZStack {
+                Image(.background2Ic)
+                    .resizable()
+                    .ignoresSafeArea()
+                    .scaledToFill()
+                
+                ExchangeRatingOverlay(
+                    isPresented: $isPresented,
+                    rating: $rating,
+                    note: $note,
+                    onSubmit: { _, _ in true }
+                )
+            }
+        }
+    }
+    
+    return ExchangeRatingOverlayPreviewWrapper()
+}
+#endif

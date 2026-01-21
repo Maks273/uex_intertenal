@@ -12,14 +12,15 @@ struct ExchangeCompleteView: View {
     
     var body: some View {
         VStack(alignment: .center, spacing: 16) {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .center, spacing: 16) {
+                Spacer()
+                
                 Image(.successIc)
                     .resizable()
-                    .scaledToFit()
+                    .scaledToFill()
                     .frame(width: 70, height: 65)
-                    .padding(.top, 2)
                 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text("SUCCESS!")
                         .customFont(font: .robotoBold, size: .title2)
                         .foregroundStyle(.primaryText)
@@ -28,14 +29,17 @@ struct ExchangeCompleteView: View {
                         .customFont(font: .robotoRegular, size: .body)
                         .foregroundStyle(.primaryText)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
+                Spacer()
             }
+            .padding(.horizontal, 32)
+            .frame(maxWidth: .infinity, alignment: .center)
             
             if let result = viewModel.exchangeResult {
                 HStack(alignment: .center, spacing: 12) {
                     let formattedFrom = viewModel.fromAmount.formattedDecimal()
                     Text("\(formattedFrom) \(result.currencyFrom.code)")
-                    Image(.exchangeArrowsIc)
+                    Image(.exchangeIc)
                         .renderingMode(.template)
                         .resizable()
                         .frame(width: 16, height: 16)

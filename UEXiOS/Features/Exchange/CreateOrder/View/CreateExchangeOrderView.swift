@@ -13,13 +13,15 @@ struct CreateExchangeOrderView: View {
     @State private var showToCurrencyPicker = false
     @FocusState private var isFromAmountFocused: Bool
     @State private var previousAmount: String = ""
+    private let onReviewOrder: (() -> Void)?
     
     private var isCurrencyPickerVisible: Bool {
         showFromCurrencyPicker || showToCurrencyPicker
     }
     
-    init(viewModel: ExchangeViewModel) {
+    init(viewModel: ExchangeViewModel, onReviewOrder: (() -> Void)? = nil) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        self.onReviewOrder = onReviewOrder
     }
     
     // MARK: - Body
@@ -331,7 +333,11 @@ struct CreateExchangeOrderView: View {
     
     private var reviewOrderButton: some View {
         Button {
-            viewModel.nextStep()
+            if let onReviewOrder {
+                onReviewOrder()
+            } else {
+                viewModel.nextStep()
+            }
         } label: {
             HStack(alignment: .center,spacing: 10) {
                 Text("Review order")

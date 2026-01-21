@@ -10,11 +10,6 @@ import SwiftUI
 struct ExchangeView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: ExchangeViewModel
-    @State private var showUexcBanner: Bool = true
-    @State private var showRatingOverlay: Bool = false
-    @State private var rating: Int = 0
-    @State private var ratingNote: String = ""
-    private let feedbackType: Int = 2
     
     init(viewModel: ExchangeViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -32,7 +27,7 @@ struct ExchangeView: View {
                     case 2:
                         ExchangeConfirmExchangeView(
                             viewModel: viewModel,
-                            showUexcBanner: $showUexcBanner
+                            showUexcBanner: $viewModel.showUexcBanner
                         )
                     case 3:
                         ExchangeCompleteView(viewModel: viewModel)
@@ -44,31 +39,17 @@ struct ExchangeView: View {
             }
         }
         .padding(.horizontal, 20)
+        
         .task {
             await viewModel.loadCurrencies()
         }
-        .onAppear {
-//            NotificationCenter.default.post(name: .hideTabBar, object: nil)
-//            NotificationCenter.default.post(name: .hideTopBar, object: nil)
-        }
-        .onDisappear {
-//            NotificationCenter.default.post(name: .showTabBar, object: nil)
-//            NotificationCenter.default.post(name: .showTopBar, object: nil)
-        }
         .onChange(of: viewModel.currentStep) { _ in
-            if viewModel.currentStep == 3 {
-                Task {
-                    let alreadySubmitted = await viewModel.checkFeedback(type: feedbackType)
-                    showRatingOverlay = !alreadySubmitted
-                }
-            } else if viewModel.currentStep == 1 {
-                showRatingOverlay = false
-                rating = 0
-                ratingNote = ""
+            Task {
+                await viewModel.handleStepChange()
             }
         }
-        .onChange(of: showRatingOverlay) { _ in
-            updateChromeVisibility()
+        .onChange(of: viewModel.showRatingOverlay) { _ in
+
         }
         .alert("Error", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
@@ -80,16 +61,19 @@ struct ExchangeView: View {
                 Text(error)
             }
         }
-        .fullScreenCover(isPresented: $showRatingOverlay) {
-            ExchangeRatingOverlay(
-                isPresented: $showRatingOverlay,
-                rating: $rating,
-                note: $ratingNote,
-                onSubmit: { value, note in
-                    let description = note.isEmpty ? nil : note
-                    return await viewModel.submitFeedback(rating: value, type: feedbackType, description: description)
-                }
-            )
+        .overlay {
+            if viewModel.showRatingOverlay {
+                ExchangeRatingOverlay(
+                    isPresented: $viewModel.showRatingOverlay,
+                    rating: $viewModel.rating,
+                    note: $viewModel.ratingNote,
+                    onSubmit: { value, note in
+                        let description = note.isEmpty ? nil : note
+                        return await viewModel.submitFeedback(rating: value, type: viewModel.feedbackType, description: description)
+                    }
+                )
+                .transition(.opacity)
+            }
         }
         .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
             Button("OK", role: .cancel) { }
@@ -104,6 +88,12 @@ struct ExchangeView: View {
                 }
             }
         }
+        .background(
+            Image(.background2Ic)
+                .resizable()
+                .ignoresSafeArea()
+                .scaledToFill()
+        )
     }
 
     // MARK: - Step Views
@@ -133,13 +123,6 @@ struct ExchangeView: View {
             
             Color.clear
                 .frame(width: 40, height: 40)
-        }
-    }
-
-    private func updateChromeVisibility() {
-        if showRatingOverlay {
-//            NotificationCenter.default.post(name: .hideTabBar, object: nil)
-//            NotificationCenter.default.post(name: .hideTopBar, object: nil)
         }
     }
 

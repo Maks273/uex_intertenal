@@ -119,7 +119,6 @@ struct ExchangeConfirmExchangeView: View {
             }
         }
         .onAppear {
-//            NotificationCenter.default.post(name: .hideTabBar, object: nil)
         }
     }
     
