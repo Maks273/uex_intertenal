@@ -11,7 +11,7 @@ import Combine
 @MainActor class FundsOnHoldViewModel: ObservableObject {
     @Published private(set) var totalAmountText: String = "$0.00"
     @Published private(set) var items: [HoldItemViewData] = []
-    @Published private(set) var isLoading: Bool = false
+    @Published private(set) var loadingState: LoadingState = .idle
     @Published private(set) var errorMessage: String?
 
     let api: APIManagerProtocol
@@ -21,16 +21,17 @@ import Combine
     }
 
     func load() async {
-        guard !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
+        guard loadingState != .loading else { return }
+        loadingState = .loading
 
         do {
             let response = try await api.getUexHolds()
             apply(response: response)
             errorMessage = nil
+            loadingState = .success
         } catch {
             errorMessage = "Failed to load holds."
+            loadingState = .failure
         }
     }
 

@@ -24,7 +24,7 @@ struct ExchangeConfirmExchangeView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
                         Text("Exchange rate")
-                            .customFont(font: .robotoBold, sizeValue: 14)
+                            .customFont(font: .robotoBold, size: .body)
                         
                         Spacer()
                         
@@ -37,7 +37,7 @@ struct ExchangeConfirmExchangeView: View {
                     
                     HStack(spacing: 12) {
                         Text("Fee payment")
-                            .customFont(font: .robotoBold, sizeValue: 14)
+                            .customFont(font: .robotoBold, size: .body)
                             .foregroundStyle(.primaryText)
                         
                         Spacer()
@@ -68,7 +68,7 @@ struct ExchangeConfirmExchangeView: View {
                     
                     HStack {
                         Text("Total Fee")
-                            .customFont(font: .robotoBold, sizeValue: 14)
+                            .customFont(font: .robotoBold, size: .body)
                             .foregroundStyle(.primaryText)
                         
                         Spacer()
@@ -87,13 +87,13 @@ struct ExchangeConfirmExchangeView: View {
                 
                 HStack {
                     Text("Total")
-                        .customFont(font: .robotoBold, sizeValue: 14)
+                        .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
                     
                     Spacer()
                     
                     Text(viewModel.totalAmount)
-                        .customFont(font: .robotoBold, sizeValue: 14)
+                        .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
                 }
                 .padding(.vertical, 10)
@@ -104,17 +104,17 @@ struct ExchangeConfirmExchangeView: View {
                 Button {
                     viewModel.nextStep()
                 } label: {
-                    if viewModel.isLoading {
+                    if viewModel.loadingState == .loading {
                         ProgressView()
                             .buttonStyle(.primary)
                     } else {
                         Text("Confirm & Exchange")
-                            .customFont(font: .robotoBold, sizeValue: 16)
+                            .customFont(font: .robotoBold, size: .headline)
                             .padding(.vertical, 8)
                             .buttonStyle(.primary)
                     }
                 }
-                .disabled(viewModel.isLoading)
+                .disabled(viewModel.loadingState == .loading)
                 .padding(.top, 12)
             }
         }
@@ -132,12 +132,12 @@ struct ExchangeConfirmExchangeView: View {
     private func amountRow(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .customFont(font: .robotoBold, sizeValue: 14)
+                .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryText)
             
             HStack {
                 Text(value)
-                    .customFont(font: .robotoBold, sizeValue: 14)
+                    .customFont(font: .robotoBold, size: .body)
                     .foregroundStyle(.primaryText)
                 Spacer()
             }

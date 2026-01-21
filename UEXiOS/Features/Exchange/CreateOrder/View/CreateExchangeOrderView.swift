@@ -261,7 +261,7 @@ struct CreateExchangeOrderView: View {
     private var balanceAndPercentageButtons: some View {
         HStack(alignment: .center, spacing: 5) {
             Text("Balance: \(viewModel.fromCurrencyBalance)")
-                .customFont(font: .robotoRegular ,sizeValue: 14)
+                .customFont(font: .robotoRegular, size: .body)
                 .foregroundStyle(.primaryText)
             
             Spacer()
@@ -335,7 +335,7 @@ struct CreateExchangeOrderView: View {
         } label: {
             HStack(alignment: .center,spacing: 10) {
                 Text("Review order")
-                    .customFont(font: .robotoBold, sizeValue: 16)
+                    .customFont(font: .robotoBold, size: .headline)
                 Image(.arrowForwardIc)
                     .renderingMode(.template)
                     .foregroundStyle(.primaryButtonText)

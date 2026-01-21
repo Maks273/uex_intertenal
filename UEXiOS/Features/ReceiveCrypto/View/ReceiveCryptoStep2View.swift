@@ -58,7 +58,7 @@ struct ReceiveCryptoStep2View: View {
                     }
                 }
                 .overlay(alignment: .center) {
-                    if viewModel.isLoading {
+                    if viewModel.loadingState == .loading {
                         TwoCircleSpinner()
                     }
                 }

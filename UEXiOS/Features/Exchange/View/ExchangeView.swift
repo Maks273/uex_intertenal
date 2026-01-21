@@ -126,7 +126,7 @@ struct ExchangeView: View {
             Spacer()
             
             Text(viewModel.title)
-                .customFont(font: .robotoBold, sizeValue: 20)
+                .customFont(font: .robotoBold, size: .title2)
                 .foregroundStyle(.primaryText)
             
             Spacer()

@@ -11,13 +11,6 @@ struct DashboardView: View {
     @StateObject private var viewModel: DashboardViewModel
     @StateObject private var exchangeViewModel: ExchangeViewModel
     @Binding private var activeActionSheet: DashboardActionSheetItem?
-    @State private var showUexcBanner: Bool = true
-    @State private var showRatingOverlay: Bool = false
-    @State private var rating: Int = 0
-    @State private var ratingNote: String = ""
-    @State private var showExpandedChart: Bool = false
-    @State private var showFundsOnHold: Bool = false
-    private let feedbackType: Int = 2
     
     init(viewModel: DashboardViewModel, activeActionSheet: Binding<DashboardActionSheetItem?> = .constant(nil)) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -44,15 +37,13 @@ struct DashboardView: View {
             _ = await (loadExchangeCurrencies, loadHeader)
         }
         .onChange(of: exchangeViewModel.currentStep) { _ in
-            if exchangeViewModel.currentStep == 3 {
-                Task {
-                    let alreadySubmitted = await exchangeViewModel.checkFeedback(type: feedbackType)
-                    showRatingOverlay = !alreadySubmitted
-                }
-            } else if exchangeViewModel.currentStep == 1 {
-                showRatingOverlay = false
-                rating = 0
-                ratingNote = ""
+            Task {
+                await viewModel.handleExchangeStepChange(
+                    currentStep: exchangeViewModel.currentStep,
+                    checkFeedback: {
+                        await exchangeViewModel.checkFeedback(type: viewModel.feedbackType)
+                    }
+                )
             }
         }
         .alert("Error", isPresented: Binding(
@@ -65,21 +56,25 @@ struct DashboardView: View {
                 Text(error)
             }
         }
-        .fullScreenCover(isPresented: $showRatingOverlay) {
+        .fullScreenCover(isPresented: $viewModel.showRatingOverlay) {
             ExchangeRatingOverlay(
-                isPresented: $showRatingOverlay,
-                rating: $rating,
-                note: $ratingNote,
+                isPresented: $viewModel.showRatingOverlay,
+                rating: $viewModel.rating,
+                note: $viewModel.ratingNote,
                 onSubmit: { value, note in
                     let description = note.isEmpty ? nil : note
-                    return await exchangeViewModel.submitFeedback(rating: value, type: feedbackType, description: description)
+                    return await exchangeViewModel.submitFeedback(
+                        rating: value,
+                        type: viewModel.feedbackType,
+                        description: description
+                    )
                 }
             )
         }
-        .fullScreenCover(isPresented: $showFundsOnHold) {
+        .fullScreenCover(isPresented: $viewModel.showFundsOnHold) {
             FundsOnHoldView(
                 viewModel: FundsOnHoldViewModel(api: viewModel.api),
-                isPresented: $showFundsOnHold
+                isPresented: $viewModel.showFundsOnHold
             )
         }
         .alert("Error", isPresented: $exchangeViewModel.showPDFErrorAlert) {
@@ -90,33 +85,33 @@ struct DashboardView: View {
     }
     
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: showExpandedChart ? 12 : 0) {
+        VStack(alignment: .leading, spacing: viewModel.showExpandedChart ? 12 : 0) {
             TotalBalanceHeaderView(
                 title: "Total Balance",
                 amountText: viewModel.totalBalanceText,
                 onHoldText: viewModel.onHoldText,
                 chartContent: BalanceLineChartView(points: viewModel.balanceHistory)
                     .frame(width: 64, height: 46),
-                isExpanded: showExpandedChart,
+                isExpanded: viewModel.showExpandedChart,
                 onToggleBalance: {
                     viewModel.toggleBalanceVisibility()
                 },
                 onExpand: {
                     withAnimation(.easeInOut) {
-                        showExpandedChart.toggle()
+                        viewModel.toggleExpandedChart()
                     }
                 },
                 onHoldTap: {
-                    showFundsOnHold = true
+                    viewModel.presentFundsOnHold()
                 }
             )
 
-            if showExpandedChart {
+            if viewModel.showExpandedChart {
                 BalanceHistoryInlineView(
                     viewModel: viewModel,
                     onCollapse: {
                         withAnimation(.easeInOut) {
-                            showExpandedChart = false
+                            viewModel.collapseExpandedChart()
                         }
                     },
                     showsCollapseButton: true
@@ -125,7 +120,7 @@ struct DashboardView: View {
         }
         .padding(.horizontal, 23)
         .padding(.top, 20)
-        .frame(height: showExpandedChart ? nil : 115, alignment: .topLeading)
+        .frame(height: viewModel.showExpandedChart ? nil : 115, alignment: .topLeading)
     }
     
     private var depositWithdrawSection: some View {
@@ -157,13 +152,17 @@ struct DashboardView: View {
                 
                 
                 Text(title)
-                    .customFont(font: .robotoBold, sizeValue: 16)
+                    .customFont(font: .robotoBold, size: .headline)
             }
             .foregroundStyle(.primaryText)
             .frame(maxWidth: .infinity)
             .frame(height: 40)
-            .background(.white.opacity(0.12))
-            .cornerRadius(15)
+            .background(
+                ZStack {
+                    VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+                }
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 15))
         }
     }
 
@@ -185,7 +184,7 @@ struct DashboardView: View {
             Spacer()
             
             Text(exchangeViewModel.title)
-                .customFont(font: .robotoBold, sizeValue: 20)
+                .customFont(font: .robotoBold, size: .title2)
                 .foregroundStyle(.primaryText)
             
             Spacer()

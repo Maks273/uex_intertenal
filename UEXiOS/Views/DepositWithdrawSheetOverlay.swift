@@ -62,7 +62,7 @@ struct DepositWithdrawSheetOverlay: View {
                                     .foregroundStyle(.primaryText)
                                 
                                 Text(item.title)
-                                    .customFont(font: .robotoRegular, sizeValue: 16)
+                                    .customFont(font: .robotoRegular, size: .headline)
                                     .foregroundStyle(.primaryText)
                                 
                                 Spacer()

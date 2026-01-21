@@ -90,7 +90,7 @@ struct ExchangeCompleteView: View {
                     viewModel.exchangeAgain()
                 } label: {
                     Text("Exchange Again")
-                        .customFont(font: .robotoBold, sizeValue: 16)
+                        .customFont(font: .robotoBold, size: .headline)
                         .padding(.vertical, 4)
                         .buttonStyle(.primary)
                 }

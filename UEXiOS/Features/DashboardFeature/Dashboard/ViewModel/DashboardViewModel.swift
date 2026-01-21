@@ -19,6 +19,13 @@ import Combine
     @Published private(set) var historyChangeAmountText: String = "0.00 USD"
     @Published private(set) var historyChangeIsPositive: Bool = false
     @Published var selectedHistoryInterval: BalanceHistoryInterval = .year
+    @Published var showUexcBanner: Bool = true
+    @Published var showRatingOverlay: Bool = false
+    @Published var rating: Int = 0
+    @Published var ratingNote: String = ""
+    @Published var showExpandedChart: Bool = false
+    @Published var showFundsOnHold: Bool = false
+    let feedbackType: Int = 2
     
     let api: APIManagerProtocol
     private let cacheManager = BalanceCacheManager.shared
@@ -64,9 +71,7 @@ import Combine
             onHoldTotalValue = holdsResult.data.totalAmountUsd?.value
                 ?? holdsResult.data.totalAmount?.value
                 ?? Decimal(0)
-            onHoldCountValue = holdsResult.data.count?.value
-                ?? holdsResult.data.holds?.count
-                ?? 0
+            onHoldCountValue = holdsResult.data.holds?.count ?? 0
         } catch {
             // Keep previous on-hold text if holds API fails
         }
@@ -108,6 +113,36 @@ import Combine
     func toggleBalanceVisibility() {
         isBalanceHidden.toggle()
         updateDisplayTexts()
+    }
+
+    func handleExchangeStepChange(
+        currentStep: Int,
+        checkFeedback: @escaping () async -> Bool
+    ) async {
+        if currentStep == 3 {
+            let alreadySubmitted = await checkFeedback()
+            showRatingOverlay = !alreadySubmitted
+        } else if currentStep == 1 {
+            resetRating()
+        }
+    }
+
+    func resetRating() {
+        showRatingOverlay = false
+        rating = 0
+        ratingNote = ""
+    }
+
+    func toggleExpandedChart() {
+        showExpandedChart.toggle()
+    }
+
+    func collapseExpandedChart() {
+        showExpandedChart = false
+    }
+
+    func presentFundsOnHold() {
+        showFundsOnHold = true
     }
     
     private func updateDisplayTexts() {

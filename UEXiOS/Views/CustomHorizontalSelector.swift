@@ -37,7 +37,7 @@ struct CustomHorizontalSelector: View {
                     } label: {
                         VStack(alignment: .center, spacing: 8) {
                             Text(option.rawValue)
-                                .customFont(font: .robotoBold, sizeValue: 14)
+                                .customFont(font: .robotoBold, size: .body)
                                 .foregroundColor(selectedInterval == option ? .primaryBlue : .tertiaryText)
                             
                             Rectangle()

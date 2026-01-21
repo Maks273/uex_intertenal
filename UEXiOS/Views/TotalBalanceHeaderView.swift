@@ -23,7 +23,7 @@ struct TotalBalanceHeaderView<ChartContent: View>: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Text(title)
-                        .customFont(font: .robotoBold, sizeValue: 16)
+                        .customFont(font: .robotoBold, size: .headline)
                         .foregroundStyle(.primaryText)
                     Spacer()
                     

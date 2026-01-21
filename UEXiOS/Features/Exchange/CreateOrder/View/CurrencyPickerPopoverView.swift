@@ -69,7 +69,7 @@ struct CurrencyPickerPopoverView: View {
                 VStack(spacing: 0) {
                         HStack {
                             Text(title)
-                                .customFont(font: .robotoBold, sizeValue: 20)
+                                .customFont(font: .robotoBold, size: .title2)
                                 .foregroundStyle(.primaryText)
                             
                             Spacer()
@@ -93,7 +93,7 @@ struct CurrencyPickerPopoverView: View {
                             TextField("", text: $viewModel.searchText)
                                 .placeholder(when: viewModel.searchText.isEmpty) {
                                     Text(searchPlaceholder)
-                                        .customFont(font: .robotoMedium, sizeValue: 14)
+                                        .customFont(font: .robotoMedium, size: .body)
                                         .foregroundStyle(.tertiaryText)
                                 }
                                 .customFont(font: .robotoMedium, size: .body)
@@ -122,7 +122,7 @@ struct CurrencyPickerPopoverView: View {
                             } label: {
                                 HStack {
                                     Text(headerTitle)
-                                        .customFont(font: .robotoBold, sizeValue: 16)
+                                        .customFont(font: .robotoBold, size: .headline)
                                         .foregroundStyle(.primaryText)
                                     
                                     Spacer()
@@ -136,7 +136,7 @@ struct CurrencyPickerPopoverView: View {
                             .buttonStyle(PlainButtonStyle())
                         } else if showsHeaderTitle {
                             Text(headerTitle)
-                                .customFont(font: .robotoBold, sizeValue: 16)
+                                .customFont(font: .robotoBold, size: .headline)
                                 .foregroundStyle(.primaryText)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, 16)
@@ -217,7 +217,7 @@ struct CurrencyPickerPopoverView: View {
                 }
 
                 Text(currency.code)
-                    .customFont(font: .robotoBold, sizeValue: 16)
+                    .customFont(font: .robotoBold, size: .headline)
                     .foregroundStyle(.primaryText)
 
                 Spacer()

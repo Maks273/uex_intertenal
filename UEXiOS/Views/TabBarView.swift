@@ -96,6 +96,7 @@ struct TabBarView: View {
         ZStack {
             tabBlurBackground
             Color("TabBarBackground")
+                .opacity(0.7)
         }
     }
     
@@ -115,18 +116,5 @@ struct TabBarView: View {
         let windowScene = scenes.first { $0 is UIWindowScene } as? UIWindowScene
         let keyWindow = windowScene?.windows.first { $0.isKeyWindow }
         return keyWindow?.safeAreaInsets.bottom ?? 0
-    }
-}
-
-// Helper view for background blur (for iOS)
-struct VisualEffectView: UIViewRepresentable {
-    var effect: UIVisualEffect?
-    
-    func makeUIView(context: UIViewRepresentableContext<Self>) -> UIVisualEffectView {
-        UIVisualEffectView(effect: effect)
-    }
-    
-    func updateUIView(_ uiView: UIVisualEffectView, context: UIViewRepresentableContext<Self>) {
-        uiView.effect = effect
     }
 }

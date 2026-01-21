@@ -29,25 +29,25 @@ struct FundsOnHoldView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
                             Text("These funds can't be used until the hold is released.")
-                                .customFont(font: .robotoRegular, sizeValue: 14)
+                                .customFont(font: .robotoRegular, size: .body)
                                 .foregroundStyle(.primaryText)
 
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("Total on hold:")
-                                    .customFont(font: .robotoBold, sizeValue: 14)
+                                    .customFont(font: .robotoBold, size: .body)
                                     .foregroundStyle(.primaryText)
                                 
                                 Text(viewModel.totalAmountText)
-                                    .customFont(font: .robotoBold, sizeValue: 25)
+                                    .customFont(font: .robotoBold, size: .titleXL)
                                     .foregroundStyle(.primaryText)
                             }
 
-                            if viewModel.isLoading {
+                            if viewModel.loadingState == .loading {
                                 ProgressView()
                                     .frame(maxWidth: .infinity)
                             } else if let errorMessage = viewModel.errorMessage {
                                 Text(errorMessage)
-                                    .customFont(font: .robotoRegular, sizeValue: 14)
+                                    .customFont(font: .robotoRegular, size: .body)
                                     .foregroundStyle(.tertiaryText)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             } else {
@@ -76,7 +76,7 @@ struct FundsOnHoldView: View {
     private var headerView: some View {
         HStack {
             Text("Funds on hold")
-                .customFont(font: .robotoBold, sizeValue: 20)
+                .customFont(font: .robotoBold, size: .title2)
                 .foregroundStyle(.primaryText)
 
             Spacer()
@@ -97,12 +97,12 @@ struct FundsOnHoldView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
                 Text(item.title)
-                    .customFont(font: .robotoBold, sizeValue: 14)
+                    .customFont(font: .robotoBold, size: .body)
                     .foregroundStyle(.primaryText)
                 Spacer()
                 
                 Text(item.amountText)
-                    .customFont(font: .robotoRegular, sizeValue: 14)
+                    .customFont(font: .robotoRegular, size: .body)
                     .foregroundStyle(.primaryText)
             }
 
@@ -110,18 +110,18 @@ struct FundsOnHoldView: View {
 
             HStack(alignment: .center) {
                 Text("Processing time:")
-                    .customFont(font: .robotoBold, sizeValue: 14)
+                    .customFont(font: .robotoBold, size: .body)
                     .foregroundStyle(.primaryText)
                 Spacer()
                 Text(item.processingTimeText)
-                    .customFont(font: .robotoRegular, sizeValue: 14)
+                    .customFont(font: .robotoRegular, size: .body)
                     .foregroundStyle(.primaryText)
             }
 
             dividerLine
 
             Text(item.description)
-                .customFont(font: .robotoRegular, sizeValue: 12)
+                .customFont(font: .robotoRegular, size: .footnote)
                 .foregroundStyle(.secondaryText)
         }
         .padding(16)
