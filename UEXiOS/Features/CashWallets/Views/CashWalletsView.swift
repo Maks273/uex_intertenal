@@ -145,7 +145,7 @@ struct CashWalletsView: View {
             Spacer()
             
             walletActionButton(title: "Exchange", icon: Image(.exchangeArrowsIc)) {
-                router.push(.exchange(ExchangeViewModel(api: viewModel.api)))
+                router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
             }
             
             Spacer()

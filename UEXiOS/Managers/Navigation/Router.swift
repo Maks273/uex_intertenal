@@ -51,6 +51,12 @@ final class Router: ObservableObject {
 //            if !morePath.isEmpty { morePath.removeLast() }
 //        }
     }
+
+    func pop(count: Int) {
+        guard count > 0, !globalPath.isEmpty else { return }
+        let removeCount = min(count, globalPath.count)
+        globalPath.removeLast(removeCount)
+    }
     
     func popToRoot() {
         if !globalPath.isEmpty {
@@ -94,7 +100,13 @@ final class Router: ObservableObject {
         case .notifications(let notificationsViewModel):
             NotificationsView(viewModel: notificationsViewModel)
         case .exchange(let exchangeViewModel):
-            ExchangeView(viewModel: exchangeViewModel)
+            ExchangeCreateView(viewModel: exchangeViewModel)
+        case .exchangeCreate(let exchangeViewModel):
+            ExchangeCreateView(viewModel: exchangeViewModel)
+        case .exchangeConfirm(let exchangeViewModel):
+            ExchangeConfirmView(viewModel: exchangeViewModel)
+        case .exchangeComplete(let exchangeViewModel):
+            ExchangeCompleteScreen(viewModel: exchangeViewModel)
         case .receiveCryptoStep1(let receiveCryptoViewModel):
             ReceiveCryptoStep1View(viewModel: receiveCryptoViewModel)
         case .receiveCryptoStep2(let receiveCryptoViewModel):

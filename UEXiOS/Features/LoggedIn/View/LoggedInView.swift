@@ -95,7 +95,7 @@ struct LoggedInView: View {
                     case .receiveCrypto:
                         router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
                     case .exchange:
-                        router.push(.exchange(ExchangeViewModel(api: viewModel.api)))
+                        router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
                     default: break
                     }
                 }

@@ -20,6 +20,9 @@ enum AppRoute: Hashable {
     case receiveCryptoStep2(ReceiveCryptoViewModel)
     case receiveCryptoStep3(ReceiveCryptoViewModel)
     case exchange(ExchangeViewModel)
+    case exchangeCreate(ExchangeViewModel)
+    case exchangeConfirm(ExchangeViewModel)
+    case exchangeComplete(ExchangeViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
         switch (lhs, rhs) {
@@ -44,6 +47,12 @@ enum AppRoute: Hashable {
         case let (.receiveCryptoStep3(vm1), .receiveCryptoStep3(vm2)):
             return vm1 === vm2
         case let (.exchange(vm1), .exchange(vm2)):
+            return vm1 === vm2
+        case let (.exchangeCreate(vm1), .exchangeCreate(vm2)):
+            return vm1 === vm2
+        case let (.exchangeConfirm(vm1), .exchangeConfirm(vm2)):
+            return vm1 === vm2
+        case let (.exchangeComplete(vm1), .exchangeComplete(vm2)):
             return vm1 === vm2
         default:
             return false
@@ -73,6 +82,12 @@ enum AppRoute: Hashable {
         case let .receiveCryptoStep3(vm):
             hasher.combine(ObjectIdentifier(vm))
         case let .exchange(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .exchangeCreate(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .exchangeConfirm(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .exchangeComplete(vm):
             hasher.combine(ObjectIdentifier(vm))
         default:
             break
