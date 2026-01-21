@@ -127,7 +127,7 @@ struct CashWalletsView: View {
         HStack(spacing: 0) {
             Spacer()
             
-            walletActionButton(title: "Deposit", icon: Image(.depositDashboardIc)) {
+            walletActionButton(title: "Deposit", icon: Image(.arrowLeftdownWhiteIc)) {
                 // TODO: route to deposit flow
             }
             
@@ -138,8 +138,7 @@ struct CashWalletsView: View {
             }
             
             Spacer()
-            
-            walletActionButton(title: "Receive", icon: Image(.sendDashboardIc)) {
+            walletActionButton(title: "Receive", icon: Image(.depositDashboardIc)) {
                 router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
             }
             
