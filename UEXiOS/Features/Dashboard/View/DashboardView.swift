@@ -26,41 +26,18 @@ struct DashboardView: View {
     }
     
     var body: some View {
-        VStack(alignment: .center, spacing: 0) {
-            if exchangeViewModel.currentStep > 1 {
-                exchangeHeaderView
-            }
-            
-            ZStack(alignment: .bottom) {
-                PaddedScrollView(isFixedHeight: true, verticalPadding: 15, horizontalPadding: 15) {
-                    VStack(alignment: .center, spacing: 35) {
-                        if exchangeViewModel.currentStep <= 1 {
-                            headerSection
-                        }
-                        
-                        switch exchangeViewModel.currentStep {
-                        case 1:
-                            CreateExchangeOrderView(viewModel: exchangeViewModel)
-                        case 2:
-                            ExchangeConfirmExchangeView(
-                                viewModel: exchangeViewModel,
-                                showUexcBanner: $showUexcBanner
-                            )
-                        case 3:
-                            ExchangeCompleteView(viewModel: exchangeViewModel)
-                        default:
-                            EmptyView()
-                        }
-                        Spacer()
-                    }
-                    .padding(.bottom, 90)
-                }
+        PaddedScrollView(isFixedHeight: true, verticalPadding: 15, horizontalPadding: 15) {
+            VStack(alignment: .center, spacing: 35) {
+                headerSection
                 
-                if exchangeViewModel.currentStep == 1 {
-                    depositWithdrawSection
-                }
+                CreateExchangeOrderView(viewModel: exchangeViewModel)
+                
+                Spacer()
             }
         }
+        .overlay(alignment: .bottom, content: {
+            depositWithdrawSection
+        })
         .task {
             async let loadExchangeCurrencies: Void = exchangeViewModel.loadCurrencies()
             async let loadHeader: Void = viewModel.loadHeaderData()

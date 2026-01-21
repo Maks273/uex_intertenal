@@ -36,6 +36,7 @@ struct FundsOnHoldView: View {
                                 Text("Total on hold:")
                                     .customFont(font: .robotoBold, sizeValue: 14)
                                     .foregroundStyle(.primaryText)
+                                
                                 Text(viewModel.totalAmountText)
                                     .customFont(font: .robotoBold, sizeValue: 25)
                                     .foregroundStyle(.primaryText)
@@ -66,10 +67,8 @@ struct FundsOnHoldView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .ignoresSafeArea(edges: .bottom)
             }
-            .onAppear {
-                Task {
-                    await viewModel.load()
-                }
+            .task {
+                await viewModel.load()
             }
         }
     }
