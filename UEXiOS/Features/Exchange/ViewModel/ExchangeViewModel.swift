@@ -27,7 +27,12 @@ import UIKit
     @Published private(set) var hasSubmittedFeedback: Bool = false
     @Published var showPDFErrorAlert: Bool = false
     @Published var pdfErrorMessage: String?
+    @Published var showUexcBanner: Bool = true
+    @Published var showRatingOverlay: Bool = false
+    @Published var rating: Int = 0
+    @Published var ratingNote: String = ""
     private var resolvedPdfTransactionId: Int?
+    let feedbackType: Int = 2
 
     var title: String {
         switch currentStep {
@@ -377,6 +382,7 @@ import UIKit
         errorMessage = nil
         feeOtherCurrency = false
         hasSubmittedFeedback = false
+        resetRating()
         showPDFErrorAlert = false
         
         if selectedFromCurrency == nil || selectedToCurrency == nil {
@@ -477,6 +483,21 @@ import UIKit
                 self?.showPDFErrorAlert = true
             }
         }
+    }
+
+    func handleStepChange() async {
+        if currentStep == 3 {
+            let alreadySubmitted = await checkFeedback(type: feedbackType)
+            showRatingOverlay = !alreadySubmitted
+        } else if currentStep == 1 {
+            resetRating()
+        }
+    }
+
+    func resetRating() {
+        showRatingOverlay = false
+        rating = 0
+        ratingNote = ""
     }
 
     // MARK: - Feedback

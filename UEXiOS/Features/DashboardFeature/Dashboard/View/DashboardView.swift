@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct DashboardView: View {
+    @EnvironmentObject private var router: Router
     @StateObject private var viewModel: DashboardViewModel
     @StateObject private var exchangeViewModel: ExchangeViewModel
     @Binding private var activeActionSheet: DashboardActionSheetItem?
@@ -23,7 +24,16 @@ struct DashboardView: View {
             VStack(alignment: .center, spacing: 35) {
                 headerSection
                 
-                CreateExchangeOrderView(viewModel: exchangeViewModel)
+                CreateExchangeOrderView(
+                    viewModel: exchangeViewModel,
+                    onReviewOrder: {
+                        let previousStep = exchangeViewModel.currentStep
+                        exchangeViewModel.nextStep()
+                        if exchangeViewModel.currentStep > previousStep {
+                            router.push(.exchange(exchangeViewModel))
+                        }
+                    }
+                )
                 
                 Spacer()
             }
@@ -36,16 +46,6 @@ struct DashboardView: View {
             async let loadHeader: Void = viewModel.loadHeaderData()
             _ = await (loadExchangeCurrencies, loadHeader)
         }
-        .onChange(of: exchangeViewModel.currentStep) { _ in
-            Task {
-                await viewModel.handleExchangeStepChange(
-                    currentStep: exchangeViewModel.currentStep,
-                    checkFeedback: {
-                        await exchangeViewModel.checkFeedback(type: viewModel.feedbackType)
-                    }
-                )
-            }
-        }
         .alert("Error", isPresented: Binding(
             get: { exchangeViewModel.errorMessage != nil },
             set: { if !$0 { exchangeViewModel.errorMessage = nil } }
@@ -55,21 +55,6 @@ struct DashboardView: View {
             if let error = exchangeViewModel.errorMessage {
                 Text(error)
             }
-        }
-        .fullScreenCover(isPresented: $viewModel.showRatingOverlay) {
-            ExchangeRatingOverlay(
-                isPresented: $viewModel.showRatingOverlay,
-                rating: $viewModel.rating,
-                note: $viewModel.ratingNote,
-                onSubmit: { value, note in
-                    let description = note.isEmpty ? nil : note
-                    return await exchangeViewModel.submitFeedback(
-                        rating: value,
-                        type: viewModel.feedbackType,
-                        description: description
-                    )
-                }
-            )
         }
         .fullScreenCover(isPresented: $viewModel.showFundsOnHold) {
             FundsOnHoldView(
