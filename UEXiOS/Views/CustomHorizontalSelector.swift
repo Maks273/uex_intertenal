@@ -8,18 +8,24 @@
 import SwiftUI
 
 
-struct CustomHorizontalSelector: View {
-    let selectedInterval: TimelineTransactionInterval
-    let onSelect: (TimelineTransactionInterval) -> Void
+struct CustomHorizontalSelector<Option: Hashable>: View {
+    let options: [Option]
+    let selectedOption: Option
+    let onSelect: (Option) -> Void
     let baseLineHorizontalInset: CGFloat
+    let title: (Option) -> String
     
     init(
-        selectedInterval: TimelineTransactionInterval,
+        options: [Option],
+        selectedOption: Option,
         baseLineHorizontalInset: CGFloat = 0,
-        onSelect: @escaping (TimelineTransactionInterval) -> Void
+        title: @escaping (Option) -> String,
+        onSelect: @escaping (Option) -> Void
     ) {
-        self.selectedInterval = selectedInterval
+        self.options = options
+        self.selectedOption = selectedOption
         self.baseLineHorizontalInset = baseLineHorizontalInset
+        self.title = title
         self.onSelect = onSelect
     }
     
@@ -31,18 +37,18 @@ struct CustomHorizontalSelector: View {
                 .padding(.horizontal, baseLineHorizontalInset)
             
             HStack(spacing: 16) {
-                ForEach(TimelineTransactionInterval.allCases, id: \.self) { option in
+                ForEach(options, id: \.self) { option in
                     Button {
                         onSelect(option)
                     } label: {
                         VStack(alignment: .center, spacing: 8) {
-                            Text(option.rawValue)
+                            Text(title(option))
                                 .customFont(font: .robotoBold, size: .body)
-                                .foregroundColor(selectedInterval == option ? .primaryBlue : .tertiaryText)
+                                .foregroundColor(selectedOption == option ? .primaryBlue : .tertiaryText)
                             
                             Rectangle()
                                 .frame(height: 1)
-                                .foregroundStyle(selectedInterval == option ? .primaryBlue : .clear)
+                                .foregroundStyle(selectedOption == option ? .primaryBlue : .clear)
                         }
                     }
                 }

@@ -1,0 +1,240 @@
+//
+//  CashWalletsView.swift
+//  UEXiOS
+//
+//  Created by Maks Paidych on 21.01.2026.
+//
+
+import SwiftUI
+
+struct CashWalletsView: View {
+    @EnvironmentObject private var router: Router
+    @StateObject private var viewModel: CashWalletsViewModel
+    
+    init(viewModel: CashWalletsViewModel) {
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
+    
+    var body: some View {
+        VStack(alignment: .center, spacing: 16) {
+            header
+            
+            ScrollView {
+                VStack(spacing: 12) {
+                    headerBalanceSection
+                    
+                    actionButtons
+                    
+                    filterSelector
+                    
+                    UexSearchBar(searchText: $viewModel.searchText)
+                    
+                    if viewModel.loadingState == .loading {
+                        TwoCircleSpinner()
+                            .padding(.top, 40)
+                    } else if viewModel.filteredBalances.isEmpty {
+                        Text("No currencies found")
+                            .customFont(font: .robotoRegular, size: .body)
+                            .foregroundStyle(.tertiaryText)
+                            .padding(.top, 40)
+                    } else {
+                        ForEach(Array(viewModel.filteredBalances.enumerated()), id: \.element.id) { _, balance in
+                            walletRow(balance)
+                        }
+                    }
+                }
+                .padding(.horizontal, 23)
+                .padding(.bottom, TabBarView.height + 20)
+            }
+            .refreshable {
+                await viewModel.load()
+            }
+        }
+        .task {
+            await viewModel.load()
+        }
+        .fullScreenCover(isPresented: $viewModel.showFundsOnHold) {
+            FundsOnHoldView(
+                viewModel: FundsOnHoldViewModel(api: viewModel.api),
+                isPresented: $viewModel.showFundsOnHold
+            )
+        }
+        .background(
+            Image(.background2Ic)
+                .resizable()
+                .ignoresSafeArea()
+                .scaledToFill()
+        )
+    }
+    
+    private var header: some View {
+        HStack {
+            Spacer()
+            
+            Text("Cash wallets")
+                .customFont(font: .robotoBold, size: .title2)
+                .foregroundStyle(.primaryText)
+            
+            Spacer()
+        }
+        .padding(.horizontal, 23)
+    }
+    
+    private var headerBalanceSection: some View {
+        VStack(alignment: .leading, spacing: viewModel.showExpandedChart ? 12 : 0) {
+            TotalBalanceHeaderView(
+                title: "Total Balance",
+                amountText: viewModel.totalBalanceText,
+                onHoldText: viewModel.onHoldText,
+                chartContent: BalanceLineChartView(points: viewModel.balanceHistory)
+                    .frame(width: 74, height: 37),
+                isExpanded: viewModel.showExpandedChart,
+                onToggleBalance: {
+                    viewModel.toggleBalanceVisibility()
+                },
+                onExpand: {
+                    withAnimation(.easeInOut) {
+                        viewModel.toggleExpandedChart()
+                    }
+                },
+                onHoldTap: {
+                    viewModel.presentFundsOnHold()
+                }
+            )
+            
+            if viewModel.showExpandedChart {
+                BalanceHistoryInlineView(
+                    viewModel: viewModel,
+                    onCollapse: {
+                        withAnimation(.easeInOut) {
+                            viewModel.collapseExpandedChart()
+                        }
+                    },
+                    showsCollapseButton: true
+                )
+            }
+        }
+        .padding(.top, 15)
+        .frame(height: viewModel.showExpandedChart ? nil : 115, alignment: .topLeading)
+    }
+    
+    private var actionButtons: some View {
+        HStack(spacing: 0) {
+            walletActionButton(title: "Deposit", icon: Image(.depositDashboardIc)) {
+                // TODO: route to deposit flow
+            }
+            Spacer()
+            walletActionButton(title: "Withdraw", icon: Image(.withdrawDashboardIc)) {
+                // TODO: route to withdraw flow
+            }
+            Spacer()
+            walletActionButton(title: "Receive", icon: Image(.sendDashboardIc)) {
+                router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
+            }
+            Spacer()
+            walletActionButton(title: "Exchange", icon: Image(.exchangeArrowsIc)) {
+                router.push(.exchange(ExchangeViewModel(api: viewModel.api)))
+            }
+        }
+        .padding(.vertical, 10)
+    }
+    
+    private var filterSelector: some View {
+        CustomHorizontalSelector(
+            options: CashWalletsFilter.allCases,
+            selectedOption: viewModel.selectedFilter,
+            baseLineHorizontalInset: 0,
+            title: { $0.rawValue },
+            onSelect: { filter in
+                viewModel.selectedFilter = filter
+            }
+        )
+        .padding(.top, 4)
+    }
+    
+    private func walletActionButton(title: String, icon: Image, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+        } label: {
+            VStack(spacing: 8) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.12))
+                        .frame(width: 45, height: 45)
+                    
+                    icon
+                        .renderingMode(.template)
+                        .foregroundStyle(.primaryText)
+                        .padding(10)
+                }
+                
+                Text(title)
+                    .customFont(font: .robotoRegular, size: .body)
+                    .foregroundStyle(.primaryText)
+            }
+        }
+    }
+    
+    private func walletRow(_ balance: Balance) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Rectangle()
+                    .frame(width: 32, height: 32)
+                    .clipShape(Circle())
+                    .foregroundStyle(Color.primaryGreenBorder.opacity(0.1))
+                
+                if let imageURL = balance.currency.logoUrl {
+                    RemoteImageView(imageUrl: imageURL, currencyCode: balance.currency.code)
+                        .frame(width: 30, height: 30)
+                        .clipShape(Circle())
+                }
+            }
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(balance.currency.code)
+                    .customFont(font: .robotoBold, size: .body)
+                    .foregroundStyle(.primaryText)
+                
+                Text((balance.currency.type ?? "Crypto").capitalized)
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.tertiaryText)
+            }
+            
+            Spacer()
+            
+            VStack(alignment: .trailing, spacing: 4) {
+                HStack {
+                    
+                    if let holdText = viewModel.formattedHoldText(for: balance) {
+                        HStack(spacing: 2) {
+                            Image(.lockIc)
+                            Text(holdText)
+                                .customFont(font: .robotoRegular, size: .footnote)
+                                .foregroundStyle(.tertiaryText)
+                        }
+                    }
+                    
+                    Text(viewModel.formattedBalanceText(for: balance))
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                }
+                
+                Text("$" + balance.balanceUsd.formattedDecimal(precision: 2, usesGroupingSeparator: true))
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.tertiaryText)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.white.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(Color.primaryGreenBorder.opacity(0.1), lineWidth: 1)
+        )
+    }
+}
+
+#Preview {
+    CashWalletsView(viewModel: CashWalletsViewModel(api: MockApiManager()))
+}

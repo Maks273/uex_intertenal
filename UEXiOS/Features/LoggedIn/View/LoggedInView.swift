@@ -72,7 +72,7 @@ struct LoggedInView: View {
                                 activeActionSheet: $activeActionSheet
                             )
                         case .wallets:
-                            EmptyView()
+                            CashWalletsView(viewModel: CashWalletsViewModel(api: viewModel.api))
                         case .transactions:
                             TransactionsView(viewModel: TransactionsViewModel(api: viewModel.api))
                         case .account:

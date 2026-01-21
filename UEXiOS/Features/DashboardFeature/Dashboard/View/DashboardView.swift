@@ -76,7 +76,7 @@ struct DashboardView: View {
                 amountText: viewModel.totalBalanceText,
                 onHoldText: viewModel.onHoldText,
                 chartContent: BalanceLineChartView(points: viewModel.balanceHistory)
-                    .frame(width: 64, height: 46),
+                    .frame(width: 74, height: 37),
                 isExpanded: viewModel.showExpandedChart,
                 onToggleBalance: {
                     viewModel.toggleBalanceVisibility()
