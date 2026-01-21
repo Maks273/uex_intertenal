@@ -41,7 +41,7 @@ struct ExchangeRatingOverlay: View {
             Color.black.opacity(0.25)
                 .ignoresSafeArea()
             
-            VStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .center) {
                 HStack {
                     Spacer()
                     Text("Rate your experience")
@@ -62,7 +62,7 @@ struct ExchangeRatingOverlay: View {
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.tertiaryText)
                 
-                HStack(spacing: 11) {
+                HStack(spacing: 20) {
                     ForEach(1...5, id: \.self) { value in
                         Image(rating >= value ? .starFilled : .starEmpty)
                             .foregroundStyle(rating >= value ? Color.yellow : Color.white.opacity(0.25))
@@ -72,7 +72,8 @@ struct ExchangeRatingOverlay: View {
                             }
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(.top, 20)
+                .padding(.bottom, 10)
                 
                 if rating == 0 {
                     Text("How many stars would you give?")
@@ -80,16 +81,16 @@ struct ExchangeRatingOverlay: View {
                         .foregroundStyle(.primaryText)
                 } else {
                     Text(ratingTitle)
-                        .customFont(font: .robotoRegular, size: .body)
+                        .customFont(font: .robotoRegular, size: .headline)
                         .foregroundStyle(.primaryText)
                     
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Share your thoughts (optional)")
-                            .customFont(font: .robotoBold, size: .body)
+                            .customFont(font: .robotoBold, size: .headline)
                             .foregroundStyle(.primaryText)
                         
                         Text("Tell us what you liked, or what we could improve.")
-                            .customFont(font: .robotoRegular, size: .footnote)
+                            .customFont(font: .robotoRegular, size: .body)
                             .foregroundStyle(.tertiaryText)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -102,10 +103,14 @@ struct ExchangeRatingOverlay: View {
                         .padding(8)
                         .background(Color.black.opacity(0.35))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                        )
                         .overlay(alignment: .topLeading) {
                             if note.isEmpty {
                                 Text("Write your note...")
-                                    .customFont(font: .robotoRegular, size: .body)
+                                    .customFont(font: .robotoRegular, size: .headline)
                                     .foregroundStyle(.tertiaryText)
                                     .padding(.top, 14)
                                     .padding(.leading, 12)
@@ -135,12 +140,16 @@ struct ExchangeRatingOverlay: View {
                     }
                 }
                 .disabled(!canSubmit || isSubmitting)
-                .padding(.top, 6)
+                .padding(.top, 20)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 18)
             .background(Color.primaryBackground.opacity(0.95))
-            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .clipShape(RoundedRectangle(cornerRadius: 30))
+            .overlay {
+                RoundedRectangle(cornerRadius: 30)
+                    .stroke(Color.primaryGreenBorder.opacity(0.1), lineWidth: 1)
+            }
             .padding(.horizontal, 30)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

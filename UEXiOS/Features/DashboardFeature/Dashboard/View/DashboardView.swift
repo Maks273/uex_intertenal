@@ -30,7 +30,7 @@ struct DashboardView: View {
                         let previousStep = exchangeViewModel.currentStep
                         exchangeViewModel.nextStep()
                         if exchangeViewModel.currentStep > previousStep {
-                            router.push(.exchange(exchangeViewModel))
+                            router.push(.exchangeConfirm(exchangeViewModel))
                         }
                     }
                 )

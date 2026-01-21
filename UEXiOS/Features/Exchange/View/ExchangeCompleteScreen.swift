@@ -1,13 +1,13 @@
 //
-//  ExchangeView.swift
+//  ExchangeCompleteScreen.swift
 //  UEXiOS
 //
-//  Created by Maks Paidych on 02.12.2025.
+//  Created by Maks Paidych on 21.01.2026.
 //
 
 import SwiftUI
 
-struct ExchangeView: View {
+struct ExchangeCompleteScreen: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: ExchangeViewModel
     
@@ -21,44 +21,22 @@ struct ExchangeView: View {
             
             PaddedScrollView(isFixedHeight: true, verticalPadding: 0, horizontalPadding: 0) {
                 VStack(alignment: .center, spacing: 10) {
-                    switch viewModel.currentStep {
-                    case 1:
-                        CreateExchangeOrderView(viewModel: viewModel)
-                    case 2:
-                        ExchangeConfirmExchangeView(
-                            viewModel: viewModel,
-                            showUexcBanner: $viewModel.showUexcBanner
-                        )
-                    case 3:
-                        ExchangeCompleteView(viewModel: viewModel)
-                    default: EmptyView()
-                    }
+                    ExchangeCompleteView(
+                        viewModel: viewModel,
+                        onExchangeAgain: {
+                            viewModel.exchangeAgain()
+                            router.pop(count: 2)
+                        }
+                    )
                     
                     Spacer()
                 }
             }
         }
         .padding(.horizontal, 20)
-        
-        .task {
-            await viewModel.loadCurrencies()
-        }
         .onChange(of: viewModel.currentStep) { _ in
             Task {
                 await viewModel.handleStepChange()
-            }
-        }
-        .onChange(of: viewModel.showRatingOverlay) { _ in
-
-        }
-        .alert("Error", isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )) {
-            Button("OK") { }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
             }
         }
         .overlay {
@@ -69,7 +47,11 @@ struct ExchangeView: View {
                     note: $viewModel.ratingNote,
                     onSubmit: { value, note in
                         let description = note.isEmpty ? nil : note
-                        return await viewModel.submitFeedback(rating: value, type: viewModel.feedbackType, description: description)
+                        return await viewModel.submitFeedback(
+                            rating: value,
+                            type: viewModel.feedbackType,
+                            description: description
+                        )
                     }
                 )
                 .transition(.opacity)
@@ -80,14 +62,6 @@ struct ExchangeView: View {
         } message: {
             Text(viewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    hideKeyboard()
-                }
-            }
-        }
         .background(
             Image(.background2Ic)
                 .resizable()
@@ -95,22 +69,15 @@ struct ExchangeView: View {
                 .scaledToFill()
         )
     }
-
-    // MARK: - Step Views
+    
     private var headerView: some View {
         HStack(spacing: 12) {
             RoundIconButton(
                 image: Image(.backSmallIc),
                 imageSize: CGSize(width: 6, height: 16),
             ) {
-                router.pop()
-                if viewModel.currentStep == 3 {
-                    viewModel.exchangeAgain()
-                } else if viewModel.currentStep > 1 {
-                    viewModel.previousStep()
-                } else {
-//                    NotificationCenter.default.post(name: .navigateToDashboard, object: nil)
-                }
+                viewModel.exchangeAgain()
+                router.pop(count: 2)
             }
             
             Spacer()
@@ -125,13 +92,9 @@ struct ExchangeView: View {
                 .frame(width: 40, height: 40)
         }
     }
-
-    
 }
 
-// MARK: - Preview
 #Preview {
-    ExchangeView(viewModel: ExchangeViewModel(api: MockApiManager()))
+    ExchangeCompleteScreen(viewModel: ExchangeViewModel(api: MockApiManager()))
 }
-
 

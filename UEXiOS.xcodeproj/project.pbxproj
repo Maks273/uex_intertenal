@@ -65,7 +65,6 @@
 		8357DA832EDF03F600EDF4C5 /* TransactionDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA822EDF03F600EDF4C5 /* TransactionDetails.swift */; };
 		8357DA852EDF044000EDF4C5 /* TransactionDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA842EDF044000EDF4C5 /* TransactionDetailsView.swift */; };
 		8357DA872EDF046800EDF4C5 /* TransactionDetailsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA862EDF046800EDF4C5 /* TransactionDetailsViewModel.swift */; };
-		8357DA8C2EDF1D6000EDF4C5 /* ExchangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA8B2EDF1D6000EDF4C5 /* ExchangeView.swift */; };
 		8357DA8E2EDF1D6900EDF4C5 /* ExchangeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA8D2EDF1D6900EDF4C5 /* ExchangeViewModel.swift */; };
 		8357DA932EDF47FC00EDF4C5 /* CreateExchangeOrderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA922EDF47FC00EDF4C5 /* CreateExchangeOrderViewModel.swift */; };
 		8357DA952EDF484300EDF4C5 /* CreateExchangeOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA942EDF484300EDF4C5 /* CreateExchangeOrderView.swift */; };
@@ -120,6 +119,9 @@
 		83F913DE2ED4CF37007BE6CB /* Color+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913DC2ED4CF37007BE6CB /* Color+Extension.swift */; };
 		83F913DF2ED4CF37007BE6CB /* Font+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913DD2ED4CF37007BE6CB /* Font+Extension.swift */; };
 		83F913E62ED4CFCA007BE6CB /* FontNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913E12ED4CFCA007BE6CB /* FontNames.swift */; };
+		60B2D3E4F5A60718293A4B5E /* ExchangeCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */; };
+		60B2D3E4F5A60718293A4B5F /* ExchangeConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */; };
+		60B2D3E4F5A60718293A4B62 /* ExchangeCompleteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */; };
 		83F913E72ED4CFCA007BE6CB /* LoadingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913E22ED4CFCA007BE6CB /* LoadingState.swift */; };
 		83F913EA2ED4CFCA007BE6CB /* Window.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913E52ED4CFCA007BE6CB /* Window.swift */; };
 		83F913F12ED4D029007BE6CB /* Roboto-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 83F913ED2ED4D029007BE6CB /* Roboto-Bold.ttf */; };
@@ -174,6 +176,9 @@
 		603DC9772F1E21D90021F82D /* FilterSelectionSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterSelectionSheetView.swift; sourceTree = "<group>"; };
 		6057CB392F1E90450054C0B5 /* ExchangeConfirmExchangeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeConfirmExchangeView.swift; sourceTree = "<group>"; };
 		6057CB3B2F1E93060054C0B5 /* ExchangeCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCompleteView.swift; sourceTree = "<group>"; };
+		60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCreateView.swift; sourceTree = "<group>"; };
+		60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeConfirmView.swift; sourceTree = "<group>"; };
+		60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCompleteScreen.swift; sourceTree = "<group>"; };
 		6057CB3D2F1E9B0C0054C0B5 /* RoundIconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundIconButton.swift; sourceTree = "<group>"; };
 		6061DA0B2F1521010016E335 /* ExchangeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeModels.swift; sourceTree = "<group>"; };
 		6061DA0D2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeAPIManagerProtocol.swift; sourceTree = "<group>"; };
@@ -207,7 +212,6 @@
 		8357DA822EDF03F600EDF4C5 /* TransactionDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetails.swift; sourceTree = "<group>"; };
 		8357DA842EDF044000EDF4C5 /* TransactionDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailsView.swift; sourceTree = "<group>"; };
 		8357DA862EDF046800EDF4C5 /* TransactionDetailsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailsViewModel.swift; sourceTree = "<group>"; };
-		8357DA8B2EDF1D6000EDF4C5 /* ExchangeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeView.swift; sourceTree = "<group>"; };
 		8357DA8D2EDF1D6900EDF4C5 /* ExchangeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeViewModel.swift; sourceTree = "<group>"; };
 		8357DA922EDF47FC00EDF4C5 /* CreateExchangeOrderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateExchangeOrderViewModel.swift; sourceTree = "<group>"; };
 		8357DA942EDF484300EDF4C5 /* CreateExchangeOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateExchangeOrderView.swift; sourceTree = "<group>"; };
@@ -432,9 +436,11 @@
 		8357DA892EDF1D5000EDF4C5 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */,
+				60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */,
+				60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */,
 				6057CB392F1E90450054C0B5 /* ExchangeConfirmExchangeView.swift */,
 				6057CB3B2F1E93060054C0B5 /* ExchangeCompleteView.swift */,
-				8357DA8B2EDF1D6000EDF4C5 /* ExchangeView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -1123,6 +1129,9 @@
 				603439A52F20D4E50077C62E /* DayView.swift in Sources */,
 				83F913D72ED4CEEC007BE6CB /* PaddedScrollView.swift in Sources */,
 				83F913E62ED4CFCA007BE6CB /* FontNames.swift in Sources */,
+				60B2D3E4F5A60718293A4B5E /* ExchangeCreateView.swift in Sources */,
+				60B2D3E4F5A60718293A4B5F /* ExchangeConfirmView.swift in Sources */,
+				60B2D3E4F5A60718293A4B62 /* ExchangeCompleteScreen.swift in Sources */,
 				83F9141D2ED4E6C9007BE6CB /* LoginView.swift in Sources */,
 				838FBD632EDE27CC000C7EAF /* TransactionsView.swift in Sources */,
 				603DC9762F1A90E40021F82D /* TotalBalanceHeaderView.swift in Sources */,
@@ -1196,7 +1205,6 @@
 				83BBE1122EE58D8F00DDF26B /* ReceiveCryptoView.swift in Sources */,
 				603DC9742F1A8F7C0021F82D /* CustomHorizontalSelector.swift in Sources */,
 				60E5F4382F18ECCC002C77E6 /* TabBarView.swift in Sources */,
-				8357DA8C2EDF1D6000EDF4C5 /* ExchangeView.swift in Sources */,
 				83F913DB2ED4CF22007BE6CB /* View+Extension.swift in Sources */,
 				600B45002F193E2500326F0D /* ExchangeRatingOverlay.swift in Sources */,
 				603439912F1FCDF00077C62E /* BalanceHistoryChartView.swift in Sources */,

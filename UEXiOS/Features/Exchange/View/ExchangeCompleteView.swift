@@ -10,6 +10,13 @@ import SwiftUI
 struct ExchangeCompleteView: View {
     @ObservedObject var viewModel: ExchangeViewModel
     
+    let onExchangeAgain: (() -> Void)?
+    
+    init(viewModel: ExchangeViewModel, onExchangeAgain: (() -> Void)? = nil) {
+        self.viewModel = viewModel
+        self.onExchangeAgain = onExchangeAgain
+    }
+    
     var body: some View {
         VStack(alignment: .center, spacing: 16) {
             HStack(alignment: .center, spacing: 16) {
@@ -91,7 +98,11 @@ struct ExchangeCompleteView: View {
                 }
                 
                 Button {
-                    viewModel.exchangeAgain()
+                    if let onExchangeAgain {
+                        onExchangeAgain()
+                    } else {
+                        viewModel.exchangeAgain()
+                    }
                 } label: {
                     Text("Exchange Again")
                         .customFont(font: .robotoBold, size: .headline)

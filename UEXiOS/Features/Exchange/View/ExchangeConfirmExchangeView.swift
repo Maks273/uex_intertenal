@@ -10,6 +10,17 @@ import SwiftUI
 struct ExchangeConfirmExchangeView: View {
     @ObservedObject var viewModel: ExchangeViewModel
     @Binding var showUexcBanner: Bool
+    let onConfirm: (() -> Void)?
+    
+    init(
+        viewModel: ExchangeViewModel,
+        showUexcBanner: Binding<Bool>,
+        onConfirm: (() -> Void)? = nil
+    ) {
+        self.viewModel = viewModel
+        self._showUexcBanner = showUexcBanner
+        self.onConfirm = onConfirm
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -102,7 +113,11 @@ struct ExchangeConfirmExchangeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
                 Button {
-                    viewModel.nextStep()
+                    if let onConfirm {
+                        onConfirm()
+                    } else {
+                        viewModel.nextStep()
+                    }
                 } label: {
                     if viewModel.loadingState == .loading {
                         ProgressView()
