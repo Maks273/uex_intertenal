@@ -101,6 +101,7 @@
 		83E255332F1EF628006BF209 /* UexSearchBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E255322F1EF628006BF209 /* UexSearchBar.swift */; };
 		83E255352F1EF9B9006BF209 /* ReceiveCryptoStep2View.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E255342F1EF9B9006BF209 /* ReceiveCryptoStep2View.swift */; };
 		83E255372F1EFB01006BF209 /* ReceiveCryptoStep3View.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E255362F1EFB01006BF209 /* ReceiveCryptoStep3View.swift */; };
+		83E2553E2F20C363006BF209 /* HoldItemViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E2553D2F20C363006BF209 /* HoldItemViewData.swift */; };
 		83F913D12ED4CAC9007BE6CB /* UEXiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913CE2ED4CAC9007BE6CB /* UEXiOSApp.swift */; };
 		83F913D22ED4CAC9007BE6CB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 83F913CC2ED4CAC9007BE6CB /* Assets.xcassets */; };
 		83F913D72ED4CEEC007BE6CB /* PaddedScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913D62ED4CEEC007BE6CB /* PaddedScrollView.swift */; };
@@ -232,6 +233,7 @@
 		83E255322F1EF628006BF209 /* UexSearchBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UexSearchBar.swift; sourceTree = "<group>"; };
 		83E255342F1EF9B9006BF209 /* ReceiveCryptoStep2View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiveCryptoStep2View.swift; sourceTree = "<group>"; };
 		83E255362F1EFB01006BF209 /* ReceiveCryptoStep3View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiveCryptoStep3View.swift; sourceTree = "<group>"; };
+		83E2553D2F20C363006BF209 /* HoldItemViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldItemViewData.swift; sourceTree = "<group>"; };
 		83F913BE2ED4CAAF007BE6CB /* UEXiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UEXiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		83F913CC2ED4CAC9007BE6CB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		83F913CE2ED4CAC9007BE6CB /* UEXiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UEXiOSApp.swift; sourceTree = "<group>"; };
@@ -471,20 +473,18 @@
 			path = Model;
 			sourceTree = "<group>";
 		};
-		8377C5952ED8979E0020D547 /* Dashboard */ = {
+		8377C5952ED8979E0020D547 /* DashboardFeature */ = {
 			isa = PBXGroup;
 			children = (
-				6034398E2F1FCDB80077C62E /* Model */,
-				8377C5972ED897A90020D547 /* ViewModel */,
-				8377C5962ED897A50020D547 /* View */,
+				83E255392F20C340006BF209 /* FundsOnHold */,
+				83E255382F20C32F006BF209 /* Dashboard */,
 			);
-			path = Dashboard;
+			path = DashboardFeature;
 			sourceTree = "<group>";
 		};
 		8377C5962ED897A50020D547 /* View */ = {
 			isa = PBXGroup;
 			children = (
-				603439982F2043340077C62E /* FundsOnHoldView.swift */,
 				8377C59A2ED897D40020D547 /* DashboardView.swift */,
 				603439902F1FCDF00077C62E /* BalanceHistoryChartView.swift */,
 			);
@@ -494,7 +494,6 @@
 		8377C5972ED897A90020D547 /* ViewModel */ = {
 			isa = PBXGroup;
 			children = (
-				603439962F2043290077C62E /* FundsOnHoldViewModel.swift */,
 				8377C5982ED897B50020D547 /* DashboardViewModel.swift */,
 			);
 			path = ViewModel;
@@ -616,6 +615,50 @@
 			path = ViewModel;
 			sourceTree = "<group>";
 		};
+		83E255382F20C32F006BF209 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				6034398E2F1FCDB80077C62E /* Model */,
+				8377C5972ED897A90020D547 /* ViewModel */,
+				8377C5962ED897A50020D547 /* View */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		83E255392F20C340006BF209 /* FundsOnHold */ = {
+			isa = PBXGroup;
+			children = (
+				83E2553C2F20C350006BF209 /* ViewModel */,
+				83E2553B2F20C34C006BF209 /* Model */,
+				83E2553A2F20C347006BF209 /* View */,
+			);
+			path = FundsOnHold;
+			sourceTree = "<group>";
+		};
+		83E2553A2F20C347006BF209 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				603439982F2043340077C62E /* FundsOnHoldView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		83E2553B2F20C34C006BF209 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				83E2553D2F20C363006BF209 /* HoldItemViewData.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		83E2553C2F20C350006BF209 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				603439962F2043290077C62E /* FundsOnHoldViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
 		83F913B52ED4CAAE007BE6CB = {
 			isa = PBXGroup;
 			children = (
@@ -686,7 +729,7 @@
 				838FBD5E2EDE27B3000C7EAF /* Transactions */,
 				838FBD562EDE26CA000C7EAF /* LoggedIn */,
 				838FBD4A2EDE1B7B000C7EAF /* SideMenu */,
-				8377C5952ED8979E0020D547 /* Dashboard */,
+				8377C5952ED8979E0020D547 /* DashboardFeature */,
 				83F914172ED4E633007BE6CB /* Auth */,
 				83F914012ED4D4E5007BE6CB /* Launch */,
 			);
@@ -1061,6 +1104,7 @@
 				8377C5832ED8671C0020D547 /* APIManager.swift in Sources */,
 				8377C5842ED8671C0020D547 /* APIManagerProtocol.swift in Sources */,
 				8357DA932EDF47FC00EDF4C5 /* CreateExchangeOrderViewModel.swift in Sources */,
+				83E2553E2F20C363006BF209 /* HoldItemViewData.swift in Sources */,
 				8377C5852ED8671C0020D547 /* ErrorResponse.swift in Sources */,
 				8357DA832EDF03F600EDF4C5 /* TransactionDetails.swift in Sources */,
 				8377C5862ED8671C0020D547 /* Pagination.swift in Sources */,

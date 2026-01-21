@@ -135,12 +135,3 @@ import Combine
         }()
     }
 }
-
-struct HoldItemViewData: Identifiable {
-    let id: String
-    let title: String
-    let amountText: String
-    let processingTimeText: String
-    let description: String
-}
-
