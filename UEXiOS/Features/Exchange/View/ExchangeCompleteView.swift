@@ -18,50 +18,34 @@ struct ExchangeCompleteView: View {
     }
     
     var body: some View {
-        VStack(alignment: .center, spacing: 16) {
-            HStack(alignment: .center, spacing: 16) {
-                Spacer()
-                
-                Image(.successIc)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 70, height: 65)
-                
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("SUCCESS!")
-                        .customFont(font: .robotoBold, size: .title2)
-                        .foregroundStyle(.primaryText)
-                    
-                    Text("Currency exchange has been completed successfully")
-                        .customFont(font: .robotoRegular, size: .body)
-                        .foregroundStyle(.primaryText)
+        SuccessCompleteView(
+            title: "SUCCESS!",
+            message: "Currency exchange has been completed successfully",
+            primaryInfo: {
+                if let result = viewModel.exchangeResult {
+                    HStack(alignment: .center, spacing: 12) {
+                        let formattedFrom = viewModel.fromAmount.formattedDecimal()
+                        Text("\(formattedFrom) \(result.currencyFrom.code)")
+                        Image(.exchangeIc)
+                            .renderingMode(.template)
+                            .resizable()
+                            .frame(width: 16, height: 16)
+                            .foregroundStyle(.primaryGreen)
+                        let formattedConvert = result.convert.formattedDecimal()
+                        Text("\(result.currencyTo.code) \(formattedConvert)")
+                    }
+                    .customFont(font: .robotoBold, size: .body)
+                    .foregroundStyle(.primaryGreen)
+                    .padding(.vertical, 15)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.primaryGreen.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
-                .frame(maxWidth: .infinity, alignment: .center)
-                Spacer()
-            }
-            .padding(.horizontal, 32)
-            .frame(maxWidth: .infinity, alignment: .center)
-            
-            if let result = viewModel.exchangeResult {
-                HStack(alignment: .center, spacing: 12) {
-                    let formattedFrom = viewModel.fromAmount.formattedDecimal()
-                    Text("\(formattedFrom) \(result.currencyFrom.code)")
-                    Image(.exchangeIc)
-                        .renderingMode(.template)
-                        .resizable()
-                        .frame(width: 16, height: 16)
-                        .foregroundStyle(.primaryGreen)
-                    let formattedConvert = result.convert.formattedDecimal()
-                    Text("\(result.currencyTo.code) \(formattedConvert)")
-                }
-                .customFont(font: .robotoBold, size: .body)
-                .foregroundStyle(.primaryGreen)
-                .padding(.vertical, 15)
-                .frame(maxWidth: .infinity)
-                .background(Color.primaryGreen.opacity(0.1))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                
-                if let newBalance = result.newBalance, !newBalance.isEmpty {
+            },
+            secondaryInfo: {
+                if let result = viewModel.exchangeResult,
+                   let newBalance = result.newBalance,
+                   !newBalance.isEmpty {
                     let formattedBalance = newBalance.formattedDecimal(
                         precision: result.currencyTo.decimal,
                         usesGroupingSeparator: true
@@ -69,7 +53,6 @@ struct ExchangeCompleteView: View {
                     HStack {
                         Spacer()
                         Text("New balance wallet")
-                        
                         Text("\(result.currencyTo.code) \(formattedBalance)")
                         Spacer()
                     }
@@ -80,9 +63,8 @@ struct ExchangeCompleteView: View {
                     .background(Color.white.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
-            }
-            
-            HStack(spacing: 10) {
+            },
+            leftButton: {
                 Button {
                     viewModel.openExchangePDF()
                 } label: {
@@ -96,7 +78,8 @@ struct ExchangeCompleteView: View {
                                 .stroke(.primaryBlue, lineWidth: 1)
                         )
                 }
-                
+            },
+            rightButton: {
                 Button {
                     if let onExchangeAgain {
                         onExchangeAgain()
@@ -110,10 +93,7 @@ struct ExchangeCompleteView: View {
                         .buttonStyle(.primary)
                 }
             }
-            .padding(.top, 14)
-
-        }
-        .padding(.top, 10)
+        )
     }
 }
 

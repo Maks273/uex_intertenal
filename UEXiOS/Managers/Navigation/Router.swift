@@ -113,6 +113,18 @@ final class Router: ObservableObject {
             ReceiveCryptoStep2View(viewModel: receiveCryptoViewModel)
         case .receiveCryptoStep3(let receiveCryptoViewModel):
             ReceiveCryptoStep3View(viewModel: receiveCryptoViewModel)
+        case .sendCryptoSelectCrypto(let sendCryptoViewModel):
+            SendCryptoSelectCryptoView(viewModel: sendCryptoViewModel)
+        case .sendCryptoSelectNetwork(let sendCryptoViewModel):
+            SendCryptoSelectNetworkView(viewModel: sendCryptoViewModel)
+        case .sendCryptoForm(let sendCryptoViewModel):
+            SendCryptoFormView(viewModel: sendCryptoViewModel)
+        case .sendCryptoConfirm(let sendCryptoViewModel):
+            SendCryptoConfirmView(viewModel: sendCryptoViewModel)
+        case .sendCryptoComplete(let sendCryptoViewModel):
+            SendCryptoCompleteScreen(viewModel: sendCryptoViewModel)
+        case .sendCryptoSelectAddress(let sendCryptoViewModel):
+            SendCryptoSelectAddressView(viewModel: sendCryptoViewModel)
         }
     }
     
