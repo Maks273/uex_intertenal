@@ -9,10 +9,6 @@ import SwiftUI
 
 struct TransactionsView: View {
     @StateObject private var viewModel: TransactionsViewModel
-    @State private var activeFilterSheet: FilterSheetType?
-    @State private var currencySearchText: String = ""
-    @State private var statusSearchText: String = ""
-    @State private var typeSearchText: String = ""
     
     init(viewModel: TransactionsViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -34,16 +30,7 @@ struct TransactionsView: View {
                     title: { $0.rawValue },
                     onSelect: { option in
                         withAnimation(.easeInOut) {
-                            if option == .four {
-                                viewModel.showDateRangePicker = true
-                            } else {
-                                viewModel.dateFrom = nil
-                                viewModel.dateTo = nil
-                                viewModel.interval = option
-                                Task {
-                                    await viewModel.refreshTransactions()
-                                }
-                            }
+                            viewModel.handleIntervalSelection(option)
                         }
                     }
                 )
@@ -56,10 +43,7 @@ struct TransactionsView: View {
                     title: viewModel.selectedCurrencyFilter,
                     onTap: {
                         Task {
-                            if viewModel.metadata == nil {
-                                await viewModel.loadMetadata()
-                            }
-                            activeFilterSheet = .currency
+                            await viewModel.openFilterSheet(.currency)
                         }
                     }
                 )
@@ -68,10 +52,7 @@ struct TransactionsView: View {
                     title: viewModel.selectedStatusFilter,
                     onTap: {
                         Task {
-                            if viewModel.metadata == nil {
-                                await viewModel.loadMetadata()
-                            }
-                            activeFilterSheet = .status
+                            await viewModel.openFilterSheet(.status)
                         }
                     }
                 )
@@ -80,34 +61,33 @@ struct TransactionsView: View {
                     title: viewModel.selectedTypeFilter,
                     onTap: {
                         Task {
-                            if viewModel.metadata == nil {
-                                await viewModel.loadMetadata()
-                            }
-                            activeFilterSheet = .type
+                            await viewModel.openFilterSheet(.type)
                         }
                     }
                 )
             }
             .padding(.horizontal, 23)
             
-            PaddedScrollView(onRefresh: {
-                await viewModel.refreshTransactions()
-            }, verticalPadding: 0) {
-                VStack {
-                    if viewModel.transactions.isEmpty && viewModel.loadingState == .success {
+            ScrollView {
+                if viewModel.isRefreshing {
+                    TwoCircleSpinner(size: 24, lineWidth: 3, bgColor: .white.opacity(0.15), highlightColor: .white)
+                        .frame(height: 60)
+                }
+                
+                LazyVStack(spacing: 12) {
+                    if viewModel.transactions.isEmpty && viewModel.loadingState == .success && !viewModel.isRefreshing {
                         NoTransactionsView
                             .padding(.vertical, 58)
-                    } else if viewModel.loadingState == .loading && viewModel.transactions.isEmpty {
+                    } else if viewModel.loadingState == .loading && viewModel.transactions.isEmpty && !viewModel.isRefreshing {
                         Color.clear
                             .frame(height: 120)
                     } else {
-                        ForEach(viewModel.transactions) { transaction in
+                        ForEach(Array(viewModel.transactions.enumerated()), id: \.element.id) { index, transaction in
                             TransactionItemView(transaction: transaction, viewModel: viewModel) { tr in
-                                viewModel.selectedTransaction = tr
-                                viewModel.navigateToDetails = true
+                                viewModel.selectTransaction(tr)
                             }
                             .onAppear {
-                                if transaction.id == viewModel.transactions.last?.id {
+                                if index == viewModel.transactions.count - 3 {
                                     Task {
                                         await viewModel.loadNextPage()
                                     }
@@ -115,40 +95,25 @@ struct TransactionsView: View {
                             }
                         }
                         
-                        if viewModel.loadingState == .loading && !viewModel.transactions.isEmpty {
+                        if viewModel.isLoadingNextPage {
                             TwoCircleSpinner(size: 24, lineWidth: 3, bgColor: .white.opacity(0.15), highlightColor: .white)
-                                .padding(.vertical, 20)
+                                .frame(height: 60)
                         }
-                        
                     }
                 }
+                .padding(.horizontal, 23)
                 .padding(.bottom, TabBarView.height + 10)
             }
+            .refreshable {
+                await viewModel.refreshTransactions()
+            }
             .overlay(alignment: .center) {
-                if viewModel.loadingState == .loading && viewModel.transactions.isEmpty {
+                if viewModel.loadingState == .loading && viewModel.transactions.isEmpty && !viewModel.isRefreshing {
                     TwoCircleSpinner(size: 40, lineWidth: 4, bgColor: .white.opacity(0.15), highlightColor: .white)
                 }
             }
             .task {
-                // Load metadata and transactions in parallel for better performance
-                let needsMetadata = await viewModel.metadata == nil
-                let needsTransactions = await viewModel.transactions.isEmpty
-                
-                async let metadataTask: Void = {
-                    if needsMetadata {
-                        await viewModel.loadMetadata()
-                    }
-                }()
-                
-                async let transactionsTask: Void = {
-                    if needsTransactions {
-                        await viewModel.loadTransactions()
-                    }
-                }()
-                
-                // Wait for both to complete
-                await metadataTask
-                await transactionsTask
+                await viewModel.loadInitialDataIfNeeded()
             }
         }
         .background(
@@ -179,35 +144,77 @@ struct TransactionsView: View {
             }
         }
         .fullScreenCover(isPresented: Binding(
-            get: { activeFilterSheet != nil },
+            get: { viewModel.activeFilterSheet != nil },
             set: { isPresented in
                 if !isPresented {
-                    activeFilterSheet = nil
+                    viewModel.activeFilterSheet = nil
 //                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
                 }
             }
         )) {
-            if let activeSheet = activeFilterSheet {
-                CurrencyPickerPopoverView(
-                    currencies: selectionCurrencies(for: activeSheet),
-                    selectedCurrency: selectedCurrencyOption(for: activeSheet),
-                    onSelect: { currency in
-                        updateSelection(for: activeSheet, currency: currency)
-                        viewModel.applyFilters()
-                        activeFilterSheet = nil
-                    },
-                    onDismiss: { activeFilterSheet = nil },
-                    title: activeSheet.title,
-                    headerTitle: activeSheet.headerTitle,
-                    searchPlaceholder: "Search",
-                    showsIcon: activeSheet == .currency,
-                    showsHeaderTitle: true,
-                    showsTopBarOnDismiss: false,
-                    onRefresh: {
-                        await viewModel.loadMetadata()
-                    },
-                    headerOption: headerOption(for: activeSheet)
-                )
+            if let activeSheet = viewModel.activeFilterSheet {
+                switch activeSheet {
+                case .currency:
+                    CurrencyPickerPopoverView(
+                        currencies: viewModel.availableCurrencies,
+                        selectedCurrency: viewModel.selectedCurrencyOption,
+                        onSelect: { currency in
+                            viewModel.applyCurrencyFilter(currency)
+                            viewModel.activeFilterSheet = nil
+                        },
+                        onDismiss: { viewModel.activeFilterSheet = nil },
+                        title: activeSheet.title,
+                        headerTitle: activeSheet.headerTitle,
+                        searchPlaceholder: "Search",
+                        showsIcon: true,
+                        showsHeaderTitle: true,
+                        showsTopBarOnDismiss: false,
+                        onRefresh: {
+                            await viewModel.loadCurrencies()
+                        },
+                        headerOption: viewModel.headerCurrencyOption
+                    )
+                case .status:
+                    CurrencyPickerPopoverView(
+                        currencies: viewModel.statusPickerOptions,
+                        selectedCurrency: viewModel.selectedStatusOption,
+                        onSelect: { status in
+                            viewModel.applyStatusFilter(status)
+                            viewModel.activeFilterSheet = nil
+                        },
+                        onDismiss: { viewModel.activeFilterSheet = nil },
+                        title: activeSheet.title,
+                        headerTitle: activeSheet.headerTitle,
+                        searchPlaceholder: "Search",
+                        showsIcon: false,
+                        showsHeaderTitle: true,
+                        showsTopBarOnDismiss: false,
+                        onRefresh: {
+                            await viewModel.loadMetadata()
+                        },
+                        headerOption: viewModel.headerStatusOption
+                    )
+                case .type:
+                    CurrencyPickerPopoverView(
+                        currencies: viewModel.typePickerOptions,
+                        selectedCurrency: viewModel.selectedTypeOption,
+                        onSelect: { type in
+                            viewModel.applyTypeFilter(type)
+                            viewModel.activeFilterSheet = nil
+                        },
+                        onDismiss: { viewModel.activeFilterSheet = nil },
+                        title: activeSheet.title,
+                        headerTitle: activeSheet.headerTitle,
+                        searchPlaceholder: "Search",
+                        showsIcon: false,
+                        showsHeaderTitle: true,
+                        showsTopBarOnDismiss: false,
+                        onRefresh: {
+                            await viewModel.loadMetadata()
+                        },
+                        headerOption: viewModel.headerTypeOption
+                    )
+                }
             }
         }
     }
@@ -263,7 +270,7 @@ struct TransactionsView: View {
                 Spacer()
                 
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(transactionAmountText(transaction))
+                    Text(viewModel.transactionAmountText(transaction))
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
                         .lineLimit(1)
@@ -292,141 +299,15 @@ struct TransactionsView: View {
         .buttonStyle(PlainButtonStyle())
     }
     
-    private func optionsForSheet(_ sheet: FilterSheetType) -> [String] {
-        switch sheet {
-        case .currency:
-            return viewModel.currencyOptions
-        case .status:
-            return viewModel.statusOptions
-        case .type:
-            return viewModel.typeOptions
-        }
-    }
-    
-    private func bindingForSelection(_ sheet: FilterSheetType) -> Binding<String> {
-        switch sheet {
-        case .currency:
-            return $viewModel.selectedCurrencyFilter
-        case .status:
-            return $viewModel.selectedStatusFilter
-        case .type:
-            return $viewModel.selectedTypeFilter
-        }
-    }
-    
-    private func bindingForSearch(_ sheet: FilterSheetType) -> Binding<String> {
-        switch sheet {
-        case .currency:
-            return $currencySearchText
-        case .status:
-            return $statusSearchText
-        case .type:
-            return $typeSearchText
-        }
-    }
-    
-    private func selectionCurrencies(for sheet: FilterSheetType) -> [ExchangeCurrency] {
-        optionsForSheet(sheet)
-            .filter { $0 != sheet.headerTitle }
-            .enumerated()
-            .map { index, option in
-                ExchangeCurrency(
-                    id: index + 1,
-                    code: option,
-                    name: option,
-                    symbol: option,
-                    logo: "",
-                    decimal: 0,
-                    balance: nil,
-                    balanceUsd: nil
-                )
-            }
-    }
-    
-    private func headerOption(for sheet: FilterSheetType) -> ExchangeCurrency {
-        ExchangeCurrency(
-            id: -1,
-            code: sheet.headerTitle,
-            name: sheet.headerTitle,
-            symbol: sheet.headerTitle,
-            logo: "",
-            decimal: 0,
-            balance: nil,
-            balanceUsd: nil
-        )
-    }
-    
-    private func selectedCurrencyOption(for sheet: FilterSheetType) -> ExchangeCurrency? {
-        let selected = bindingForSelection(sheet).wrappedValue
-        if selected == sheet.headerTitle {
-            return headerOption(for: sheet)
-        }
-        return selectionCurrencies(for: sheet).first(where: { $0.code == selected })
-    }
-    
-    private func updateSelection(for sheet: FilterSheetType, currency: ExchangeCurrency) {
-        bindingForSelection(sheet).wrappedValue = currency.code
-    }
-    
-    private func transactionAmountText(_ transaction: Transaction) -> String {
-        let totalValue = transaction.total
-        let sign = totalValue.hasPrefix("-") ? "-" : "+"
-        let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
-        let formattedAmount = formatTransactionAmount(
-            absoluteValue,
-            precision: transaction.currency.decimal
-        )
-        return "\(sign)\(formattedAmount)"
-    }
-    
-    private func formatTransactionAmount(_ value: String, precision: Int) -> String {
-        let sanitized = value
-            .replacingOccurrences(of: ",", with: "")
-            .replacingOccurrences(of: " ", with: "")
-        
-        if let dotIndex = sanitized.firstIndex(of: ".") {
-            let fractional = sanitized[sanitized.index(after: dotIndex)...]
-            if fractional.allSatisfy({ $0 == "0" }) {
-                let integerPart = String(sanitized[..<dotIndex])
-                let normalized = integerPart.isEmpty ? "0" : integerPart
-                return normalized.formattedDecimal(precision: 0, usesGroupingSeparator: true)
-            }
-        }
-        
-        if sanitized == "0" {
-            return "0".formattedDecimal(precision: 0, usesGroupingSeparator: true)
-        }
-        
-        return sanitized.formattedDecimal(
-            precision: precision,
-            usesGroupingSeparator: true
-        )
-    }
 }
-
-private enum FilterSheetType {
-    case currency
-    case status
-    case type
-    
-    var title: String {
-        switch self {
-        case .currency: return "Select currencies"
-        case .status: return "Select status"
-        case .type: return "Select type"
-        }
-    }
-    
-    var headerTitle: String {
-        switch self {
-        case .currency: return "All currency"
-        case .status: return "All Status"
-        case .type: return "All Type"
-        }
-    }
-}
-
 
 #Preview {
     TransactionsView(viewModel: TransactionsViewModel(api: MockApiManager()))
+}
+
+private enum ScrollOffsetPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = .zero
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
 }

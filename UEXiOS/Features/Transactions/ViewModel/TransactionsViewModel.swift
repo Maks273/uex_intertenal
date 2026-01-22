@@ -15,6 +15,29 @@ enum TimelineTransactionInterval: String, CaseIterable {
     case four = "Date range"
 }
 
+enum FilterSheetType {
+    case currency
+    case status
+    case type
+    
+    var title: String {
+        switch self {
+        case .currency: return "Select currencies"
+        case .status: return "Select status"
+        case .type: return "Select type"
+        }
+    }
+    
+    var headerTitle: String {
+        switch self {
+        case .currency: return "All currency"
+        case .status: return "All Status"
+        case .type: return "All Type"
+        }
+    }
+}
+
+
 @MainActor class TransactionsViewModel: ObservableObject {
     @Published var interval: TimelineTransactionInterval = .overTime
     @Published var navigateToDetails: Bool = false
@@ -25,6 +48,9 @@ enum TimelineTransactionInterval: String, CaseIterable {
     @Published private(set) var totalCount: Int = 0
     @Published private(set) var hasNextPage: Bool = false
     @Published private(set) var lastPage: Int = 1
+    @Published private(set) var isLoadingNextPage: Bool = false
+    @Published private(set) var isRefreshing: Bool = false
+    @Published var activeFilterSheet: FilterSheetType?
     @Published var selectedCurrency: String? = nil
     @Published var selectedStatus: String? = nil
     @Published var selectedType: String? = nil
@@ -35,14 +61,18 @@ enum TimelineTransactionInterval: String, CaseIterable {
     @Published var showDateRangePicker: Bool = false
     @Published var dateFrom: Date? = nil
     @Published var dateTo: Date? = nil
+    @Published private(set) var availableCurrencies: [ExchangeCurrency] = []
     
     var selectedTransaction: Transaction?
     let perPage: Int = 10
     let api: APIManagerProtocol
     private var loadNextPageTask: Task<Void, Never>?
-    private var cachedCurrencyOptions: [String] = ["All currency"]
     private var cachedStatusOptions: [String] = ["All Status"]
     private var cachedTypeOptions: [String] = ["All Type"]
+    private var loadTask: Task<Void, Never>?
+    private var refreshTask: Task<Void, Never>?
+    private var lastFailedPage: Int?
+    private var lastFailedPageTime: Date?
     
     init(api: APIManagerProtocol) {
         self.api = api
@@ -50,6 +80,8 @@ enum TimelineTransactionInterval: String, CaseIterable {
 
     deinit {
         loadNextPageTask?.cancel()
+        loadTask?.cancel()
+        refreshTask?.cancel()
     }
     
     func loadMetadata() async {
@@ -66,10 +98,215 @@ enum TimelineTransactionInterval: String, CaseIterable {
             print("Error loading metadata: \(error)")
         }
     }
+
+    func loadCurrencies() async {
+        do {
+            let response = try await api.getCurrencies()
+            availableCurrencies = response.data
+                .map {
+                    ExchangeCurrency(
+                        id: $0.id,
+                        code: $0.code,
+                        name: $0.name,
+                        symbol: $0.symbol,
+                        logo: $0.logo,
+                        decimal: $0.decimal,
+                        balance: nil,
+                        balanceUsd: nil
+                    )
+                }
+                .sorted { $0.code.localizedCaseInsensitiveCompare($1.code) == .orderedAscending }
+        } catch {
+            print("Error loading currencies: \(error)")
+        }
+    }
+
+    var headerCurrencyOption: ExchangeCurrency {
+        ExchangeCurrency(
+            id: -1,
+            code: "All currency",
+            name: "All currency",
+            symbol: "All currency",
+            logo: "",
+            decimal: 0,
+            balance: nil,
+            balanceUsd: nil
+        )
+    }
+
+    var selectedCurrencyOption: ExchangeCurrency? {
+        if selectedCurrencyFilter == headerCurrencyOption.code {
+            return headerCurrencyOption
+        }
+        return availableCurrencies.first(where: { $0.code == selectedCurrencyFilter })
+    }
+
+    var headerStatusOption: ExchangeCurrency {
+        ExchangeCurrency(
+            id: -1,
+            code: "All Status",
+            name: "All Status",
+            symbol: "All Status",
+            logo: "",
+            decimal: 0,
+            balance: nil,
+            balanceUsd: nil
+        )
+    }
+
+    var headerTypeOption: ExchangeCurrency {
+        ExchangeCurrency(
+            id: -1,
+            code: "All Type",
+            name: "All Type",
+            symbol: "All Type",
+            logo: "",
+            decimal: 0,
+            balance: nil,
+            balanceUsd: nil
+        )
+    }
+
+    var statusPickerOptions: [ExchangeCurrency] {
+        statusOptions
+            .filter { $0 != headerStatusOption.code }
+            .enumerated()
+            .map { index, option in
+                ExchangeCurrency(
+                    id: index + 1,
+                    code: option,
+                    name: option,
+                    symbol: option,
+                    logo: "",
+                    decimal: 0,
+                    balance: nil,
+                    balanceUsd: nil
+                )
+            }
+    }
+
+    var typePickerOptions: [ExchangeCurrency] {
+        typeOptions
+            .filter { $0 != headerTypeOption.code }
+            .enumerated()
+            .map { index, option in
+                ExchangeCurrency(
+                    id: index + 1,
+                    code: option,
+                    name: option,
+                    symbol: option,
+                    logo: "",
+                    decimal: 0,
+                    balance: nil,
+                    balanceUsd: nil
+                )
+            }
+    }
+
+    var selectedStatusOption: ExchangeCurrency? {
+        if selectedStatusFilter == headerStatusOption.code {
+            return headerStatusOption
+        }
+        return statusPickerOptions.first(where: { $0.code == selectedStatusFilter })
+    }
+
+    var selectedTypeOption: ExchangeCurrency? {
+        if selectedTypeFilter == headerTypeOption.code {
+            return headerTypeOption
+        }
+        return typePickerOptions.first(where: { $0.code == selectedTypeFilter })
+    }
+
+    func applyCurrencyFilter(_ currency: ExchangeCurrency) {
+        selectedCurrencyFilter = currency.code
+        applyFilters()
+    }
+
+    func applyStatusFilter(_ status: ExchangeCurrency) {
+        selectedStatusFilter = status.code
+        applyFilters()
+    }
+
+    func applyTypeFilter(_ type: ExchangeCurrency) {
+        selectedTypeFilter = type.code
+        applyFilters()
+    }
+
+    func handleIntervalSelection(_ option: TimelineTransactionInterval) {
+        if option == .four {
+            showDateRangePicker = true
+            return
+        }
+        dateFrom = nil
+        dateTo = nil
+        interval = option
+        Task {
+            await refreshTransactions()
+        }
+    }
+
+    func openFilterSheet(_ sheet: FilterSheetType) async {
+        switch sheet {
+        case .currency:
+            if availableCurrencies.isEmpty {
+                await loadCurrencies()
+            }
+        case .status, .type:
+            if metadata == nil {
+                await loadMetadata()
+            }
+        }
+        activeFilterSheet = sheet
+    }
+
+    func selectTransaction(_ transaction: Transaction) {
+        selectedTransaction = transaction
+        navigateToDetails = true
+    }
+
+    func loadInitialDataIfNeeded() async {
+        let needsMetadata = metadata == nil
+        let needsTransactions = transactions.isEmpty
+        let needsCurrencies = availableCurrencies.isEmpty
+
+        async let metadataTask: Void = {
+            if needsMetadata {
+                await loadMetadata()
+            }
+        }()
+
+        async let transactionsTask: Void = {
+            if needsTransactions {
+                await loadTransactions()
+            }
+        }()
+
+        async let currenciesTask: Void = {
+            if needsCurrencies {
+                await loadCurrencies()
+            }
+        }()
+
+        await metadataTask
+        await transactionsTask
+        await currenciesTask
+    }
     
     func loadTransactions(append: Bool = false) async {
-        guard loadingState != .loading else { return }
-        loadingState = .loading
+        if !append {
+            loadTask?.cancel()
+            loadNextPageTask?.cancel()
+            isLoadingNextPage = false
+        } else if isLoadingNextPage {
+            return
+        }
+
+        if append {
+            isLoadingNextPage = true
+        } else {
+            guard loadingState != .loading else { return }
+            loadingState = .loading
+        }
         
         do {
             let (dateFrom, dateTo) = getDateRange()
@@ -85,33 +322,56 @@ enum TimelineTransactionInterval: String, CaseIterable {
             )
             
             if append {
-                transactions.append(contentsOf: response.data.data)
+                let newTransactions = response.data.data
+                let existingIds = Set(transactions.map { $0.id })
+                let uniqueNewTransactions = newTransactions.filter { !existingIds.contains($0.id) }
+                transactions.append(contentsOf: uniqueNewTransactions)
             } else {
                 transactions = response.data.data
-            }
-            
-            if !transactions.isEmpty {
-                let uniqueCurrencies = Set(transactions.map { $0.currency.code })
-                cachedCurrencyOptions = ["All currency"] + uniqueCurrencies.sorted()
             }
             
             totalCount = response.data.total
             hasNextPage = response.data.hasNextPage
             lastPage = response.data.lastPage
-            loadingState = .success
+            if append {
+                isLoadingNextPage = false
+            } else {
+                loadingState = .success
+            }
+            lastFailedPage = nil
+            lastFailedPageTime = nil
         } catch {
             print("Error loading transactions: \(error)")
-            loadingState = .failure
+            if append {
+                isLoadingNextPage = false
+                if currentPage > 1 {
+                    currentPage -= 1
+                }
+                lastFailedPage = currentPage + 1
+                lastFailedPageTime = Date()
+            } else {
+                loadingState = .failure
+            }
         }
     }
     
     func loadNextPage() async {
-        guard hasNextPage && loadingState != .loading else { return }
+        guard !isLoadingNextPage,
+              !isRefreshing,
+              loadingState != .loading,
+              hasNextPage,
+              currentPage < lastPage else { return }
+        if let failedPage = lastFailedPage,
+           failedPage == currentPage + 1,
+           let failedAt = lastFailedPageTime,
+           Date().timeIntervalSince(failedAt) < 2 {
+            return
+        }
         loadNextPageTask?.cancel()
         loadNextPageTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await Task.sleep(nanoseconds: 200_000_000)
             guard let self, !Task.isCancelled else { return }
-            guard self.hasNextPage && self.loadingState != .loading else { return }
+            guard self.hasNextPage && !self.isLoadingNextPage else { return }
             self.currentPage += 1
             await self.loadTransactions(append: true)
         }
@@ -125,9 +385,27 @@ enum TimelineTransactionInterval: String, CaseIterable {
     }
     
     func refreshTransactions() async {
+        loadNextPageTask?.cancel()
+        loadTask?.cancel()
+        refreshTask?.cancel()
+        isLoadingNextPage = false
+        isRefreshing = true
         currentPage = 1
-        transactions = []
-        await loadTransactions()
+        lastFailedPage = nil
+        lastFailedPageTime = nil
+
+        refreshTask = Task { [weak self] in
+            guard let self else { return }
+            async let metadataTask: Void = self.loadMetadata()
+            async let transactionsTask: Void = self.loadTransactions()
+            async let currenciesTask: Void = self.loadCurrencies()
+            _ = await (metadataTask, transactionsTask, currenciesTask)
+            if !Task.isCancelled {
+                self.isRefreshing = false
+            }
+        }
+
+        await refreshTask?.value
     }
     
     func applyDateRange() {
@@ -154,9 +432,15 @@ enum TimelineTransactionInterval: String, CaseIterable {
     }
     
     func applyFilters() {
-        // Reset to first page when filters change
+        loadTask?.cancel()
+        loadNextPageTask?.cancel()
+        refreshTask?.cancel()
         currentPage = 1
+        lastFailedPage = nil
+        lastFailedPageTime = nil
         transactions = []
+        isLoadingNextPage = false
+        loadingState = .idle
         
         // Convert filter selections to API parameters
         selectedCurrency = selectedCurrencyFilter == "All currency" ? nil : selectedCurrencyFilter
@@ -175,8 +459,8 @@ enum TimelineTransactionInterval: String, CaseIterable {
             selectedType = types.first(where: { $0.value == selectedTypeFilter })?.key
         }
         
-        Task {
-            await loadTransactions()
+        loadTask = Task { [weak self] in
+            await self?.loadTransactions()
         }
     }
     
@@ -213,15 +497,6 @@ enum TimelineTransactionInterval: String, CaseIterable {
     }
     
     // Filter options for UI
-    var currencyOptions: [String] {
-        if transactions.isEmpty {
-            return cachedCurrencyOptions
-        }
-        
-        let uniqueCurrencies = Set(transactions.map { $0.currency.code })
-        return ["All currency"] + uniqueCurrencies.sorted()
-    }
-    
     var statusOptions: [String] {
         if let statuses = metadata?.statuses {
             return ["All Status"] + statuses.values.sorted()
@@ -239,5 +514,41 @@ enum TimelineTransactionInterval: String, CaseIterable {
     // Get SVG image for transaction type
     func getTransactionTypeSVG(for transactionType: TransactionType) -> String? {
         return transactionType.getSVGImage(metadata: metadata)
+    }
+
+
+    func transactionAmountText(_ transaction: Transaction) -> String {
+        let totalValue = transaction.total
+        let sign = totalValue.hasPrefix("-") ? "-" : "+"
+        let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
+        let formattedAmount = formatTransactionAmount(
+            absoluteValue,
+            precision: transaction.currency.decimal
+        )
+        return "\(sign)\(formattedAmount)"
+    }
+
+    private func formatTransactionAmount(_ value: String, precision: Int) -> String {
+        let sanitized = value
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
+        
+        if let dotIndex = sanitized.firstIndex(of: ".") {
+            let fractional = sanitized[sanitized.index(after: dotIndex)...]
+            if fractional.allSatisfy({ $0 == "0" }) {
+                let integerPart = String(sanitized[..<dotIndex])
+                let normalized = integerPart.isEmpty ? "0" : integerPart
+                return normalized.formattedDecimal(precision: 0, usesGroupingSeparator: true)
+            }
+        }
+        
+        if sanitized == "0" {
+            return "0".formattedDecimal(precision: 0, usesGroupingSeparator: true)
+        }
+        
+        return sanitized.formattedDecimal(
+            precision: precision,
+            usesGroupingSeparator: true
+        )
     }
 }
