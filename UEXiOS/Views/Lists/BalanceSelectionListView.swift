@@ -1,0 +1,82 @@
+//
+//  BalanceSelectionListView.swift
+//  UEXiOS
+//
+//  Created by Maks Paidych on 22.01.2026.
+//
+
+import SwiftUI
+
+struct BalanceSelectionListView: View {
+    let title: String
+    let emptyText: String
+    let loadingState: LoadingState
+    let selectedId: Int?
+    let onBack: () -> Void
+    let onSelect: (Balance) -> Void
+    let onRefresh: (() async -> Void)?
+    
+    @Binding var searchText: String
+    let balances: [Balance]
+    let titleText: (Balance) -> String
+    let imageURL: (Balance) -> URL?
+    let currencyCode: (Balance) -> String
+    
+    var body: some View {
+        VStack(alignment: .center, spacing: 16) {
+            UexNavigationView(title: title) {
+                onBack()
+            }
+            
+            UexSearchBar(searchText: $searchText)
+                .padding(.horizontal, 23)
+            
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if balances.isEmpty {
+                        Spacer()
+                        
+                        Text(emptyText)
+                            .customFont(font: .robotoBold, size: .body)
+                            .foregroundStyle(.tertiaryText)
+                            .padding(.all, 20)
+                            .frame(maxWidth: .infinity)
+                        
+                        Spacer()
+                    } else {
+                        ForEach(Array(balances.enumerated()), id: \.element.id) { index, item in
+                            CryptoBalanceItemView(
+                                title: titleText(item),
+                                isSelected: selectedId == item.id,
+                                showTopDivider: index == 0,
+                                imageURL: imageURL(item),
+                                currencyCode: currencyCode(item),
+                                onTap: {
+                                    onSelect(item)
+                                }
+                            )
+                        }
+                    }
+                }
+                .overlay(alignment: .center) {
+                    if loadingState == .loading {
+                        TwoCircleSpinner()
+                    }
+                }
+            }
+            .refreshable {
+                if let onRefresh {
+                    await onRefresh()
+                }
+            }
+        }
+        .background(
+            Image(.background2Ic)
+                .resizable()
+                .ignoresSafeArea()
+                .scaledToFill()
+        )
+        .navigationBarBackButtonHidden()
+    }
+}
+

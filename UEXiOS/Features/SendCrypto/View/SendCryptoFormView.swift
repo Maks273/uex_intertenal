@@ -61,30 +61,10 @@ struct SendCryptoFormView: View {
     }
     
     private var warningBanner: some View {
-        HStack(alignment: .center, spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(Color.primaryYellow.opacity(0.2))
-                    .frame(width: 24, height: 24)
-                
-                Circle()
-                    .fill(Color.primaryYellow)
-                    .frame(width: 21, height: 21)
-                
-                Image(systemName: "exclamationmark")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color.black.opacity(0.8))
-            }
-            
-            Text("Only send \(viewModel.selectedCurrencyCode) on \(viewModel.selectedNetworkDisplayName) network to this address, receiving any other coin will result in permanent loss.")
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.primaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 15)
-        .padding(.horizontal, 20)
-        .background(Color.primaryYellow.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        WarningBannerView(
+            text: "Only send \(viewModel.selectedCurrencyCode) on \(viewModel.selectedNetworkDisplayName) network to this address, receiving any other coin will result in permanent loss.",
+            style: .regular
+        )
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     
@@ -94,14 +74,12 @@ struct SendCryptoFormView: View {
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryText)
             
-            HStack(spacing: 8) {
-                TextField("Recipient Wallet or Email", text: $viewModel.recipientText)
-                    .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(.primaryText)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                
+            FormFieldView(
+                text: $viewModel.recipientText,
+                placeholder: "Recipient Wallet or Email",
+                keyboardType: .emailAddress,
+                textInputAutocapitalization: .never
+            ) {
                 Button {
                     router.push(.sendCryptoSelectAddress(viewModel))
                 } label: {
@@ -111,25 +89,18 @@ struct SendCryptoFormView: View {
                         .clipShape(Circle())
                 }
             }
-            .padding(.all, 12)
-            .background(Color.primaryBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
-            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     
     private var amountField: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                TextField("Amount", text: $viewModel.amountText)
-                    .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(.primaryText)
-                    .keyboardType(.decimalPad)
-                
+            FormFieldView(
+                text: $viewModel.amountText,
+                placeholder: "Amount",
+                keyboardType: .decimalPad,
+                textInputAutocapitalization: nil
+            ) {
                 Button {
                     viewModel.setMaxAmount()
                 } label: {
@@ -150,45 +121,16 @@ struct SendCryptoFormView: View {
                     .customFont(font: .robotoRegular, size: .headline)
                     .foregroundStyle(.primaryText)
             }
-            .padding(.all, 12)
-            .background(Color.primaryBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
-            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     
     private var summarySection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            infoRow(title: "Account \(viewModel.accountNameText)", value: viewModel.transferAmountText)
-            infoRow(title: "Network", value: viewModel.selectedNetworkDisplayName)
-            infoRow(title: "Fee", value: viewModel.feeText)
-            infoRow(title: "Total (including fees)", value: viewModel.totalAmountText)
-        }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    
-    private func infoRow(title: String, value: String) -> some View {
-        VStack(spacing: 5) {
-            HStack(spacing: 8) {
-                Text(title)
-                    .customFont(font: .robotoBold, size: .headline)
-                    .foregroundStyle(.primaryText)
-                
-                Spacer()
-                
-                Text(value)
-                    .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(.primaryText)
-            }
-            Rectangle()
-                .frame(height: 1)
-                .foregroundColor(Color.primaryGreenBorder.opacity(0.1))
+        KeyValueListView {
+            KeyValueRowView(title: "Account \(viewModel.accountNameText)", value: viewModel.transferAmountText)
+            KeyValueRowView(title: "Network", value: viewModel.selectedNetworkDisplayName)
+            KeyValueRowView(title: "Fee", value: "(\(viewModel.feeText))")
+            KeyValueRowView(title: "Total (including fees)", value: viewModel.totalAmountText, showsDivider: false)
         }
     }
 }

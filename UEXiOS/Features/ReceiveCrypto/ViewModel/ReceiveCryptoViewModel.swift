@@ -9,7 +9,7 @@ import Foundation
 import Combine
 import UIKit
 
-@MainActor class ReceiveCryptoViewModel: ObservableObject {
+@MainActor class ReceiveCryptoViewModel: ObservableObject, LoadableViewModel {
     @Published private(set) var currentStep: Int = 1
     @Published var searchText: String = ""
     @Published private(set) var availableCryptos: [Balance] = []
@@ -26,6 +26,7 @@ import UIKit
     
     let maxSteps: Int = 3
     private let api: APIManagerProtocol
+    private let balancesRepository: BalancesRepository
     private let cacheManager = BalanceCacheManager.shared
     
     var filteredCryptos: [Balance] {
@@ -57,6 +58,7 @@ import UIKit
     
     init(api: APIManagerProtocol) {
         self.api = api
+        self.balancesRepository = BalancesRepository(api: api)
     }
 
     deinit {
@@ -68,77 +70,8 @@ import UIKit
         loadingState = .loading
         
         do {
-            var enrichedBalances: [Balance]?
-            var currencies: [CurrencyDetail]?
-            
-            if await cacheManager.hasValidCache {
-                enrichedBalances = await cacheManager.getCachedBalances()
-                currencies = await cacheManager.getCachedCurrencies()
-            }
-            
-            if enrichedBalances == nil || currencies == nil {
-                async let balancesResponse = api.getBalances()
-                async let currenciesResponse = api.getCurrencies()
-                let (balancesResult, currenciesResult) = try await (balancesResponse, currenciesResponse)
-                
-                let balanceResponses = balancesResult.data
-                currencies = currenciesResult.data
-                
-                if let currencies = currencies {
-                    await cacheManager.cacheCurrencies(currencies)
-                }
-                
-                guard let currencies = currencies else {
-                    throw NSError(domain: "ReceiveCryptoViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to load currencies"])
-                }
-                
-                let currencyDict = Dictionary(uniqueKeysWithValues: currencies.map { ($0.id, $0) })
-                
-                var enriched: [Balance] = []
-                
-                for balanceResponse in balanceResponses {
-                    guard let currency = currencyDict[balanceResponse.currencyId] else {
-                        continue
-                    }
-                    
-                    if currency.type == "fiat" && currency.isBase == false {
-                        continue
-                    }
-                    
-                    let enrichedCurrency = BalanceCurrency(
-                        id: currency.id,
-                        name: currency.name,
-                        code: currency.code,
-                        symbol: currency.symbol,
-                        decimal: currency.decimal,
-                        logo: currency.logo,
-                        type: currency.type,
-                        isBase: currency.isBase,
-                        network: currency.network,
-                        chainIcon: currency.chain?.icon,
-                        chainTitle: currency.chain?.title,
-                        chainShortName: currency.chain?.shortName
-                    )
-                    
-                    let enrichedBalance = Balance(
-                        id: balanceResponse.currencyId,
-                        balance: balanceResponse.balance,
-                        balanceUsd: balanceResponse.balanceUsd,
-                        sort: balanceResponse.sort,
-                        currency: enrichedCurrency,
-                        address: balanceResponse.address
-                    )
-                    enriched.append(enrichedBalance)
-                }
-                
-                enrichedBalances = enriched
-                
-                if let enrichedBalances = enrichedBalances {
-                    await cacheManager.cacheBalances(enrichedBalances)
-                }
-            }
-            
-            guard let enrichedBalances = enrichedBalances else {
+            let enrichedBalances = await balancesRepository.loadEnrichedBalances()
+            guard let enrichedBalances else {
                 throw NSError(domain: "ReceiveCryptoViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to load data"])
             }
             
@@ -163,6 +96,10 @@ import UIKit
             errorMessage = "Failed to load cryptocurrencies. Please try again."
             loadingState = .failure
         }
+    }
+    
+    func load() async {
+        await loadData()
     }
     
     func selectCrypto(_ crypto: Balance) {
