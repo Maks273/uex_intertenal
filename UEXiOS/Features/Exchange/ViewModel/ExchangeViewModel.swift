@@ -9,6 +9,13 @@ import Foundation
 import Combine
 import UIKit
 
+enum FeeBannerState {
+    case none
+    case savings
+    case needUexc
+    case partialUexc
+}
+
 @MainActor class ExchangeViewModel: ObservableObject {
     // MARK: - Properties
     @Published var fromAmount: String = ""
@@ -32,6 +39,8 @@ import UIKit
     @Published var rating: Int = 0
     @Published var ratingNote: String = ""
     private var resolvedPdfTransactionId: Int?
+    private var pendingFromCode: String?
+    private var pendingToCode: String?
     let feedbackType: Int = 2
 
     var title: String {
@@ -109,6 +118,53 @@ import UIKit
         let formattedCommission = rate.commission.formattedDecimal()
         return "\(fromCurrency.code) \(formattedCommission)"
     }
+
+    var uexcCurrency: ExchangeCurrency? {
+        availableCurrencies.first(where: { $0.code == "UEXC" })
+    }
+
+    struct FeeDisplay {
+        let code: String
+        let formattedAmount: String
+    }
+
+    var feeDisplayItems: [FeeDisplay] {
+        guard let rate = exchangeRate else { return [] }
+        let fees = rate.fees ?? []
+        if fees.isEmpty {
+            if !isZeroAmount(rate.commission),
+               let toCode = selectedToCurrency?.code {
+                return [
+                    FeeDisplay(
+                        code: toCode,
+                        formattedAmount: formatFeeAmount(code: toCode, amount: rate.commission)
+                    )
+                ]
+            }
+            return []
+        }
+
+        let nonZeroFees = fees.filter { !isZeroAmount($0.amount) }
+        let sortedFees = nonZeroFees.sorted { lhs, rhs in
+            if lhs.code == "UEXC" { return true }
+            if rhs.code == "UEXC" { return false }
+            if let toCode = selectedToCurrency?.code {
+                if lhs.code == toCode { return true }
+                if rhs.code == toCode { return false }
+            }
+            return lhs.code.localizedCaseInsensitiveCompare(rhs.code) == .orderedAscending
+        }
+        return sortedFees.map { fee in
+            let formattedAmount = formatFeeAmount(code: fee.code, amount: fee.amount)
+            return FeeDisplay(code: fee.code, formattedAmount: formattedAmount)
+        }
+    }
+
+    var totalFeeText: String {
+        let items = feeDisplayItems
+        guard !items.isEmpty else { return "-" }
+        return items.map { "\($0.formattedAmount) \($0.code)" }.joined(separator: ", ")
+    }
     
     var totalAmount: String {
         guard let fromCurrency = selectedFromCurrency else { return "0" }
@@ -125,7 +181,26 @@ import UIKit
         let formattedRate = rate.rate.formattedDecimal()
         return "1 \(fromCurrency.code) = \(toCurrency.code) \(formattedRate)"
     }
+
+    var exchangedAmountText: String {
+        guard let fromCurrency = selectedFromCurrency else { return "" }
+        let formattedFrom = fromAmount.formattedDecimal()
+        return "\(formattedFrom) \(fromCurrency.code)"
+    }
+
+    var gettingAmountText: String {
+        guard let toCurrency = selectedToCurrency else { return "" }
+        let formattedTo = toAmount.formattedDecimal()
+        return "\(formattedTo) \(toCurrency.code)"
+    }
     
+    var canProceed: Bool {
+        selectedFromCurrency != nil &&
+        selectedToCurrency != nil &&
+        !fromAmount.isEmpty &&
+        exchangeRate != nil
+    }
+
     // MARK: - Initialization
     init(api: APIManagerProtocol) {
         self.api = api
@@ -178,6 +253,8 @@ import UIKit
                 selectedToCurrency = updatedTo
             }
             
+            applyPendingSelections()
+
             if selectedFromCurrency == nil {
                 if let usd = availableCurrencies.first(where: { $0.code == "USD" }) {
                     selectedFromCurrency = usd
@@ -224,6 +301,130 @@ import UIKit
             }
         }
     }
+
+    func handleFromAmountChange(oldValue: String, newValue: String) {
+        let filtered = newValue.filter { "0123456789.".contains($0) }
+        if filtered != newValue {
+            fromAmount = filtered
+            return
+        }
+
+        if filtered.hasPrefix(".") {
+            fromAmount = "0" + filtered
+            return
+        }
+
+        let components = filtered.components(separatedBy: ".")
+        if components.count > 2 {
+            fromAmount = oldValue
+            return
+        }
+
+        if let decimalPlaces = selectedFromCurrency?.decimal,
+           let decimalIndex = filtered.firstIndex(of: ".") {
+            let afterDecimal = filtered[filtered.index(after: decimalIndex)...]
+            if afterDecimal.count > decimalPlaces {
+                fromAmount = oldValue
+                return
+            }
+        }
+
+        if !newValue.isEmpty {
+            Task {
+                await calculateRate()
+            }
+        } else {
+            toAmount = ""
+        }
+    }
+
+    func setPercentage(_ percentage: Double) {
+        guard let balanceString = selectedFromCurrency?.balance,
+              let balance = Double(balanceString),
+              balance > 0 else { return }
+
+        let amount = balance * percentage
+        let decimalPlaces = selectedFromCurrency?.decimal ?? 8
+        let formattedAmount = String(format: "%.\(decimalPlaces)f", amount)
+
+        let trimmed = formattedAmount.trimmingCharacters(in: CharacterSet(charactersIn: "0"))
+        if trimmed.hasSuffix(".") {
+            fromAmount = String(trimmed.dropLast())
+        } else {
+            fromAmount = trimmed
+        }
+
+        Task {
+            await calculateRate()
+        }
+    }
+
+    func configurePreselectedCurrencies(fromCode: String?, toCode: String?) {
+        if let fromCode, let toCode, fromCode == toCode {
+            pendingFromCode = "USD"
+        } else {
+            pendingFromCode = fromCode
+        }
+        pendingToCode = toCode
+    }
+
+    func setFeeOtherCurrency(_ value: Bool) {
+        guard feeOtherCurrency != value else { return }
+        feeOtherCurrency = value
+        showUexcBanner = true
+        Task {
+            await calculateRate()
+        }
+    }
+
+    var feeBannerState: FeeBannerState {
+        if !feeOtherCurrency {
+            return .savings
+        }
+        let items = feeDisplayItems
+        let hasUexc = items.contains { $0.code == "UEXC" }
+        let hasOther = items.contains { $0.code != "UEXC" }
+        if hasUexc && hasOther {
+            return .partialUexc
+        }
+        if hasUexc {
+            return .none
+        }
+        return .needUexc
+    }
+
+    private func applyPendingSelections() {
+        if let pendingFromCode,
+           let fromCurrency = availableCurrencies.first(where: { $0.code == pendingFromCode }) {
+            selectedFromCurrency = fromCurrency
+        }
+        if let pendingToCode,
+           let toCurrency = availableCurrencies.first(where: { $0.code == pendingToCode }) {
+            selectedToCurrency = toCurrency
+        }
+        pendingFromCode = nil
+        pendingToCode = nil
+    }
+
+    private func isZeroAmount(_ value: String) -> Bool {
+        let sanitized = value
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
+        guard let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) else {
+            return false
+        }
+        return decimal == 0
+    }
+
+    private func formatFeeAmount(code: String, amount: String) -> String {
+        amount.formattedDecimal()
+    }
+
+    #if DEBUG
+    func setExchangeRateForPreview(_ rate: ExchangeRateResponse) {
+        exchangeRate = rate
+    }
+    #endif
     
     func calculateRate() async {
         guard let fromCurrency = selectedFromCurrency,
