@@ -120,7 +120,9 @@ struct ExchangeConfirmExchangeView: View {
                     }
                 } label: {
                     if viewModel.loadingState == .loading {
-                        ProgressView()
+                        TwoCircleSpinner(size: 18, lineWidth: 2, bgColor: .white.opacity(0.2), highlightColor: .white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
                             .buttonStyle(.primary)
                     } else {
                         Text("Confirm & Exchange")

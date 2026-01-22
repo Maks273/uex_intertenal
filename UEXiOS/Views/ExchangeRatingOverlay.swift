@@ -130,7 +130,9 @@ struct ExchangeRatingOverlay: View {
                     }
                 } label: {
                     if isSubmitting {
-                        ProgressView()
+                        TwoCircleSpinner(size: 18, lineWidth: 2, bgColor: .white.opacity(0.2), highlightColor: .white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 5)
                             .buttonStyle(.primary)
                     } else {
                         Text("Submit review")
