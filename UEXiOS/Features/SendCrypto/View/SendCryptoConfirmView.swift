@@ -27,11 +27,18 @@ struct SendCryptoConfirmView: View {
                     
                     recipientSection
                     
-                    VStack(alignment: .leading, spacing: 10) {
-                        infoRow(title: "Network", value: viewModel.selectedNetworkDisplayName)
-                        infoRow(title: "Transfer Amount", value: viewModel.transferAmountText)
-                        infoRow(title: "Fee", value: viewModel.feeText)
-                        infoRow(title: "Total", value: viewModel.totalAmountText, isTotal: true)
+                    KeyValueListView {
+                        KeyValueRowView(title: "Network", value: viewModel.selectedNetworkDisplayName)
+                        KeyValueRowView(title: "Transfer Amount", value: viewModel.transferAmountText)
+                        KeyValueRowView(title: "Fee", value: viewModel.feeText)
+                        KeyValueRowView(
+                            title: "Total",
+                            value: viewModel.totalAmountText,
+                            titleColor: .primaryLightBlue,
+                            valueColor: .primaryLightBlue,
+                            showsDivider: false,
+                            isHighlighted: true
+                        )
                     }
                     
                     
@@ -67,25 +74,7 @@ struct SendCryptoConfirmView: View {
     }
     
     private func warningRow(text: String) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            Circle()
-                .fill(Color.primaryYellow)
-                .frame(width: 20, height: 20)
-                .overlay(
-                    Image(systemName: "exclamationmark")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Color.black.opacity(0.8))
-                )
-            
-            Text(text)
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.primaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
-        .background(Color.primaryYellow.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        WarningBannerView(text: text, style: .compact)
     }
     
     private var recipientSection: some View {
@@ -121,30 +110,7 @@ struct SendCryptoConfirmView: View {
         }
     }
     
-    private func infoRow(title: String, value: String, isTotal: Bool = false) -> some View {
-        VStack(spacing: 5) {
-            HStack(spacing: 8) {
-                Text(title)
-                    .customFont(font: .robotoBold, size: .headline)
-                    .foregroundStyle(isTotal ? .primaryLightBlue : .primaryText)
-                
-                Spacer()
-                
-                Text(value)
-                    .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(isTotal ? .primaryLightBlue : .primaryText)
-            }
-            .padding(.vertical, isTotal ? 15 : 0)
-            .padding(.horizontal, isTotal ? 12 : 0)
-            .background(isTotal ? Color.white.opacity(0.1) : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            if !isTotal {
-                Rectangle()
-                    .frame(height: 1)
-                    .foregroundColor(Color.primaryGreenBorder.opacity(0.1))
-            }
-        }
-    }
+    
 }
 
 #Preview {

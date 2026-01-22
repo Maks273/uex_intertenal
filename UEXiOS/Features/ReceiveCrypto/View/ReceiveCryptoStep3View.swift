@@ -53,7 +53,7 @@ struct ReceiveCryptoStep3View: View {
         }
         .contentShape(Rectangle())
         .task {
-            await viewModel.loadData()
+            await viewModel.load()
         }
         .alert("Error", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
@@ -148,29 +148,6 @@ struct ReceiveCryptoStep3View: View {
     }
     
     private func WarningMessage(text: String) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(Color.primaryYellow.opacity(0.2))
-                    .frame(width: 23, height: 23)
-                
-                Circle()
-                    .fill(Color.primaryYellow)
-                    .frame(width: 21, height: 21)
-                
-                Image(systemName: "exclamationmark")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color.black.opacity(0.8))
-            }
-            
-            Text(text)
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.primaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 15)
-        .padding(.horizontal, 20)
-        .background(Color.primaryYellow.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        WarningBannerView(text: text, style: .regular)
     }
 }

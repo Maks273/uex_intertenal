@@ -9,6 +9,7 @@ import SwiftUI
 
 struct UexSearchBar: View {
     @Binding var searchText: String
+    @FocusState private var isFocused: Bool
     
     var body: some View {
         HStack(alignment: .center, spacing: 11) {
@@ -24,11 +25,26 @@ struct UexSearchBar: View {
                 .foregroundStyle(.primaryText)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .submitLabel(.done)
+                .focused($isFocused)
+                .onSubmit {
+                    isFocused = false
+                    hideKeyboard()
+                }
                 .padding(.trailing, 10)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(.white.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 20))
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    isFocused = false
+                    hideKeyboard()
+                }
+            }
+        }
     }
 }

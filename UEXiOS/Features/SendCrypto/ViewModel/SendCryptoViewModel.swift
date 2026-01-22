@@ -16,7 +16,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
     let network: String
 }
 
-@MainActor class SendCryptoViewModel: ObservableObject {
+@MainActor class SendCryptoViewModel: ObservableObject, LoadableViewModel {
     @Published private(set) var currentStep: Int = 1
     @Published var searchText: String = ""
     @Published private(set) var availableCryptos: [Balance] = []
@@ -166,6 +166,10 @@ struct SendCryptoAddress: Identifiable, Hashable {
     
     func confirmTransfer() {
         currentStep = 5
+    }
+    
+    func load() async {
+        await loadData()
     }
     
     func openTransferPDF() {
