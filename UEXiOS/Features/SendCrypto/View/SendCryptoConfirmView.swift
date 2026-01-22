@@ -126,17 +126,17 @@ struct SendCryptoConfirmView: View {
             HStack(spacing: 8) {
                 Text(title)
                     .customFont(font: .robotoBold, size: .headline)
-                    .foregroundStyle(isTotal ? .primaryBlue : .primaryText)
+                    .foregroundStyle(isTotal ? .primaryLightBlue : .primaryText)
                 
                 Spacer()
                 
                 Text(value)
                     .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(isTotal ? .primaryBlue : .primaryText)
+                    .foregroundStyle(isTotal ? .primaryLightBlue : .primaryText)
             }
-            .padding(.vertical, isTotal ? 8 : 0)
+            .padding(.vertical, isTotal ? 15 : 0)
             .padding(.horizontal, isTotal ? 12 : 0)
-            .background(isTotal ? Color.white.opacity(0.08) : Color.clear)
+            .background(isTotal ? Color.white.opacity(0.1) : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: 10))
             if !isTotal {
                 Rectangle()
