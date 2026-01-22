@@ -11,15 +11,18 @@ struct ExchangeConfirmExchangeView: View {
     @ObservedObject var viewModel: ExchangeViewModel
     @Binding var showUexcBanner: Bool
     let onConfirm: (() -> Void)?
+    let onBuyUexc: (() -> Void)?
     
     init(
         viewModel: ExchangeViewModel,
         showUexcBanner: Binding<Bool>,
-        onConfirm: (() -> Void)? = nil
+        onConfirm: (() -> Void)? = nil,
+        onBuyUexc: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self._showUexcBanner = showUexcBanner
         self.onConfirm = onConfirm
+        self.onBuyUexc = onBuyUexc
     }
     
     var body: some View {
@@ -27,10 +30,8 @@ struct ExchangeConfirmExchangeView: View {
             if let fromCurrency = viewModel.selectedFromCurrency,
                let toCurrency = viewModel.selectedToCurrency,
                viewModel.exchangeRate != nil {
-                let formattedFrom = viewModel.fromAmount.formattedDecimal()
-                let formattedTo = viewModel.toAmount.formattedDecimal()
-                amountRow(title: "Exchanged Amount:", value: "\(formattedFrom) \(fromCurrency.code)")
-                amountRow(title: "Getting Amount:", value: "\(formattedTo) \(toCurrency.code)")
+                amountRow(title: "Exchanged Amount:", value: viewModel.exchangedAmountText)
+                amountRow(title: "Getting Amount:", value: viewModel.gettingAmountText)
                 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
@@ -53,25 +54,14 @@ struct ExchangeConfirmExchangeView: View {
                         
                         Spacer()
                         
-                        if let feeCurrency = viewModel.feeCurrency {
-                            feeOptionButton(title: feeCurrency.code, isSelected: viewModel.feeOtherCurrency) {
-                                guard !viewModel.feeOtherCurrency else { return }
-                                viewModel.feeOtherCurrency = true
-                                showUexcBanner = true
-                                Task {
-                                    await viewModel.calculateRate()
-                                }
+                        if let uexcCurrency = viewModel.uexcCurrency {
+                            feeOptionButton(title: uexcCurrency.code, isSelected: viewModel.feeOtherCurrency) {
+                                viewModel.setFeeOtherCurrency(true)
                             }
                         }
                         
-                        feeOptionButton(title: fromCurrency.code, isSelected: !viewModel.feeOtherCurrency) {
-                            if viewModel.feeOtherCurrency {
-                                viewModel.feeOtherCurrency = false
-                                showUexcBanner = true
-                                Task {
-                                    await viewModel.calculateRate()
-                                }
-                            }
+                        feeOptionButton(title: toCurrency.code, isSelected: !viewModel.feeOtherCurrency) {
+                            viewModel.setFeeOtherCurrency(false)
                         }
                     }
                     
@@ -84,7 +74,7 @@ struct ExchangeConfirmExchangeView: View {
                         
                         Spacer()
                         
-                        Text(viewModel.totalFee)
+                        Text(viewModel.totalFeeText)
                             .customFont()
                             .foregroundStyle(.primaryText)
                     }
@@ -168,95 +158,146 @@ struct ExchangeConfirmExchangeView: View {
         Button {
             action()
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(isSelected ? Color.primaryGreen : Color.clear)
-                        .frame(width: 14, height: 14)
+                        .fill(Color.white.opacity(0.08))
+                        .frame(width: 23, height: 23)
                     
                     Circle()
-                        .stroke(Color.primaryGreen, lineWidth: 2)
-                        .frame(width: 14, height: 14)
+                        .stroke(isSelected ? Color.primaryBlue : Color.white.opacity(0.45), lineWidth: 2)
+                        .frame(width: 12, height: 12)
+                    
+                    if isSelected {
+                        Circle()
+                            .fill(Color.primaryBlue)
+                            .frame(width: 6, height: 6)
+                    }
                 }
                 
                 Text(title)
-                    .customFont(font: .robotoRegular, size: .body)
+                    .customFont(font: .robotoBold, size: .headline)
                     .foregroundStyle(.primaryText)
+                    .underline(false)
             }
+            .padding(.vertical, 6)
+            .padding(.horizontal, 8)
+            .background(isSelected ? Color.white.opacity(0.12) : Color.clear)
+            .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .stroke(Color.white.opacity(isSelected ? 0.2 : 0.0), lineWidth: 1)
+            )
         }
+        .buttonStyle(.plain)
     }
     
     @ViewBuilder
     private var feeBannerView: some View {
-        if let feeCurrency = viewModel.feeCurrency, feeCurrency.code == "UEXC", showUexcBanner {
-            if viewModel.feeOtherCurrency {
-                HStack(spacing: 10) {
-                    Circle()
-                        .fill(Color.primaryGreen.opacity(0.2))
+        switch viewModel.feeBannerState {
+        case .none:
+            EmptyView()
+        case .savings:
+            if showUexcBanner {
+                feeBanner(
+                    text: "Pay fees in UEXC and save on exchange costs.",
+                    showsClose: true,
+                    showsBuyButton: false
+                )
+            }
+        case .needUexc:
+            feeBanner(
+                text: "You need UEXC to pay the fee.",
+                showsClose: false,
+                showsBuyButton: true
+            )
+        case .partialUexc:
+            feeBanner(
+                text: "UEXC covers part of the fee.",
+                showsClose: false,
+                showsBuyButton: true
+            )
+        }
+    }
+
+    private func feeBanner(text: String, showsClose: Bool, showsBuyButton: Bool) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(Color.primaryGreen.opacity(0.12))
+                    .frame(width: 30, height: 30)
+
+                if let uexc = viewModel.uexcCurrency {
+                    RemoteImageView(imageUrl: uexc.logoUrl, currencyCode: uexc.code)
                         .frame(width: 28, height: 28)
-                        .overlay(
-                            Text("C")
-                                .customFont(font: .robotoBold, size: .footnote)
-                                .foregroundStyle(.primaryGreen)
-                        )
-                    
-                    Text("You need UEXC to pay the fee.")
-                        .customFont(font: .robotoRegular, size: .footnote)
-                        .foregroundStyle(.primaryText)
-                    
-                    Spacer()
-                    
+                        .clipShape(Circle())
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(text)
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.primaryText)
+
+                if showsBuyButton {
                     Button {
-                        // TODO: Buy UEXC action
+                        onBuyUexc?()
                     } label: {
-                        HStack(spacing: 6) {
+                        HStack(alignment: .center, spacing: 8) {
                             Text("Buy UEXC")
                                 .customFont(font: .robotoBold, size: .footnote)
+                                .foregroundColor(Color.black)
                             Image(.arrowForwardIc)
-                                .renderingMode(.template)
+                                .resizable()
+                                .scaledToFill()
+                                .foregroundStyle(Color.black)
+                                .frame(width: 4, height: 16)
+                            
                         }
+                        .frame(maxWidth: 110)
                         .foregroundStyle(.primaryButtonText)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 10)
-                        .background(Color.primaryGreen.opacity(0.25))
+                        .padding(.vertical, 5)
+                        .padding(.horizontal, 13)
+                        .background(
+                            LinearGradient(
+                                gradient: Gradient(colors: [Color.primaryGreen, Color.primaryBlue]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
                         .clipShape(Capsule())
                     }
                 }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 12)
-                .background(Color.primaryGreen.opacity(0.1))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            } else {
-                HStack(spacing: 10) {
-                    Circle()
-                        .fill(Color.primaryGreen.opacity(0.2))
-                        .frame(width: 28, height: 28)
-                        .overlay(
-                            Text("C")
-                                .customFont(font: .robotoBold, size: .footnote)
-                                .foregroundStyle(.primaryGreen)
-                        )
-                    
-                    Text("Pay fees in UEXC and save on exchange costs.")
-                        .customFont(font: .robotoRegular, size: .footnote)
-                        .foregroundStyle(.primaryText)
-                    
-                    Spacer()
-                    
-                    Button {
-                        showUexcBanner = false
-                    } label: {
-                        Image(systemName: "xmark")
-                            .foregroundStyle(.primaryText)
-                            .font(.system(size: 12))
+            }
+
+            Spacer()
+
+            if showsClose {
+                Button {
+                    showUexcBanner = false
+                } label: {
+                    Image(systemName: "xmark")
+                        .foregroundStyle(.primaryGrayIcons)
+                        .font(.system(size: 12, weight: .medium))
+                        .padding(8)
+                        .background(Color.white.opacity(0.08))
+                        .cornerRadius(7, corners: .allCorners)
                     }
-                }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 12)
-                .background(Color.primaryGreen.opacity(0.1))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
         }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 20)
+        .background(
+            LinearGradient(
+                gradient: Gradient(colors: [
+                    Color.primaryGreen.opacity(0.12),
+                    Color.primaryBlue.opacity(0.08)
+                ]),
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }
 
@@ -269,7 +310,8 @@ private struct ExchangeConfirmExchangePreviewWrapper: View {
     var body: some View {
         ExchangeConfirmExchangeView(
             viewModel: viewModel,
-            showUexcBanner: $showUexcBanner
+            showUexcBanner: $showUexcBanner,
+            onBuyUexc: { }
         )
         .task {
             guard !didSetup else { return }
@@ -285,7 +327,21 @@ private struct ExchangeConfirmExchangePreviewWrapper: View {
             viewModel.selectFromCurrency(fromCurrency)
             viewModel.selectToCurrency(toCurrency)
             viewModel.fromAmount = "1"
-            await viewModel.calculateRate()
+            viewModel.feeOtherCurrency = true
+            viewModel.showUexcBanner = true
+            viewModel.setExchangeRateForPreview(ExchangeRateResponse(
+                rate: "0.00001081",
+                rateWithoutCommission: nil,
+                convert: "0.00011891",
+                convertWithoutCommission: nil,
+                commission: "0.00000023",
+                rateUsd: "89282.87080221",
+                dogLimit: 10000,
+                fees: [
+                    ExchangeFee(id: 1, code: "UEXC", amount: "0.9"),
+                    ExchangeFee(id: 2, code: "USD", amount: "0.1")
+                ]
+            ))
         }
     }
 }

@@ -112,7 +112,9 @@ struct CreateExchangeOrderView: View {
                 amount: $viewModel.fromAmount,
                 isFocused: $isFromAmountFocused,
                 onCurrencyTap: { showFromCurrencyPicker = true },
-                onAmountChange: handleAmountChange
+                onAmountChange: { oldValue, newValue in
+                    viewModel.handleFromAmountChange(oldValue: oldValue, newValue: newValue)
+                }
             )
         }
     }
@@ -377,47 +379,8 @@ struct CreateExchangeOrderView: View {
     }
     
     // MARK: - Methods
-    private func handleAmountChange(oldValue: String, newValue: String) {
-        let filtered = newValue.filter { "0123456789.".contains($0) }
-        if filtered != newValue {
-            viewModel.fromAmount = filtered
-            return
-        }
-        
-        if filtered.hasPrefix(".") {
-            viewModel.fromAmount = "0" + filtered
-            return
-        }
-        
-        let components = filtered.components(separatedBy: ".")
-        if components.count > 2 {
-            viewModel.fromAmount = oldValue
-            return
-        }
-        
-        if let decimalPlaces = viewModel.selectedFromCurrency?.decimal,
-           let decimalIndex = filtered.firstIndex(of: ".") {
-            let afterDecimal = filtered[filtered.index(after: decimalIndex)...]
-            if afterDecimal.count > decimalPlaces {
-                viewModel.fromAmount = oldValue
-                return
-            }
-        }
-        
-        if !newValue.isEmpty {
-            Task {
-                await viewModel.calculateRate()
-            }
-        } else {
-            viewModel.toAmount = ""
-        }
-    }
-    
     private var canProceed: Bool {
-        viewModel.selectedFromCurrency != nil &&
-        viewModel.selectedToCurrency != nil &&
-        !viewModel.fromAmount.isEmpty &&
-        viewModel.exchangeRate != nil
+        viewModel.canProceed
     }
     
     private func updateTabBarVisibility() {
@@ -429,24 +392,7 @@ struct CreateExchangeOrderView: View {
     }
     
     private func setPercentage(_ percentage: Double) {
-        guard let balanceString = viewModel.selectedFromCurrency?.balance,
-              let balance = Double(balanceString),
-              balance > 0 else { return }
-        
-        let amount = balance * percentage
-        let decimalPlaces = viewModel.selectedFromCurrency?.decimal ?? 8
-        let formattedAmount = String(format: "%.\(decimalPlaces)f", amount)
-        
-        let trimmed = formattedAmount.trimmingCharacters(in: CharacterSet(charactersIn: "0"))
-        if trimmed.hasSuffix(".") {
-            viewModel.fromAmount = String(trimmed.dropLast())
-        } else {
-            viewModel.fromAmount = trimmed
-        }
-        
-        Task {
-            await viewModel.calculateRate()
-        }
+        viewModel.setPercentage(percentage)
     }
 }
 
