@@ -41,13 +41,11 @@ struct TransactionDetailsView: View {
     }
     
     private var exchangedAmountText: String {
-        "\(currencyCode) \(amount.formattedDecimal(precision: currency.decimal))"
+        formattedAmountText(amount, includeSign: false)
     }
     
     private var totalAmountText: String {
-        let totalValue = total
-        let absoluteValue = totalValue.hasPrefix("-") ? String(totalValue.dropFirst()) : totalValue
-        return "\(currencyCode) \(absoluteValue.formattedDecimal(precision: currency.decimal))"
+        formattedAmountText(total, includeSign: true)
     }
     
     private var transactionTypeLabel: String {
@@ -60,7 +58,22 @@ struct TransactionDetailsView: View {
         if feeDouble == 0.0 {
             return "-"
         }
-        return "\(currencyCode) \(fee.formattedDecimal(precision: currency.decimal))"
+        return formattedAmountText(fee, includeSign: false)
+    }
+
+    private func formattedAmountText(_ value: String, includeSign: Bool) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isNegative = trimmed.hasPrefix("-")
+        let absoluteValue = isNegative ? String(trimmed.dropFirst()) : trimmed
+        let formatted = absoluteValue.formattedDecimal(
+            precision: currency.decimal,
+            usesGroupingSeparator: true
+        )
+        if includeSign {
+            let sign = isNegative ? "-" : "+"
+            return "\(currencyCode) \(sign)\(formatted)"
+        }
+        return "\(currencyCode) \(formatted)"
     }
 
     private var withdrawalAccountDetail: String? {
@@ -148,8 +161,9 @@ struct TransactionDetailsView: View {
                             
                             HStack(alignment: .top, spacing: 24) {
                                 VStack(alignment: .leading, spacing: 15) {
-                                    Text("Exchanged By")
+                                    //Text("Exchanged By")
                                     Text("Transaction ID")
+                                    Text("Transaction Type")
                                     Text("Payment Method")
                                     Text("Transaction Fee")
                                     Text("Currency")
@@ -159,8 +173,9 @@ struct TransactionDetailsView: View {
                                 .foregroundStyle(.primaryText)
                                 
                                 VStack(alignment: .leading, spacing: 15) {
-                                    Text(transactionDetails?.userEnd?.fullName ?? viewModel.transaction.userEnd?.fullName ?? "-")
+                                    //Text(transactionDetails?.userEnd?.fullName ?? viewModel.transaction.userEnd?.fullName ?? "-")
                                     Text(transactionDetails?.uuid ?? viewModel.transaction.uuid)
+                                    Text(transactionDetails?.transactionType.label ?? viewModel.transaction.transactionType.label)
                                     Text(transactionDetails?.paymentMethod.name ?? viewModel.transaction.paymentMethod.name)
                                     Text(totalFeeText)
                                     Text(currencyCode)
