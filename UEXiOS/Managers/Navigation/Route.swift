@@ -23,6 +23,12 @@ enum AppRoute: Hashable {
     case exchangeCreate(ExchangeViewModel)
     case exchangeConfirm(ExchangeViewModel)
     case exchangeComplete(ExchangeViewModel)
+    case sendCryptoSelectCrypto(SendCryptoViewModel)
+    case sendCryptoSelectNetwork(SendCryptoViewModel)
+    case sendCryptoForm(SendCryptoViewModel)
+    case sendCryptoConfirm(SendCryptoViewModel)
+    case sendCryptoComplete(SendCryptoViewModel)
+    case sendCryptoSelectAddress(SendCryptoViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
         switch (lhs, rhs) {
@@ -53,6 +59,18 @@ enum AppRoute: Hashable {
         case let (.exchangeConfirm(vm1), .exchangeConfirm(vm2)):
             return vm1 === vm2
         case let (.exchangeComplete(vm1), .exchangeComplete(vm2)):
+            return vm1 === vm2
+        case let (.sendCryptoSelectCrypto(vm1), .sendCryptoSelectCrypto(vm2)):
+            return vm1 === vm2
+        case let (.sendCryptoSelectNetwork(vm1), .sendCryptoSelectNetwork(vm2)):
+            return vm1 === vm2
+        case let (.sendCryptoForm(vm1), .sendCryptoForm(vm2)):
+            return vm1 === vm2
+        case let (.sendCryptoConfirm(vm1), .sendCryptoConfirm(vm2)):
+            return vm1 === vm2
+        case let (.sendCryptoComplete(vm1), .sendCryptoComplete(vm2)):
+            return vm1 === vm2
+        case let (.sendCryptoSelectAddress(vm1), .sendCryptoSelectAddress(vm2)):
             return vm1 === vm2
         default:
             return false
@@ -88,6 +106,18 @@ enum AppRoute: Hashable {
         case let .exchangeConfirm(vm):
             hasher.combine(ObjectIdentifier(vm))
         case let .exchangeComplete(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .sendCryptoSelectCrypto(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .sendCryptoSelectNetwork(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .sendCryptoForm(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .sendCryptoConfirm(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .sendCryptoComplete(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .sendCryptoSelectAddress(vm):
             hasher.combine(ObjectIdentifier(vm))
         default:
             break
