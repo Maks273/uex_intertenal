@@ -23,8 +23,8 @@ enum FeeBannerState {
     @Published var searchText: String = ""
     @Published private(set) var currentStep: Int = 1
     @Published private(set) var availableCurrencies: [ExchangeCurrency] = []
-    @Published private(set) var selectedFromCurrency: ExchangeCurrency?
-    @Published private(set) var selectedToCurrency: ExchangeCurrency?
+    @Published var selectedFromCurrency: ExchangeCurrency?
+    @Published var selectedToCurrency: ExchangeCurrency?
     @Published private(set) var exchangeRate: ExchangeRateResponse?
     @Published private(set) var loadingState: LoadingState = .idle
     @Published private(set) var isLoadingRate: Bool = false
@@ -41,6 +41,7 @@ enum FeeBannerState {
     private var resolvedPdfTransactionId: Int?
     private var pendingFromCode: String?
     private var pendingToCode: String?
+    private var cancellables = Set<AnyCancellable>()
     let feedbackType: Int = 2
 
     var title: String {
@@ -204,6 +205,22 @@ enum FeeBannerState {
     // MARK: - Initialization
     init(api: APIManagerProtocol) {
         self.api = api
+        
+        $selectedFromCurrency
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] currency in
+                guard let self, let currency else { return }
+                self.handleSelectedFromCurrency(currency)
+            }
+            .store(in: &cancellables)
+        
+        $selectedToCurrency
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] currency in
+                guard let self, let currency else { return }
+                self.handleSelectedToCurrency(currency)
+            }
+            .store(in: &cancellables)
     }
     
     // MARK: - API Methods
@@ -276,18 +293,23 @@ enum FeeBannerState {
     
     func selectFromCurrency(_ currency: ExchangeCurrency) {
         selectedFromCurrency = currency
-        fromAmount = ""
-        toAmount = ""
-        exchangeRate = nil
-        
-        // If same currency selected for "to", clear it
-        if selectedToCurrency?.id == currency.id {
-            selectedToCurrency = nil
-        }
     }
     
     func selectToCurrency(_ currency: ExchangeCurrency) {
         selectedToCurrency = currency
+    }
+
+    private func handleSelectedFromCurrency(_ currency: ExchangeCurrency) {
+        fromAmount = ""
+        toAmount = ""
+        exchangeRate = nil
+        
+        if selectedToCurrency?.id == currency.id {
+            selectedToCurrency = nil
+        }
+    }
+
+    private func handleSelectedToCurrency(_ currency: ExchangeCurrency) {
         toAmount = ""
         exchangeRate = nil
         
@@ -295,7 +317,7 @@ enum FeeBannerState {
             selectedFromCurrency = nil
         }
         
-        if let fromCurrency = selectedFromCurrency, !fromAmount.isEmpty {
+        if selectedFromCurrency != nil, !fromAmount.isEmpty {
             Task {
                 await calculateRate()
             }

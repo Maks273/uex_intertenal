@@ -10,14 +10,13 @@ import SwiftUI
 
 //MARK: BalanceHistoryIntervalSelector
 struct BalanceHistoryIntervalSelector: View {
-    let selectedInterval: BalanceHistoryInterval
-    let onSelect: (BalanceHistoryInterval) -> Void
+    @Binding var selectedInterval: BalanceHistoryInterval
 
     var body: some View {
         HStack(spacing: 12) {
             ForEach(BalanceHistoryInterval.allCases) { interval in
                 Button {
-                    onSelect(interval)
+                    selectedInterval = interval
                 } label: {
                     Text(interval.title)
                         .customFont(font: .robotoRegular, size: .headline)

@@ -21,8 +21,8 @@ struct SendCryptoAddress: Identifiable, Hashable {
     @Published var searchText: String = ""
     @Published private(set) var availableCryptos: [Balance] = []
     @Published private(set) var availableNetworks: [Balance] = []
-    @Published private(set) var selectedCrypto: Balance?
-    @Published private(set) var selectedNetwork: Balance?
+    @Published var selectedCrypto: Balance?
+    @Published var selectedNetwork: Balance?
     @Published private(set) var loadingState: LoadingState = .idle
     @Published var errorMessage: String?
     
@@ -36,10 +36,41 @@ struct SendCryptoAddress: Identifiable, Hashable {
     private let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
     private var allBalances: [Balance] = []
+    private var cancellables = Set<AnyCancellable>()
     
     init(api: APIManagerProtocol) {
         self.api = api
         self.balancesRepository = BalancesRepository(api: api)
+        
+        $selectedCrypto
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] crypto in
+                guard let self else { return }
+                guard crypto != nil else { return }
+                self.selectedNetwork = nil
+                self.searchText = ""
+                self.currentStep = 2
+            }
+            .store(in: &cancellables)
+        
+        $selectedNetwork
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] network in
+                guard let self else { return }
+                guard network != nil else { return }
+                self.searchText = ""
+                self.currentStep = 3
+            }
+            .store(in: &cancellables)
+
+        $selectedAddress
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] address in
+                guard let self else { return }
+                guard let address else { return }
+                self.recipientText = address.address
+            }
+            .store(in: &cancellables)
     }
     
     var filteredCryptos: [Balance] {
@@ -143,20 +174,14 @@ struct SendCryptoAddress: Identifiable, Hashable {
     
     func selectCrypto(_ crypto: Balance) {
         selectedCrypto = crypto
-        selectedNetwork = nil
-        searchText = ""
-        currentStep = 2
     }
     
     func selectNetwork(_ network: Balance) {
         selectedNetwork = network
-        searchText = ""
-        currentStep = 3
     }
     
     func selectAddress(_ address: SendCryptoAddress) {
         selectedAddress = address
-        recipientText = address.address
     }
     
     func setMaxAmount() {

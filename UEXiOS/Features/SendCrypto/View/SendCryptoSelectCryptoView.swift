@@ -20,23 +20,23 @@ struct SendCryptoSelectCryptoView: View {
             title: "Select crypto",
             emptyText: "No cryptocurrencies available",
             loadingState: viewModel.loadingState,
-            selectedId: viewModel.selectedCrypto?.id,
             onBack: {
                 router.pop()
-            },
-            onSelect: { crypto in
-                viewModel.selectCrypto(crypto)
-                router.push(.sendCryptoSelectNetwork(viewModel))
             },
             onRefresh: {
                 await viewModel.load()
             },
             searchText: $viewModel.searchText,
+            selectedItem: $viewModel.selectedCrypto,
             balances: viewModel.filteredCryptos,
             titleText: { $0.currency.code },
             imageURL: { $0.currency.logoUrl },
             currencyCode: { $0.currency.code }
         )
+        .onChange(of: viewModel.selectedCrypto?.id) { _ in
+            guard viewModel.selectedCrypto != nil else { return }
+            router.push(.sendCryptoSelectNetwork(viewModel))
+        }
         .task {
             await viewModel.load()
         }

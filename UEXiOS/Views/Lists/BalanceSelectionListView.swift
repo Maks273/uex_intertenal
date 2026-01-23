@@ -11,12 +11,11 @@ struct BalanceSelectionListView: View {
     let title: String
     let emptyText: String
     let loadingState: LoadingState
-    let selectedId: Int?
     let onBack: () -> Void
-    let onSelect: (Balance) -> Void
     let onRefresh: (() async -> Void)?
     
     @Binding var searchText: String
+    @Binding var selectedItem: Balance?
     let balances: [Balance]
     let titleText: (Balance) -> String
     let imageURL: (Balance) -> URL?
@@ -47,12 +46,12 @@ struct BalanceSelectionListView: View {
                         ForEach(Array(balances.enumerated()), id: \.element.id) { index, item in
                             CryptoBalanceItemView(
                                 title: titleText(item),
-                                isSelected: selectedId == item.id,
+                                isSelected: selectedItem?.id == item.id,
                                 showTopDivider: index == 0,
                                 imageURL: imageURL(item),
                                 currencyCode: currencyCode(item),
                                 onTap: {
-                                    onSelect(item)
+                                    selectedItem = item
                                 }
                             )
                         }

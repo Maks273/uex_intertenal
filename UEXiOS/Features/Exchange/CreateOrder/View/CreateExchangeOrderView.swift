@@ -70,7 +70,7 @@ struct CreateExchangeOrderView: View {
                 currencies: viewModel.filteredCurrencies,
                 selectedCurrency: viewModel.selectedFromCurrency,
                 onSelect: { currency in
-                    viewModel.selectFromCurrency(currency)
+                    viewModel.selectedFromCurrency = currency
                     showFromCurrencyPicker = false
                 },
                 onDismiss: {
@@ -88,7 +88,7 @@ struct CreateExchangeOrderView: View {
                 currencies: viewModel.filteredCurrencies.filter { $0.id != viewModel.selectedFromCurrency?.id },
                 selectedCurrency: viewModel.selectedToCurrency,
                 onSelect: { currency in
-                    viewModel.selectToCurrency(currency)
+                    viewModel.selectedToCurrency = currency
                     showToCurrencyPicker = false
                 },
                 onDismiss: {
