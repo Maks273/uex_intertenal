@@ -118,7 +118,7 @@ private struct PaymentMethodListCard: View {
     
     var body: some View {
         HStack(spacing: 12) {
-            PaymentMethodCardView(method: method.displayMethod)
+            PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
         }
         .padding(.horizontal, 20)
     }

@@ -64,6 +64,7 @@ struct DepositCashConfirmView: View {
             }
         }
         .navigationBarHidden(true)
+        .padding(.top, 35)
     }
     
     private var infoNotes: some View {

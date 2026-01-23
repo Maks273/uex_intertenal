@@ -12,64 +12,55 @@ struct WithdrawSelectCurrencyView: View {
     @ObservedObject var viewModel: WithdrawCashViewModel
     @State private var searchText: String = ""
     
-    private var filteredItems: [CurrencyDetail] {
-        guard !searchText.isEmpty else { return viewModel.availableCurrencies }
-        return viewModel.availableCurrencies.filter {
-            $0.code.localizedCaseInsensitiveContains(searchText) ||
-            $0.name.localizedCaseInsensitiveContains(searchText)
+    var body: some View {
+        CurrencyPickerPopoverView(
+            currencies: exchangeCurrencies,
+            selectedCurrency: selectedExchangeCurrency,
+            onSelect: { selected in
+                if let match = viewModel.availableCurrencies.first(where: { $0.id == selected.id }) {
+                    viewModel.selectedCurrency = match
+                }
+                router.pop()
+            },
+            onDismiss: { router.pop() },
+            title: "Select currency",
+            searchPlaceholder: "Search",
+            showsIcon: true,
+            showsHeaderTitle: false
+        )
+        .task {
+            await viewModel.ensureCurrenciesLoaded()
+        }
+        .navigationBarHidden(true)
+    }
+    
+    private var exchangeCurrencies: [ExchangeCurrency] {
+        viewModel.availableCurrencies.map {
+            ExchangeCurrency(
+                id: $0.id,
+                code: $0.code,
+                name: $0.name,
+                symbol: $0.symbol,
+                logo: $0.logo,
+                decimal: $0.decimal,
+                balance: nil,
+                balanceUsd: nil
+            )
         }
     }
     
-    var body: some View {
-        ZStack(alignment: .top) {
-            Image(.backgraundBlur)
-                .resizable()
-                .ignoresSafeArea()
-            
-            SimpleSelectionListView(
-                title: "Select currency",
-                showsSearch: true,
-                searchText: $searchText,
-                selectedItem: $viewModel.selectedCurrency,
-                items: filteredItems,
-                emptyText: "No currencies available",
-                onClose: { router.pop() }
-            ) { item, isSelected in
-                HStack(spacing: 12) {
-                    Circle()
-                        .fill(Color.primaryGreen)
-                        .frame(width: 24, height: 24)
-                        .overlay(
-                            Text(item.code.prefix(1))
-                                .customFont(font: .robotoBold, size: .body)
-                                .foregroundStyle(.primaryText)
-                        )
-                    
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.code)
-                            .customFont(font: .robotoBold, size: .headline)
-                            .foregroundStyle(.primaryText)
-                        Text(item.name)
-                            .customFont(font: .robotoRegular, size: .body)
-                            .foregroundStyle(.secondaryText)
-                    }
-                    
-                    Spacer()
-                    
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .foregroundStyle(.primaryGreen)
-                    }
-                }
-                .padding(.vertical, 12)
-            }
-            .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
-            .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
-            .ignoresSafeArea(edges: .bottom)
-        }
-        .onChange(of: viewModel.selectedCurrency) { _, _ in
-            router.pop()
-        }
+    private var selectedExchangeCurrency: ExchangeCurrency? {
+        guard let selected = viewModel.selectedCurrency else { return nil }
+        return ExchangeCurrency(
+            id: selected.id,
+            code: selected.code,
+            name: selected.name,
+            symbol: selected.symbol,
+            logo: selected.logo,
+            decimal: selected.decimal,
+            balance: nil,
+            balanceUsd: nil
+        )
     }
 }
 

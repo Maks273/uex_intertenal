@@ -22,7 +22,10 @@ struct RemoteImageView: View {
     
     var body: some View {
         Group {
-            if let image = loader.image {
+            if let svgString = loader.svgString {
+                SVGView(svgString: svgString)
+                    .aspectRatio(contentMode: .fit)
+            } else if let image = loader.image {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
@@ -59,16 +62,27 @@ struct RemoteImageView: View {
 @MainActor
 class ImageLoader: ObservableObject {
     @Published var image: UIImage?
+    @Published var svgString: String?
     @Published var isLoading: Bool = false
     
     func load(from url: URL) async {
         isLoading = true
+        svgString = nil
         do {
-            image = try await ImageManager.shared.loadImage(from: url)
-            print("RemoteImageView: Successfully loaded image from \(url.absoluteString)")
+            if url.pathExtension.lowercased() == "svg" {
+                svgString = try await ImageManager.shared.loadSVG(from: url)
+                image = nil
+                print("RemoteImageView: Successfully loaded SVG from \(url.absoluteString)")
+            } else {
+                image = try await ImageManager.shared.loadImage(from: url)
+                print("RemoteImageView: Successfully loaded image from \(url.absoluteString)")
+            }
         } catch {
             // Log error for debugging
             print("RemoteImageView: Failed to load image from \(url.absoluteString), error: \(error)")
+            if url.pathExtension.lowercased() == "svg" {
+                svgString = nil
+            }
             image = nil
         }
         isLoading = false

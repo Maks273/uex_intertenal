@@ -21,7 +21,7 @@ struct WithdrawCashView: View {
             content
         }
         .navigationBarHidden(true)
-        .padding(.top, 25)
+        .padding(.top, 35)
         .task {
             await viewModel.loadData()
         }

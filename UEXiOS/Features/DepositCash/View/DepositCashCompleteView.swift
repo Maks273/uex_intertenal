@@ -69,6 +69,7 @@ struct DepositCashCompleteView: View {
             )
         }
         .navigationBarHidden(true)
+        .padding(.top, 35)
     }
 }
 

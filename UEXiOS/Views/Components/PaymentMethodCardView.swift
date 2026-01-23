@@ -9,6 +9,7 @@ import SwiftUI
 
 struct PaymentMethodCardView: View {
     let method: CashPaymentMethod
+    var imageURL: URL? = nil
     
     var body: some View {
         HStack(alignment: .center,spacing: 15) {
@@ -21,7 +22,7 @@ struct PaymentMethodCardView: View {
             
             Spacer()
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, 25)
         .padding(.horizontal, 20)
         .background(Color.white.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -33,25 +34,14 @@ struct PaymentMethodCardView: View {
                 .fill(Color.primaryGreenBorder.opacity(0.12))
                 .frame(width: 52, height: 52)
             
-            Image(iconName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 50, height: 50)
+            if let imageURL {
+                RemoteImageView(imageUrl: imageURL, currencyCode: method.title)
+                    .frame(width: 48, height: 48)
+                    .clipShape(Circle())
+            }
         }
     }
     
-    private var iconName: String {
-        switch method.type {
-        case .paypal:
-            return "p.circle.fill"
-        case .zelle:
-            return "z.circle.fill"
-        case .bank, .wire:
-            return "building.columns.fill"
-        case .card:
-            return "creditcard.fill"
-        }
-    }
 }
 
 struct PaymentMethodCardView_Previews: PreviewProvider {

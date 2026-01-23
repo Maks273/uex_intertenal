@@ -11,7 +11,12 @@ import SVGKit
 struct SVGView: UIViewRepresentable {
     let svgString: String
     private var whiteSvg: String {
-        return svgString.replacingOccurrences(of: "currentColor", with: "#FFFFFF")
+        return svgString
+            .replacingOccurrences(of: "currentColor", with: "#FFFFFF")
+            .replacingOccurrences(of: "#000000", with: "#FFFFFF")
+            .replacingOccurrences(of: "#000", with: "#FFFFFF")
+            .replacingOccurrences(of: "black", with: "#FFFFFF")
+            .replacingOccurrences(of: "Black", with: "#FFFFFF")
     }
 
     func makeUIView(context: Context) -> SVGKFastImageView {

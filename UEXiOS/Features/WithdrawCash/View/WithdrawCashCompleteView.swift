@@ -78,6 +78,7 @@ struct WithdrawCashCompleteView: View {
                 }
             }
         }
+        .padding(.top, 35)
         .navigationBarHidden(true)
     }
 }

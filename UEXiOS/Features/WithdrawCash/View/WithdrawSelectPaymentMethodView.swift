@@ -35,13 +35,14 @@ struct WithdrawSelectPaymentMethodView: View {
                     selectedItem: $viewModel.selectedPaymentMethod,
                     items: filteredItems,
                     emptyText: "No payment methods available\nAdd a payment method to continue with your transaction.",
-                    onClose: { router.pop() }
+                    onClose: { router.pop() },
+                    headerHorizontalPadding: 23,
+                    headerVerticalPadding: 20
                 ) { item, isSelected in
-                    HStack(spacing: 12) {
-                        PaymentMethodCardView(method: item.displayMethod)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .padding(.vertical, 4)
+                PaymentMethodSelectionRowView(
+                    title: item.label,
+                    detail: item.email ?? item.phone
+                )
                 }
                 
                 AddPaymentMethodButton(title: "+ Add payment method") {
@@ -57,6 +58,7 @@ struct WithdrawSelectPaymentMethodView: View {
         .onChange(of: viewModel.selectedPaymentMethod) { _, _ in
             router.pop()
         }
+        .navigationBarHidden(true)
     }
 }
 

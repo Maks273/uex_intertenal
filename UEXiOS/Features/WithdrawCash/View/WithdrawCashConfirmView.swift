@@ -25,15 +25,15 @@ struct WithdrawCashConfirmView: View {
                 
                 PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                     VStack(spacing: 18) {
-                        if let method = viewModel.selectedPaymentMethod {
-                            PaymentMethodCardView(method: method.displayMethod)
+                    if let method = viewModel.selectedPaymentMethod {
+                        PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
                         }
                         
                         KeyValueListView {
                             KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
                             KeyValueRowView(title: "Mobile Number", value: viewModel.selectedPaymentMethod?.phone ?? viewModel.selectedPaymentMethod?.email ?? "-")
                             KeyValueRowView(title: "Withdraw Amount", value: viewModel.totalText)
-                            KeyValueRowView(title: "Fee", value: viewModel.feeText)
+                        KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
                             KeyValueRowView(
                                 title: "Total",
                                 value: viewModel.totalText,
@@ -62,7 +62,7 @@ struct WithdrawCashConfirmView: View {
             }
         }
         .navigationBarHidden(true)
-        .padding(.top, 25)
+        .padding(.top, 35)
     }
 }
 
