@@ -44,6 +44,20 @@ class ImageManager {
         print("ImageManager: Constructed URL for currency logo: \(urlString)")
         return URL(string: urlString)
     }
+
+    func paymentMethodImageUrl(for path: String?) -> URL? {
+        guard let path = path, !path.isEmpty else {
+            return nil
+        }
+        if path.hasPrefix("http://") || path.hasPrefix("https://") {
+            return URL(string: path)
+        }
+        if path.hasPrefix("/") {
+            return URL(string: baseApiUrl + path)
+        }
+        // Default to /assets/images/payment-method/ for simple filenames like "zelle.svg"
+        return URL(string: baseApiUrl + "/assets/images/payment-method/" + path)
+    }
     
     func transactionTypeImageUrl(for typeId: Int, svgData: String) -> URL? {
         // For SVG data, we'll handle it differently - return nil as we'll process SVG directly

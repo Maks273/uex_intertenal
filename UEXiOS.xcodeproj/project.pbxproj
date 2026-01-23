@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1000000000000000000001D /* PaymentMethodSelectionRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */; };
 		A1000000000000000000001C /* AddPaymentMethodButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AddPaymentMethodButton.swift */; };
 		A1000000000000000000001B /* FeeBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* FeeBannerView.swift */; };
 		A1000000000000000000001A /* FeeDetailsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* FeeDetailsSectionView.swift */; };
@@ -196,6 +197,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodSelectionRowView.swift; sourceTree = "<group>"; };
 		A2000000000000000000001C /* AddPaymentMethodButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPaymentMethodButton.swift; sourceTree = "<group>"; };
 		A2000000000000000000001B /* FeeBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeeBannerView.swift; sourceTree = "<group>"; };
 		A2000000000000000000001A /* FeeDetailsSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeeDetailsSectionView.swift; sourceTree = "<group>"; };
@@ -530,6 +532,7 @@
 				A2000000000000000000001B /* FeeBannerView.swift */,
 				A2000000000000000000001A /* FeeDetailsSectionView.swift */,
 				A20000000000000000000002 /* PaymentMethodCardView.swift */,
+				A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */,
 				60F1A0252F30000500000005 /* KeyValueListView.swift */,
 				60F1A0232F30000400000004 /* KeyValueRowView.swift */,
 				6057CB3D2F1E9B0C0054C0B5 /* RoundIconButton.swift */,
@@ -1440,6 +1443,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1000000000000000000001D /* PaymentMethodSelectionRowView.swift in Sources */,
 				A1000000000000000000001C /* AddPaymentMethodButton.swift in Sources */,
 				A1000000000000000000001B /* FeeBannerView.swift in Sources */,
 				A1000000000000000000001A /* FeeDetailsSectionView.swift in Sources */,

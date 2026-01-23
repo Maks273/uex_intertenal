@@ -82,6 +82,7 @@ struct DepositCashView: View {
                 }
             }
         }
+        .padding(.top, 35)
     }
     
     // SelectionFieldView is now reused across screens.

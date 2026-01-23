@@ -112,6 +112,10 @@ struct WithdrawalSettingItem: Identifiable, Equatable {
         let subtitle = email ?? phone
         return CashPaymentMethod(id: id, type: type, title: label.uppercased(), subtitle: subtitle, detail: phone)
     }
+    
+    var logoUrl: URL? {
+        ImageManager.shared.paymentMethodImageUrl(for: img)
+    }
 }
 
 extension CurrencyDetail: Equatable {

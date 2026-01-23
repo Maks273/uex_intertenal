@@ -62,7 +62,6 @@ struct SendCryptoAddress: Identifiable, Hashable {
                 self.currentStep = 3
             }
             .store(in: &cancellables)
-
         $selectedAddress
             .removeDuplicates(by: { $0?.id == $1?.id })
             .sink { [weak self] address in
@@ -209,11 +208,13 @@ struct SendCryptoAddress: Identifiable, Hashable {
     }
     
     private func uniqueCryptos(from balances: [Balance]) -> [Balance] {
-        let baseBalances = balances.filter { $0.currency.isBase == true && $0.currency.type != "fiat" }
+        let nonFiatBalances = balances.filter { $0.currency.type != "fiat" }
+        let baseBalances = nonFiatBalances.filter { $0.currency.isBase == true }
+        let sourceBalances = baseBalances.isEmpty ? nonFiatBalances : baseBalances
         var seenCurrencyIds = Set<Int>()
         var uniqueCryptos: [Balance] = []
         
-        for balance in baseBalances {
+        for balance in sourceBalances {
             if !seenCurrencyIds.contains(balance.currency.id) {
                 seenCurrencyIds.insert(balance.currency.id)
                 uniqueCryptos.append(balance)

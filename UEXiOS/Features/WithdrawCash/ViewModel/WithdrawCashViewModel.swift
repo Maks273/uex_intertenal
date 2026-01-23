@@ -102,6 +102,11 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
             return false
         }
     }
+
+    func ensureCurrenciesLoaded() async {
+        guard availableCurrencies.isEmpty, let method = selectedPaymentMethod else { return }
+        await loadAllowedCurrencies(for: method)
+    }
     
     private func setupBindings() {
         $selectedPaymentMethod

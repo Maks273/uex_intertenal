@@ -209,8 +209,31 @@ final class APIManager: APIManagerProtocol {
     }
 
     func getAllowedWithdrawalCurrencies(_ request: AllowWithdrawalCurrenciesRequest) async throws -> DataContainer<[CurrencyDetail]> {
-        let endpoint = baseUrl + "withdrawal/fiat/allow-currencies"
-        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<[CurrencyDetail]>.self)
+        let endpoints = [
+            "withdrawal/fiat/allow-currencies",
+            "withdrawal/fiat/allowed-currencies",
+            "withdrawal/fiat/allow-currency",
+            "withdrawal/fiat/allow-currencies-payment-method"
+        ]
+        
+        for path in endpoints {
+            do {
+                let endpoint = baseUrl + path
+                return try await createRequest(
+                    url: endpoint,
+                    httpMethod: .POST,
+                    requestBody: request,
+                    resultType: DataContainer<[CurrencyDetail]>.self
+                )
+            } catch let error as APIError {
+                if error.statusCode == 404 {
+                    continue
+                }
+                throw error
+            }
+        }
+        
+        throw APIError.badResponse(statusCode: 404)
     }
 
     func checkFiatWithdrawalLimit(_ request: CheckFiatWithdrawalLimitRequest) async throws -> DataContainer<FiatWithdrawalLimitResponse> {

@@ -12,55 +12,56 @@ struct DepositSelectCurrencyView: View {
     @ObservedObject var viewModel: DepositCashViewModel
     @State private var searchText: String = ""
     
-    private var filteredItems: [CurrencyOption] {
-        guard !searchText.isEmpty else { return viewModel.availableCurrencies }
-        return viewModel.availableCurrencies.filter {
-            $0.code.localizedCaseInsensitiveContains(searchText) ||
-            $0.name.localizedCaseInsensitiveContains(searchText)
+    var body: some View {
+        CurrencyPickerPopoverView(
+            currencies: exchangeCurrencies,
+            selectedCurrency: selectedExchangeCurrency,
+            onSelect: { selected in
+                if let match = viewModel.availableCurrencies.first(where: { $0.code == selected.code }) {
+                    viewModel.selectedCurrency = match
+                }
+                router.pop()
+            },
+            onDismiss: { router.pop() },
+            title: "Select currency",
+            searchPlaceholder: "Search",
+            showsIcon: false,
+            showsHeaderTitle: false
+        )
+        .navigationBarHidden(true)
+    }
+    
+    private var exchangeCurrencies: [ExchangeCurrency] {
+        viewModel.availableCurrencies.map {
+            ExchangeCurrency(
+                id: currencyId($0.id),
+                code: $0.code,
+                name: $0.name,
+                symbol: $0.code,
+                logo: "",
+                decimal: 2,
+                balance: nil,
+                balanceUsd: nil
+            )
         }
     }
     
-    var body: some View {
-        SimpleSelectionListView(
-            title: "Select currency",
-            showsSearch: true,
-            searchText: $searchText,
-            selectedItem: $viewModel.selectedCurrency,
-            items: filteredItems,
-            emptyText: "No currencies available",
-            onClose: { router.pop() }
-        ) { item, isSelected in
-            HStack(spacing: 12) {
-                Circle()
-                    .fill(Color.primaryGreen)
-                    .frame(width: 24, height: 24)
-                    .overlay(
-                        Text(item.code.prefix(1))
-                            .customFont(font: .robotoBold, size: .body)
-                            .foregroundStyle(.primaryText)
-                    )
-                
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.code)
-                        .customFont(font: .robotoBold, size: .headline)
-                        .foregroundStyle(.primaryText)
-                    Text(item.name)
-                        .customFont(font: .robotoRegular, size: .body)
-                        .foregroundStyle(.secondaryText)
-                }
-                
-                Spacer()
-                
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.primaryGreen)
-                }
-            }
-            .padding(.vertical, 12)
-        }
-        .onChange(of: viewModel.selectedCurrency) { _, _ in
-            router.pop()
-        }
+    private var selectedExchangeCurrency: ExchangeCurrency? {
+        guard let selected = viewModel.selectedCurrency else { return nil }
+        return ExchangeCurrency(
+            id: currencyId(selected.id),
+            code: selected.code,
+            name: selected.name,
+            symbol: selected.code,
+            logo: "",
+            decimal: 2,
+            balance: nil,
+            balanceUsd: nil
+        )
+    }
+    
+    private func currencyId(_ id: UUID) -> Int {
+        abs(id.hashValue)
     }
 }
 

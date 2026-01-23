@@ -94,14 +94,16 @@ import UIKit
                 throw NSError(domain: "ReceiveCryptoViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to load data"])
             }
             
-            // Filter balances where currency.isBase == true (base currencies only)
-            let baseBalances = enrichedBalances.filter { $0.currency.isBase == true && $0.currency.type != "fiat" }
+            // Prefer base currencies; fallback to any non-fiat if base flags are missing.
+            let nonFiatBalances = enrichedBalances.filter { $0.currency.type != "fiat" }
+            let baseBalances = nonFiatBalances.filter { $0.currency.isBase == true }
+            let sourceBalances = baseBalances.isEmpty ? nonFiatBalances : baseBalances
             
             // Get unique currencies maintaining the order from balances response
             var seenCurrencyIds = Set<Int>()
             var uniqueCryptos: [Balance] = []
             
-            for balance in baseBalances {
+            for balance in sourceBalances {
                 if !seenCurrencyIds.contains(balance.currency.id) {
                     seenCurrencyIds.insert(balance.currency.id)
                     uniqueCryptos.append(balance)

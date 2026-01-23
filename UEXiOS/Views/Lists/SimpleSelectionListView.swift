@@ -15,6 +15,8 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
     let items: [Item]
     let emptyText: String
     let onClose: () -> Void
+    var headerHorizontalPadding: CGFloat = 20
+    var headerVerticalPadding: CGFloat = 10
     @ViewBuilder let rowContent: (Item, Bool) -> RowContent
     
     var body: some View {
@@ -53,7 +55,7 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
                 }
             }
         }
-        .padding(.top, 10)
+        .padding(.top, headerVerticalPadding)
         .background(Color.primaryBackground)
     }
     
@@ -75,7 +77,7 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
                     .clipShape(Circle())
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, headerHorizontalPadding)
     }
 }
 
