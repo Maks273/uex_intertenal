@@ -94,35 +94,12 @@ struct SendCryptoFormView: View {
     }
     
     private var amountField: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            FormFieldView(
-                text: $viewModel.amountText,
-                placeholder: "Amount",
-                keyboardType: .decimalPad,
-                textInputAutocapitalization: nil
-            ) {
-                Button {
-                    viewModel.setMaxAmount()
-                } label: {
-                    Text("Max")
-                        .customFont(font: .robotoRegular, size: .headline)
-                        .foregroundStyle(.primaryBlue)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Color.white.opacity(0.05))
-                        .clipShape(RoundedRectangle(cornerRadius: 15))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 15)
-                                .stroke(Color.white.opacity(0.08), lineWidth: 1)
-                        )
-                }
-                
-                Text(viewModel.selectedCurrencyCode)
-                    .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(.primaryText)
-            }
+        AmountInputFieldView(
+            amountText: $viewModel.amountText,
+            currencyCode: viewModel.selectedCurrencyCode
+        ) {
+            viewModel.setMaxAmount()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
     
     private var summarySection: some View {

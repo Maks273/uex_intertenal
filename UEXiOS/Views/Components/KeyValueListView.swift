@@ -32,16 +32,11 @@ struct KeyValueListView<Content: View>: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spacing.s) {
+        VStack(alignment: .leading, spacing: DesignSystem.Spacing.xxs) {
             content
         }
         .padding(padding)
-        .background(backgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .stroke(borderColor, lineWidth: borderWidth)
-        )
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

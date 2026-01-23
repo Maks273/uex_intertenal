@@ -143,6 +143,117 @@ class MockApiManager: APIManagerProtocol {
         )
         return DataContainer(data: details, status: true)
     }
+
+    // MARK: - Withdrawals (Fiat)
+
+    func getFiatWithdrawalPaymentMethods() async throws -> DataContainer<[WithdrawalPaymentMethodResponse]> {
+        return DataContainer(
+            data: [
+                WithdrawalPaymentMethodResponse(id: 5, label: "Wire transfer", img: "/assets/images/payment-method-bank.svg"),
+                WithdrawalPaymentMethodResponse(id: 6, label: "PayPal", img: "/assets/images/payment-method-paypal.svg"),
+                WithdrawalPaymentMethodResponse(id: 7, label: "Zelle", img: "/assets/images/payment-method-zelle.svg")
+            ],
+            status: true
+        )
+    }
+
+    func getWithdrawalSettings() async throws -> DataContainer<[WithdrawalSettingResponse]> {
+        return DataContainer(
+            data: [
+                WithdrawalSettingResponse(
+                    id: 3,
+                    userId: 15,
+                    paymentMethodData: WithdrawalSettingPaymentMethodData(
+                        paymentMethodId: 6,
+                        label: "PayPal",
+                        img: "/assets/images/payment-method/paypal.png",
+                        data: WithdrawalSettingMetadata(email: "uex.us@gmail.com", phone: nil)
+                    )
+                ),
+                WithdrawalSettingResponse(
+                    id: 4,
+                    userId: 15,
+                    paymentMethodData: WithdrawalSettingPaymentMethodData(
+                        paymentMethodId: 7,
+                        label: "Zelle",
+                        img: "/assets/images/payment-method/zelle.png",
+                        data: WithdrawalSettingMetadata(email: nil, phone: "+18099999999")
+                    )
+                )
+            ],
+            status: true
+        )
+    }
+
+    func createWithdrawalSetting(_ request: CreateWithdrawalSettingRequest) async throws -> DataContainer<WithdrawalSettingResponse> {
+        return DataContainer(
+            data: WithdrawalSettingResponse(
+                id: 53,
+                userId: 15,
+                paymentMethodData: WithdrawalSettingPaymentMethodData(
+                    paymentMethodId: request.paymentMethodId,
+                    label: request.paymentMethodId == 7 ? "Zelle" : "PayPal",
+                    img: "/assets/images/payment-method/zelle.png",
+                    data: request.metadata
+                )
+            ),
+            status: true
+        )
+    }
+
+    func updateWithdrawalSetting(_ request: UpdateWithdrawalSettingRequest) async throws -> DataContainer<WithdrawalSettingResponse> {
+        return DataContainer(
+            data: WithdrawalSettingResponse(
+                id: request.withdrawalsSettingId,
+                userId: 15,
+                paymentMethodData: WithdrawalSettingPaymentMethodData(
+                    paymentMethodId: 7,
+                    label: "Zelle",
+                    img: "/assets/images/payment-method/zelle.png",
+                    data: request.metadata
+                )
+            ),
+            status: true
+        )
+    }
+
+    func deleteWithdrawalSetting(_ request: DeleteWithdrawalSettingRequest) async throws -> DataContainer<SuccessResponse> {
+        return DataContainer(
+            data: SuccessResponse(message: "Successfully deleted withdrawal setting"),
+            status: true
+        )
+    }
+
+    func getAllowedWithdrawalCurrencies(_ request: AllowWithdrawalCurrenciesRequest) async throws -> DataContainer<[CurrencyDetail]> {
+        return DataContainer(
+            data: [
+                CurrencyDetail(id: 1, name: "US Dollar", code: "USD", symbol: "$", decimal: 2, logo: "icons8-us-dollar-64.png", type: "fiat", isBase: true, network: "", chain: nil),
+                CurrencyDetail(id: 2, name: "Euro", code: "EUR", symbol: "€", decimal: 2, logo: "icons8-euro-64.png", type: "fiat", isBase: true, network: "", chain: nil)
+            ],
+            status: true
+        )
+    }
+
+    func checkFiatWithdrawalLimit(_ request: CheckFiatWithdrawalLimitRequest) async throws -> DataContainer<FiatWithdrawalLimitResponse> {
+        return DataContainer(
+            data: FiatWithdrawalLimitResponse(
+                chargePercentageFee: "2.00000000",
+                fixPercentageFee: "45.20000000",
+                totalFee: "47.20000000",
+                minLimit: "10.00000000",
+                maxLimit: "1000.00000000",
+                feeOtherCurrency: [WithdrawalFeeCurrency(id: 26, code: "UEXC", amount: "3000.00000000")]
+            ),
+            status: true
+        )
+    }
+
+    func createFiatWithdrawal(_ request: CreateFiatWithdrawalRequest) async throws -> DataContainer<FiatWithdrawalCreateResponse> {
+        return DataContainer(
+            data: FiatWithdrawalCreateResponse(amount: request.amount),
+            status: true
+        )
+    }
     
     func getTransactionsMetadata() async throws -> DataContainer<TransactionMetadata> {
         let metadata = TransactionMetadata(
