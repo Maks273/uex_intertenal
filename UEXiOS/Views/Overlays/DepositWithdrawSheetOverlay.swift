@@ -11,17 +11,17 @@ enum DashboardActionSheetItem {
     case deposit
     case withdraw
     
-    var actions: [(title: String, icon: Image, route: SideMenuRowType)] {
+    var actions: [(title: String, icon: Image, route: DashboardActionRoute)] {
         switch self {
         case .deposit:
             return [
-                ("Deposit Cash", Image(.withdrawDashboardIc), .transactions),
+                ("Deposit Cash", Image(.withdrawDashboardIc), .depositCash),
                 ("Send Crypto", Image(.sendCryptoIc), .sendCrypto),
                 ("Exchange", Image(.exchangeIc), .exchange)
             ]
         case .withdraw:
             return [
-                ("Withdraw Cash", Image(.withdrawDashboardIc), .sendCrypto),
+                ("Withdraw Cash", Image(.withdrawDashboardIc), .withdrawCash),
                 ("Receive Crypto", Image(.receiveCryptoIc), .receiveCrypto)
             ]
         }
@@ -35,9 +35,17 @@ enum DashboardActionSheetItem {
     }
 }
 
+enum DashboardActionRoute {
+    case depositCash
+    case withdrawCash
+    case sendCrypto
+    case receiveCrypto
+    case exchange
+}
+
 struct DepositWithdrawSheetOverlay: View {
     @Binding var activeActionSheet: DashboardActionSheetItem?
-    var onSelect: ((SideMenuRowType) -> Void)?
+    var onSelect: ((DashboardActionRoute) -> Void)?
     
     var body: some View {
         if let sheet = activeActionSheet {

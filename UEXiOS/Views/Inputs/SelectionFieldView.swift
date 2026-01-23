@@ -1,0 +1,214 @@
+//
+//  SelectionFieldView.swift
+//  UEXiOS
+//
+//  Created by Maks Paidych on 23.01.2026.
+//
+
+import SwiftUI
+
+enum SelectionFieldVariant {
+    case form
+    case large
+    case compact
+    
+    var showsTitle: Bool {
+        switch self {
+        case .form, .large:
+            return true
+        case .compact:
+            return false
+        }
+    }
+    
+    var titleFont: FontName {
+        switch self {
+        case .form:
+            return .robotoRegular
+        case .large, .compact:
+            return .robotoBold
+        }
+    }
+    
+    var titleColor: Color {
+        switch self {
+        case .form:
+            return .secondaryText
+        case .large, .compact:
+            return .primaryText
+        }
+    }
+    
+    var valueFont: FontName {
+        switch self {
+        case .form:
+            return .robotoRegular
+        case .large, .compact:
+            return .robotoBold
+        }
+    }
+    
+    var valueColor: Color {
+        switch self {
+        case .form:
+            return .primaryText
+        case .large, .compact:
+            return .primaryText
+        }
+    }
+    
+    var placeholderColor: Color {
+        switch self {
+        case .form:
+            return .secondaryText
+        case .large, .compact:
+            return .primaryText
+        }
+    }
+    
+    var backgroundColor: Color {
+        switch self {
+        case .form:
+            return Color.primaryBackground
+        case .large, .compact:
+            return Color.white.opacity(0.1)
+        }
+    }
+    
+    var cornerRadius: CGFloat {
+        switch self {
+        case .form:
+            return DesignSystem.Radius.l
+        case .large, .compact:
+            return 35
+        }
+    }
+    
+    var leadingPadding: CGFloat {
+        switch self {
+        case .form:
+            return DesignSystem.Spacing.m
+        case .large:
+            return 20
+        case .compact:
+            return 15
+        }
+    }
+    
+    var trailingPadding: CGFloat {
+        switch self {
+        case .form:
+            return DesignSystem.Spacing.m
+        case .large:
+            return 15
+        case .compact:
+            return 12
+        }
+    }
+    
+    var verticalPadding: CGFloat {
+        switch self {
+        case .form:
+            return DesignSystem.Spacing.m
+        case .large:
+            return 14
+        case .compact:
+            return 10
+        }
+    }
+    
+    var showsSpacer: Bool {
+        switch self {
+        case .form, .large:
+            return true
+        case .compact:
+            return false
+        }
+    }
+    
+    var icon: Image {
+        switch self {
+        case .form:
+            return Image(systemName: "chevron.down")
+        case .large, .compact:
+            return Image(.dropdownDownArrowIc)
+        }
+    }
+    
+    var fontSize: FontSize {
+        switch self {
+        case .form, .large:
+            return .headline
+        case .compact:
+            return .body
+        }
+    }
+    
+    var usesBorder: Bool {
+        switch self {
+        case .form:
+            return true
+        case .large, .compact:
+            return false
+        }
+    }
+}
+
+struct SelectionFieldView: View {
+    let title: String
+    let value: String
+    let placeholder: String
+    let variant: SelectionFieldVariant
+    let onTap: () -> Void
+    
+    init(
+        title: String,
+        value: String,
+        placeholder: String,
+        variant: SelectionFieldVariant = .form,
+        onTap: @escaping () -> Void
+    ) {
+        self.title = title
+        self.value = value
+        self.placeholder = placeholder
+        self.variant = variant
+        self.onTap = onTap
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if variant.showsTitle {
+                Text(title)
+                    .customFont(font: variant.titleFont, size: variant.fontSize)
+                    .foregroundStyle(variant.titleColor)
+            }
+            
+            Button(action: onTap) {
+                HStack {
+                    Text(value.isEmpty ? placeholder : value)
+                        .customFont(font: variant.valueFont, size: variant.fontSize)
+                        .foregroundStyle(value.isEmpty ? variant.placeholderColor : variant.valueColor)
+                    
+                    if variant.showsSpacer {
+                        Spacer()
+                    }
+                    
+                    variant.icon
+                        .foregroundStyle(.secondaryText)
+                }
+                .padding(.leading, variant.leadingPadding)
+                .padding(.trailing, variant.trailingPadding)
+                .padding(.vertical, variant.verticalPadding)
+                .background(variant.backgroundColor)
+                .clipShape(RoundedRectangle(cornerRadius: variant.cornerRadius))
+                .overlay(
+                    RoundedRectangle(cornerRadius: variant.cornerRadius)
+                        .stroke(Color.white.opacity(DesignSystem.Opacity.subtle), lineWidth: DesignSystem.Border.thin)
+                        .opacity(variant.usesBorder ? 1 : 0)
+                )
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+

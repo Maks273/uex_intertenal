@@ -29,6 +29,21 @@ enum AppRoute: Hashable {
     case sendCryptoConfirm(SendCryptoViewModel)
     case sendCryptoComplete(SendCryptoViewModel)
     case sendCryptoSelectAddress(SendCryptoViewModel)
+    case withdrawCashStart(WithdrawCashViewModel)
+    case withdrawCashConfirm(WithdrawCashViewModel)
+    case withdrawCashComplete(WithdrawCashViewModel)
+    case withdrawCashSelectCurrency(WithdrawCashViewModel)
+    case withdrawCashSelectPaymentMethod(WithdrawCashViewModel)
+    case depositCashStart(DepositCashViewModel)
+    case depositCashConfirm(DepositCashViewModel)
+    case depositCashComplete(DepositCashViewModel)
+    case depositCashSelectCurrency(DepositCashViewModel)
+    case depositCashSelectPaymentMethod(DepositCashViewModel)
+    case withdrawalSettings(WithdrawalSettingsViewModel)
+    case withdrawalSettingsAdd(WithdrawalSettingsViewModel)
+    case withdrawalSettingsEdit(WithdrawalSettingsViewModel)
+    case withdrawalSettingsSelectType(WithdrawalSettingsViewModel)
+    case withdrawalSettingsSelectCountry(WithdrawalSettingsViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
         switch (lhs, rhs) {
@@ -71,6 +86,36 @@ enum AppRoute: Hashable {
         case let (.sendCryptoComplete(vm1), .sendCryptoComplete(vm2)):
             return vm1 === vm2
         case let (.sendCryptoSelectAddress(vm1), .sendCryptoSelectAddress(vm2)):
+            return vm1 === vm2
+        case let (.withdrawCashStart(vm1), .withdrawCashStart(vm2)):
+            return vm1 === vm2
+        case let (.withdrawCashConfirm(vm1), .withdrawCashConfirm(vm2)):
+            return vm1 === vm2
+        case let (.withdrawCashComplete(vm1), .withdrawCashComplete(vm2)):
+            return vm1 === vm2
+        case let (.withdrawCashSelectCurrency(vm1), .withdrawCashSelectCurrency(vm2)):
+            return vm1 === vm2
+        case let (.withdrawCashSelectPaymentMethod(vm1), .withdrawCashSelectPaymentMethod(vm2)):
+            return vm1 === vm2
+        case let (.depositCashStart(vm1), .depositCashStart(vm2)):
+            return vm1 === vm2
+        case let (.depositCashConfirm(vm1), .depositCashConfirm(vm2)):
+            return vm1 === vm2
+        case let (.depositCashComplete(vm1), .depositCashComplete(vm2)):
+            return vm1 === vm2
+        case let (.depositCashSelectCurrency(vm1), .depositCashSelectCurrency(vm2)):
+            return vm1 === vm2
+        case let (.depositCashSelectPaymentMethod(vm1), .depositCashSelectPaymentMethod(vm2)):
+            return vm1 === vm2
+        case let (.withdrawalSettings(vm1), .withdrawalSettings(vm2)):
+            return vm1 === vm2
+        case let (.withdrawalSettingsAdd(vm1), .withdrawalSettingsAdd(vm2)):
+            return vm1 === vm2
+        case let (.withdrawalSettingsEdit(vm1), .withdrawalSettingsEdit(vm2)):
+            return vm1 === vm2
+        case let (.withdrawalSettingsSelectType(vm1), .withdrawalSettingsSelectType(vm2)):
+            return vm1 === vm2
+        case let (.withdrawalSettingsSelectCountry(vm1), .withdrawalSettingsSelectCountry(vm2)):
             return vm1 === vm2
         default:
             return false
@@ -118,6 +163,36 @@ enum AppRoute: Hashable {
         case let .sendCryptoComplete(vm):
             hasher.combine(ObjectIdentifier(vm))
         case let .sendCryptoSelectAddress(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawCashStart(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawCashConfirm(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawCashComplete(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawCashSelectCurrency(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawCashSelectPaymentMethod(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .depositCashStart(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .depositCashConfirm(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .depositCashComplete(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .depositCashSelectCurrency(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .depositCashSelectPaymentMethod(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawalSettings(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawalSettingsAdd(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawalSettingsEdit(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawalSettingsSelectType(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .withdrawalSettingsSelectCountry(vm):
             hasher.combine(ObjectIdentifier(vm))
         default:
             break

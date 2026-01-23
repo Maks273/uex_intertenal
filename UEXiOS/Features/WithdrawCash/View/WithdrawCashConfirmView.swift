@@ -1,0 +1,96 @@
+//
+//  WithdrawCashConfirmView.swift
+//  UEXiOS
+//
+//  Created by Maks Paidych on 23.01.2026.
+//
+
+import SwiftUI
+
+struct WithdrawCashConfirmView: View {
+    @EnvironmentObject var router: Router
+    @ObservedObject var viewModel: WithdrawCashViewModel
+    
+    var body: some View {
+        ZStack {
+            Image(.background2Ic)
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+            
+            VStack(spacing: 16) {
+                UexNavigationView(title: "Confirm Your Withdraw") {
+                    router.pop()
+                }
+                
+                PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
+                    VStack(spacing: 18) {
+                        if let method = viewModel.selectedPaymentMethod {
+                            PaymentMethodCardView(method: method.displayMethod)
+                        }
+                        
+                        KeyValueListView {
+                            KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
+                            KeyValueRowView(title: "Mobile Number", value: viewModel.selectedPaymentMethod?.phone ?? viewModel.selectedPaymentMethod?.email ?? "-")
+                            KeyValueRowView(title: "Withdraw Amount", value: viewModel.totalText)
+                            KeyValueRowView(title: "Fee", value: viewModel.feeText)
+                            KeyValueRowView(
+                                title: "Total",
+                                value: viewModel.totalText,
+                                titleColor: .primaryLightBlue,
+                                valueColor: .primaryLightBlue,
+                                showsDivider: false,
+                                isHighlighted: true
+                            )
+                        }
+                        
+                        Button {
+                            Task {
+                                let success = await viewModel.submitWithdrawal()
+                                if success {
+                                    router.push(.withdrawCashComplete(viewModel))
+                                }
+                            }
+                        } label: {
+                            Text("Confirm & Withdraw")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.primary, isDisabled: viewModel.isSubmitting)
+                        .padding(.top, 8)
+                    }
+                }
+            }
+        }
+        .navigationBarHidden(true)
+        .padding(.top, 25)
+    }
+}
+
+struct WithdrawCashConfirmView_Previews: PreviewProvider {
+    static var previews: some View {
+        let viewModel = WithdrawCashViewModel(api: MockApiManager())
+        viewModel.selectedPaymentMethod = WithdrawalSettingItem(
+            id: 5,
+            paymentMethodId: 7,
+            label: "Zelle",
+            img: "/assets/images/payment-method/zelle.png",
+            email: nil,
+            phone: "+380 956 567 880"
+        )
+        viewModel.selectedCurrency = CurrencyDetail(
+            id: 1,
+            name: "US Dollar",
+            code: "USD",
+            symbol: "$",
+            decimal: 2,
+            logo: "icons8-us-dollar-64.png",
+            type: "fiat",
+            isBase: true,
+            network: "",
+            chain: nil
+        )
+        return WithdrawCashConfirmView(viewModel: viewModel)
+            .environmentObject(Router())
+    }
+}
+

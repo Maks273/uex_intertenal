@@ -15,5 +15,6 @@ protocol APIManagerProtocol: Sendable,
                               BalancesAPIManagerProtocol,
                               ExchangeAPIManagerProtocol,
                               FeedbackAPIManagerProtocol,
-                              HoldsAPIManagerProtocol {
+                              HoldsAPIManagerProtocol,
+                              WithdrawalAPIManagerProtocol {
 }

@@ -125,6 +125,36 @@ final class Router: ObservableObject {
             SendCryptoCompleteScreen(viewModel: sendCryptoViewModel)
         case .sendCryptoSelectAddress(let sendCryptoViewModel):
             SendCryptoSelectAddressView(viewModel: sendCryptoViewModel)
+        case .withdrawCashStart(let withdrawCashViewModel):
+            WithdrawCashView(viewModel: withdrawCashViewModel)
+        case .withdrawCashConfirm(let withdrawCashViewModel):
+            WithdrawCashConfirmView(viewModel: withdrawCashViewModel)
+        case .withdrawCashComplete(let withdrawCashViewModel):
+            WithdrawCashCompleteView(viewModel: withdrawCashViewModel)
+        case .withdrawCashSelectCurrency(let withdrawCashViewModel):
+            WithdrawSelectCurrencyView(viewModel: withdrawCashViewModel)
+        case .withdrawCashSelectPaymentMethod(let withdrawCashViewModel):
+            WithdrawSelectPaymentMethodView(viewModel: withdrawCashViewModel)
+        case .depositCashStart(let depositCashViewModel):
+            DepositCashView(viewModel: depositCashViewModel)
+        case .depositCashConfirm(let depositCashViewModel):
+            DepositCashConfirmView(viewModel: depositCashViewModel)
+        case .depositCashComplete(let depositCashViewModel):
+            DepositCashCompleteView(viewModel: depositCashViewModel)
+        case .depositCashSelectCurrency(let depositCashViewModel):
+            DepositSelectCurrencyView(viewModel: depositCashViewModel)
+        case .depositCashSelectPaymentMethod(let depositCashViewModel):
+            DepositSelectPaymentMethodView(viewModel: depositCashViewModel)
+        case .withdrawalSettings(let withdrawalSettingsViewModel):
+            WithdrawalSettingsView(viewModel: withdrawalSettingsViewModel)
+        case .withdrawalSettingsAdd(let withdrawalSettingsViewModel):
+            AddPaymentMethodView(viewModel: withdrawalSettingsViewModel)
+        case .withdrawalSettingsEdit(let withdrawalSettingsViewModel):
+            EditPaymentMethodView(viewModel: withdrawalSettingsViewModel)
+        case .withdrawalSettingsSelectType(let withdrawalSettingsViewModel):
+            ChooseWithdrawalTypeView(viewModel: withdrawalSettingsViewModel)
+        case .withdrawalSettingsSelectCountry(let withdrawalSettingsViewModel):
+            ChooseCountryView(viewModel: withdrawalSettingsViewModel)
         }
     }
     

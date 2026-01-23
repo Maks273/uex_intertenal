@@ -180,6 +180,48 @@ final class APIManager: APIManagerProtocol {
         // If all endpoints failed, throw the last error
         throw lastError ?? APIError.badResponse(statusCode: 404, data: nil)
     }
+
+    // MARK: - Withdrawals (Fiat)
+
+    func getFiatWithdrawalPaymentMethods() async throws -> DataContainer<[WithdrawalPaymentMethodResponse]> {
+        let endpoint = baseUrl + "withdrawal/fiat/payment-methods"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[WithdrawalPaymentMethodResponse]>.self)
+    }
+
+    func getWithdrawalSettings() async throws -> DataContainer<[WithdrawalSettingResponse]> {
+        let endpoint = baseUrl + "withdrawal/setting/get-all"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[WithdrawalSettingResponse]>.self)
+    }
+
+    func createWithdrawalSetting(_ request: CreateWithdrawalSettingRequest) async throws -> DataContainer<WithdrawalSettingResponse> {
+        let endpoint = baseUrl + "withdrawal/setting/create"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<WithdrawalSettingResponse>.self)
+    }
+
+    func updateWithdrawalSetting(_ request: UpdateWithdrawalSettingRequest) async throws -> DataContainer<WithdrawalSettingResponse> {
+        let endpoint = baseUrl + "withdrawal/setting/update"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<WithdrawalSettingResponse>.self)
+    }
+
+    func deleteWithdrawalSetting(_ request: DeleteWithdrawalSettingRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "withdrawal/setting/delete"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<SuccessResponse>.self)
+    }
+
+    func getAllowedWithdrawalCurrencies(_ request: AllowWithdrawalCurrenciesRequest) async throws -> DataContainer<[CurrencyDetail]> {
+        let endpoint = baseUrl + "withdrawal/fiat/allow-currencies"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<[CurrencyDetail]>.self)
+    }
+
+    func checkFiatWithdrawalLimit(_ request: CheckFiatWithdrawalLimitRequest) async throws -> DataContainer<FiatWithdrawalLimitResponse> {
+        let endpoint = baseUrl + "withdrawal/fiat/check-limit"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<FiatWithdrawalLimitResponse>.self)
+    }
+
+    func createFiatWithdrawal(_ request: CreateFiatWithdrawalRequest) async throws -> DataContainer<FiatWithdrawalCreateResponse> {
+        let endpoint = baseUrl + "withdrawal/fiat/create"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<FiatWithdrawalCreateResponse>.self)
+    }
     
     // MARK: - Balances & Wallets
     
