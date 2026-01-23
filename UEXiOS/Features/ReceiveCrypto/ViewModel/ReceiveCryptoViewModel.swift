@@ -14,8 +14,8 @@ import UIKit
     @Published var searchText: String = ""
     @Published private(set) var availableCryptos: [Balance] = []
     @Published private(set) var availableNetworks: [Balance] = []
-    @Published private(set) var selectedCrypto: Balance?
-    @Published private(set) var selectedNetwork: Balance?
+    @Published var selectedCrypto: Balance?
+    @Published var selectedNetwork: Balance?
     @Published private(set) var receivingAddress: String?
     @Published private(set) var loadingState: LoadingState = .idle
     @Published private(set) var isLoadingAddress: Bool = false
@@ -28,6 +28,7 @@ import UIKit
     private let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
     private let cacheManager = BalanceCacheManager.shared
+    private var cancellables = Set<AnyCancellable>()
     
     var filteredCryptos: [Balance] {
         if searchText.isEmpty {
@@ -59,6 +60,24 @@ import UIKit
     init(api: APIManagerProtocol) {
         self.api = api
         self.balancesRepository = BalancesRepository(api: api)
+        
+        $selectedCrypto
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] crypto in
+                guard let self else { return }
+                guard let crypto else { return }
+                self.handleSelectedCrypto(crypto)
+            }
+            .store(in: &cancellables)
+        
+        $selectedNetwork
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] network in
+                guard let self else { return }
+                guard let network else { return }
+                self.handleSelectedNetwork(network)
+            }
+            .store(in: &cancellables)
     }
 
     deinit {
@@ -103,19 +122,7 @@ import UIKit
     }
     
     func selectCrypto(_ crypto: Balance) {
-        // Cancel any ongoing address loading
-        addressLoadingTask?.cancel()
-        addressLoadingTask = nil
-        
         selectedCrypto = crypto
-        selectedNetwork = nil
-        receivingAddress = nil
-        isLoadingAddress = false
-        errorMessage = nil
-        
-        Task {
-            await loadNetworks(for: crypto)
-        }
     }
     
     private func loadNetworks(for crypto: Balance) async {
@@ -192,12 +199,29 @@ import UIKit
     }
     
     func selectNetwork(_ network: Balance) {
+        selectedNetwork = network
+    }
+
+    private func handleSelectedCrypto(_ crypto: Balance) {
+        addressLoadingTask?.cancel()
+        addressLoadingTask = nil
+        
+        selectedNetwork = nil
+        receivingAddress = nil
+        isLoadingAddress = false
+        errorMessage = nil
+        searchText = ""
+        
+        Task {
+            await loadNetworks(for: crypto)
+        }
+    }
+    
+    private func handleSelectedNetwork(_ network: Balance) {
         guard let selectedCrypto = selectedCrypto else { return }
         guard network.currency.code == selectedCrypto.currency.code else { return }
         
         addressLoadingTask?.cancel()
-        
-        selectedNetwork = network
         errorMessage = nil
         receivingAddress = nil
         isLoadingAddress = true

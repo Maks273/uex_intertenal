@@ -70,28 +70,27 @@ struct SendCryptoSelectAddressView: View {
                             .padding(.vertical, 40)
                         } else {
                             VStack(alignment: .leading, spacing: 12) {
-                                ForEach(viewModel.filteredAddresses) { address in
-                                    Button {
-                                        viewModel.selectAddress(address)
-                                        router.pop()
-                                    } label: {
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            Text(address.address)
-                                                .customFont(font: .robotoRegular, size: .body)
-                                                .foregroundStyle(.primaryText)
-                                                .lineLimit(2)
-                                            
-                                            Text(address.network)
-                                                .customFont(font: .robotoRegular, size: .footnote)
-                                                .foregroundStyle(.tertiaryText)
-                                        }
-                                        .padding(.vertical, 10)
-                                        .padding(.horizontal, 12)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(Color.white.opacity(0.05))
-                                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                            ForEach(viewModel.filteredAddresses) { address in
+                                Button {
+                                    viewModel.selectedAddress = address
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text(address.address)
+                                            .customFont(font: .robotoRegular, size: .body)
+                                            .foregroundStyle(.primaryText)
+                                            .lineLimit(2)
+                                        
+                                        Text(address.network)
+                                            .customFont(font: .robotoRegular, size: .footnote)
+                                            .foregroundStyle(.tertiaryText)
                                     }
+                                    .padding(.vertical, 10)
+                                    .padding(.horizontal, 12)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(Color.white.opacity(0.05))
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
                                 }
+                            }
                             }
                         }
                         
@@ -117,6 +116,10 @@ struct SendCryptoSelectAddressView: View {
             .ignoresSafeArea(edges: .bottom)
         }
         .navigationBarBackButtonHidden()
+        .onChange(of: viewModel.selectedAddress?.id) { _ in
+            guard viewModel.selectedAddress != nil else { return }
+            router.pop()
+        }
     }
 }
 

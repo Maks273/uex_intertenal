@@ -20,18 +20,14 @@ struct SendCryptoSelectNetworkView: View {
             title: "Select network",
             emptyText: "No networks available",
             loadingState: viewModel.loadingState,
-            selectedId: viewModel.selectedNetwork?.id,
             onBack: {
                 router.pop()
-            },
-            onSelect: { network in
-                viewModel.selectNetwork(network)
-                router.push(.sendCryptoForm(viewModel))
             },
             onRefresh: {
                 await viewModel.load()
             },
             searchText: $viewModel.searchText,
+            selectedItem: $viewModel.selectedNetwork,
             balances: viewModel.filteredNetworks,
             titleText: { network in
                 let networkTitle = network.currency.chainTitle ?? network.currency.network
@@ -41,6 +37,10 @@ struct SendCryptoSelectNetworkView: View {
             imageURL: { $0.currency.chainIconUrl },
             currencyCode: { $0.currency.code }
         )
+        .onChange(of: viewModel.selectedNetwork?.id) { _ in
+            guard viewModel.selectedNetwork != nil else { return }
+            router.push(.sendCryptoForm(viewModel))
+        }
         .alert("Error", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
             set: { if !$0 { viewModel.errorMessage = nil } }

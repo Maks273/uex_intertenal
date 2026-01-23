@@ -159,8 +159,7 @@ struct TransactionsView: View {
                         currencies: viewModel.availableCurrencies,
                         selectedCurrency: viewModel.selectedCurrencyOption,
                         onSelect: { currency in
-                            viewModel.applyCurrencyFilter(currency)
-                            viewModel.activeFilterSheet = nil
+                            viewModel.selectedCurrencyOption = currency
                         },
                         onDismiss: { viewModel.activeFilterSheet = nil },
                         title: activeSheet.title,
@@ -179,8 +178,7 @@ struct TransactionsView: View {
                         currencies: viewModel.statusPickerOptions,
                         selectedCurrency: viewModel.selectedStatusOption,
                         onSelect: { status in
-                            viewModel.applyStatusFilter(status)
-                            viewModel.activeFilterSheet = nil
+                            viewModel.selectedStatusOption = status
                         },
                         onDismiss: { viewModel.activeFilterSheet = nil },
                         title: activeSheet.title,
@@ -199,8 +197,7 @@ struct TransactionsView: View {
                         currencies: viewModel.typePickerOptions,
                         selectedCurrency: viewModel.selectedTypeOption,
                         onSelect: { type in
-                            viewModel.applyTypeFilter(type)
-                            viewModel.activeFilterSheet = nil
+                            viewModel.selectedTypeOption = type
                         },
                         onDismiss: { viewModel.activeFilterSheet = nil },
                         title: activeSheet.title,

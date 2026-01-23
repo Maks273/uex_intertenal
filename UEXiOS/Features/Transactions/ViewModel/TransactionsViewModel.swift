@@ -58,6 +58,9 @@ enum FilterSheetType {
     @Published var selectedCurrencyFilter: String = "All currency"
     @Published var selectedStatusFilter: String = "All Status"
     @Published var selectedTypeFilter: String = "All Type"
+    @Published var selectedCurrencyOption: ExchangeCurrency?
+    @Published var selectedStatusOption: ExchangeCurrency?
+    @Published var selectedTypeOption: ExchangeCurrency?
     @Published var showDateRangePicker: Bool = false
     @Published var dateFrom: Date? = nil
     @Published var dateTo: Date? = nil
@@ -73,9 +76,43 @@ enum FilterSheetType {
     private var refreshTask: Task<Void, Never>?
     private var lastFailedPage: Int?
     private var lastFailedPageTime: Date?
+    private var cancellables = Set<AnyCancellable>()
     
     init(api: APIManagerProtocol) {
         self.api = api
+        selectedCurrencyOption = headerCurrencyOption
+        selectedStatusOption = headerStatusOption
+        selectedTypeOption = headerTypeOption
+
+        $selectedCurrencyOption
+            .compactMap { $0 }
+            .removeDuplicates(by: { $0.code == $1.code })
+            .dropFirst()
+            .sink { [weak self] currency in
+                self?.applyCurrencyFilter(currency)
+                self?.activeFilterSheet = nil
+            }
+            .store(in: &cancellables)
+
+        $selectedStatusOption
+            .compactMap { $0 }
+            .removeDuplicates(by: { $0.code == $1.code })
+            .dropFirst()
+            .sink { [weak self] status in
+                self?.applyStatusFilter(status)
+                self?.activeFilterSheet = nil
+            }
+            .store(in: &cancellables)
+
+        $selectedTypeOption
+            .compactMap { $0 }
+            .removeDuplicates(by: { $0.code == $1.code })
+            .dropFirst()
+            .sink { [weak self] type in
+                self?.applyTypeFilter(type)
+                self?.activeFilterSheet = nil
+            }
+            .store(in: &cancellables)
     }
 
     deinit {
@@ -134,11 +171,11 @@ enum FilterSheetType {
         )
     }
 
-    var selectedCurrencyOption: ExchangeCurrency? {
+    private var currentCurrencyOption: ExchangeCurrency {
         if selectedCurrencyFilter == headerCurrencyOption.code {
             return headerCurrencyOption
         }
-        return availableCurrencies.first(where: { $0.code == selectedCurrencyFilter })
+        return availableCurrencies.first(where: { $0.code == selectedCurrencyFilter }) ?? headerCurrencyOption
     }
 
     var headerStatusOption: ExchangeCurrency {
@@ -203,18 +240,18 @@ enum FilterSheetType {
             }
     }
 
-    var selectedStatusOption: ExchangeCurrency? {
+    private var currentStatusOption: ExchangeCurrency {
         if selectedStatusFilter == headerStatusOption.code {
             return headerStatusOption
         }
-        return statusPickerOptions.first(where: { $0.code == selectedStatusFilter })
+        return statusPickerOptions.first(where: { $0.code == selectedStatusFilter }) ?? headerStatusOption
     }
 
-    var selectedTypeOption: ExchangeCurrency? {
+    private var currentTypeOption: ExchangeCurrency {
         if selectedTypeFilter == headerTypeOption.code {
             return headerTypeOption
         }
-        return typePickerOptions.first(where: { $0.code == selectedTypeFilter })
+        return typePickerOptions.first(where: { $0.code == selectedTypeFilter }) ?? headerTypeOption
     }
 
     func applyCurrencyFilter(_ currency: ExchangeCurrency) {
@@ -251,9 +288,15 @@ enum FilterSheetType {
             if availableCurrencies.isEmpty {
                 await loadCurrencies()
             }
+            selectedCurrencyOption = currentCurrencyOption
         case .status, .type:
             if metadata == nil {
                 await loadMetadata()
+            }
+            if sheet == .status {
+                selectedStatusOption = currentStatusOption
+            } else {
+                selectedTypeOption = currentTypeOption
             }
         }
         activeFilterSheet = sheet
@@ -417,11 +460,9 @@ enum FilterSheetType {
     
     func toggleFilter() {
         if isFilterOpened {
-            // When closing filter, reset to default values and reload
-            selectedCurrencyFilter = "All currency"
-            selectedStatusFilter = "All Status"
-            selectedTypeFilter = "All Type"
-            applyFilters()
+            selectedCurrencyOption = headerCurrencyOption
+            selectedStatusOption = headerStatusOption
+            selectedTypeOption = headerTypeOption
         }
         isFilterOpened.toggle()
         if isFilterOpened && metadata == nil {

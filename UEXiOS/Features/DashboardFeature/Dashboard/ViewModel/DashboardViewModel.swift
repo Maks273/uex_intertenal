@@ -32,10 +32,22 @@ import Combine
     private var totalBalanceValue: Decimal = 0
     private var onHoldTotalValue: Decimal = 0
     private var onHoldCountValue: Int = 0
+    private var cancellables = Set<AnyCancellable>()
     
     init(api: APIManagerProtocol) {
         self.api = api
         self.repository = BalancesRepository(api: api)
+        
+        $selectedHistoryInterval
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] interval in
+                guard let self else { return }
+                Task {
+                    await self.loadBalanceHistory(interval: interval)
+                }
+            }
+            .store(in: &cancellables)
     }
     
     func loadHeaderData() async {
@@ -79,11 +91,7 @@ import Combine
         }
     }
 
-    func selectHistoryInterval(_ interval: BalanceHistoryInterval) {
-        Task {
-            await loadBalanceHistory(interval: interval)
-        }
-    }
+    
 
     func toggleBalanceVisibility() {
         isBalanceHidden.toggle()

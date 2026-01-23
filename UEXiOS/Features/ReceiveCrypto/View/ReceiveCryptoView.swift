@@ -21,24 +21,24 @@ struct ReceiveCryptoStep1View: View {
             title: "Select crypto",
             emptyText: "No cryptocurrencies available",
             loadingState: viewModel.loadingState,
-            selectedId: viewModel.selectedCrypto?.id,
             onBack: {
                 router.pop()
-            },
-            onSelect: { crypto in
-                viewModel.selectCrypto(crypto)
-                viewModel.nextStep()
-                router.push(.receiveCryptoStep2(viewModel))
             },
             onRefresh: {
                 await viewModel.load()
             },
             searchText: $viewModel.searchText,
+            selectedItem: $viewModel.selectedCrypto,
             balances: viewModel.filteredCryptos,
             titleText: { $0.currency.code },
             imageURL: { $0.currency.logoUrl },
             currencyCode: { $0.currency.code }
         )
+        .onChange(of: viewModel.selectedCrypto?.id) { _ in
+            guard viewModel.currentStep == 1, viewModel.selectedCrypto != nil else { return }
+            viewModel.nextStep()
+            router.push(.receiveCryptoStep2(viewModel))
+        }
         .task { // TODO: replace with taskOnLoad
             await viewModel.load()
         }

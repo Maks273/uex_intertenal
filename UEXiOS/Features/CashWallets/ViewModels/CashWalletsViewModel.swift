@@ -41,10 +41,22 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
     private var onHoldTotalValue: Decimal = 0
     private var onHoldCountValue: Int = 0
     private var favoriteCurrencyIds: Set<Int> = []
+    private var cancellables = Set<AnyCancellable>()
     
     init(api: APIManagerProtocol) {
         self.api = api
         self.repository = BalancesRepository(api: api)
+        
+        $selectedHistoryInterval
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] interval in
+                guard let self else { return }
+                Task {
+                    await self.loadBalanceHistory(interval: interval)
+                }
+            }
+            .store(in: &cancellables)
     }
     
     var filteredBalances: [Balance] {
@@ -118,11 +130,7 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
         }
     }
     
-    func selectHistoryInterval(_ interval: BalanceHistoryInterval) {
-        Task {
-            await loadBalanceHistory(interval: interval)
-        }
-    }
+    
     
     func formattedBalanceText(for balance: Balance) -> String {
         if let value = decimalValue(from: balance.balance), value == 0 {

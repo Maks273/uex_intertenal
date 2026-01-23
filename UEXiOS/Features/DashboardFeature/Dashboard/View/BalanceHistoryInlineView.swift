@@ -14,10 +14,9 @@ protocol BalanceHistoryProviding: ObservableObject {
     var historyChangeAmountText: String { get }
     var historyChangeIsPositive: Bool { get }
     var balanceHistory: [BalanceChartPoint] { get }
-    var selectedHistoryInterval: BalanceHistoryInterval { get }
+    var selectedHistoryInterval: BalanceHistoryInterval { get set }
     
     func handleBalanceHistoryAppear()
-    func selectHistoryInterval(_ interval: BalanceHistoryInterval)
 }
 
 //MARK: BalanceHistoryInlineView
@@ -59,10 +58,11 @@ struct BalanceHistoryInlineView<ViewModel: BalanceHistoryProviding>: View {
                 .frame(height: 1)
 
             BalanceHistoryIntervalSelector(
-                selectedInterval: viewModel.selectedHistoryInterval
-            ) { interval in
-                viewModel.selectHistoryInterval(interval)
-            }
+                selectedInterval: Binding(
+                    get: { viewModel.selectedHistoryInterval },
+                    set: { viewModel.selectedHistoryInterval = $0 }
+                )
+            )
         }
         .onAppear {
             viewModel.handleBalanceHistoryAppear()
