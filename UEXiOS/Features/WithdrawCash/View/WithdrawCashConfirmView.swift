@@ -45,7 +45,7 @@ struct WithdrawCashConfirmView: View {
                                 KeyValueRowView(title: "Mobile Number", value: "-")
                             }
                             
-                            KeyValueRowView(title: "Withdraw Amount", value: viewModel.totalText)
+                            KeyValueRowView(title: "Withdraw Amount", value: viewModel.withdrawAmountText)
                             KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
                             KeyValueRowView(
                                 title: "Total",
@@ -76,6 +76,7 @@ struct WithdrawCashConfirmView: View {
                     }
                 }
             }
+            .padding(.top)
         }
         .navigationBarHidden(true)
     }
