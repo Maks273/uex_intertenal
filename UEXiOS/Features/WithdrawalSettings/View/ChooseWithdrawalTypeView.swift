@@ -22,7 +22,8 @@ struct ChooseWithdrawalTypeView: View {
                 set: { viewModel.selectedWithdrawalType = $0?.type }
             ),
             items: viewModel.availableWithdrawalTypes.map { SelectionTypeWrapper(type: $0) },
-            emptyText: "No withdrawal types available",
+            emptyTitleText: "No withdrawal types available",
+            emptySubTitleText: "",
             onClose: { router.pop() }
         ) { item, isSelected in
             HStack {

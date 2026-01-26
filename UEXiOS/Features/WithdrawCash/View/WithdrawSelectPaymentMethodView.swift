@@ -10,15 +10,9 @@ import SwiftUI
 struct WithdrawSelectPaymentMethodView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: WithdrawCashViewModel
-    @State private var searchText: String = ""
     
     private var filteredItems: [WithdrawalSettingItem] {
-        guard !searchText.isEmpty else { return viewModel.availablePaymentMethods }
-        return viewModel.availablePaymentMethods.filter {
-            $0.label.localizedCaseInsensitiveContains(searchText) ||
-            ($0.email?.localizedCaseInsensitiveContains(searchText) ?? false) ||
-            ($0.phone?.localizedCaseInsensitiveContains(searchText) ?? false)
-        }
+        viewModel.filteredPaymentMethods(searchText: viewModel.paymentMethodSearchText)
     }
     
     var body: some View {
@@ -31,10 +25,11 @@ struct WithdrawSelectPaymentMethodView: View {
                 SimpleSelectionListView(
                     title: "Choose payment method",
                     showsSearch: true,
-                    searchText: $searchText,
+                    searchText: $viewModel.paymentMethodSearchText,
                     selectedItem: $viewModel.selectedPaymentMethod,
                     items: filteredItems,
-                    emptyText: "No payment methods available\nAdd a payment method to continue with your transaction.",
+                    emptyTitleText: "No payment methods available",
+                    emptySubTitleText: "Add a payment method to continue with your transaction.",
                     onClose: { router.pop() },
                     headerHorizontalPadding: 23,
                     headerVerticalPadding: 20

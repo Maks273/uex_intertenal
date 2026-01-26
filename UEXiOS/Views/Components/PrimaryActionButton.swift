@@ -40,6 +40,7 @@ struct PrimaryActionButton_Previews: PreviewProvider {
     static var previews: some View {
         VStack(spacing: 12) {
             PrimaryActionButton(title: "Review order") { }
+            PrimaryActionButton(title: "+ Add") { }
             PrimaryActionButton(title: "Review order", systemImageName: "chevron.right") { }
             PrimaryActionButton(title: "Go to verification", isDisabled: true) { }
         }

@@ -24,7 +24,8 @@ struct ChooseCountryView: View {
             searchText: $searchText,
             selectedItem: $viewModel.selectedCountry,
             items: filteredItems,
-            emptyText: "No countries available",
+            emptyTitleText: "No countries available",
+            emptySubTitleText: "",
             onClose: { router.pop() }
         ) { item, isSelected in
             HStack {

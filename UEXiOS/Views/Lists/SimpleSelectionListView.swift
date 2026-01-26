@@ -13,10 +13,12 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
     @Binding var searchText: String
     @Binding var selectedItem: Item?
     let items: [Item]
-    let emptyText: String
+    let emptyTitleText: String
+    let emptySubTitleText: String
     let onClose: () -> Void
     var headerHorizontalPadding: CGFloat = 20
     var headerVerticalPadding: CGFloat = 10
+    var contentHorizontalPadding: CGFloat = 20
     @ViewBuilder let rowContent: (Item, Bool) -> RowContent
     
     var body: some View {
@@ -25,15 +27,23 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
             
             if showsSearch {
                 UexSearchBar(searchText: $searchText)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, contentHorizontalPadding)
             }
             
             if items.isEmpty {
-                Text(emptyText)
-                    .customFont(font: .robotoRegular, size: .body)
-                    .foregroundStyle(.primaryText)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 40)
+                VStack(spacing: 5) {
+                    Text(emptyTitleText)
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                        .multilineTextAlignment(.center)
+                    
+                    Text(emptySubTitleText)
+                        .customFont(font: .robotoRegular, size: .body)
+                        .foregroundStyle(.primaryText)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, headerHorizontalPadding)
+                }
+                .padding(.top, 40)
                 
                 Spacer()
             } else {
@@ -44,14 +54,15 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
                                 selectedItem = item
                             } label: {
                                 rowContent(item, selectedItem == item)
+                                    .padding(.horizontal, contentHorizontalPadding)
                             }
                             .buttonStyle(.plain)
                             
                             Divider()
                                 .background(Color.white.opacity(0.06))
+                                .padding(.horizontal, -contentHorizontalPadding)
                         }
                     }
-                    .padding(.horizontal, 20)
                 }
             }
         }
@@ -70,10 +81,14 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
             Button {
                 onClose()
             } label: {
-                Image(systemName: "xmark")
-                    .foregroundStyle(.primaryText)
-                    .frame(width: 32, height: 32)
-                    .background(Color.white.opacity(0.08))
+                Image(.closeIc)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFill()
+                    .foregroundStyle(.primaryGrayIcons)
+                    .frame(width: 16, height: 16)
+                    .padding(12.5)
+                    .background(Color.white.opacity(0.1))
                     .clipShape(Circle())
             }
         }

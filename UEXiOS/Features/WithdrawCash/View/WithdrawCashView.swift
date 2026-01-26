@@ -10,20 +10,21 @@ import SwiftUI
 struct WithdrawCashView: View {
     @EnvironmentObject var router: Router
     @StateObject var viewModel: WithdrawCashViewModel
-    @State private var showPaymentMethodAlert = false
-    @State private var showAmountAlert = false
     
     var body: some View {
-        ZStack {
-            Image(.background2Ic)
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-            
-            content
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                Image(.background2Ic)
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
+                
+                content
+                    .frame(height: geometry.size.height, alignment: .top)
+            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .navigationBarHidden(true)
-        .padding(.top, 35)
         .task {
             await viewModel.loadData()
         }
@@ -35,7 +36,11 @@ struct WithdrawCashView: View {
                 router.pop()
             }
             
-            PaddedScrollView(verticalPadding: 0, horizontalPadding: DesignSystem.Spacing.xxl) {
+            PaddedScrollView(
+                ignoresSafeArea: false,
+                verticalPadding: 0,
+                horizontalPadding: DesignSystem.Spacing.xxl
+            ) {
                 VStack(spacing: 30) {
                     SelectionFieldView(
                         title: "Choose payment method",
@@ -52,6 +57,10 @@ struct WithdrawCashView: View {
                         placeholder: "USD",
                         variant: .large
                     ) {
+                        guard viewModel.paymentMethodAlertMessage(for: .selectCurrency) == nil else {
+                            viewModel.handleMissingPaymentMethod(for: .selectCurrency)
+                            return
+                        }
                         router.push(.withdrawCashSelectCurrency(viewModel))
                     }
                     
@@ -96,13 +105,13 @@ struct WithdrawCashView: View {
 
                     PrimaryActionButton(title: "Review order",
                                         systemImageName: "chevron.right",
-                                        isDisabled: viewModel.isLimitExceeded) {
-                        guard viewModel.selectedPaymentMethod != nil else {
-                            showPaymentMethodAlert = true
+                                        isDisabled: viewModel.isReviewOrderDisabled) {
+                        guard viewModel.paymentMethodAlertMessage(for: .reviewOrder) == nil else {
+                            viewModel.handleMissingPaymentMethod(for: .reviewOrder)
                             return
                         }
-                        guard isValidAmount else {
-                            showAmountAlert = true
+                        if viewModel.amountAlertMessage != nil {
+                            viewModel.handleMissingAmount()
                             return
                         }
                         router.push(.withdrawCashConfirm(viewModel))
@@ -111,25 +120,16 @@ struct WithdrawCashView: View {
                 }
             }
         }
-        .padding(.top, 0)
-        .alert("", isPresented: $showPaymentMethodAlert) {
+        .alert("", isPresented: $viewModel.showPaymentMethodAlert) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text("Please choose a payment method before continuing.")
+            Text(viewModel.paymentMethodAlertMessage)
         }
-        .alert("", isPresented: $showAmountAlert) {
+        .alert("", isPresented: $viewModel.showAmountAlert) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text("Please enter an amount before continuing.")
+            Text(viewModel.amountAlertMessage ?? "Please enter an amount before continuing.")
         }
-    }
-
-    private var isValidAmount: Bool {
-        let trimmed = viewModel.amountText.replacingOccurrences(of: " ", with: "")
-        guard !trimmed.isEmpty else { return false }
-        let sanitized = trimmed.replacingOccurrences(of: ",", with: "")
-        let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) ?? 0
-        return decimal > 0
     }
     
     
@@ -137,10 +137,11 @@ struct WithdrawCashView: View {
         AmountInputFieldView(
             amountText: $viewModel.amountText,
             title: "",
-            currencyCode: viewModel.selectedCurrencyCode
+            currencyCode: ""
         ) {
             viewModel.setMaxAmount()
         }
+        .padding(.top, -20)
     }
     
     private var feeOptions: [FeeOptionItem] {
@@ -167,5 +168,6 @@ struct WithdrawCashView_Previews: PreviewProvider {
             .environmentObject(Router())
     }
 }
+
 
 

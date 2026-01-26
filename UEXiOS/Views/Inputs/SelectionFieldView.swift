@@ -160,6 +160,7 @@ struct SelectionFieldView: View {
     let placeholder: String
     let variant: SelectionFieldVariant
     let onTap: () -> Void
+    let isInteractive: Bool
     
     init(
         title: String,
@@ -173,6 +174,22 @@ struct SelectionFieldView: View {
         self.placeholder = placeholder
         self.variant = variant
         self.onTap = onTap
+        self.isInteractive = true
+    }
+
+    init(
+        title: String,
+        value: String,
+        placeholder: String,
+        variant: SelectionFieldVariant = .form,
+        isInteractive: Bool
+    ) {
+        self.title = title
+        self.value = value
+        self.placeholder = placeholder
+        self.variant = variant
+        self.onTap = {}
+        self.isInteractive = isInteractive
     }
     
     var body: some View {
@@ -184,32 +201,40 @@ struct SelectionFieldView: View {
                     .padding(.leading, 20)
             }
             
-            Button(action: onTap) {
-                HStack {
-                    Text(value.isEmpty ? placeholder : value)
-                        .customFont(font: variant.valueFont, size: variant.fontSize)
-                        .foregroundStyle(value.isEmpty ? variant.placeholderColor : variant.valueColor)
-                    
-                    if variant.showsSpacer {
-                        Spacer()
-                    }
-                    
-                    variant.icon
-                        .foregroundStyle(.secondaryText)
+            if isInteractive {
+                Button(action: onTap) {
+                    fieldContent
                 }
-                .padding(.leading, variant.leadingPadding)
-                .padding(.trailing, variant.trailingPadding)
-                .padding(.vertical, variant.verticalPadding)
-                .background(variant.backgroundColor)
-                .clipShape(RoundedRectangle(cornerRadius: variant.cornerRadius))
-                .overlay(
-                    RoundedRectangle(cornerRadius: variant.cornerRadius)
-                        .stroke(Color.white.opacity(DesignSystem.Opacity.subtle), lineWidth: DesignSystem.Border.thin)
-                        .opacity(variant.usesBorder ? 1 : 0)
-                )
+                .buttonStyle(.plain)
+            } else {
+                fieldContent
             }
-            .buttonStyle(.plain)
         }
+    }
+
+    private var fieldContent: some View {
+        HStack {
+            Text(value.isEmpty ? placeholder : value)
+                .customFont(font: variant.valueFont, size: variant.fontSize)
+                .foregroundStyle(value.isEmpty ? variant.placeholderColor : variant.valueColor)
+            
+            if variant.showsSpacer {
+                Spacer()
+            }
+            
+            variant.icon
+                .foregroundStyle(.secondaryText)
+        }
+        .padding(.leading, variant.leadingPadding)
+        .padding(.trailing, variant.trailingPadding)
+        .padding(.vertical, variant.verticalPadding)
+        .background(variant.backgroundColor)
+        .clipShape(RoundedRectangle(cornerRadius: variant.cornerRadius))
+        .overlay(
+            RoundedRectangle(cornerRadius: variant.cornerRadius)
+                .stroke(Color.white.opacity(DesignSystem.Opacity.subtle), lineWidth: DesignSystem.Border.thin)
+                .opacity(variant.usesBorder ? 1 : 0)
+        )
     }
 }
 

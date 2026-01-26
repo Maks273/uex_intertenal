@@ -27,7 +27,8 @@ struct DepositSelectPaymentMethodView: View {
                 searchText: $searchText,
                 selectedItem: $viewModel.selectedPaymentMethod,
                 items: filteredItems,
-                emptyText: "No payment methods available\nAdd a payment method to continue with your transaction.",
+                emptyTitleText: "No payment methods available",
+                emptySubTitleText: "Add a payment method to continue with your transaction.",
                 onClose: { router.pop() }
             ) { item, isSelected in
                 HStack(spacing: 12) {

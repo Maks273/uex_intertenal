@@ -39,6 +39,10 @@ extension View {
     func gradientBackground2() -> some View {
         modifier(UexGradientBackground2Modifier())
     }
+
+    func keyboardPinnedToTop() -> some View {
+        modifier(KeyboardPinnedToTopModifier())
+    }
     
     func focusCancellable() -> some View {
         ModifiedContent(content: self, modifier: FocusCancellable())
@@ -46,6 +50,14 @@ extension View {
     
     func cornerRadius(_ radius: CGFloat, corners: UIRectCorner) -> some View {
         clipShape( RoundedCorner(radius: radius, corners: corners) )
+    }
+}
+
+struct KeyboardPinnedToTopModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 }
 

@@ -210,7 +210,7 @@ struct CashWalletsView: View {
                     .customFont(font: .robotoBold, size: .body)
                     .foregroundStyle(.primaryText)
                 
-                Text((balance.currency.type ?? "Crypto").capitalized)
+                Text((balance.currency.name).capitalized)
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.tertiaryText)
             }
