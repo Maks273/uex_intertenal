@@ -187,6 +187,21 @@ final class APIManager: APIManagerProtocol {
         let endpoint = baseUrl + "withdrawal/fiat/payment-methods"
         return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[WithdrawalPaymentMethodResponse]>.self)
     }
+    
+    func getWithdrawalLimitsDay() async throws -> DataContainer<WithdrawalLimitsDayResponse> {
+        let endpoint = baseUrl + "withdrawal/limits/day"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<WithdrawalLimitsDayResponse>.self)
+    }
+    
+    func getWithdrawalLimits() async throws -> DataContainer<WithdrawalLimitsResponse> {
+        let endpoint = baseUrl + "withdrawal/limits"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<WithdrawalLimitsResponse>.self)
+    }
+    
+    func getCountries() async throws -> DataContainer<[CountryResponse]> {
+        let endpoint = baseUrl + "countries/all"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[CountryResponse]>.self)
+    }
 
     func getWithdrawalSettings() async throws -> DataContainer<[WithdrawalSettingResponse]> {
         let endpoint = baseUrl + "withdrawal/setting/get-all"
@@ -223,7 +238,8 @@ final class APIManager: APIManagerProtocol {
                     url: endpoint,
                     httpMethod: .POST,
                     requestBody: request,
-                    resultType: DataContainer<[CurrencyDetail]>.self
+                    resultType: DataContainer<[CurrencyDetail]>.self,
+                    logErrors: false
                 )
             } catch let error as APIError {
                 if error.statusCode == 404 {
@@ -317,11 +333,20 @@ final class APIManager: APIManagerProtocol {
         return url
     }
     
-    private func createRequest<RequestBody: Encodable, Result: Decodable>(url: String, httpMethod: HTTPMethod, requestBody: RequestBody = ["": ""], resultType: Result.Type, skipRetry: Bool = false) async throws -> Result {
+    private func createRequest<RequestBody: Encodable, Result: Decodable>(
+        url: String,
+        httpMethod: HTTPMethod,
+        requestBody: RequestBody = ["": ""],
+        resultType: Result.Type,
+        skipRetry: Bool = false,
+        logErrors: Bool = true
+    ) async throws -> Result {
         var currentRetry = 0
         while currentRetry < maxRetries {
             do {
-                printRequestDetails(httpMethod: httpMethod, url: url)
+                if logErrors {
+                    printRequestDetails(httpMethod: httpMethod, url: url)
+                }
                 let validatedURL = try validate(url)
                 let request = createRequest(url: validatedURL, httpMethod: httpMethod)
                 let (data, response): (Data, URLResponse)
@@ -339,12 +364,14 @@ final class APIManager: APIManagerProtocol {
                     (data, response) = try await session.data(for: request)
                 }
                 guard response.isStatusCodeValid() else {
-                    print("API Error: Bad response. Code \(response.getStatusCode()) for \(httpMethod.rawValue) \(url)")
-                    
-                    // Log error details for debugging
-                    if !data.isEmpty {
-                        print("Error response data:")
-                        data.printJson()
+                    if logErrors {
+                        print("API Error: Bad response. Code \(response.getStatusCode()) for \(httpMethod.rawValue) \(url)")
+                        
+                        // Log error details for debugging
+                        if !data.isEmpty {
+                            print("Error response data:")
+                            data.printJson()
+                        }
                     }
                     
                     if response.getStatusCode() == 401 && !skipRetry {
@@ -360,8 +387,10 @@ final class APIManager: APIManagerProtocol {
                     }
                     throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
                 }
-                print("API: Success! Code \(response.getStatusCode()) for \(httpMethod.rawValue) \(url)")
-                data.printJson()
+                if logErrors {
+                    print("API: Success! Code \(response.getStatusCode()) for \(httpMethod.rawValue) \(url)")
+                    data.printJson()
+                }
                 if response.getStatusCode() == 204 {
                     return NoContent() as! Result
                 }

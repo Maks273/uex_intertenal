@@ -22,17 +22,25 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
     @Published var selectedFeePayment: FeePaymentOption = .usd
     @Published private(set) var loadingState: LoadingState = .idle
     @Published private(set) var limitInfo: FiatWithdrawalLimitResponse?
+    @Published private(set) var withdrawalLimitsDay: WithdrawalLimitsDayResponse?
+    @Published private(set) var withdrawalLimits: WithdrawalLimitsResponse?
+    @Published private(set) var availableFiatPaymentMethods: [WithdrawalPaymentMethodResponse] = []
+    @Published private(set) var availableCountries: [CountryResponse] = []
     @Published var errorMessage: String?
     @Published private(set) var isSubmitting: Bool = false
     
+    @Published private(set) var balances: [Balance] = []
+    @Published private(set) var cachedCurrencies: [CurrencyDetail] = []
     @Published private(set) var availableCurrencies: [CurrencyDetail] = []
     @Published private(set) var availablePaymentMethods: [WithdrawalSettingItem] = []
     
     let api: APIManagerProtocol
+    private let balancesRepository: BalancesRepository
     private var cancellables = Set<AnyCancellable>()
     
     init(api: APIManagerProtocol) {
         self.api = api
+        self.balancesRepository = BalancesRepository(api: api)
         setupBindings()
     }
     
@@ -41,12 +49,29 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
     }
     
     var availableBalanceText: String {
-        "500 \(selectedCurrencyCode)"
+        let amount = availableBalanceValue
+        return "\(formatAmount(amount)) \(selectedCurrencyCode)"
+    }
+
+    private var availableBalanceValue: String {
+        if let selectedId = selectedCurrency?.id,
+           let balance = balances.first(where: { $0.currency.id == selectedId })?.balance {
+            return balance
+        }
+        if let balance = balances.first(where: { $0.currency.code.uppercased() == selectedCurrencyCode.uppercased() })?.balance {
+            return balance
+        }
+        return withdrawalLimitsDay?.residue ?? "0"
     }
     
     var feeText: String {
-        let fee = limitInfo?.totalFee ?? "0"
-        return "\(selectedCurrencyCode) \(fee.formattedDecimal())"
+        guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else {
+            return "-"
+        }
+        let sanitized = feeValue.replacingOccurrences(of: ",", with: "")
+        let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) ?? 0
+        guard decimal != 0 else { return "-" }
+        return "\(selectedCurrencyCode) \(feeValue.formattedDecimal())"
     }
     
     var totalText: String {
@@ -55,34 +80,65 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
     }
     
     var uexcLogoUrl: URL? {
-        let uexc = availableCurrencies.first { $0.code.uppercased() == "UEXC" }
-        return uexc?.logoUrl
+        if let uexc = availableCurrencies.first(where: { $0.code.uppercased() == "UEXC" }) {
+            return uexc.logoUrl
+        }
+        if let uexcBalance = balances.first(where: { $0.currency.code.uppercased() == "UEXC" }) {
+            return uexcBalance.currency.logoUrl
+        }
+        if let uexcCached = cachedCurrencies.first(where: { $0.code.uppercased() == "UEXC" }) {
+            return uexcCached.logoUrl
+        }
+        return nil
+    }
+
+    var shouldShowFeeBanner: Bool {
+        selectedFeePayment == .usd
+    }
+
+    var isLimitExceeded: Bool {
+        limitExceedState()?.isExceeded ?? false
+    }
+
+    var limitBannerText: String? {
+        guard let state = limitExceedState(), state.isExceeded else { return nil }
+        return "Your daily withdrawal limit is \(state.limitText) \(selectedCurrencyCode), with \(state.residueText) \(selectedCurrencyCode) remaining today. Complete the verification process to upgrade your tier."
     }
     
     func loadData() async {
         guard loadingState != .loading else { return }
         loadingState = .loading
         
-        do {
-            let response = try await api.getWithdrawalSettings()
-            availablePaymentMethods = response.data.map { mapSetting($0) }
-            if selectedPaymentMethod == nil {
-                selectedPaymentMethod = availablePaymentMethods.first
-            }
+        async let balancesTask = balancesRepository.loadEnrichedBalances()
+        async let settingsTask = api.getWithdrawalSettings()
+        async let paymentMethodsTask = api.getFiatWithdrawalPaymentMethods()
+        async let countriesTask = api.getCountries()
+        
+        let settingsResponse = try? await settingsTask
+        if let settingsResponse {
+            availablePaymentMethods = settingsResponse.data.map { mapSetting($0) }
             loadingState = .success
-        } catch {
+        } else {
             errorMessage = "Failed to load payment methods."
             loadingState = .failure
         }
+        
+        availableFiatPaymentMethods = (try? await paymentMethodsTask)?.data ?? []
+        availableCountries = (try? await countriesTask)?.data ?? []
+        withdrawalLimitsDay = (try? await api.getWithdrawalLimitsDay())?.data
+        withdrawalLimits = (try? await api.getWithdrawalLimits())?.data
+        balances = await balancesTask ?? []
+        cachedCurrencies = await balancesRepository.cacheManager.getCachedCurrencies() ?? []
+        applyPaymentMethodLogosIfNeeded()
     }
     
     func setMaxAmount() {
-        amountText = "500"
+        amountText = formatAmount(availableBalanceValue)
     }
     
     func submitWithdrawal() async -> Bool {
         guard let currency = selectedCurrency, let paymentMethod = selectedPaymentMethod else { return false }
-        guard !amountText.isEmpty else { return false }
+        guard let amount = apiAmountString else { return false }
         
         isSubmitting = true
         defer { isSubmitting = false }
@@ -91,7 +147,7 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
             let request = CreateFiatWithdrawalRequest(
                 currencyId: currency.id,
                 withdrawalsSettingId: paymentMethod.id,
-                amount: amountText,
+                amount: amount,
                 oneTimePassword: "999999",
                 feeOtherCurrency: selectedFeePayment == .uexc
             )
@@ -142,14 +198,14 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
     
     private func checkLimit() async {
         guard let currency = selectedCurrency, let paymentMethod = selectedPaymentMethod else { return }
-        guard !amountText.isEmpty else { return }
+        guard let amount = apiAmountString else { return }
         
         do {
             let response = try await api.checkFiatWithdrawalLimit(
                 CheckFiatWithdrawalLimitRequest(
                     currencyId: currency.id,
                     withdrawalsSettingId: paymentMethod.id,
-                    amount: amountText,
+                    amount: amount,
                     feeOtherCurrency: selectedFeePayment == .uexc
                 )
             )
@@ -164,10 +220,95 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
             id: setting.id,
             paymentMethodId: setting.paymentMethodData.paymentMethodId,
             label: setting.paymentMethodData.label,
-            img: setting.paymentMethodData.img,
+            img: setting.paymentMethodData.img ?? paymentMethodLogo(for: setting.paymentMethodData.paymentMethodId),
             email: setting.paymentMethodData.data?.email,
             phone: setting.paymentMethodData.data?.phone
         )
+    }
+
+    private func applyPaymentMethodLogosIfNeeded() {
+        guard !availableFiatPaymentMethods.isEmpty else { return }
+        availablePaymentMethods = availablePaymentMethods.map { item in
+            guard item.img == nil else { return item }
+            return WithdrawalSettingItem(
+                id: item.id,
+                paymentMethodId: item.paymentMethodId,
+                label: item.label,
+                img: paymentMethodLogo(for: item.paymentMethodId),
+                email: item.email,
+                phone: item.phone
+            )
+        }
+        if let selected = selectedPaymentMethod,
+           let updated = availablePaymentMethods.first(where: { $0.id == selected.id }) {
+            selectedPaymentMethod = updated
+        }
+    }
+
+    private func paymentMethodLogo(for paymentMethodId: Int) -> String? {
+        availableFiatPaymentMethods.first(where: { $0.id == paymentMethodId })?.img
+    }
+    
+    private func formatAmount(_ amount: String) -> String {
+        let precision = currencyPrecision(for: selectedCurrencyCode) ?? 2
+        return amount.formattedDecimal(precision: precision, usesGroupingSeparator: true)
+    }
+
+    private func currencyPrecision(for code: String) -> Int? {
+        if let selectedCurrency {
+            return selectedCurrency.decimal
+        }
+        if let balancePrecision = balances.first(where: { $0.currency.code.uppercased() == code.uppercased() })?.currency.decimal {
+            return balancePrecision
+        }
+        return cachedCurrencies.first(where: { $0.code.uppercased() == code.uppercased() })?.decimal
+    }
+
+    private func parseDecimal(_ value: String?) -> Decimal? {
+        guard let value, !value.isEmpty else { return nil }
+        return Decimal(
+            string: value.replacingOccurrences(of: ",", with: ""),
+            locale: Locale(identifier: "en_US_POSIX")
+        )
+    }
+
+    private func limitExceedState() -> (isExceeded: Bool, limitText: String, residueText: String)? {
+        guard let amount = apiAmountDecimal else { return nil }
+
+        let residueString = withdrawalLimitsDay?.residue ?? "0"
+        let residueValue = parseDecimal(residueString) ?? 0
+
+        let tierLimitString = withdrawalLimits?.tier1 ?? withdrawalLimits?.tier0 ?? withdrawalLimits?.tier2
+        let maxLimitString = limitInfo?.maxLimit
+
+        let tierLimitValue = parseDecimal(tierLimitString)
+        let maxLimitValue = parseDecimal(maxLimitString)
+
+        let isTierUnlimited = tierLimitString?.lowercased() == "unlimited"
+        let exceedsResidue = residueValue > 0 && amount > residueValue
+        let exceedsTier = !isTierUnlimited && (tierLimitValue ?? 0) > 0 && amount > (tierLimitValue ?? 0)
+        let exceedsMax = (maxLimitValue ?? 0) > 0 && amount > (maxLimitValue ?? 0)
+
+        let limitTextSource = tierLimitString ?? maxLimitString ?? "0"
+        let limitText = limitTextSource.formattedDecimal()
+        let residueText = residueString.formattedDecimal()
+
+        return (exceedsResidue || exceedsTier || exceedsMax, limitText, residueText)
+    }
+
+    private var apiAmountDecimal: Decimal? {
+        guard let amount = apiAmountString else { return nil }
+        return Decimal(string: amount, locale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    private var apiAmountString: String? {
+        let sanitized = amountText
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
+        guard let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) else {
+            return nil
+        }
+        return NSDecimalNumber(decimal: decimal).stringValue
     }
 }
 

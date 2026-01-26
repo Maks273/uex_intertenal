@@ -70,6 +70,7 @@ struct CashWalletsView: View {
                 .ignoresSafeArea()
                 .scaledToFill()
         )
+        .navigationBarBackButtonHidden(true)
     }
     
     private var header: some View {

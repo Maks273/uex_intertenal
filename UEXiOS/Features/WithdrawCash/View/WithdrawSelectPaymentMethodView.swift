@@ -41,7 +41,8 @@ struct WithdrawSelectPaymentMethodView: View {
                 ) { item, isSelected in
                 PaymentMethodSelectionRowView(
                     title: item.label,
-                    detail: item.email ?? item.phone
+                    detail: item.email ?? item.phone,
+                    isSelected: isSelected
                 )
                 }
                 

@@ -103,7 +103,7 @@ class ImageManager {
             // Create request with authorization token
             var request = URLRequest(url: url)
             request.httpMethod = "GET"
-            request.addValue("application/json", forHTTPHeaderField: "Accept")
+            request.addValue("*/*", forHTTPHeaderField: "Accept")
 
             // Add authorization token if available
             if let token = KeychainManager.shared.getAccessToken() {
@@ -260,7 +260,7 @@ class ImageManager {
         // Create request with authorization token
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-        request.addValue("application/json", forHTTPHeaderField: "Accept")
+        request.addValue("image/svg+xml,*/*", forHTTPHeaderField: "Accept")
         
         // Add authorization token if available
         if let token = KeychainManager.shared.getAccessToken() {
@@ -278,7 +278,8 @@ class ImageManager {
         }
         
         // Convert data to string
-        guard let svgString = String(data: data, encoding: .utf8) else {
+        let svgString = String(decoding: data, as: UTF8.self)
+        guard svgString.contains("<svg") else {
             throw ImageError.invalidData
         }
         

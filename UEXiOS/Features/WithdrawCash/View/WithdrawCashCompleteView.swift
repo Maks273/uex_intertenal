@@ -48,27 +48,14 @@ struct WithdrawCashCompleteView: View {
                         secondaryInfo: {
                             EmptyView()
                         },
-                        leftButton: {
-                            Button {
-                            } label: {
-                                Text("PDF")
-                                    .customFont(font: .robotoBold, size: .body)
-                                    .foregroundStyle(.primaryBlue)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 15)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 35)
-                                            .stroke(.primaryBlue, lineWidth: 1)
-                                    )
-                            }
-                        },
+                        leftButton: { },
                         rightButton: {
                             Button {
                                 router.popToRoot()
                             } label: {
-                                Text("Home")
+                                Text("Withdraw again")
                                     .customFont(font: .robotoBold, size: .headline)
-                                    .padding(.vertical, 4)
+                                    .padding(.vertical, 6)
                                     .buttonStyle(.primary)
                             }
                         }

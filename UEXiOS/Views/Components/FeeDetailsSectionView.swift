@@ -21,6 +21,7 @@ struct FeeDetailsSectionView: View {
     var exchangeRateLabel: String = "Exchange rate"
     var feePaymentLabel: String = "Fee payment"
     var totalFeeLabel: String = "Total Fee"
+    var isFeeOptionsEnabled: Bool = true
     var horizontalPadding: CGFloat = 0
     var topPadding: CGFloat = 0
     
@@ -115,6 +116,8 @@ struct FeeDetailsSectionView: View {
             )
         }
         .buttonStyle(.plain)
+        .disabled(!isFeeOptionsEnabled)
+        .opacity(isFeeOptionsEnabled ? 1 : 0.6)
     }
 }
 

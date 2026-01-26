@@ -34,15 +34,7 @@ enum WithdrawalSettingsFilter: String, CaseIterable, Identifiable {
     @Published private(set) var isSaving: Bool = false
     @Published var errorMessage: String?
     
-    @Published var availableCountries: [CountryOption] = [
-        CountryOption(name: "United State"),
-        CountryOption(name: "Canada"),
-        CountryOption(name: "Germany"),
-        CountryOption(name: "Spain"),
-        CountryOption(name: "England"),
-        CountryOption(name: "Mexico"),
-        CountryOption(name: "Poland")
-    ]
+    @Published private(set) var availableCountries: [CountryOption] = []
     
     @Published private(set) var availablePaymentMethods: [WithdrawalPaymentMethodResponse] = []
     
@@ -75,6 +67,18 @@ enum WithdrawalSettingsFilter: String, CaseIterable, Identifiable {
             return methods.filter { $0.type == .bank }
         }
     }
+
+    var availableWithdrawalTypes: [CashPaymentMethodType] {
+        guard !availablePaymentMethods.isEmpty else {
+            return CashPaymentMethodType.allCases
+        }
+        var seen = Set<String>()
+        return availablePaymentMethods.compactMap { method in
+            guard let type = mapPaymentMethodType(method.label) else { return nil }
+            guard seen.insert(type.rawValue).inserted else { return nil }
+            return type
+        }
+    }
     
     func loadData() async {
         guard !isLoading else { return }
@@ -82,11 +86,25 @@ enum WithdrawalSettingsFilter: String, CaseIterable, Identifiable {
         defer { isLoading = false }
         
         do {
-            let methodsResponse = try await api.getFiatWithdrawalPaymentMethods()
+            async let methodsResponseTask = api.getFiatWithdrawalPaymentMethods()
+            async let settingsResponseTask = api.getWithdrawalSettings()
+            async let countriesResponseTask = api.getCountries()
+            
+            let methodsResponse = try await methodsResponseTask
             availablePaymentMethods = methodsResponse.data
             
-            let settingsResponse = try await api.getWithdrawalSettings()
+            let settingsResponse = try await settingsResponseTask
             methods = settingsResponse.data.map { mapSetting($0) }
+            
+            let countriesResponse = try await countriesResponseTask
+            availableCountries = countriesResponse.data.compactMap { country in
+                let name = country.name ?? country.shortName
+                guard let name, !name.isEmpty else { return nil }
+                return CountryOption(name: name)
+            }
+            if selectedCountry == nil {
+                selectedCountry = availableCountries.first
+            }
         } catch {
             errorMessage = "Failed to load withdrawal settings."
         }
@@ -176,6 +194,23 @@ enum WithdrawalSettingsFilter: String, CaseIterable, Identifiable {
             email: response.paymentMethodData.data?.email,
             phone: response.paymentMethodData.data?.phone
         )
+    }
+    
+    private func mapPaymentMethodType(_ label: String) -> CashPaymentMethodType? {
+        let lowercased = label.lowercased()
+        if lowercased.contains("wire") || lowercased.contains("bank") {
+            return .bank
+        }
+        if lowercased.contains("paypal") {
+            return .paypal
+        }
+        if lowercased.contains("zelle") {
+            return .zelle
+        }
+        if lowercased.contains("card") {
+            return .card
+        }
+        return nil
     }
 }
 

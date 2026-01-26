@@ -43,11 +43,12 @@ struct FormFieldView<Trailing: View>: View {
         HStack(spacing: DesignSystem.Spacing.s) {
             TextField(placeholder, text: $text)
                 .customFont(font: font, size: fontSize)
-                .foregroundStyle(.primaryText)
+                .foregroundStyle(isFocused ? .primaryGreen : .primaryText)
                 .keyboardType(keyboardType)
                 .autocorrectionDisabled(autocorrectionDisabled)
                 .submitLabel(.done)
                 .focused($isFocused)
+                .tint(.primaryGreen)
                 .onSubmit {
                     isFocused = false
                     hideKeyboard()
@@ -60,7 +61,7 @@ struct FormFieldView<Trailing: View>: View {
         .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.l))
         .overlay(
             RoundedRectangle(cornerRadius: DesignSystem.Radius.l)
-                .stroke(Color.white.opacity(DesignSystem.Opacity.subtle), lineWidth: DesignSystem.Border.thin)
+                .stroke(isFocused ? Color.primaryGreenBorder : Color.white.opacity(DesignSystem.Opacity.subtle), lineWidth: DesignSystem.Border.thin)
         )
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
