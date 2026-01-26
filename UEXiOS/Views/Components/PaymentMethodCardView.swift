@@ -26,6 +26,13 @@ struct PaymentMethodCardView: View {
         .padding(.horizontal, 20)
         .background(Color.white.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        .onAppear {
+            if let imageURL {
+                print("PaymentMethodCardView: imageURL=\(imageURL.absoluteString) title=\(method.title)")
+            } else {
+                print("PaymentMethodCardView: imageURL is nil title=\(method.title)")
+            }
+        }
     }
     
     private var paymentIcon: some View {
@@ -35,7 +42,7 @@ struct PaymentMethodCardView: View {
                 .frame(width: 52, height: 52)
             
             if let imageURL {
-                RemoteImageView(imageUrl: imageURL, currencyCode: method.title)
+                RemoteImageView(imageUrl: imageURL, currencyCode: method.title, useWebSVG: true)
                     .frame(width: 48, height: 48)
                     .clipShape(Circle())
             }
