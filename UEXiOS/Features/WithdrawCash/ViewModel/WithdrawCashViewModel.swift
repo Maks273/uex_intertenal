@@ -74,9 +74,17 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
         return "\(selectedCurrencyCode) \(feeValue.formattedDecimal())"
     }
     
-    var totalText: String {
+    var withdrawAmountText: String {
         let amount = amountText.isEmpty ? "0" : amountText
         return "\(selectedCurrencyCode) \(amount)"
+    }
+    
+    var totalText: String {
+        let amount = apiAmountDecimal ?? 0
+        let fee = feeDecimal ?? 0
+        let total = amount + fee
+        let formatted = NSDecimalNumber(decimal: total).stringValue
+        return "\(selectedCurrencyCode) \(formatAmount(formatted))"
     }
     
     var uexcLogoUrl: URL? {
@@ -270,6 +278,11 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
             string: value.replacingOccurrences(of: ",", with: ""),
             locale: Locale(identifier: "en_US_POSIX")
         )
+    }
+
+    private var feeDecimal: Decimal? {
+        guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return nil }
+        return parseDecimal(feeValue)
     }
 
     private func limitExceedState() -> (isExceeded: Bool, limitText: String, residueText: String)? {

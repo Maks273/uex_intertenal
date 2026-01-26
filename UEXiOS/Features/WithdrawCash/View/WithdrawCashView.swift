@@ -111,7 +111,7 @@ struct WithdrawCashView: View {
                 }
             }
         }
-        //.padding(.top, 15)
+        .padding(.top, 0)
         .alert("", isPresented: $showPaymentMethodAlert) {
             Button("OK", role: .cancel) { }
         } message: {

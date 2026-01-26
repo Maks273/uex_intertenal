@@ -7,36 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A1000000000000000000001E /* PrimaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* PrimaryActionButton.swift */; };
-		A1000000000000000000001D /* PaymentMethodSelectionRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */; };
-		A1000000000000000000001C /* AddPaymentMethodButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AddPaymentMethodButton.swift */; };
-		A1000000000000000000001B /* FeeBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* FeeBannerView.swift */; };
-		A1000000000000000000001A /* FeeDetailsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* FeeDetailsSectionView.swift */; };
-		A10000000000000000000018 /* WithdrawCashModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* WithdrawCashModels.swift */; };
-		A10000000000000000000019 /* WithdrawalAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* WithdrawalAPIManagerProtocol.swift */; };
-		A10000000000000000000017 /* AmountInputFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* AmountInputFieldView.swift */; };
-		A10000000000000000000001 /* PaymentMethodModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* PaymentMethodModels.swift */; };
-		A10000000000000000000002 /* PaymentMethodCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* PaymentMethodCardView.swift */; };
-		A10000000000000000000003 /* SimpleSelectionListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* SimpleSelectionListView.swift */; };
-		A10000000000000000000004 /* SelectionFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* SelectionFieldView.swift */; };
-		A10000000000000000000005 /* WithdrawCashViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WithdrawCashViewModel.swift */; };
-		A10000000000000000000006 /* WithdrawCashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* WithdrawCashView.swift */; };
-		A10000000000000000000007 /* WithdrawCashConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* WithdrawCashConfirmView.swift */; };
-		A10000000000000000000008 /* WithdrawCashCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* WithdrawCashCompleteView.swift */; };
-		A10000000000000000000009 /* WithdrawSelectCurrencyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* WithdrawSelectCurrencyView.swift */; };
-		A1000000000000000000000A /* WithdrawSelectPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* WithdrawSelectPaymentMethodView.swift */; };
-		A1000000000000000000000B /* DepositCashViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* DepositCashViewModel.swift */; };
-		A1000000000000000000000C /* DepositCashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* DepositCashView.swift */; };
-		A1000000000000000000000D /* DepositCashConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* DepositCashConfirmView.swift */; };
-		A1000000000000000000000E /* DepositCashCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* DepositCashCompleteView.swift */; };
-		A1000000000000000000000F /* DepositSelectCurrencyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* DepositSelectCurrencyView.swift */; };
-		A10000000000000000000010 /* DepositSelectPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* DepositSelectPaymentMethodView.swift */; };
-		A10000000000000000000011 /* WithdrawalSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* WithdrawalSettingsViewModel.swift */; };
-		A10000000000000000000012 /* WithdrawalSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* WithdrawalSettingsView.swift */; };
-		A10000000000000000000013 /* AddPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* AddPaymentMethodView.swift */; };
-		A10000000000000000000014 /* EditPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* EditPaymentMethodView.swift */; };
-		A10000000000000000000015 /* ChooseWithdrawalTypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* ChooseWithdrawalTypeView.swift */; };
-		A10000000000000000000016 /* ChooseCountryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* ChooseCountryView.swift */; };
 		600B44FE2F191AF700326F0D /* DepositWithdrawSheetOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B44FD2F191AF700326F0D /* DepositWithdrawSheetOverlay.swift */; };
 		600B45002F193E2500326F0D /* ExchangeRatingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B44FF2F193E2500326F0D /* ExchangeRatingOverlay.swift */; };
 		600B45022F19414300326F0D /* FeedbackAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B45012F19414300326F0D /* FeedbackAPIManagerProtocol.swift */; };
@@ -193,41 +163,41 @@
 		83F914342ED4EF95007BE6CB /* SecurityVerificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914332ED4EF95007BE6CB /* SecurityVerificationViewModel.swift */; };
 		83F914362ED4EFE3007BE6CB /* SecurityVerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914352ED4EFE3007BE6CB /* SecurityVerificationView.swift */; };
 		83F914382ED4F0CD007BE6CB /* VerficationTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */; };
+		A10000000000000000000001 /* PaymentMethodModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* PaymentMethodModels.swift */; };
+		A10000000000000000000002 /* PaymentMethodCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* PaymentMethodCardView.swift */; };
+		A10000000000000000000003 /* SimpleSelectionListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* SimpleSelectionListView.swift */; };
+		A10000000000000000000004 /* SelectionFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* SelectionFieldView.swift */; };
+		A10000000000000000000005 /* WithdrawCashViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WithdrawCashViewModel.swift */; };
+		A10000000000000000000006 /* WithdrawCashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* WithdrawCashView.swift */; };
+		A10000000000000000000007 /* WithdrawCashConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* WithdrawCashConfirmView.swift */; };
+		A10000000000000000000008 /* WithdrawCashCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* WithdrawCashCompleteView.swift */; };
+		A10000000000000000000009 /* WithdrawSelectCurrencyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* WithdrawSelectCurrencyView.swift */; };
+		A1000000000000000000000A /* WithdrawSelectPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* WithdrawSelectPaymentMethodView.swift */; };
+		A1000000000000000000000B /* DepositCashViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* DepositCashViewModel.swift */; };
+		A1000000000000000000000C /* DepositCashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* DepositCashView.swift */; };
+		A1000000000000000000000D /* DepositCashConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* DepositCashConfirmView.swift */; };
+		A1000000000000000000000E /* DepositCashCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* DepositCashCompleteView.swift */; };
+		A1000000000000000000000F /* DepositSelectCurrencyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* DepositSelectCurrencyView.swift */; };
+		A10000000000000000000010 /* DepositSelectPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* DepositSelectPaymentMethodView.swift */; };
+		A10000000000000000000011 /* WithdrawalSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* WithdrawalSettingsViewModel.swift */; };
+		A10000000000000000000012 /* WithdrawalSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* WithdrawalSettingsView.swift */; };
+		A10000000000000000000013 /* AddPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* AddPaymentMethodView.swift */; };
+		A10000000000000000000014 /* EditPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* EditPaymentMethodView.swift */; };
+		A10000000000000000000015 /* ChooseWithdrawalTypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* ChooseWithdrawalTypeView.swift */; };
+		A10000000000000000000016 /* ChooseCountryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* ChooseCountryView.swift */; };
+		A10000000000000000000017 /* AmountInputFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* AmountInputFieldView.swift */; };
+		A10000000000000000000018 /* WithdrawCashModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* WithdrawCashModels.swift */; };
+		A10000000000000000000019 /* WithdrawalAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* WithdrawalAPIManagerProtocol.swift */; };
+		A1000000000000000000001A /* FeeDetailsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* FeeDetailsSectionView.swift */; };
+		A1000000000000000000001B /* FeeBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* FeeBannerView.swift */; };
+		A1000000000000000000001C /* AddPaymentMethodButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AddPaymentMethodButton.swift */; };
+		A1000000000000000000001D /* PaymentMethodSelectionRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */; };
+		A1000000000000000000001E /* PrimaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* PrimaryActionButton.swift */; };
 		A76E263B1F384B0293A69FB4 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */; };
 		C92BDAFEC5494318BE5C0374 /* FormFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA88E753040048959DFF6C48 /* FormFieldView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A2000000000000000000001E /* PrimaryActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryActionButton.swift; sourceTree = "<group>"; };
-		A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodSelectionRowView.swift; sourceTree = "<group>"; };
-		A2000000000000000000001C /* AddPaymentMethodButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPaymentMethodButton.swift; sourceTree = "<group>"; };
-		A2000000000000000000001B /* FeeBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeeBannerView.swift; sourceTree = "<group>"; };
-		A2000000000000000000001A /* FeeDetailsSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeeDetailsSectionView.swift; sourceTree = "<group>"; };
-		A20000000000000000000018 /* WithdrawCashModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashModels.swift; sourceTree = "<group>"; };
-		A20000000000000000000019 /* WithdrawalAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalAPIManagerProtocol.swift; sourceTree = "<group>"; };
-		A20000000000000000000017 /* AmountInputFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountInputFieldView.swift; sourceTree = "<group>"; };
-		A20000000000000000000001 /* PaymentMethodModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodModels.swift; sourceTree = "<group>"; };
-		A20000000000000000000002 /* PaymentMethodCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodCardView.swift; sourceTree = "<group>"; };
-		A20000000000000000000003 /* SimpleSelectionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleSelectionListView.swift; sourceTree = "<group>"; };
-		A20000000000000000000004 /* SelectionFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionFieldView.swift; sourceTree = "<group>"; };
-		A20000000000000000000005 /* WithdrawCashViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashViewModel.swift; sourceTree = "<group>"; };
-		A20000000000000000000006 /* WithdrawCashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashView.swift; sourceTree = "<group>"; };
-		A20000000000000000000007 /* WithdrawCashConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashConfirmView.swift; sourceTree = "<group>"; };
-		A20000000000000000000008 /* WithdrawCashCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashCompleteView.swift; sourceTree = "<group>"; };
-		A20000000000000000000009 /* WithdrawSelectCurrencyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawSelectCurrencyView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000A /* WithdrawSelectPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawSelectPaymentMethodView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000B /* DepositCashViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCashViewModel.swift; sourceTree = "<group>"; };
-		A2000000000000000000000C /* DepositCashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCashView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000D /* DepositCashConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCashConfirmView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000E /* DepositCashCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCashCompleteView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000F /* DepositSelectCurrencyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositSelectCurrencyView.swift; sourceTree = "<group>"; };
-		A20000000000000000000010 /* DepositSelectPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositSelectPaymentMethodView.swift; sourceTree = "<group>"; };
-		A20000000000000000000011 /* WithdrawalSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalSettingsViewModel.swift; sourceTree = "<group>"; };
-		A20000000000000000000012 /* WithdrawalSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalSettingsView.swift; sourceTree = "<group>"; };
-		A20000000000000000000013 /* AddPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPaymentMethodView.swift; sourceTree = "<group>"; };
-		A20000000000000000000014 /* EditPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditPaymentMethodView.swift; sourceTree = "<group>"; };
-		A20000000000000000000015 /* ChooseWithdrawalTypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseWithdrawalTypeView.swift; sourceTree = "<group>"; };
-		A20000000000000000000016 /* ChooseCountryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseCountryView.swift; sourceTree = "<group>"; };
 		600B44FD2F191AF700326F0D /* DepositWithdrawSheetOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositWithdrawSheetOverlay.swift; sourceTree = "<group>"; };
 		600B44FF2F193E2500326F0D /* ExchangeRatingOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeRatingOverlay.swift; sourceTree = "<group>"; };
 		600B45012F19414300326F0D /* FeedbackAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackAPIManagerProtocol.swift; sourceTree = "<group>"; };
@@ -385,6 +355,36 @@
 		83F914332ED4EF95007BE6CB /* SecurityVerificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityVerificationViewModel.swift; sourceTree = "<group>"; };
 		83F914352ED4EFE3007BE6CB /* SecurityVerificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityVerificationView.swift; sourceTree = "<group>"; };
 		83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerficationTextField.swift; sourceTree = "<group>"; };
+		A20000000000000000000001 /* PaymentMethodModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodModels.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* PaymentMethodCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodCardView.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* SimpleSelectionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleSelectionListView.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* SelectionFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionFieldView.swift; sourceTree = "<group>"; };
+		A20000000000000000000005 /* WithdrawCashViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashViewModel.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* WithdrawCashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashView.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* WithdrawCashConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashConfirmView.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* WithdrawCashCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashCompleteView.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* WithdrawSelectCurrencyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawSelectCurrencyView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000A /* WithdrawSelectPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawSelectPaymentMethodView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000B /* DepositCashViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCashViewModel.swift; sourceTree = "<group>"; };
+		A2000000000000000000000C /* DepositCashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCashView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000D /* DepositCashConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCashConfirmView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000E /* DepositCashCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCashCompleteView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000F /* DepositSelectCurrencyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositSelectCurrencyView.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* DepositSelectPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositSelectPaymentMethodView.swift; sourceTree = "<group>"; };
+		A20000000000000000000011 /* WithdrawalSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalSettingsViewModel.swift; sourceTree = "<group>"; };
+		A20000000000000000000012 /* WithdrawalSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalSettingsView.swift; sourceTree = "<group>"; };
+		A20000000000000000000013 /* AddPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPaymentMethodView.swift; sourceTree = "<group>"; };
+		A20000000000000000000014 /* EditPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditPaymentMethodView.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* ChooseWithdrawalTypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseWithdrawalTypeView.swift; sourceTree = "<group>"; };
+		A20000000000000000000016 /* ChooseCountryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseCountryView.swift; sourceTree = "<group>"; };
+		A20000000000000000000017 /* AmountInputFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountInputFieldView.swift; sourceTree = "<group>"; };
+		A20000000000000000000018 /* WithdrawCashModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawCashModels.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* WithdrawalAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalAPIManagerProtocol.swift; sourceTree = "<group>"; };
+		A2000000000000000000001A /* FeeDetailsSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeeDetailsSectionView.swift; sourceTree = "<group>"; };
+		A2000000000000000000001B /* FeeBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeeBannerView.swift; sourceTree = "<group>"; };
+		A2000000000000000000001C /* AddPaymentMethodButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPaymentMethodButton.swift; sourceTree = "<group>"; };
+		A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodSelectionRowView.swift; sourceTree = "<group>"; };
+		A2000000000000000000001E /* PrimaryActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryActionButton.swift; sourceTree = "<group>"; };
 		CA88E753040048959DFF6C48 /* FormFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormFieldView.swift; sourceTree = "<group>"; };
 		DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -402,118 +402,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A30000000000000000000001 /* Payments */ = {
-			isa = PBXGroup;
-			children = (
-				A30000000000000000000002 /* Models */,
-			);
-			path = Payments;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000002 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				A20000000000000000000001 /* PaymentMethodModels.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000003 /* WithdrawCash */ = {
-			isa = PBXGroup;
-			children = (
-				A3000000000000000000000C /* Models */,
-				A30000000000000000000005 /* ViewModels */,
-				A30000000000000000000004 /* Views */,
-			);
-			path = WithdrawCash;
-			sourceTree = "<group>";
-		};
-		A3000000000000000000000C /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				A20000000000000000000018 /* WithdrawCashModels.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000004 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				A20000000000000000000006 /* WithdrawCashView.swift */,
-				A20000000000000000000007 /* WithdrawCashConfirmView.swift */,
-				A20000000000000000000008 /* WithdrawCashCompleteView.swift */,
-				A20000000000000000000009 /* WithdrawSelectCurrencyView.swift */,
-				A2000000000000000000000A /* WithdrawSelectPaymentMethodView.swift */,
-			);
-			path = View;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000005 /* ViewModels */ = {
-			isa = PBXGroup;
-			children = (
-				A20000000000000000000005 /* WithdrawCashViewModel.swift */,
-			);
-			path = ViewModel;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000006 /* DepositCash */ = {
-			isa = PBXGroup;
-			children = (
-				A30000000000000000000008 /* ViewModels */,
-				A30000000000000000000007 /* Views */,
-			);
-			path = DepositCash;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000007 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				A2000000000000000000000C /* DepositCashView.swift */,
-				A2000000000000000000000D /* DepositCashConfirmView.swift */,
-				A2000000000000000000000E /* DepositCashCompleteView.swift */,
-				A2000000000000000000000F /* DepositSelectCurrencyView.swift */,
-				A20000000000000000000010 /* DepositSelectPaymentMethodView.swift */,
-			);
-			path = View;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000008 /* ViewModels */ = {
-			isa = PBXGroup;
-			children = (
-				A2000000000000000000000B /* DepositCashViewModel.swift */,
-			);
-			path = ViewModel;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000009 /* WithdrawalSettings */ = {
-			isa = PBXGroup;
-			children = (
-				A3000000000000000000000B /* ViewModels */,
-				A3000000000000000000000A /* Views */,
-			);
-			path = WithdrawalSettings;
-			sourceTree = "<group>";
-		};
-		A3000000000000000000000A /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				A20000000000000000000012 /* WithdrawalSettingsView.swift */,
-				A20000000000000000000013 /* AddPaymentMethodView.swift */,
-				A20000000000000000000014 /* EditPaymentMethodView.swift */,
-				A20000000000000000000015 /* ChooseWithdrawalTypeView.swift */,
-				A20000000000000000000016 /* ChooseCountryView.swift */,
-			);
-			path = View;
-			sourceTree = "<group>";
-		};
-		A3000000000000000000000B /* ViewModels */ = {
-			isa = PBXGroup;
-			children = (
-				A20000000000000000000011 /* WithdrawalSettingsViewModel.swift */,
-			);
-			path = ViewModel;
-			sourceTree = "<group>";
-		};
 		235F74D20AAC429E9AD1FF92 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
@@ -1341,6 +1229,118 @@
 				83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */,
 			);
 			path = Inputs;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000001 /* Payments */ = {
+			isa = PBXGroup;
+			children = (
+				A30000000000000000000002 /* Models */,
+			);
+			path = Payments;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000002 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* PaymentMethodModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000003 /* WithdrawCash */ = {
+			isa = PBXGroup;
+			children = (
+				A3000000000000000000000C /* Models */,
+				A30000000000000000000005 /* ViewModel */,
+				A30000000000000000000004 /* View */,
+			);
+			path = WithdrawCash;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000004 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000006 /* WithdrawCashView.swift */,
+				A20000000000000000000007 /* WithdrawCashConfirmView.swift */,
+				A20000000000000000000008 /* WithdrawCashCompleteView.swift */,
+				A20000000000000000000009 /* WithdrawSelectCurrencyView.swift */,
+				A2000000000000000000000A /* WithdrawSelectPaymentMethodView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000005 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000005 /* WithdrawCashViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000006 /* DepositCash */ = {
+			isa = PBXGroup;
+			children = (
+				A30000000000000000000008 /* ViewModel */,
+				A30000000000000000000007 /* View */,
+			);
+			path = DepositCash;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000007 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000000C /* DepositCashView.swift */,
+				A2000000000000000000000D /* DepositCashConfirmView.swift */,
+				A2000000000000000000000E /* DepositCashCompleteView.swift */,
+				A2000000000000000000000F /* DepositSelectCurrencyView.swift */,
+				A20000000000000000000010 /* DepositSelectPaymentMethodView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000008 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000000B /* DepositCashViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000009 /* WithdrawalSettings */ = {
+			isa = PBXGroup;
+			children = (
+				A3000000000000000000000B /* ViewModel */,
+				A3000000000000000000000A /* View */,
+			);
+			path = WithdrawalSettings;
+			sourceTree = "<group>";
+		};
+		A3000000000000000000000A /* View */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000012 /* WithdrawalSettingsView.swift */,
+				A20000000000000000000013 /* AddPaymentMethodView.swift */,
+				A20000000000000000000014 /* EditPaymentMethodView.swift */,
+				A20000000000000000000015 /* ChooseWithdrawalTypeView.swift */,
+				A20000000000000000000016 /* ChooseCountryView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		A3000000000000000000000B /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000011 /* WithdrawalSettingsViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		A3000000000000000000000C /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000018 /* WithdrawCashModels.swift */,
+			);
+			path = Models;
 			sourceTree = "<group>";
 		};
 		E3F6631D075447A38E5F997F /* Overlays */ = {
