@@ -193,6 +193,7 @@
 		A1000000000000000000001C /* AddPaymentMethodButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AddPaymentMethodButton.swift */; };
 		A1000000000000000000001D /* PaymentMethodSelectionRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */; };
 		A1000000000000000000001E /* PrimaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* PrimaryActionButton.swift */; };
+		A1000000000000000000001F /* WebSVGView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* WebSVGView.swift */; };
 		A76E263B1F384B0293A69FB4 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */; };
 		C92BDAFEC5494318BE5C0374 /* FormFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA88E753040048959DFF6C48 /* FormFieldView.swift */; };
 /* End PBXBuildFile section */
@@ -385,6 +386,7 @@
 		A2000000000000000000001C /* AddPaymentMethodButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPaymentMethodButton.swift; sourceTree = "<group>"; };
 		A2000000000000000000001D /* PaymentMethodSelectionRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodSelectionRowView.swift; sourceTree = "<group>"; };
 		A2000000000000000000001E /* PrimaryActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryActionButton.swift; sourceTree = "<group>"; };
+		A2000000000000000000001F /* WebSVGView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSVGView.swift; sourceTree = "<group>"; };
 		CA88E753040048959DFF6C48 /* FormFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormFieldView.swift; sourceTree = "<group>"; };
 		DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -596,6 +598,7 @@
 				6083BD722F112EAC0040F828 /* QRCodeView.swift */,
 				60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */,
 				83E255442F213DD4006BF209 /* SVGView.swift */,
+				A2000000000000000000001F /* WebSVGView.swift */,
 			);
 			path = Media;
 			sourceTree = "<group>";
@@ -1447,6 +1450,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000000000000000000001E /* PrimaryActionButton.swift in Sources */,
+				A1000000000000000000001F /* WebSVGView.swift in Sources */,
 				A1000000000000000000001D /* PaymentMethodSelectionRowView.swift in Sources */,
 				A1000000000000000000001C /* AddPaymentMethodButton.swift in Sources */,
 				A1000000000000000000001B /* FeeBannerView.swift in Sources */,

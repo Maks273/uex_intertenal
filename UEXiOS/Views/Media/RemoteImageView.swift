@@ -12,19 +12,26 @@ struct RemoteImageView: View {
     let imageUrl: URL?
     let placeholder: Image?
     let currencyCode: String?
+    let useWebSVG: Bool
     @StateObject private var loader = ImageLoader()
     
-    init(imageUrl: URL?, placeholder: Image? = nil, currencyCode: String? = nil) {
+    init(imageUrl: URL?, placeholder: Image? = nil, currencyCode: String? = nil, useWebSVG: Bool = false) {
         self.imageUrl = imageUrl
         self.placeholder = placeholder
         self.currencyCode = currencyCode
+        self.useWebSVG = useWebSVG
     }
     
     var body: some View {
         Group {
             if let svgString = loader.svgString {
-                SVGView(svgString: svgString)
-                    .aspectRatio(contentMode: .fit)
+                if useWebSVG {
+                    WebSVGView(svgString: svgString)
+                        .aspectRatio(contentMode: .fit)
+                } else {
+                    SVGView(svgString: svgString)
+                        .aspectRatio(contentMode: .fit)
+                }
             } else if let image = loader.image {
                 Image(uiImage: image)
                     .resizable()
