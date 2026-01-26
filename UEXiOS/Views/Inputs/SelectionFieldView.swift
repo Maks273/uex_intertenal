@@ -181,6 +181,7 @@ struct SelectionFieldView: View {
                 Text(title)
                     .customFont(font: variant.titleFont, size: variant.fontSize)
                     .foregroundStyle(variant.titleColor)
+                    .padding(.leading, 20)
             }
             
             Button(action: onTap) {

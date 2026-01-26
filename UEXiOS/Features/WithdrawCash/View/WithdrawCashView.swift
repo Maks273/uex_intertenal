@@ -36,7 +36,7 @@ struct WithdrawCashView: View {
             }
             
             PaddedScrollView(verticalPadding: 0, horizontalPadding: DesignSystem.Spacing.xxl) {
-                VStack(spacing: 18) {
+                VStack(spacing: 30) {
                     SelectionFieldView(
                         title: "Choose payment method",
                         value: viewModel.selectedPaymentMethod?.label ?? "",
@@ -56,39 +56,40 @@ struct WithdrawCashView: View {
                     }
                     
                     amountField
-                    
-                    KeyValueRowView(
-                        title: "Available balance",
-                        value: viewModel.availableBalanceText,
-                        titleFont: .robotoRegular,
-                        valueFont: .robotoRegular,
-                        fontSize: .body,
-                        showsDivider: false
-                    )
-                    
-                    FeeDetailsSectionView(
-                        exchangeRateText: nil,
-                        feeOptions: feeOptions,
-                        totalFeeText: viewModel.feeText,
-                        isFeeOptionsEnabled: false
-                    )
-                    
-                    if viewModel.shouldShowFeeBanner {
-                        FeeBannerView(
-                            text: "Pay fees in UEXC and save on exchange costs.",
-                            imageURL: viewModel.uexcLogoUrl,
-                            currencyCode: "UEXC",
-                            showsClose: true,
-                            showsBuyButton: false
+                    VStack(spacing: 5) {
+                        KeyValueRowView(
+                            title: "Available balance",
+                            value: viewModel.availableBalanceText,
+                            titleFont: .robotoRegular,
+                            valueFont: .robotoRegular,
+                            fontSize: .body,
+                            showsDivider: true
                         )
-                    }
-                    
-                    if let bannerText = viewModel.limitBannerText {
-                        VStack(spacing: 10) {
-                            WarningBannerView(text: bannerText, style: .compact)
-
-                            PrimaryActionButton(title: "Go to verification") {
-
+                        
+                        FeeDetailsSectionView(
+                            exchangeRateText: nil,
+                            feeOptions: feeOptions,
+                            totalFeeText: viewModel.feeText,
+                            isFeeOptionsEnabled: false
+                        )
+                        
+                        if viewModel.shouldShowFeeBanner {
+                            FeeBannerView(
+                                text: "Pay fees in UEXC and save on exchange costs.",
+                                imageURL: viewModel.uexcLogoUrl,
+                                currencyCode: "UEXC",
+                                showsClose: true,
+                                showsBuyButton: false
+                            )
+                        }
+                        
+                        if let bannerText = viewModel.limitBannerText {
+                            VStack(spacing: 10) {
+                                WarningBannerView(text: bannerText, style: .compact)
+                                
+                                PrimaryActionButton(title: "Go to verification") {
+                                    
+                                }
                             }
                         }
                     }
@@ -110,7 +111,7 @@ struct WithdrawCashView: View {
                 }
             }
         }
-        .padding(.top, 15)
+        //.padding(.top, 15)
         .alert("", isPresented: $showPaymentMethodAlert) {
             Button("OK", role: .cancel) { }
         } message: {
@@ -135,7 +136,7 @@ struct WithdrawCashView: View {
     private var amountField: some View {
         AmountInputFieldView(
             amountText: $viewModel.amountText,
-            title: "Amount",
+            title: "",
             currencyCode: viewModel.selectedCurrencyCode
         ) {
             viewModel.setMaxAmount()

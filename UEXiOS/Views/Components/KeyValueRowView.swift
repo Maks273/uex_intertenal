@@ -18,7 +18,7 @@ struct KeyValueRowView: View {
     var showsDivider: Bool = true
     var isHighlighted: Bool = false
     var highlightBackground: Color = Color.white.opacity(0.1)
-    var highlightCornerRadius: CGFloat = 10
+    var highlightCornerRadius: CGFloat = 15
     var highlightVerticalPadding: CGFloat = 15
     var highlightHorizontalPadding: CGFloat = 12
     
@@ -32,7 +32,7 @@ struct KeyValueRowView: View {
                 Spacer()
                 
                 Text(value)
-                    .customFont(font: valueFont, size: fontSize)
+                    .customFont(font: isHighlighted ? titleFont : valueFont, size: fontSize)
                     .foregroundStyle(valueColor)
             }
             .padding(.vertical, isHighlighted ? highlightVerticalPadding : 0)

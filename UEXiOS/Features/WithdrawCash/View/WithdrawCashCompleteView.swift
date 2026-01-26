@@ -26,7 +26,7 @@ struct WithdrawCashCompleteView: View {
                 PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                     SuccessCompleteView(
                         title: "SUCCESS!",
-                        message: "Money has been successfully withdrawn",
+                        message: "Money has been successfully withdrawed",
                         primaryInfo: {
                             HStack(spacing: 8) {
                                 Text("Withdrawed Amount")
@@ -50,13 +50,8 @@ struct WithdrawCashCompleteView: View {
                         },
                         leftButton: { },
                         rightButton: {
-                            Button {
+                            PrimaryActionButton(title: "Withdraw again") {
                                 router.popToRoot()
-                            } label: {
-                                Text("Withdraw again")
-                                    .customFont(font: .robotoBold, size: .headline)
-                                    .padding(.vertical, 6)
-                                    .buttonStyle(.primary)
                             }
                         }
                     )
@@ -64,8 +59,8 @@ struct WithdrawCashCompleteView: View {
                     .padding(.top, 10)
                 }
             }
+            .padding(.vertical)
         }
-        .padding(.top, 35)
         .navigationBarHidden(true)
     }
 }
