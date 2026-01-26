@@ -12,73 +12,70 @@ struct WithdrawCashConfirmView: View {
     @ObservedObject var viewModel: WithdrawCashViewModel
     
     var body: some View {
-        ZStack {
-            Image(.background2Ic)
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-            
-            VStack(spacing: DesignSystem.Spacing.l) {
-                UexNavigationView(title: "Confirm Your Withdraw") {
-                    router.pop()
-                }
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                Image(.background2Ic)
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
                 
-                PaddedScrollView(verticalPadding: 0, horizontalPadding: DesignSystem.Spacing.xxl) {
-                    VStack(spacing: 18) {
-                    if let method = viewModel.selectedPaymentMethod {
-                        PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
-                        }
-                        
-                        KeyValueListView {
-                            KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
-                            
-                            if let phone = viewModel.selectedPaymentMethod?.phone, !phone.isEmpty {
-                                KeyValueRowView(title: "Mobile Number", value: phone)
+                VStack(spacing: DesignSystem.Spacing.l) {
+                    UexNavigationView(title: "Confirm Your Withdraw") {
+                        router.pop()
+                    }
+                    
+                    PaddedScrollView(verticalPadding: 0, horizontalPadding: DesignSystem.Spacing.xxl) {
+                        VStack(spacing: 18) {
+                        if let method = viewModel.selectedPaymentMethod {
+                            PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
                             }
                             
-                            if let email = viewModel.selectedPaymentMethod?.email, !email.isEmpty {
-                                KeyValueRowView(title: "Email", value: email)
-                            }
-                            
-                            if (viewModel.selectedPaymentMethod?.phone?.isEmpty ?? true)
-                                && (viewModel.selectedPaymentMethod?.email?.isEmpty ?? true) {
-                                KeyValueRowView(title: "Mobile Number", value: "-")
-                            }
-                            
-                            KeyValueRowView(title: "Withdraw Amount", value: viewModel.withdrawAmountText)
-                            KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
-                            KeyValueRowView(
-                                title: "Total",
-                                value: viewModel.totalText,
-                                titleColor: .primaryLightBlue,
-                                valueColor: .primaryLightBlue,
-                                showsDivider: false,
-                                isHighlighted: true
-                            )
-                            .padding(.vertical, 5)
-                            .padding(.horizontal, -12)
-                        }
-                        
-                        Button {
-                            Task {
-                                let success = await viewModel.submitWithdrawal()
-                                if success {
-                                    router.push(.withdrawCashComplete(viewModel))
+                            KeyValueListView {
+                                KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
+                                
+                                ForEach(viewModel.paymentMethodContactRows.indices, id: \.self) { index in
+                                    let row = viewModel.paymentMethodContactRows[index]
+                                    KeyValueRowView(title: row.title, value: row.value)
                                 }
+                                
+                                KeyValueRowView(title: "Withdraw Amount", value: viewModel.withdrawAmountText)
+                                KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
+                                KeyValueRowView(
+                                    title: "Total",
+                                    value: viewModel.totalText,
+                                    titleColor: .primaryLightBlue,
+                                    valueColor: .primaryLightBlue,
+                                    showsDivider: false,
+                                    isHighlighted: true
+                                )
+                                .padding(.vertical, 5)
+                                .padding(.horizontal, -12)
                             }
-                        } label: {
-                            Text("Confirm & Withdraw")
-                                .padding(.vertical, 4)
-                                .frame(maxWidth: .infinity)
+                            
+                            Button {
+                                Task {
+                                    await viewModel.confirmWithdrawal()
+                                }
+                            } label: {
+                                Text("Confirm & Withdraw")
+                                    .padding(.vertical, 4)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.primary, isDisabled: viewModel.isSubmitting)
+                            .padding(.top, 12)
                         }
-                        .buttonStyle(.primary, isDisabled: viewModel.isSubmitting)
-                        .padding(.top, 12)
                     }
                 }
+                .frame(height: geometry.size.height, alignment: .top)
             }
-            .padding(.top)
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .navigationBarHidden(true)
+        .onChange(of: viewModel.didSubmitWithdrawal) { _, didSubmit in
+            guard didSubmit else { return }
+            router.push(.withdrawCashComplete(viewModel))
+            viewModel.resetSubmissionState()
+        }
     }
 }
 

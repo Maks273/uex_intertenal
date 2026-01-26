@@ -13,21 +13,21 @@ struct PaymentMethodSelectionRowView: View {
     var isSelected: Bool = false
     
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Text(title)
                 .customFont(font: .robotoBold, size: .headline)
                 .foregroundStyle(.primaryText)
             
             if let detail, !detail.isEmpty {
                 Text(detail)
-                    .customFont(font: .robotoRegular, size: .footnote)
-                    .foregroundStyle(.tertiaryText)
+                    .customFont(font: .robotoRegular, size: .headline)
+                    .foregroundStyle(.primaryText)
                     .lineLimit(1)
             }
             Spacer()
             
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 12.5)
         .contentShape(Rectangle())
     }
 }

@@ -10,14 +10,13 @@ import SwiftUI
 struct WithdrawSelectCurrencyView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: WithdrawCashViewModel
-    @State private var searchText: String = ""
     
     var body: some View {
         CurrencyPickerPopoverView(
             currencies: exchangeCurrencies,
             selectedCurrency: selectedExchangeCurrency,
             onSelect: { selected in
-                if let match = viewModel.availableCurrencies.first(where: { $0.id == selected.id }) {
+                if let match = viewModel.fiatCurrencies.first(where: { $0.id == selected.id }) {
                     viewModel.selectedCurrency = match
                 }
                 router.pop()
@@ -26,7 +25,8 @@ struct WithdrawSelectCurrencyView: View {
             title: "Select currency",
             searchPlaceholder: "Search",
             showsIcon: true,
-            showsHeaderTitle: false
+            showsHeaderTitle: false,
+            searchText: $viewModel.currencySearchText
         )
         .task {
             await viewModel.ensureCurrenciesLoaded()
@@ -35,7 +35,7 @@ struct WithdrawSelectCurrencyView: View {
     }
     
     private var exchangeCurrencies: [ExchangeCurrency] {
-        viewModel.availableCurrencies.map {
+        viewModel.fiatCurrencies.map {
             ExchangeCurrency(
                 id: $0.id,
                 code: $0.code,

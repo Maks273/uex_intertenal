@@ -10,6 +10,7 @@ import SwiftUI
 struct WithdrawalSettingsView: View {
     @EnvironmentObject var router: Router
     @StateObject var viewModel: WithdrawalSettingsViewModel
+    var loadOnAppear: Bool = true
     
     var body: some View {
         ZStack {
@@ -18,10 +19,13 @@ struct WithdrawalSettingsView: View {
                 .scaledToFill()
                 .ignoresSafeArea()
             
-            VStack(spacing: 16) {
+            VStack(spacing: 20) {
                 UexNavigationView(title: "Withdrawal Setting") {
                     router.pop()
                 }
+                
+                Text("All the options you have or can create to withdraw from your wallet")
+                    .customFont(font: .robotoRegular, size: .body)
                 
                 PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                     VStack(spacing: 20) {
@@ -43,9 +47,11 @@ struct WithdrawalSettingsView: View {
                     }
                 }
             }
+            .padding(.top)
         }
         .navigationBarHidden(true)
         .task {
+            guard loadOnAppear else { return }
             await viewModel.loadData()
         }
     }
@@ -59,45 +65,32 @@ struct WithdrawalSettingsView: View {
                     }
                 }
             } label: {
-                HStack {
-                    Text(viewModel.selectedFilter.rawValue)
-                        .customFont(font: .robotoRegular, size: .body)
-                        .foregroundStyle(.primaryText)
-                    Image(systemName: "chevron.down")
-                        .foregroundStyle(.secondaryText)
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(Color.white.opacity(0.08))
-                .clipShape(Capsule())
+                SelectionFieldView(
+                    title: "",
+                    value: viewModel.selectedFilter.rawValue,
+                    placeholder: "",
+                    variant: .large,
+                    isInteractive: false
+                )
             }
             
             Spacer()
             
-            Button {
+            PrimaryActionButton(title: "+ Add") {
                 router.push(.withdrawalSettingsAdd(viewModel))
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "plus")
-                    Text("Add")
-                }
-                .customFont(font: .robotoBold, size: .body)
-                .foregroundStyle(.primaryText)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(Color.primaryBlue)
-                .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .frame(width: 88)
         }
-        .padding(.horizontal, 20)
     }
     
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Image(systemName: "plus.circle")
+            Image(systemName: "plus")
                 .foregroundStyle(.primaryBlue)
-                .font(.system(size: 40))
+                .padding(17)
+                .background(.primaryBlue.opacity(0.15))
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+                
             
             Text("Add Withdrawal Methods")
                 .customFont(font: .robotoBold, size: .headline)
@@ -107,7 +100,7 @@ struct WithdrawalSettingsView: View {
                 .customFont(font: .robotoRegular, size: .body)
                 .foregroundStyle(.secondaryText)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 23)
         }
         .padding(.top, 40)
     }
@@ -120,14 +113,22 @@ private struct PaymentMethodListCard: View {
         HStack(spacing: 12) {
             PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
         }
-        .padding(.horizontal, 20)
     }
 }
 
 struct WithdrawalSettingsView_Previews: PreviewProvider {
     static var previews: some View {
-        WithdrawalSettingsView(viewModel: WithdrawalSettingsViewModel(api: MockApiManager()))
+        Group {
+            WithdrawalSettingsView(viewModel: WithdrawalSettingsViewModel(api: MockApiManager()))
+                .environmentObject(Router())
+
+            WithdrawalSettingsView(
+                viewModel: WithdrawalSettingsViewModel(api: MockApiManager()),
+                loadOnAppear: false
+            )
             .environmentObject(Router())
+            .previewDisplayName("Empty State")
+        }
     }
 }
 

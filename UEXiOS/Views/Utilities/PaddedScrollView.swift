@@ -12,6 +12,7 @@ struct PaddedScrollView<Content: View>: View {
     private let content: Content
     private let isFixedHeight: Bool
     private let ignoresSafeArea: Bool
+    private let ignoresKeyboardSafeArea: Bool
     private let onRefresh: (() async -> Void)?
     private var verticalPadding: CGFloat
     private var horizontalPadding: CGFloat
@@ -19,6 +20,7 @@ struct PaddedScrollView<Content: View>: View {
     init(
         isFixedHeight: Bool = false,
         ignoresSafeArea: Bool = true,
+        ignoresKeyboardSafeArea: Bool = false,
         onRefresh: (() async -> Void)? = nil,
         verticalPadding: CGFloat = 23,
         horizontalPadding: CGFloat = 23,
@@ -26,6 +28,7 @@ struct PaddedScrollView<Content: View>: View {
     ) {
         self.isFixedHeight = isFixedHeight
         self.ignoresSafeArea = ignoresSafeArea
+        self.ignoresKeyboardSafeArea = ignoresKeyboardSafeArea
         self.onRefresh = onRefresh
         self.verticalPadding = verticalPadding
         self.horizontalPadding = horizontalPadding
@@ -43,6 +46,7 @@ struct PaddedScrollView<Content: View>: View {
                 }
                 .refreshable { await onRefresh() }
                 .ignoresSafeArea(ignoresSafeArea ? .all : [])
+                .ignoresSafeArea(ignoresKeyboardSafeArea ? .keyboard : [], edges: .bottom)
                 .navigationBarBackButtonHidden()
                 .navigationBarTitleDisplayMode(.inline)
             } else {
@@ -53,6 +57,7 @@ struct PaddedScrollView<Content: View>: View {
                         .frame(maxWidth: .infinity, minHeight: isFixedHeight ? geometry.size.height : nil, alignment: .leading)
                 }
                 .ignoresSafeArea(ignoresSafeArea ? .all : [])
+                .ignoresSafeArea(ignoresKeyboardSafeArea ? .keyboard : [], edges: .bottom)
                 .navigationBarBackButtonHidden()
                 .navigationBarTitleDisplayMode(.inline)
             }

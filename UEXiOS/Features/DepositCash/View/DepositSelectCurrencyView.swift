@@ -59,7 +59,7 @@ struct DepositSelectCurrencyView: View {
             balanceUsd: nil
         )
     }
-    
+
     private func currencyId(_ id: UUID) -> Int {
         abs(id.hashValue)
     }

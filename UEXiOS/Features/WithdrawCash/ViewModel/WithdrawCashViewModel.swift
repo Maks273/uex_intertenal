@@ -15,6 +15,11 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum WithdrawActionContext {
+    case selectCurrency
+    case reviewOrder
+}
+
 @MainActor class WithdrawCashViewModel: ObservableObject {
     @Published var selectedPaymentMethod: WithdrawalSettingItem?
     @Published var selectedCurrency: CurrencyDetail?
@@ -33,6 +38,12 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
     @Published private(set) var cachedCurrencies: [CurrencyDetail] = []
     @Published private(set) var availableCurrencies: [CurrencyDetail] = []
     @Published private(set) var availablePaymentMethods: [WithdrawalSettingItem] = []
+    @Published private(set) var didSubmitWithdrawal: Bool = false
+    @Published var paymentMethodSearchText: String = ""
+    @Published var currencySearchText: String = ""
+    @Published var showPaymentMethodAlert: Bool = false
+    @Published var showAmountAlert: Bool = false
+    @Published var paymentMethodAlertMessage: String = ""
     
     let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
@@ -46,6 +57,10 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
     
     var selectedCurrencyCode: String {
         selectedCurrency?.code ?? "USD"
+    }
+
+    var fiatCurrencies: [CurrencyDetail] {
+        fiatCurrencies(from: availableCurrencies)
     }
     
     var availableBalanceText: String {
@@ -112,6 +127,58 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
         guard let state = limitExceedState(), state.isExceeded else { return nil }
         return "Your daily withdrawal limit is \(state.limitText) \(selectedCurrencyCode), with \(state.residueText) \(selectedCurrencyCode) remaining today. Complete the verification process to upgrade your tier."
     }
+
+    var isBalanceInsufficient: Bool {
+        guard let amount = apiAmountDecimal, amount > 0 else { return false }
+        let balanceValue = parseDecimal(availableBalanceValue) ?? 0
+        return amount > balanceValue
+    }
+
+    var isAmountValid: Bool {
+        guard let amount = apiAmountDecimal else { return false }
+        return amount > 0
+    }
+
+    var isReviewOrderDisabled: Bool {
+        isLimitExceeded || isBalanceInsufficient
+    }
+
+    func paymentMethodAlertMessage(for context: WithdrawActionContext) -> String? {
+        guard selectedPaymentMethod == nil else { return nil }
+        switch context {
+        case .selectCurrency:
+            return "Please choose a payment method first."
+        case .reviewOrder:
+            return "Please choose a payment method before continuing."
+        }
+    }
+
+    var amountAlertMessage: String? {
+        isAmountValid ? nil : "Please enter an amount before continuing."
+    }
+
+    var paymentMethodContactRows: [(title: String, value: String)] {
+        var rows: [(title: String, value: String)] = []
+        if let phone = selectedPaymentMethod?.phone, !phone.isEmpty {
+            rows.append((title: "Mobile Number", value: phone))
+        }
+        if let email = selectedPaymentMethod?.email, !email.isEmpty {
+            rows.append((title: "Email", value: email))
+        }
+        if rows.isEmpty {
+            rows.append((title: "Mobile Number", value: "-"))
+        }
+        return rows
+    }
+
+    func filteredPaymentMethods(searchText: String) -> [WithdrawalSettingItem] {
+        guard !searchText.isEmpty else { return availablePaymentMethods }
+        return availablePaymentMethods.filter {
+            $0.label.localizedCaseInsensitiveContains(searchText) ||
+            ($0.email?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.phone?.localizedCaseInsensitiveContains(searchText) ?? false)
+        }
+    }
     
     func loadData() async {
         guard loadingState != .loading else { return }
@@ -167,6 +234,28 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
         }
     }
 
+    func confirmWithdrawal() async {
+        let success = await submitWithdrawal()
+        if success {
+            didSubmitWithdrawal = true
+        }
+    }
+
+    func resetSubmissionState() {
+        didSubmitWithdrawal = false
+    }
+
+    func handleMissingPaymentMethod(for context: WithdrawActionContext) {
+        if let message = paymentMethodAlertMessage(for: context) {
+            paymentMethodAlertMessage = message
+            showPaymentMethodAlert = true
+        }
+    }
+
+    func handleMissingAmount() {
+        showAmountAlert = true
+    }
+
     func ensureCurrenciesLoaded() async {
         guard availableCurrencies.isEmpty, let method = selectedPaymentMethod else { return }
         await loadAllowedCurrencies(for: method)
@@ -195,7 +284,8 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
             let response = try await api.getAllowedWithdrawalCurrencies(
                 AllowWithdrawalCurrenciesRequest(paymentMethodId: method.paymentMethodId)
             )
-            availableCurrencies = response.data
+            let filtered = fiatCurrencies(from: response.data)
+            availableCurrencies = filtered
             if selectedCurrency == nil {
                 selectedCurrency = availableCurrencies.first
             }
@@ -255,6 +345,18 @@ enum FeePaymentOption: String, CaseIterable, Identifiable {
 
     private func paymentMethodLogo(for paymentMethodId: Int) -> String? {
         availableFiatPaymentMethods.first(where: { $0.id == paymentMethodId })?.img
+    }
+
+    private func fiatCurrencies(from currencies: [CurrencyDetail]) -> [CurrencyDetail] {
+        currencies.filter { currency in
+            if let type = currency.type?.lowercased() {
+                return type == "fiat"
+            }
+            if let chainShortName = currency.chain?.shortName.lowercased() {
+                return chainShortName == "fiat"
+            }
+            return false
+        }
     }
     
     private func formatAmount(_ amount: String) -> String {

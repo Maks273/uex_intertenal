@@ -23,6 +23,7 @@ struct CurrencyPickerPopoverView: View {
     let showsTopBarOnDismiss: Bool
     let onRefresh: (() async -> Void)?
     let headerOption: ExchangeCurrency?
+    let searchText: Binding<String>?
     @StateObject private var viewModel: CurrencySelectionViewModel
     @FocusState private var isSearchFocused: Bool
     
@@ -39,7 +40,8 @@ struct CurrencyPickerPopoverView: View {
         showsTopBarOnAppear: Bool = true,
         showsTopBarOnDismiss: Bool = true,
         onRefresh: (() async -> Void)? = nil,
-        headerOption: ExchangeCurrency? = nil
+        headerOption: ExchangeCurrency? = nil,
+        searchText: Binding<String>? = nil
     ) {
         self.currencies = currencies
         self.selectedCurrency = selectedCurrency
@@ -54,7 +56,11 @@ struct CurrencyPickerPopoverView: View {
         self.showsTopBarOnDismiss = showsTopBarOnDismiss
         self.onRefresh = onRefresh
         self.headerOption = headerOption
+        self.searchText = searchText
         _viewModel = StateObject(wrappedValue: CurrencySelectionViewModel(currencies: currencies, showsIcon: showsIcon))
+        if let searchText {
+            _viewModel.wrappedValue.searchText = searchText.wrappedValue
+        }
     }
     
     var body: some View {
@@ -90,7 +96,7 @@ struct CurrencyPickerPopoverView: View {
                                 .frame(width: 30, height: 30)
                                 .foregroundStyle(.tertiaryText)
                             
-                            TextField("", text: $viewModel.searchText)
+                            TextField("", text: searchTextBinding)
                                 .placeholder(when: viewModel.searchText.isEmpty) {
                                     Text(searchPlaceholder)
                                         .customFont(font: .robotoMedium, size: .body)
@@ -200,7 +206,29 @@ struct CurrencyPickerPopoverView: View {
             .onChange(of: currencies.map(\.id)) { _ in
                 viewModel.updateCurrencies(currencies)
             }
+            .onChange(of: searchText?.wrappedValue) { _, newValue in
+                guard searchText != nil else { return }
+                viewModel.searchText = newValue ?? ""
+            }
+            .onAppear {
+                if let searchText {
+                    viewModel.searchText = searchText.wrappedValue
+                }
+            }
         }
+    }
+
+    private var searchTextBinding: Binding<String> {
+        if let searchText {
+            return Binding(
+                get: { searchText.wrappedValue },
+                set: { newValue in
+                    searchText.wrappedValue = newValue
+                    viewModel.searchText = newValue
+                }
+            )
+        }
+        return $viewModel.searchText
     }
 
     //MARK: currencyRow

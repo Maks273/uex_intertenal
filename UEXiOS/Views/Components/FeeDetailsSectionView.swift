@@ -28,7 +28,7 @@ struct FeeDetailsSectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let exchangeRateText {
-                HStack(spacing: 8) {
+                HStack(spacing: 5) {
                     Text(exchangeRateLabel)
                         .customFont(font: .robotoBold, size: .body)
                     
@@ -77,7 +77,7 @@ struct FeeDetailsSectionView: View {
     private var dividerLine: some View {
         Rectangle()
             .frame(height: 1)
-            .foregroundStyle(Color.white.opacity(0.1))
+            .foregroundStyle(Color.primaryGreenBorder.opacity(0.1))
     }
     
     private func feeOptionButton(option: FeeOptionItem) -> some View {
