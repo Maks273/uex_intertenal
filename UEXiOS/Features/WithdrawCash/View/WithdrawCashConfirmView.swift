@@ -18,12 +18,12 @@ struct WithdrawCashConfirmView: View {
                 .scaledToFill()
                 .ignoresSafeArea()
             
-            VStack(spacing: 16) {
+            VStack(spacing: DesignSystem.Spacing.l) {
                 UexNavigationView(title: "Confirm Your Withdraw") {
                     router.pop()
                 }
                 
-                PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
+                PaddedScrollView(verticalPadding: 0, horizontalPadding: DesignSystem.Spacing.xxl) {
                     VStack(spacing: 18) {
                     if let method = viewModel.selectedPaymentMethod {
                         PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
@@ -72,13 +72,12 @@ struct WithdrawCashConfirmView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.primary, isDisabled: viewModel.isSubmitting)
-                        .padding(.top, 8)
+                        .padding(.top, 12)
                     }
                 }
             }
         }
         .navigationBarHidden(true)
-        .padding(.top, 35)
     }
 }
 
