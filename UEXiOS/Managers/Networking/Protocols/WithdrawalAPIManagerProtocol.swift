@@ -9,6 +9,9 @@ import Foundation
 
 protocol WithdrawalAPIManagerProtocol {
     func getFiatWithdrawalPaymentMethods() async throws -> DataContainer<[WithdrawalPaymentMethodResponse]>
+    func getWithdrawalLimitsDay() async throws -> DataContainer<WithdrawalLimitsDayResponse>
+    func getWithdrawalLimits() async throws -> DataContainer<WithdrawalLimitsResponse>
+    func getCountries() async throws -> DataContainer<[CountryResponse]>
     func getWithdrawalSettings() async throws -> DataContainer<[WithdrawalSettingResponse]>
     func createWithdrawalSetting(_ request: CreateWithdrawalSettingRequest) async throws -> DataContainer<WithdrawalSettingResponse>
     func updateWithdrawalSetting(_ request: UpdateWithdrawalSettingRequest) async throws -> DataContainer<WithdrawalSettingResponse>

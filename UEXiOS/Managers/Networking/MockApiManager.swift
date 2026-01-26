@@ -156,6 +156,30 @@ class MockApiManager: APIManagerProtocol {
             status: true
         )
     }
+    
+    func getWithdrawalLimitsDay() async throws -> DataContainer<WithdrawalLimitsDayResponse> {
+        return DataContainer(
+            data: WithdrawalLimitsDayResponse(residue: "9223372036854775807"),
+            status: true
+        )
+    }
+    
+    func getWithdrawalLimits() async throws -> DataContainer<WithdrawalLimitsResponse> {
+        return DataContainer(
+            data: WithdrawalLimitsResponse(tier0: "50000", tier1: "100000", tier2: "unlimited"),
+            status: true
+        )
+    }
+    
+    func getCountries() async throws -> DataContainer<[CountryResponse]> {
+        return DataContainer(
+            data: [
+                CountryResponse(id: 1, shortName: "AF", name: "Afghanistan", iso3: "AFG", numberCode: 4, phoneCode: 93),
+                CountryResponse(id: 2, shortName: "US", name: "United States", iso3: "USA", numberCode: 840, phoneCode: 1)
+            ],
+            status: true
+        )
+    }
 
     func getWithdrawalSettings() async throws -> DataContainer<[WithdrawalSettingResponse]> {
         return DataContainer(

@@ -214,6 +214,7 @@ struct TransactionsView: View {
                 }
             }
         }
+        .navigationBarBackButtonHidden(true)
     }
     
     var NoTransactionsView: some View {

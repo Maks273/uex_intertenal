@@ -21,7 +21,7 @@ struct ChooseWithdrawalTypeView: View {
                 get: { viewModel.selectedWithdrawalType.map { SelectionTypeWrapper(type: $0) } },
                 set: { viewModel.selectedWithdrawalType = $0?.type }
             ),
-            items: CashPaymentMethodType.allCases.map { SelectionTypeWrapper(type: $0) },
+            items: viewModel.availableWithdrawalTypes.map { SelectionTypeWrapper(type: $0) },
             emptyText: "No withdrawal types available",
             onClose: { router.pop() }
         ) { item, isSelected in

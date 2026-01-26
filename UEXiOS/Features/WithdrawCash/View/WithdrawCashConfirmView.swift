@@ -31,9 +31,22 @@ struct WithdrawCashConfirmView: View {
                         
                         KeyValueListView {
                             KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
-                            KeyValueRowView(title: "Mobile Number", value: viewModel.selectedPaymentMethod?.phone ?? viewModel.selectedPaymentMethod?.email ?? "-")
+                            
+                            if let phone = viewModel.selectedPaymentMethod?.phone, !phone.isEmpty {
+                                KeyValueRowView(title: "Mobile Number", value: phone)
+                            }
+                            
+                            if let email = viewModel.selectedPaymentMethod?.email, !email.isEmpty {
+                                KeyValueRowView(title: "Email", value: email)
+                            }
+                            
+                            if (viewModel.selectedPaymentMethod?.phone?.isEmpty ?? true)
+                                && (viewModel.selectedPaymentMethod?.email?.isEmpty ?? true) {
+                                KeyValueRowView(title: "Mobile Number", value: "-")
+                            }
+                            
                             KeyValueRowView(title: "Withdraw Amount", value: viewModel.totalText)
-                        KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
+                            KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
                             KeyValueRowView(
                                 title: "Total",
                                 value: viewModel.totalText,
@@ -42,6 +55,8 @@ struct WithdrawCashConfirmView: View {
                                 showsDivider: false,
                                 isHighlighted: true
                             )
+                            .padding(.vertical, 5)
+                            .padding(.horizontal, -12)
                         }
                         
                         Button {
@@ -53,6 +68,7 @@ struct WithdrawCashConfirmView: View {
                             }
                         } label: {
                             Text("Confirm & Withdraw")
+                                .padding(.vertical, 4)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.primary, isDisabled: viewModel.isSubmitting)

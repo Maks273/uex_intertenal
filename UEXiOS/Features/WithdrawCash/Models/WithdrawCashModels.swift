@@ -83,6 +83,77 @@ struct FiatWithdrawalCreateResponse: Codable {
     let amount: String
 }
 
+struct WithdrawalLimitsDayResponse: Codable {
+    let residue: String
+}
+
+struct WithdrawalLimitsResponse: Codable {
+    let tier0: String?
+    let tier1: String?
+    let tier2: String?
+    
+    enum CodingKeys: String, CodingKey {
+        case tier0 = "tier_0"
+        case tier1 = "tier_1"
+        case tier2 = "tier_2"
+    }
+}
+
+struct CountryResponse: Codable, Identifiable {
+    let id: Int
+    let shortName: String?
+    let name: String?
+    let iso3: String?
+    let numberCode: Int?
+    let phoneCode: Int?
+    
+    enum CodingKeys: String, CodingKey {
+        case id
+        case shortName = "short_name"
+        case name
+        case iso3
+        case numberCode = "number_code"
+        case phoneCode = "phone_code"
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        
+        id = CountryResponse.decodeInt(from: container, forKey: .id) ?? 0
+        shortName = try container.decodeIfPresent(String.self, forKey: .shortName)
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+        iso3 = try container.decodeIfPresent(String.self, forKey: .iso3)
+        numberCode = CountryResponse.decodeInt(from: container, forKey: .numberCode)
+        phoneCode = CountryResponse.decodeInt(from: container, forKey: .phoneCode)
+    }
+    
+    init(
+        id: Int,
+        shortName: String? = nil,
+        name: String? = nil,
+        iso3: String? = nil,
+        numberCode: Int? = nil,
+        phoneCode: Int? = nil
+    ) {
+        self.id = id
+        self.shortName = shortName
+        self.name = name
+        self.iso3 = iso3
+        self.numberCode = numberCode
+        self.phoneCode = phoneCode
+    }
+    
+    private static func decodeInt(from container: KeyedDecodingContainer<CodingKeys>, forKey key: CodingKeys) -> Int? {
+        if let intValue = try? container.decodeIfPresent(Int.self, forKey: key) {
+            return intValue
+        }
+        if let stringValue = try? container.decodeIfPresent(String.self, forKey: key) {
+            return Int(stringValue)
+        }
+        return nil
+    }
+}
+
 struct WithdrawalSettingItem: Identifiable, Equatable {
     let id: Int
     let paymentMethodId: Int
