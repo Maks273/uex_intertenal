@@ -32,7 +32,7 @@ struct SuccessCompleteView<PrimaryInfo: View, SecondaryInfo: View, LeftButton: V
     }
     
     var body: some View {
-        VStack(alignment: .center, spacing: 16) {
+        VStack(alignment: .center, spacing: 30) {
             HStack(alignment: .center, spacing: 16) {
                 Spacer()
                 
