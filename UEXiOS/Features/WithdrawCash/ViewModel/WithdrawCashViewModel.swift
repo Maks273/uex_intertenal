@@ -86,12 +86,12 @@ enum WithdrawActionContext {
         let sanitized = feeValue.replacingOccurrences(of: ",", with: "")
         let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) ?? 0
         guard decimal != 0 else { return "-" }
-        return "\(selectedCurrencyCode) \(feeValue.formattedDecimal())"
+        return "\(selectedCurrencyCode) \(feeValue.formattedDecimalCompact())"
     }
     
     var withdrawAmountText: String {
         let amount = amountText.isEmpty ? "0" : amountText
-        return "\(selectedCurrencyCode) \(amount)"
+        return "\(selectedCurrencyCode) \(formatAmount(amount))"
     }
     
     var totalText: String {
@@ -229,7 +229,11 @@ enum WithdrawActionContext {
             _ = try await api.createFiatWithdrawal(request)
             return true
         } catch {
-            errorMessage = "Failed to create withdrawal."
+            if let apiError = error as? APIError {
+                errorMessage = apiError.errorMessage
+            } else {
+                errorMessage = "Failed to create withdrawal."
+            }
             return false
         }
     }
@@ -372,8 +376,7 @@ enum WithdrawActionContext {
     }
     
     private func formatAmount(_ amount: String) -> String {
-        let precision = currencyPrecision(for: selectedCurrencyCode) ?? 2
-        return amount.formattedDecimal(precision: precision, usesGroupingSeparator: true)
+        return amount.formattedDecimalCompact(usesGroupingSeparator: true)
     }
 
     private func currencyPrecision(for code: String) -> Int? {

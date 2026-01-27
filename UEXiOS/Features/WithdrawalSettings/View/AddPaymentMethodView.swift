@@ -77,6 +77,7 @@ struct AddPaymentMethodView: View {
                                 ) {
                                     router.push(.withdrawalSettingsSelectCountry(viewModel))
                                 }
+                                .padding(.top, -10)
                                 
                                 FormFieldView(
                                     text: $viewModel.accountHolderText,

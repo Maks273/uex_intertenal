@@ -163,6 +163,10 @@ struct SelectionFieldView: View {
     let isInteractive: Bool
     let fieldHeight: CGFloat?
     let showsIcon: Bool
+    let valueFontOverride: FontName?
+    let valueFontSizeOverride: FontSize?
+    let valuePaddingVertical: CGFloat?
+    let valuePaddingHorizontal: CGFloat?
     
     init(
         title: String,
@@ -171,6 +175,10 @@ struct SelectionFieldView: View {
         variant: SelectionFieldVariant = .form,
         fieldHeight: CGFloat? = nil,
         showsIcon: Bool = true,
+        valueFont: FontName? = nil,
+        valueFontSize: FontSize? = nil,
+        valuePaddingVertical: CGFloat? = nil,
+        valuePaddingHorizontal: CGFloat? = nil,
         onTap: @escaping () -> Void
     ) {
         self.title = title
@@ -181,6 +189,10 @@ struct SelectionFieldView: View {
         self.isInteractive = true
         self.fieldHeight = fieldHeight
         self.showsIcon = showsIcon
+        self.valueFontOverride = valueFont
+        self.valueFontSizeOverride = valueFontSize
+        self.valuePaddingVertical = valuePaddingVertical
+        self.valuePaddingHorizontal = valuePaddingHorizontal
     }
 
     init(
@@ -190,6 +202,10 @@ struct SelectionFieldView: View {
         variant: SelectionFieldVariant = .form,
         fieldHeight: CGFloat? = nil,
         showsIcon: Bool = true,
+        valueFont: FontName? = nil,
+        valueFontSize: FontSize? = nil,
+        valuePaddingVertical: CGFloat? = nil,
+        valuePaddingHorizontal: CGFloat? = nil,
         isInteractive: Bool
     ) {
         self.title = title
@@ -200,6 +216,10 @@ struct SelectionFieldView: View {
         self.isInteractive = isInteractive
         self.fieldHeight = fieldHeight
         self.showsIcon = showsIcon
+        self.valueFontOverride = valueFont
+        self.valueFontSizeOverride = valueFontSize
+        self.valuePaddingVertical = valuePaddingVertical
+        self.valuePaddingHorizontal = valuePaddingHorizontal
     }
     
     var body: some View {
@@ -225,7 +245,10 @@ struct SelectionFieldView: View {
     private var fieldContent: some View {
         HStack {
             Text(value.isEmpty ? placeholder : value)
-                .customFont(font: variant.valueFont, size: variant.fontSize)
+                .customFont(
+                    font: valueFontOverride ?? variant.valueFont,
+                    size: valueFontSizeOverride ?? variant.fontSize
+                )
                 .foregroundStyle(value.isEmpty ? variant.placeholderColor : variant.valueColor)
             
             if variant.showsSpacer {
@@ -237,9 +260,9 @@ struct SelectionFieldView: View {
                     .foregroundStyle(.secondaryText)
             }
         }
-        .padding(.leading, variant.leadingPadding)
-        .padding(.trailing, variant.trailingPadding)
-        .padding(.vertical, variant.verticalPadding)
+        .padding(.leading, valuePaddingHorizontal ?? variant.leadingPadding)
+        .padding(.trailing, valuePaddingHorizontal ?? variant.trailingPadding)
+        .padding(.vertical, valuePaddingVertical ?? variant.verticalPadding)
         .frame(height: fieldHeight, alignment: .center)
         .background(variant.backgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: variant.cornerRadius))

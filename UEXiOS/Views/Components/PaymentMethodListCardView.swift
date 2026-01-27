@@ -37,12 +37,14 @@ struct PaymentMethodListCardView: View {
             
             Spacer()
             
+                /*
             Button(action: {}) {
                 Image(systemName: "ellipsis")
                     .foregroundStyle(.primaryGrayIcons)
                     .padding(.top, 6)
             }
             .buttonStyle(.plain)
+                 */
         }
         .padding(10)
         .background(Color.white.opacity(0.08))
@@ -52,10 +54,12 @@ struct PaymentMethodListCardView: View {
     private var methodIcon: some View {
         ZStack {
             Circle()
-                .fill(Color.primaryGreen.opacity(0.1))
-                .frame(width: 36, height: 36)
+                .fill(Color.primaryGreen.opacity(0.08))
+                .frame(width: 38, height: 38)
             
             RemoteImageView(imageUrl: method.logoUrl, currencyCode: method.label, useWebSVG: true)
+                .background(Color.white.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 17))
                 .frame(width: 34, height: 34)
         }
     }
