@@ -13,40 +13,54 @@ struct ChooseWithdrawalTypeView: View {
     @State private var searchText: String = ""
     
     var body: some View {
-        SimpleSelectionListView(
-            title: "Choose withdrawal type",
-            showsSearch: false,
-            searchText: $searchText,
-            selectedItem: Binding(
-                get: { viewModel.selectedWithdrawalType.map { SelectionTypeWrapper(type: $0) } },
-                set: { viewModel.selectedWithdrawalType = $0?.type }
-            ),
-            items: viewModel.availableWithdrawalTypes.map { SelectionTypeWrapper(type: $0) },
-            emptyTitleText: "No withdrawal types available",
-            emptySubTitleText: "",
-            onClose: { router.pop() }
-        ) { item, isSelected in
-            HStack {
-                Text(item.type.rawValue)
-                    .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(.primaryText)
-                Spacer()
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.primaryGreen)
+        ZStack(alignment: .top) {
+            Image(.backgraundBlur)
+                .resizable()
+                .ignoresSafeArea()
+
+            VStack(spacing: 16) {
+                SimpleSelectionListView(
+                    title: "Choose withdrawal type",
+                    showsSearch: false,
+                    searchText: $searchText,
+                    selectedItem: Binding(
+                        get: { viewModel.selectedPaymentMethod.map { SelectionPaymentMethodWrapper(method: $0) } },
+                        set: { viewModel.selectedPaymentMethod = $0?.method }
+                    ),
+                    items: viewModel.availablePaymentMethods.map { SelectionPaymentMethodWrapper(method: $0) },
+                    emptyTitleText: "No withdrawal types available",
+                    emptySubTitleText: "",
+                    onClose: { router.pop() },
+                    headerVerticalPadding: 20,
+                ) { item, isSelected in
+                    HStack {
+                        Text(item.method.label)
+                            .customFont(font: .robotoRegular, size: .headline)
+                            .foregroundStyle(.primaryText)
+                        Spacer()
+                    }
+                    .padding(.vertical, 14)
                 }
             }
-            .padding(.vertical, 14)
+            .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
+            .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
+            .frame(maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea(edges: .bottom)
         }
-        .onChange(of: viewModel.selectedWithdrawalType) { _, _ in
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .navigationBarHidden(true)
+        .onChange(of: viewModel.selectedPaymentMethod) { _, _ in
             router.pop()
+        }
+        .task {
+            await viewModel.loadPaymentMethods()
         }
     }
 }
 
-private struct SelectionTypeWrapper: Identifiable, Equatable {
-    let type: CashPaymentMethodType
-    var id: String { type.rawValue }
+private struct SelectionPaymentMethodWrapper: Identifiable, Equatable {
+    let method: WithdrawalPaymentMethodResponse
+    var id: Int { method.id }
 }
 
 struct ChooseWithdrawalTypeView_Previews: PreviewProvider {

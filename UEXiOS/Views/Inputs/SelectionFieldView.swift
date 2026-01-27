@@ -161,12 +161,16 @@ struct SelectionFieldView: View {
     let variant: SelectionFieldVariant
     let onTap: () -> Void
     let isInteractive: Bool
+    let fieldHeight: CGFloat?
+    let showsIcon: Bool
     
     init(
         title: String,
         value: String,
         placeholder: String,
         variant: SelectionFieldVariant = .form,
+        fieldHeight: CGFloat? = nil,
+        showsIcon: Bool = true,
         onTap: @escaping () -> Void
     ) {
         self.title = title
@@ -175,6 +179,8 @@ struct SelectionFieldView: View {
         self.variant = variant
         self.onTap = onTap
         self.isInteractive = true
+        self.fieldHeight = fieldHeight
+        self.showsIcon = showsIcon
     }
 
     init(
@@ -182,6 +188,8 @@ struct SelectionFieldView: View {
         value: String,
         placeholder: String,
         variant: SelectionFieldVariant = .form,
+        fieldHeight: CGFloat? = nil,
+        showsIcon: Bool = true,
         isInteractive: Bool
     ) {
         self.title = title
@@ -190,6 +198,8 @@ struct SelectionFieldView: View {
         self.variant = variant
         self.onTap = {}
         self.isInteractive = isInteractive
+        self.fieldHeight = fieldHeight
+        self.showsIcon = showsIcon
     }
     
     var body: some View {
@@ -222,12 +232,15 @@ struct SelectionFieldView: View {
                 Spacer()
             }
             
-            variant.icon
-                .foregroundStyle(.secondaryText)
+            if showsIcon {
+                variant.icon
+                    .foregroundStyle(.secondaryText)
+            }
         }
         .padding(.leading, variant.leadingPadding)
         .padding(.trailing, variant.trailingPadding)
         .padding(.vertical, variant.verticalPadding)
+        .frame(height: fieldHeight, alignment: .center)
         .background(variant.backgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: variant.cornerRadius))
         .overlay(

@@ -50,11 +50,15 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(items) { item in
+                            let isSelected = selectedItem == item
                             Button {
                                 selectedItem = item
                             } label: {
                                 rowContent(item, selectedItem == item)
                                     .padding(.horizontal, contentHorizontalPadding)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(isSelected ? Color.white.opacity(0.1) : Color.clear)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             
@@ -68,6 +72,7 @@ struct SimpleSelectionListView<Item: Identifiable & Equatable, RowContent: View>
         }
         .padding(.top, headerVerticalPadding)
         .background(Color.primaryBackground)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
     
     private var header: some View {

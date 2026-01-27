@@ -13,41 +13,44 @@ struct WithdrawalSettingsView: View {
     var loadOnAppear: Bool = true
     
     var body: some View {
-        ZStack {
-            Image(.background2Ic)
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-            
-            VStack(spacing: 20) {
-                UexNavigationView(title: "Withdrawal Setting") {
-                    router.pop()
-                }
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                Image(.background2Ic)
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
                 
-                Text("All the options you have or can create to withdraw from your wallet")
-                    .customFont(font: .robotoRegular, size: .body)
-                
-                PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
-                    VStack(spacing: 20) {
-                        filterRow
-                        
-                        if viewModel.filteredMethods.isEmpty {
-                            emptyState
-                        } else {
-                            LazyVStack(spacing: 12) {
-                                ForEach(viewModel.filteredMethods) { method in
-                                    PaymentMethodListCard(method: method)
-                                        .onTapGesture {
-                                            viewModel.selectedMethod = method
-                                            router.push(.withdrawalSettingsEdit(viewModel))
-                                        }
+                VStack(spacing: 20) {
+                    UexNavigationView(title: "Withdrawal Setting") {
+                        router.pop()
+                    }
+                    
+                    Text("All the options you have or can create to withdraw from your wallet")
+                        .customFont(font: .robotoRegular, size: .body)
+                    
+                    PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
+                        VStack(spacing: 20) {
+                            filterRow
+                            
+                            if viewModel.filteredMethods.isEmpty {
+                                emptyState
+                            } else {
+                                LazyVStack(spacing: 12) {
+                                    ForEach(viewModel.filteredMethods) { method in
+                                        PaymentMethodListCardView(method: method)
+                                            .onTapGesture {
+                                                viewModel.selectedMethod = method
+                                                router.push(.withdrawalSettingsEdit(viewModel))
+                                            }
+                                    }
                                 }
                             }
                         }
                     }
                 }
+                .frame(height: geometry.size.height, alignment: .top)
             }
-            .padding(.top)
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .navigationBarHidden(true)
         .task {
@@ -59,27 +62,28 @@ struct WithdrawalSettingsView: View {
     private var filterRow: some View {
         HStack(spacing: 12) {
             Menu {
-                ForEach(WithdrawalSettingsFilter.allCases) { filter in
-                    Button(filter.rawValue) {
+                ForEach(viewModel.availableFilters) { filter in
+                    Button(filter.label) {
                         viewModel.selectedFilter = filter
                     }
                 }
             } label: {
                 SelectionFieldView(
                     title: "",
-                    value: viewModel.selectedFilter.rawValue,
+                    value: viewModel.selectedFilter.label,
                     placeholder: "",
-                    variant: .large,
+                    variant: .compact,
                     isInteractive: false
                 )
             }
             
             Spacer()
             
-            PrimaryActionButton(title: "+ Add") {
+            PrimaryActionButton(title: "+ Add", verticalPaddingsForText: 0) {
                 router.push(.withdrawalSettingsAdd(viewModel))
             }
             .frame(width: 88)
+            .frame(height: 44)
         }
     }
     
@@ -106,15 +110,6 @@ struct WithdrawalSettingsView: View {
     }
 }
 
-private struct PaymentMethodListCard: View {
-    let method: WithdrawalSettingItem
-    
-    var body: some View {
-        HStack(spacing: 12) {
-            PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
-        }
-    }
-}
 
 struct WithdrawalSettingsView_Previews: PreviewProvider {
     static var previews: some View {

@@ -320,7 +320,13 @@ enum WithdrawActionContext {
             label: setting.paymentMethodData.label,
             img: setting.paymentMethodData.img ?? paymentMethodLogo(for: setting.paymentMethodData.paymentMethodId),
             email: setting.paymentMethodData.data?.email,
-            phone: setting.paymentMethodData.data?.phone
+            phone: setting.paymentMethodData.data?.phone,
+            accountHolderName: setting.paymentMethodData.data?.accountHolderName,
+            accountNumber: setting.paymentMethodData.data?.accountNumber,
+            bankName: setting.paymentMethodData.data?.bankName,
+            swiftCode: setting.paymentMethodData.data?.swiftCode,
+            countryId: setting.paymentMethodData.data?.countryId,
+            countryName: setting.paymentMethodData.data?.countryName
         )
     }
 
@@ -334,7 +340,13 @@ enum WithdrawActionContext {
                 label: item.label,
                 img: paymentMethodLogo(for: item.paymentMethodId),
                 email: item.email,
-                phone: item.phone
+                phone: item.phone,
+                accountHolderName: item.accountHolderName,
+                accountNumber: item.accountNumber,
+                bankName: item.bankName,
+                swiftCode: item.swiftCode,
+                countryId: item.countryId,
+                countryName: item.countryName
             )
         }
         if let selected = selectedPaymentMethod,

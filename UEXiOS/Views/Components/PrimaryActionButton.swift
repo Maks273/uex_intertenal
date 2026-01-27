@@ -11,6 +11,7 @@ struct PrimaryActionButton: View {
     let title: String
     var systemImageName: String? = nil
     var isDisabled: Bool = false
+    var verticalPaddingsForText: CGFloat? = 6
     let action: () -> Void
 
     var body: some View {
@@ -28,7 +29,7 @@ struct PrimaryActionButton: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+            .padding(.vertical, verticalPaddingsForText)
         }
         .buttonStyle(.primary, isDisabled: isDisabled)
         .disabled(isDisabled)

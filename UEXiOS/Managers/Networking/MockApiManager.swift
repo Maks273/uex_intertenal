@@ -191,7 +191,15 @@ class MockApiManager: APIManagerProtocol {
                         paymentMethodId: 6,
                         label: "PayPal",
                         img: "/assets/images/payment-method/paypal.png",
-                        data: WithdrawalSettingMetadata(email: "uex.us@gmail.com", phone: nil)
+                        data: WithdrawalSettingMetadata(
+                            email: "uex.us@gmail.com",
+                            phone: nil,
+                            accountHolderName: nil,
+                            accountNumber: nil,
+                            bankName: nil,
+                            swiftCode: nil,
+                            countryId: nil
+                        )
                     )
                 ),
                 WithdrawalSettingResponse(
@@ -201,7 +209,15 @@ class MockApiManager: APIManagerProtocol {
                         paymentMethodId: 7,
                         label: "Zelle",
                         img: "/assets/images/payment-method/zelle.png",
-                        data: WithdrawalSettingMetadata(email: nil, phone: "+18099999999")
+                        data: WithdrawalSettingMetadata(
+                            email: nil,
+                            phone: "+18099999999",
+                            accountHolderName: nil,
+                            accountNumber: nil,
+                            bankName: nil,
+                            swiftCode: nil,
+                            countryId: nil
+                        )
                     )
                 )
             ],
