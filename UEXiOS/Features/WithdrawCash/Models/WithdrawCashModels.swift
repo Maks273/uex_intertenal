@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct WithdrawalPaymentMethodResponse: Codable, Identifiable {
+struct WithdrawalPaymentMethodResponse: Codable, Identifiable, Equatable {
     let id: Int
     let label: String
     let img: String?
@@ -29,6 +29,75 @@ struct WithdrawalSettingPaymentMethodData: Codable {
 struct WithdrawalSettingMetadata: Codable {
     let email: String?
     let phone: String?
+    let zelleId: String?
+    let accountHolderName: String?
+    let accountNumber: String?
+    let bankName: String?
+    let swiftCode: String?
+    let countryId: Int?
+    let countryName: String?
+
+    enum CodingKeys: String, CodingKey {
+        case email
+        case phone
+        case zelleId
+        case accountHolderName
+        case accountNumber
+        case bankName
+        case swiftCode
+        case country
+    }
+
+    init(
+        email: String?,
+        phone: String?,
+        zelleId: String? = nil,
+        accountHolderName: String? = nil,
+        accountNumber: String? = nil,
+        bankName: String? = nil,
+        swiftCode: String? = nil,
+        countryId: Int? = nil,
+        countryName: String? = nil
+    ) {
+        self.email = email
+        self.phone = phone
+        self.zelleId = zelleId
+        self.accountHolderName = accountHolderName
+        self.accountNumber = accountNumber
+        self.bankName = bankName
+        self.swiftCode = swiftCode
+        self.countryId = countryId
+        self.countryName = countryName
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        email = try container.decodeIfPresent(String.self, forKey: .email)
+        phone = try container.decodeIfPresent(String.self, forKey: .phone)
+        zelleId = try container.decodeIfPresent(String.self, forKey: .zelleId)
+        accountHolderName = try container.decodeIfPresent(String.self, forKey: .accountHolderName)
+        accountNumber = try container.decodeIfPresent(String.self, forKey: .accountNumber)
+        bankName = try container.decodeIfPresent(String.self, forKey: .bankName)
+        swiftCode = try container.decodeIfPresent(String.self, forKey: .swiftCode)
+        countryId = try container.decodeIfPresent(Int.self, forKey: .country)
+        countryName = countryId == nil ? try container.decodeIfPresent(String.self, forKey: .country) : nil
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(email, forKey: .email)
+        try container.encodeIfPresent(phone, forKey: .phone)
+        try container.encodeIfPresent(zelleId, forKey: .zelleId)
+        try container.encodeIfPresent(accountHolderName, forKey: .accountHolderName)
+        try container.encodeIfPresent(accountNumber, forKey: .accountNumber)
+        try container.encodeIfPresent(bankName, forKey: .bankName)
+        try container.encodeIfPresent(swiftCode, forKey: .swiftCode)
+        if let countryId {
+            try container.encode(countryId, forKey: .country)
+        } else if let countryName {
+            try container.encode(countryName, forKey: .country)
+        }
+    }
 }
 
 struct CreateWithdrawalSettingRequest: Codable {
@@ -161,6 +230,12 @@ struct WithdrawalSettingItem: Identifiable, Equatable {
     let img: String?
     let email: String?
     let phone: String?
+    let accountHolderName: String?
+    let accountNumber: String?
+    let bankName: String?
+    let swiftCode: String?
+    let countryId: Int?
+    let countryName: String?
     
     var type: CashPaymentMethodType {
         let lowercased = label.lowercased()

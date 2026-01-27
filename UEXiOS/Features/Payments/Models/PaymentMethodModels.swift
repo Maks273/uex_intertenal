@@ -48,10 +48,12 @@ struct CurrencyOption: Identifiable, Equatable {
 struct CountryOption: Identifiable, Equatable {
     let id: UUID
     let name: String
+    let countryId: Int?
     
-    init(id: UUID = UUID(), name: String) {
+    init(id: UUID = UUID(), name: String, countryId: Int? = nil) {
         self.id = id
         self.name = name
+        self.countryId = countryId
     }
 }
 

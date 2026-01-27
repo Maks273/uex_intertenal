@@ -18,28 +18,39 @@ struct ChooseCountryView: View {
     }
     
     var body: some View {
-        SimpleSelectionListView(
-            title: "Choose country",
-            showsSearch: true,
-            searchText: $searchText,
-            selectedItem: $viewModel.selectedCountry,
-            items: filteredItems,
-            emptyTitleText: "No countries available",
-            emptySubTitleText: "",
-            onClose: { router.pop() }
-        ) { item, isSelected in
-            HStack {
-                Text(item.name)
-                    .customFont(font: .robotoRegular, size: .headline)
-                    .foregroundStyle(.primaryText)
-                Spacer()
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.primaryGreen)
+        ZStack(alignment: .top) {
+            Image(.backgraundBlur)
+                .resizable()
+                .ignoresSafeArea()
+            
+            VStack(spacing: 16) {
+                SimpleSelectionListView(
+                    title: "Choose country",
+                    showsSearch: true,
+                    searchText: $searchText,
+                    selectedItem: $viewModel.selectedCountry,
+                    items: filteredItems,
+                    emptyTitleText: "No countries available",
+                    emptySubTitleText: "",
+                    onClose: { router.pop() },
+                    headerVerticalPadding: 20
+                ) { item, isSelected in
+                    HStack {
+                        Text(item.name)
+                            .customFont(font: .robotoRegular, size: .headline)
+                            .foregroundStyle(.primaryText)
+                        Spacer()
+                    }
+                    .padding(.vertical, 14)
                 }
             }
-            .padding(.vertical, 14)
+            .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
+            .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
+            .frame(maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea(edges: .bottom)
         }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .navigationBarHidden(true)
         .onChange(of: viewModel.selectedCountry) { _, _ in
             router.pop()
         }

@@ -68,32 +68,4 @@ struct WithdrawCashCompleteView: View {
     }
 }
 
-struct WithdrawCashCompleteView_Previews: PreviewProvider {
-    static var previews: some View {
-        let viewModel = WithdrawCashViewModel(api: MockApiManager())
-        viewModel.selectedPaymentMethod = WithdrawalSettingItem(
-            id: 5,
-            paymentMethodId: 7,
-            label: "Zelle",
-            img: "/assets/images/payment-method/zelle.png",
-            email: nil,
-            phone: "+380 956 567 880"
-        )
-        viewModel.selectedCurrency = CurrencyDetail(
-            id: 1,
-            name: "US Dollar",
-            code: "USD",
-            symbol: "$",
-            decimal: 2,
-            logo: "icons8-us-dollar-64.png",
-            type: "fiat",
-            isBase: true,
-            network: "",
-            chain: nil
-        )
-        viewModel.amountText = "500"
-        return WithdrawCashCompleteView(viewModel: viewModel)
-            .environmentObject(Router())
-    }
-}
 
