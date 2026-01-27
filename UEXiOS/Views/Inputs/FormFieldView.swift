@@ -100,11 +100,13 @@ struct FormFieldView<Trailing: View>: View {
             )
         }
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    isFocused = false
-                    hideKeyboard()
+            if isFocused {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        isFocused = false
+                        hideKeyboard()
+                    }
                 }
             }
         }

@@ -29,7 +29,7 @@ struct WithdrawalSettingsView: View {
                         .customFont(font: .robotoRegular, size: .body)
                     
                     PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
-                        VStack(spacing: 20) {
+                        VStack(spacing: 10) {
                             filterRow
                             
                             if viewModel.filteredMethods.isEmpty {
@@ -57,6 +57,11 @@ struct WithdrawalSettingsView: View {
             guard loadOnAppear else { return }
             await viewModel.loadData()
         }
+        .alert("Payment method deleted", isPresented: $viewModel.showDeleteSuccessAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("The payment method was deleted successfully.")
+        }
     }
     
     private var filterRow: some View {
@@ -73,17 +78,21 @@ struct WithdrawalSettingsView: View {
                     value: viewModel.selectedFilter.label,
                     placeholder: "",
                     variant: .compact,
+                    valueFont: viewModel.selectedFilter.id == "all" ? .robotoRegular : nil,
+                    valueFontSize: viewModel.selectedFilter.id == "all" ? .headline : nil,
+                    valuePaddingVertical: viewModel.selectedFilter.id == "all" ? 12.5 : nil,
+                    valuePaddingHorizontal: viewModel.selectedFilter.id == "all" ? 15 : nil,
                     isInteractive: false
                 )
             }
             
             Spacer()
             
-            PrimaryActionButton(title: "+ Add", verticalPaddingsForText: 0) {
+            PrimaryActionButton(title: "+ Add", verticalPaddingsForText: 3) {
+                viewModel.resetForNewMethod()
                 router.push(.withdrawalSettingsAdd(viewModel))
             }
             .frame(width: 88)
-            .frame(height: 44)
         }
     }
     
@@ -102,7 +111,7 @@ struct WithdrawalSettingsView: View {
             
             Text("Once you’ve added a method, you’ll be able to easily withdraw funds to your account at any time")
                 .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.secondaryText)
+                .foregroundStyle(.primaryText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 23)
         }

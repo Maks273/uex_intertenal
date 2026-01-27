@@ -76,6 +76,18 @@ struct WithdrawCashConfirmView: View {
             router.push(.withdrawCashComplete(viewModel))
             viewModel.resetSubmissionState()
         }
+        .alert("Error", isPresented: Binding(
+            get: { viewModel.errorMessage != nil },
+            set: { isPresented in
+                if !isPresented {
+                    viewModel.errorMessage = nil
+                }
+            }
+        )) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(viewModel.errorMessage ?? "")
+        }
     }
 }
 

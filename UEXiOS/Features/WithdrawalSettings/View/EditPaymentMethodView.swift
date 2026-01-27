@@ -10,7 +10,6 @@ import SwiftUI
 struct EditPaymentMethodView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: WithdrawalSettingsViewModel
-    @State private var showDeleteSuccessAlert: Bool = false
     
     var body: some View {
         GeometryReader { geometry in
@@ -77,6 +76,7 @@ struct EditPaymentMethodView: View {
                                 ) {
                                     router.push(.withdrawalSettingsSelectCountry(viewModel))
                                 }
+                                .padding(.top, -20)
                                 
                                 FormFieldView(
                                     text: $viewModel.accountHolderText,
@@ -149,13 +149,6 @@ struct EditPaymentMethodView: View {
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .navigationBarHidden(true)
-        .alert("Payment method deleted", isPresented: $showDeleteSuccessAlert) {
-            Button("OK") {
-                router.pop()
-            }
-        } message: {
-            Text("The payment method was deleted successfully.")
-        }
     }
     
     private var deleteConfirmation: some View {
@@ -190,7 +183,11 @@ struct EditPaymentMethodView: View {
                                 let success = await viewModel.deleteSetting()
                                 viewModel.showDeleteConfirm = false
                                 if success {
-                                    showDeleteSuccessAlert = true
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                        var path = NavigationPath()
+                                        path.append(AppRoute.withdrawalSettings(viewModel))
+                                        router.globalPath = path
+                                    }
                                 }
                             }
                         }

@@ -59,6 +59,71 @@ extension String {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.string(from: decimal as NSDecimalNumber) ?? self
     }
+
+    /// Formats a decimal string by keeping the first contiguous non-zero run in the fractional part.
+    /// Example: 2.01000100 -> 2.01, 2.00000010 -> 2.0000001
+    func formattedDecimalCompact(usesGroupingSeparator: Bool = false) -> String {
+        let sanitized = self
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
+        guard !sanitized.isEmpty else { return self }
+
+        let sign: String
+        let numeric: String
+        if sanitized.hasPrefix("-") {
+            sign = "-"
+            numeric = String(sanitized.dropFirst())
+        } else if sanitized.hasPrefix("+") {
+            sign = "+"
+            numeric = String(sanitized.dropFirst())
+        } else {
+            sign = ""
+            numeric = sanitized
+        }
+
+        let parts = numeric.split(separator: ".", omittingEmptySubsequences: false)
+        let integerPart = parts.first.map(String.init) ?? "0"
+        let fractionalPart = parts.count > 1 ? String(parts[1]) : ""
+
+        let formattedInteger: String
+        if usesGroupingSeparator, let integerDecimal = Decimal(string: integerPart, locale: Locale(identifier: "en_US_POSIX")) {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .decimal
+            formatter.usesGroupingSeparator = true
+            formatter.minimumFractionDigits = 0
+            formatter.maximumFractionDigits = 0
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formattedInteger = formatter.string(from: integerDecimal as NSDecimalNumber) ?? integerPart
+        } else {
+            formattedInteger = integerPart
+        }
+
+        guard !fractionalPart.isEmpty else { return sign + formattedInteger }
+        guard fractionalPart.contains(where: { $0 != "0" }) else { return sign + formattedInteger }
+
+        let characters = Array(fractionalPart)
+        var firstNonZeroIndex: Int?
+        for (index, char) in characters.enumerated() {
+            if char != "0" {
+                firstNonZeroIndex = index
+                break
+            }
+        }
+        guard let startIndex = firstNonZeroIndex else { return sign + formattedInteger }
+
+        var endIndex = startIndex
+        var index = startIndex + 1
+        while index < characters.count {
+            if characters[index] == "0" {
+                break
+            }
+            endIndex = index
+            index += 1
+        }
+
+        let trimmedFraction = String(characters[0...endIndex])
+        return sign + formattedInteger + "." + trimmedFraction
+    }
     
     /// Converts UTC date string to local timezone and formats it
     /// Input format: "yyyy-MM-dd HH:mm:ss" (UTC)

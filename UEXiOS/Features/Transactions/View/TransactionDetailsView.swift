@@ -51,6 +51,14 @@ struct TransactionDetailsView: View {
     private var transactionTypeLabel: String {
         transactionDetails?.transactionType.label ?? viewModel.transaction.transactionType.label
     }
+
+    private var amountTitleText: String {
+        let lowercased = transactionTypeLabel.lowercased()
+        if lowercased.contains("exchange") {
+            return "Exchanged Amount"
+        }
+        return "Transaction Amount"
+    }
     
     private var totalFeeText: String {
         let fee = transactionDetails?.totalFee ?? viewModel.transaction.totalFee ?? "0"
@@ -65,10 +73,7 @@ struct TransactionDetailsView: View {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         let isNegative = trimmed.hasPrefix("-")
         let absoluteValue = isNegative ? String(trimmed.dropFirst()) : trimmed
-        let formatted = absoluteValue.formattedDecimal(
-            precision: currency.decimal,
-            usesGroupingSeparator: true
-        )
+        let formatted = absoluteValue.formattedDecimalCompact(usesGroupingSeparator: true)
         if includeSign {
             let sign = isNegative ? "-" : "+"
             return "\(currencyCode) \(sign)\(formatted)"
@@ -81,6 +86,13 @@ struct TransactionDetailsView: View {
         let trimmedDetail = rawDetail?.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let trimmedDetail, !trimmedDetail.isEmpty else { return nil }
         return trimmedDetail
+    }
+
+    private var noteText: String? {
+        let rawNote = transactionDetails?.note ?? viewModel.transaction.note
+        let trimmedNote = rawNote?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let trimmedNote, !trimmedNote.isEmpty else { return nil }
+        return trimmedNote
     }
     
     private var topSafeAreaInset: CGFloat {
@@ -131,7 +143,7 @@ struct TransactionDetailsView: View {
                                     .clipShape(Circle())
                                 
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("Exchanged Amount")
+                                    Text(amountTitleText)
                                         .customFont(font: .robotoRegular, size: .body)
                                         .foregroundStyle(.tertiaryText)
                                     
@@ -198,7 +210,7 @@ struct TransactionDetailsView: View {
                             
                             HStack(alignment: .center, spacing: 10) {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("Exchanged Amount")
+                                    Text(amountTitleText)
                                         .customFont(font: .robotoBold, size: .body)
                                     
                                     Text("Total Amount")
@@ -221,29 +233,41 @@ struct TransactionDetailsView: View {
                             .background(.white.opacity(0.1))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                             
+                            if let note = noteText {
+                                HStack {
+                                    Text("Note")
+                                        .customFont(font: .robotoBold, size: .body)
+                                        .foregroundStyle(.primaryText)
+                                        .padding(.leading, 20)
+                                    Spacer()
+                                }
+                                .padding(.top, 15)
+                                VStack(alignment: .leading, spacing: 10) {
+                                    HStack(spacing: 10) {
+                                        Text(note)
+                                            .customFont(font: .robotoRegular, size: .body)
+                                            .foregroundStyle(.primaryText)
+                                            .lineLimit(3)
+                                        
+                                        Spacer()
+                                    }
+                                }
+                                .padding(.vertical, 14)
+                                .padding(.horizontal, 16)
+                                .background(.white.opacity(0.06))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                            }
+
                             if let detail = withdrawalAccountDetail {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("Withdrawal Account")
+                                    Text("Details")
                                         .customFont(font: .robotoBold, size: .body)
                                         .foregroundStyle(.primaryText)
                                     
-                                    HStack(spacing: 10) {
-                                        Text(detail)
-                                            .customFont(font: .robotoRegular, size: .body)
-                                            .foregroundStyle(.primaryText)
-                                            .lineLimit(2)
-                                            .truncationMode(.middle)
-                                        
-                                        Spacer()
-                                        
-                                        Button {
-                                            UIPasteboard.general.string = detail
-                                        } label: {
-                                            Image(.copyIc)
-                                                .resizable()
-                                                .frame(width: 18, height: 18)
-                                        }
-                                    }
+                                    Text(detail)
+                                        .customFont(font: .robotoRegular, size: .body)
+                                        .foregroundStyle(.primaryText)
+                                        .lineLimit(3)
                                 }
                                 .padding(.vertical, 14)
                                 .padding(.horizontal, 16)
@@ -347,7 +371,7 @@ struct TransactionDetailsView: View {
         currency: currency,
         confirmations: 0,
         referenceId: 7977,
-        note: nil,
+        note: "fgjkfjd",
         userEnd: nil,
         metadata: nil
     )

@@ -34,6 +34,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
     @Published var bankNameText: String = ""
     @Published var swiftCodeText: String = ""
     @Published var showDeleteConfirm: Bool = false
+    @Published var showDeleteSuccessAlert: Bool = false
     @Published private(set) var isLoading: Bool = false
     @Published private(set) var isSaving: Bool = false
     @Published var errorMessage: String?
@@ -140,9 +141,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
                 guard let name, !name.isEmpty else { return nil }
                 return CountryOption(name: name, countryId: country.id)
             }
-            if selectedCountry == nil {
-                selectedCountry = availableCountries.first
-            } else if let selected = selectedCountry, selected.countryId == nil {
+            if let selected = selectedCountry, selected.countryId == nil {
                 if let match = availableCountries.first(where: { $0.name == selected.name }) {
                     selectedCountry = match
                 }
@@ -218,11 +217,25 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             _ = try await api.deleteWithdrawalSetting(DeleteWithdrawalSettingRequest(withdrawalsSettingId: selectedMethod.id))
             methods.removeAll { $0.id == selectedMethod.id }
             self.selectedMethod = nil
+            showDeleteSuccessAlert = true
             return true
         } catch {
             errorMessage = "Failed to delete payment method."
             return false
         }
+    }
+
+    func resetForNewMethod() {
+        selectedMethod = nil
+        selectedWithdrawalType = nil
+        selectedPaymentMethod = nil
+        selectedCountry = nil
+        emailText = ""
+        phoneText = ""
+        accountHolderText = ""
+        accountNumberText = ""
+        bankNameText = ""
+        swiftCodeText = ""
     }
     
     private var selectedPaymentMethodId: Int? {
