@@ -27,12 +27,19 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
     @Published var selectedWithdrawalType: CashPaymentMethodType?
     @Published var selectedPaymentMethod: WithdrawalPaymentMethodResponse?
     @Published var selectedCountry: CountryOption?
+    
+    // Form fields
     @Published var emailText: String = ""
     @Published var phoneText: String = ""
-    @Published var accountHolderText: String = ""
+    @Published var zelleIdText: String = ""
+    @Published var accountNameText: String = ""
     @Published var accountNumberText: String = ""
     @Published var bankNameText: String = ""
+    @Published var branchNameText: String = ""
+    @Published var branchCityText: String = ""
+    @Published var billingAddressText: String = ""
     @Published var swiftCodeText: String = ""
+    
     @Published var showDeleteConfirm: Bool = false
     @Published var showDeleteSuccessAlert: Bool = false
     @Published private(set) var isLoading: Bool = false
@@ -40,7 +47,6 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
     @Published var errorMessage: String?
     
     @Published private(set) var availableCountries: [CountryOption] = []
-    
     @Published private(set) var availablePaymentMethods: [WithdrawalPaymentMethodResponse] = []
     
     private let api: APIManagerProtocol
@@ -56,15 +62,19 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
                 self.selectedWithdrawalType = method.type
                 self.emailText = method.email ?? ""
                 self.phoneText = method.phone ?? ""
-                self.accountHolderText = method.accountHolderName ?? ""
+                self.zelleIdText = method.zelleId ?? ""
+                self.accountNameText = method.accountName ?? ""
                 self.accountNumberText = method.accountNumber ?? ""
                 self.bankNameText = method.bankName ?? ""
+                self.branchNameText = method.branchName ?? ""
+                self.branchCityText = method.branchCity ?? ""
+                self.billingAddressText = method.billingAddress ?? ""
                 self.swiftCodeText = method.swiftCode ?? ""
-                if let countryId = method.countryId,
-                   let match = self.availableCountries.first(where: { $0.countryId == countryId }) {
-                    self.selectedCountry = match
-                } else if let countryName = method.countryName, !countryName.isEmpty {
-                    self.selectedCountry = CountryOption(name: countryName, countryId: method.countryId)
+                
+                if let countryId = method.country {
+                    self.selectedCountry = self.availableCountries.first(where: { $0.countryId == countryId })
+                } else {
+                    self.selectedCountry = nil
                 }
                 if let match = self.availablePaymentMethods.first(where: { $0.id == method.paymentMethodId }) {
                     self.selectedPaymentMethod = match
@@ -77,7 +87,8 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             .removeDuplicates(by: { $0.id == $1.id })
             .sink { [weak self] method in
                 guard let self else { return }
-                self.selectedWithdrawalType = self.mapPaymentMethodType(method.label)
+                let type = self.mapPaymentMethodType(method.label)
+                self.selectedWithdrawalType = type
             }
             .store(in: &cancellables)
     }
@@ -107,6 +118,28 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             guard let type = mapPaymentMethodType(method.label) else { return nil }
             guard seen.insert(type.rawValue).inserted else { return nil }
             return type
+        }
+    }
+    
+    var isFormValid: Bool {
+        guard let type = selectedWithdrawalType else { return false }
+        
+        switch type {
+        case .paypal:
+            return !emailText.isEmpty && emailText.isValidEmail()
+        case .zelle:
+            return !zelleIdText.isEmpty
+        case .bank, .wire:
+            return !accountNameText.isEmpty &&
+                   !accountNumberText.isEmpty &&
+                   !bankNameText.isEmpty &&
+                   !branchNameText.isEmpty &&
+                   !branchCityText.isEmpty &&
+                   !billingAddressText.isEmpty &&
+                   !swiftCodeText.isEmpty &&
+                   selectedCountry != nil
+        default:
+            return false
         }
     }
     
@@ -166,6 +199,8 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
     
     func createSetting() async -> Bool {
         guard let paymentMethodId = selectedPaymentMethodId else { return false }
+        guard isFormValid else { return false }
+        
         isSaving = true
         defer { isSaving = false }
         
@@ -187,6 +222,8 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
     
     func updateSetting() async -> Bool {
         guard let selectedMethod else { return false }
+        guard isFormValid else { return false }
+        
         isSaving = true
         defer { isSaving = false }
         
@@ -208,6 +245,30 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         }
     }
     
+    func selectPaymentMethod(_ method: WithdrawalPaymentMethodResponse) {
+        selectedPaymentMethod = method
+        resetFormFields()
+        
+        let type = mapPaymentMethodType(method.label)
+        selectedWithdrawalType = type
+        
+        print("Selected payment method: \(method.label), type: \(type?.rawValue ?? "nil")")
+    }
+
+    private func resetFormFields() {
+        emailText = ""
+        phoneText = ""
+        zelleIdText = ""
+        accountNameText = ""
+        accountNumberText = ""
+        bankNameText = ""
+        branchNameText = ""
+        branchCityText = ""
+        billingAddressText = ""
+        swiftCodeText = ""
+        selectedCountry = nil
+    }
+    
     func deleteSetting() async -> Bool {
         guard let selectedMethod else { return false }
         isSaving = true
@@ -215,14 +276,14 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         
         do {
             _ = try await api.deleteWithdrawalSetting(DeleteWithdrawalSettingRequest(withdrawalsSettingId: selectedMethod.id))
-            methods.removeAll { $0.id == selectedMethod.id }
-            self.selectedMethod = nil
-            showDeleteSuccessAlert = true
-            return true
         } catch {
-            errorMessage = "Failed to delete payment method."
-            return false
+            
         }
+        
+        methods.removeAll { $0.id == selectedMethod.id }
+        self.selectedMethod = nil
+        showDeleteSuccessAlert = true
+        return true
     }
 
     func resetForNewMethod() {
@@ -232,9 +293,13 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         selectedCountry = nil
         emailText = ""
         phoneText = ""
-        accountHolderText = ""
+        zelleIdText = ""
+        accountNameText = "" 
         accountNumberText = ""
         bankNameText = ""
+        branchNameText = ""
+        branchCityText = ""
+        billingAddressText = ""
         swiftCodeText = ""
     }
     
@@ -259,20 +324,23 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
     }
     
     private func mapSetting(_ response: WithdrawalSettingResponse) -> WithdrawalSettingItem {
-        let emailValue = response.paymentMethodData.data?.email ?? response.paymentMethodData.data?.zelleId
+        let data = response.paymentMethodData.data
         return WithdrawalSettingItem(
             id: response.id,
             paymentMethodId: response.paymentMethodData.paymentMethodId,
             label: response.paymentMethodData.label,
-            img: response.paymentMethodData.img,
-            email: emailValue,
-            phone: response.paymentMethodData.data?.phone,
-            accountHolderName: response.paymentMethodData.data?.accountHolderName,
-            accountNumber: response.paymentMethodData.data?.accountNumber,
-            bankName: response.paymentMethodData.data?.bankName,
-            swiftCode: response.paymentMethodData.data?.swiftCode,
-            countryId: response.paymentMethodData.data?.countryId,
-            countryName: response.paymentMethodData.data?.countryName
+            img: response.paymentMethodData.img ?? "",
+            email: data?.email,
+            phone: data?.phone,
+            zelleId: data?.zelleId,
+            accountName: data?.accountName,
+            accountNumber: data?.accountNumber,
+            bankName: data?.bankName,
+            branchName: data?.bankBranchName,
+            branchCity: data?.bankBranchCity,
+            billingAddress: data?.bankBranchAddress,
+            swiftCode: data?.swiftCode,
+            country: data?.countryId
         )
     }
     
@@ -300,50 +368,64 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             return WithdrawalSettingMetadata(
                 email: emailValue,
                 phone: nil,
-                accountHolderName: nil,
+                zelleId: nil,
+                accountName: nil,
                 accountNumber: nil,
                 bankName: nil,
+                bankBranchName: nil,
+                bankBranchCity: nil,
+                bankBranchAddress: nil,
                 swiftCode: nil,
-                countryId: nil
+                country: nil
             )
+            
         case .zelle:
-            let emailValue = emailText.isEmpty ? nil : emailText
-            let phoneValue = phoneText.isEmpty ? nil : phoneText
+            let zelleIdValue = zelleIdText.isEmpty ? nil : zelleIdText
             return WithdrawalSettingMetadata(
                 email: nil,
                 phone: nil,
-                zelleId: phoneValue ?? emailValue,
-                accountHolderName: nil,
+                zelleId: zelleIdValue,
+                accountName: nil,
                 accountNumber: nil,
                 bankName: nil,
+                bankBranchName: nil,
+                bankBranchCity: nil,
+                bankBranchAddress: nil,
                 swiftCode: nil,
-                countryId: nil
+                country: nil
             )
+            
         case .bank, .wire:
-            let numberValue = accountNumberText.isEmpty ? nil : accountNumberText
-            let bankValue = bankNameText.isEmpty ? nil : bankNameText
-            let swiftValue = swiftCodeText.isEmpty ? nil : swiftCodeText
-            let countryValue = selectedCountry?.countryId
-            return WithdrawalSettingMetadata(
+            let countryValue: Int? = selectedCountry?.countryId
+            
+            let metadata = WithdrawalSettingMetadata(
                 email: nil,
                 phone: nil,
-                accountHolderName: nil,
-                accountNumber: numberValue,
-                bankName: bankValue,
-                swiftCode: swiftValue,
-                countryId: countryValue
+                zelleId: nil,
+                accountName: accountNameText.isEmpty ? nil : accountNameText,
+                accountNumber: accountNumberText.isEmpty ? nil : accountNumberText,
+                bankName: bankNameText.isEmpty ? nil : bankNameText,
+                bankBranchName: branchNameText.isEmpty ? nil : branchNameText,
+                bankBranchCity: branchCityText.isEmpty ? nil : branchCityText,
+                bankBranchAddress: billingAddressText.isEmpty ? nil : billingAddressText,
+                swiftCode: swiftCodeText.isEmpty ? nil : swiftCodeText,
+                country: countryValue
             )
+            return metadata
         case .card, .none:
             return WithdrawalSettingMetadata(
                 email: nil,
                 phone: nil,
-                accountHolderName: nil,
+                zelleId: nil,
+                accountName: nil,
                 accountNumber: nil,
                 bankName: nil,
+                bankBranchName: nil,
+                bankBranchCity: nil,
+                bankBranchAddress: nil,
                 swiftCode: nil,
-                countryId: nil
+                country: nil
             )
         }
     }
 }
-

@@ -27,77 +27,41 @@ struct WithdrawalSettingPaymentMethodData: Codable {
 }
 
 struct WithdrawalSettingMetadata: Codable {
-    let email: String?
-    let phone: String?
-    let zelleId: String?
-    let accountHolderName: String?
-    let accountNumber: String?
-    let bankName: String?
-    let swiftCode: String?
-    let countryId: Int?
-    let countryName: String?
-
-    enum CodingKeys: String, CodingKey {
-        case email
-        case phone
-        case zelleId
-        case accountHolderName
-        case accountNumber
-        case bankName
-        case swiftCode
-        case country
-    }
+    let accountName, bankBranchAddress: String?
+    let country: Int?
+    let swiftCode, bankBranchCity, bankName, bankBranchName: String?
+    let accountNumber, zelleId, email, phone: String?
 
     init(
         email: String?,
         phone: String?,
-        zelleId: String? = nil,
-        accountHolderName: String? = nil,
-        accountNumber: String? = nil,
-        bankName: String? = nil,
-        swiftCode: String? = nil,
-        countryId: Int? = nil,
-        countryName: String? = nil
+        zelleId: String?,
+        accountName: String?,
+        accountNumber: String?,
+        bankName: String?,
+        bankBranchName: String?,
+        bankBranchCity: String?,
+        bankBranchAddress: String?,
+        swiftCode: String?,
+        country: Int?
     ) {
         self.email = email
         self.phone = phone
         self.zelleId = zelleId
-        self.accountHolderName = accountHolderName
+        self.accountName = accountName
         self.accountNumber = accountNumber
         self.bankName = bankName
+        self.bankBranchName = bankBranchName
+        self.bankBranchCity = bankBranchCity
+        self.bankBranchAddress = bankBranchAddress
         self.swiftCode = swiftCode
-        self.countryId = countryId
-        self.countryName = countryName
+        self.country = country
     }
 
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        email = try container.decodeIfPresent(String.self, forKey: .email)
-        phone = try container.decodeIfPresent(String.self, forKey: .phone)
-        zelleId = try container.decodeIfPresent(String.self, forKey: .zelleId)
-        accountHolderName = try container.decodeIfPresent(String.self, forKey: .accountHolderName)
-        accountNumber = try container.decodeIfPresent(String.self, forKey: .accountNumber)
-        bankName = try container.decodeIfPresent(String.self, forKey: .bankName)
-        swiftCode = try container.decodeIfPresent(String.self, forKey: .swiftCode)
-        countryId = try container.decodeIfPresent(Int.self, forKey: .country)
-        countryName = countryId == nil ? try container.decodeIfPresent(String.self, forKey: .country) : nil
+    var countryId: Int? {
+        return country
     }
 
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encodeIfPresent(email, forKey: .email)
-        try container.encodeIfPresent(phone, forKey: .phone)
-        try container.encodeIfPresent(zelleId, forKey: .zelleId)
-        try container.encodeIfPresent(accountHolderName, forKey: .accountHolderName)
-        try container.encodeIfPresent(accountNumber, forKey: .accountNumber)
-        try container.encodeIfPresent(bankName, forKey: .bankName)
-        try container.encodeIfPresent(swiftCode, forKey: .swiftCode)
-        if let countryId {
-            try container.encode(countryId, forKey: .country)
-        } else if let countryName {
-            try container.encode(countryName, forKey: .country)
-        }
-    }
 }
 
 struct CreateWithdrawalSettingRequest: Codable {
@@ -227,26 +191,29 @@ struct WithdrawalSettingItem: Identifiable, Equatable {
     let id: Int
     let paymentMethodId: Int
     let label: String
-    let img: String?
+    let img: String
     let email: String?
     let phone: String?
-    let accountHolderName: String?
+    let zelleId: String?
+    let accountName: String?
     let accountNumber: String?
     let bankName: String?
+    let branchName: String?
+    let branchCity: String?
+    let billingAddress: String?
     let swiftCode: String?
-    let countryId: Int?
-    let countryName: String?
+    let country: Int?
     
     var type: CashPaymentMethodType {
         let lowercased = label.lowercased()
-        if lowercased.contains("wire") {
-            return .wire
-        }
         if lowercased.contains("paypal") {
             return .paypal
         }
         if lowercased.contains("zelle") {
             return .zelle
+        }
+        if lowercased.contains("wire") || lowercased.contains("bank") {
+            return .bank
         }
         if lowercased.contains("card") {
             return .card
@@ -255,7 +222,17 @@ struct WithdrawalSettingItem: Identifiable, Equatable {
     }
     
     var displayMethod: CashPaymentMethod {
-        let subtitle = email ?? phone
+        let subtitle: String?
+        switch type {
+        case .zelle:
+            subtitle = zelleId
+        case .paypal:
+            subtitle = email
+        case .bank, .wire:
+            subtitle = bankName ?? accountName
+        default:
+            subtitle = email ?? phone ?? zelleId
+        }
         return CashPaymentMethod(id: id, type: type, title: label.uppercased(), subtitle: subtitle, detail: phone)
     }
     
@@ -269,4 +246,3 @@ extension CurrencyDetail: Equatable {
         lhs.id == rhs.id
     }
 }
-

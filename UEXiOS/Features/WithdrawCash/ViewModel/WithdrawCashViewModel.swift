@@ -165,8 +165,11 @@ enum WithdrawActionContext {
         if let email = selectedPaymentMethod?.email, !email.isEmpty {
             rows.append((title: "Email", value: email))
         }
+        if let zelleId = selectedPaymentMethod?.zelleId, !zelleId.isEmpty {
+            rows.append((title: "Zelle ID", value: zelleId))
+        }
         if rows.isEmpty {
-            rows.append((title: "Mobile Number", value: "-"))
+            rows.append((title: "Contact Info", value: "-"))
         }
         return rows
     }
@@ -176,7 +179,10 @@ enum WithdrawActionContext {
         return availablePaymentMethods.filter {
             $0.label.localizedCaseInsensitiveContains(searchText) ||
             ($0.email?.localizedCaseInsensitiveContains(searchText) ?? false) ||
-            ($0.phone?.localizedCaseInsensitiveContains(searchText) ?? false)
+            ($0.phone?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.zelleId?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.accountName?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.bankName?.localizedCaseInsensitiveContains(searchText) ?? false)
         }
     }
     
@@ -212,8 +218,36 @@ enum WithdrawActionContext {
     }
     
     func submitWithdrawal() async -> Bool {
-        guard let currency = selectedCurrency, let paymentMethod = selectedPaymentMethod else { return false }
-        guard let amount = apiAmountString else { return false }
+        guard let currency = selectedCurrency, let paymentMethod = selectedPaymentMethod else {
+            errorMessage = "Please select a payment method."
+            return false
+        }
+        
+        guard let amount = apiAmountString else {
+            errorMessage = "Please enter a valid amount."
+            return false
+        }
+        
+        guard let amountDecimal = apiAmountDecimal, amountDecimal > 0 else {
+            errorMessage = "Amount must be greater than 0."
+            return false
+        }
+        
+        let balanceValue = parseDecimal(availableBalanceValue) ?? 0
+        if amountDecimal > balanceValue {
+            errorMessage = "Insufficient balance."
+            return false
+        }
+        
+        if let minLimit = parseDecimal(limitInfo?.minLimit), amountDecimal < minLimit {
+            errorMessage = "Minimum withdrawal amount is \(formatAmount(minLimit.description)) \(selectedCurrencyCode)."
+            return false
+        }
+        
+        if let maxLimit = parseDecimal(limitInfo?.maxLimit), amountDecimal > maxLimit {
+            errorMessage = "Maximum withdrawal amount is \(formatAmount(maxLimit.description)) \(selectedCurrencyCode)."
+            return false
+        }
         
         isSubmitting = true
         defer { isSubmitting = false }
@@ -226,13 +260,16 @@ enum WithdrawActionContext {
                 oneTimePassword: "999999",
                 feeOtherCurrency: selectedFeePayment == .uexc
             )
+            
+            print("Creating withdrawal with request: \(request)")
+            
             _ = try await api.createFiatWithdrawal(request)
             return true
         } catch {
             if let apiError = error as? APIError {
                 errorMessage = apiError.errorMessage
             } else {
-                errorMessage = "Failed to create withdrawal."
+                errorMessage = "Failed to create withdrawal: \(error.localizedDescription)"
             }
             return false
         }
@@ -318,19 +355,21 @@ enum WithdrawActionContext {
     }
     
     private func mapSetting(_ setting: WithdrawalSettingResponse) -> WithdrawalSettingItem {
-        WithdrawalSettingItem(
-            id: setting.id,
-            paymentMethodId: setting.paymentMethodData.paymentMethodId,
-            label: setting.paymentMethodData.label,
-            img: setting.paymentMethodData.img ?? paymentMethodLogo(for: setting.paymentMethodData.paymentMethodId),
-            email: setting.paymentMethodData.data?.email,
-            phone: setting.paymentMethodData.data?.phone,
-            accountHolderName: setting.paymentMethodData.data?.accountHolderName,
-            accountNumber: setting.paymentMethodData.data?.accountNumber,
-            bankName: setting.paymentMethodData.data?.bankName,
-            swiftCode: setting.paymentMethodData.data?.swiftCode,
-            countryId: setting.paymentMethodData.data?.countryId,
-            countryName: setting.paymentMethodData.data?.countryName
+        WithdrawalSettingItem(id: setting.id,
+                              paymentMethodId: setting.paymentMethodData.paymentMethodId,
+                              label: setting.paymentMethodData.label,
+                              img: setting.paymentMethodData.img ?? paymentMethodLogo(for: setting.paymentMethodData.paymentMethodId)!,
+                              email: setting.paymentMethodData.data?.email,
+                              phone: setting.paymentMethodData.data?.phone,
+                              zelleId: setting.paymentMethodData.data?.zelleId,
+                              accountName: setting.paymentMethodData.data?.accountName,
+                              accountNumber: setting.paymentMethodData.data?.accountNumber,
+                              bankName: setting.paymentMethodData.data?.bankName,
+                              branchName: setting.paymentMethodData.data?.bankBranchName,
+                              branchCity: setting.paymentMethodData.data?.bankBranchCity,
+                              billingAddress: setting.paymentMethodData.data?.bankBranchAddress,
+                              swiftCode: setting.paymentMethodData.data?.swiftCode,
+                              country: setting.paymentMethodData.data?.country
         )
     }
 
@@ -342,15 +381,18 @@ enum WithdrawActionContext {
                 id: item.id,
                 paymentMethodId: item.paymentMethodId,
                 label: item.label,
-                img: paymentMethodLogo(for: item.paymentMethodId),
+                img: paymentMethodLogo(for: item.paymentMethodId)!,
                 email: item.email,
                 phone: item.phone,
-                accountHolderName: item.accountHolderName,
+                zelleId: item.zelleId,
+                accountName: item.accountName,
                 accountNumber: item.accountNumber,
                 bankName: item.bankName,
+                branchName: item.branchName,
+                branchCity: item.branchCity,
+                billingAddress: item.billingAddress,
                 swiftCode: item.swiftCode,
-                countryId: item.countryId,
-                countryName: item.countryName
+                country: item.country
             )
         }
         if let selected = selectedPaymentMethod,
@@ -435,10 +477,26 @@ enum WithdrawActionContext {
         let sanitized = amountText
             .replacingOccurrences(of: ",", with: "")
             .replacingOccurrences(of: " ", with: "")
-        guard let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) else {
+        guard let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")),
+              let currency = selectedCurrency else {
             return nil
         }
-        return NSDecimalNumber(decimal: decimal).stringValue
+        
+        return formatAmountForAPI(NSDecimalNumber(decimal: decimal).stringValue, currency: currency)
+    }
+    
+    private func formatAmountForAPI(_ amount: String, currency: CurrencyDetail) -> String {
+        guard let decimal = Decimal(string: amount, locale: Locale(identifier: "en_US_POSIX")) else {
+            return amount
+        }
+        
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = currency.decimal ?? 2
+        formatter.usesGroupingSeparator = false
+        
+        return formatter.string(from: NSDecimalNumber(decimal: decimal)) ?? amount
     }
 }
-

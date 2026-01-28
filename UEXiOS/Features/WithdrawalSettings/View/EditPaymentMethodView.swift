@@ -28,13 +28,14 @@ struct EditPaymentMethodView: View {
                         VStack(spacing: 25) {
                             SelectionFieldView(
                                 title: "Withdrawal type",
-                            value: viewModel.selectedPaymentMethod?.label ?? viewModel.selectedMethod?.label ?? viewModel.selectedWithdrawalType?.rawValue ?? "",
+                                value: viewModel.selectedPaymentMethod?.label ?? viewModel.selectedMethod?.label ?? viewModel.selectedWithdrawalType?.rawValue ?? "",
                                 placeholder: "Select type",
                                 variant: .large,
                                 showsIcon: false,
-                                isInteractive: false,
+                                isInteractive: false
                             )
                             
+                            // Для PayPal
                             if viewModel.selectedWithdrawalType == .paypal {
                                 FormFieldView(
                                     text: $viewModel.emailText,
@@ -44,32 +45,31 @@ struct EditPaymentMethodView: View {
                                     fontSize: .headline,
                                     fieldHeight: 60,
                                     floatingLabelFontSize: .footnote,
-                                    placeholderFontSize: .headline
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
                                 )
-                            } else if viewModel.selectedWithdrawalType == .zelle {
+                            }
+                            
+                            // Для Zelle
+                            else if viewModel.selectedWithdrawalType == .zelle {
                                 FormFieldView(
-                                    text: $viewModel.emailText,
-                                    title: "Email address",
-                                    placeholder: "Email",
-                                    keyboardType: .emailAddress,
+                                    text: $viewModel.zelleIdText,
+                                    title: "Zelle Id (Email or Phone number)",
+                                    placeholder: "Email or Phone number",
+                                    keyboardType: .default,
                                     fontSize: .headline,
                                     fieldHeight: 60,
                                     floatingLabelFontSize: .footnote,
-                                    placeholderFontSize: .headline
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
                                 )
-                                FormFieldView(
-                                    text: $viewModel.phoneText,
-                                    title: "Mobile Number",
-                                    placeholder: "Phone",
-                                    keyboardType: .phonePad,
-                                    fontSize: .headline,
-                                    fieldHeight: 60,
-                                    floatingLabelFontSize: .footnote,
-                                    placeholderFontSize: .headline
-                                )
-                            } else if viewModel.selectedWithdrawalType == .bank {
+                                .padding(.top, 10)
+                            }
+                            
+                            // Для Bank/Wire Transfer
+                            else if viewModel.selectedWithdrawalType == .bank {
                                 SelectionFieldView(
-                                    title: "",
+                                    title: "Country",
                                     value: viewModel.selectedCountry?.name ?? "",
                                     placeholder: "Country",
                                     fieldHeight: 60
@@ -79,13 +79,14 @@ struct EditPaymentMethodView: View {
                                 .padding(.top, -20)
                                 
                                 FormFieldView(
-                                    text: $viewModel.accountHolderText,
+                                    text: $viewModel.accountNameText,
                                     title: "",
                                     placeholder: "Account Holders Name",
                                     fontSize: .headline,
                                     fieldHeight: 60,
                                     floatingLabelFontSize: .footnote,
-                                    placeholderFontSize: .headline
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
                                 )
                                 FormFieldView(
                                     text: $viewModel.accountNumberText,
@@ -94,7 +95,8 @@ struct EditPaymentMethodView: View {
                                     fontSize: .headline,
                                     fieldHeight: 60,
                                     floatingLabelFontSize: .footnote,
-                                    placeholderFontSize: .headline
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
                                 )
                                 FormFieldView(
                                     text: $viewModel.bankNameText,
@@ -103,7 +105,38 @@ struct EditPaymentMethodView: View {
                                     fontSize: .headline,
                                     fieldHeight: 60,
                                     floatingLabelFontSize: .footnote,
-                                    placeholderFontSize: .headline
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
+                                )
+                                FormFieldView(
+                                    text: $viewModel.branchNameText,
+                                    title: "",
+                                    placeholder: "Branch Name",
+                                    fontSize: .headline,
+                                    fieldHeight: 60,
+                                    floatingLabelFontSize: .footnote,
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
+                                )
+                                FormFieldView(
+                                    text: $viewModel.branchCityText,
+                                    title: "",
+                                    placeholder: "Branch City",
+                                    fontSize: .headline,
+                                    fieldHeight: 60,
+                                    floatingLabelFontSize: .footnote,
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
+                                )
+                                FormFieldView(
+                                    text: $viewModel.billingAddressText,
+                                    title: "",
+                                    placeholder: "Billing Address",
+                                    fontSize: .headline,
+                                    fieldHeight: 60,
+                                    floatingLabelFontSize: .footnote,
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
                                 )
                                 FormFieldView(
                                     text: $viewModel.swiftCodeText,
@@ -112,7 +145,8 @@ struct EditPaymentMethodView: View {
                                     fontSize: .headline,
                                     fieldHeight: 60,
                                     floatingLabelFontSize: .footnote,
-                                    placeholderFontSize: .headline
+                                    placeholderFontSize: .headline,
+                                    isMandatory: true
                                 )
                             }
                             
@@ -123,7 +157,7 @@ struct EditPaymentMethodView: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 44)
                                 
-                                PrimaryActionButton(title: "Save", isDisabled: viewModel.isSaving) {
+                                PrimaryActionButton(title: "Save", isDisabled: viewModel.isSaving || !viewModel.isFormValid) {
                                     Task {
                                         let success = await viewModel.updateSetting()
                                         if success {
@@ -136,6 +170,7 @@ struct EditPaymentMethodView: View {
                                 
                             }
                             .padding(.top, 50)
+                            .padding(.bottom,viewModel.selectedWithdrawalType == .bank ? 40 : 0 )
                         }
                     }
                     .padding(.top, 16)
@@ -183,10 +218,12 @@ struct EditPaymentMethodView: View {
                                 let success = await viewModel.deleteSetting()
                                 viewModel.showDeleteConfirm = false
                                 if success {
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                        var path = NavigationPath()
-                                        path.append(AppRoute.withdrawalSettings(viewModel))
-                                        router.globalPath = path
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                        if router.globalPath.count >= 2 {
+                                            router.pop(count: 1)
+                                        } else {
+                                            router.popToRoot()
+                                        }
                                     }
                                 }
                             }
@@ -244,7 +281,7 @@ struct EditPaymentMethodView_Previews: PreviewProvider {
         let viewModel = WithdrawalSettingsViewModel(api: MockApiManager())
         viewModel.selectedWithdrawalType = .bank
         viewModel.selectedCountry = CountryOption(name: "United States")
-        viewModel.accountHolderText = "Alex Jonson"
+        viewModel.accountNameText = "Alex Jonson"
         viewModel.accountNumberText = "1234 5678 9123 1234"
         viewModel.bankNameText = "Bank of America"
         viewModel.swiftCodeText = "1234"
