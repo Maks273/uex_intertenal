@@ -19,9 +19,14 @@ struct FormFieldView<Trailing: View>: View {
     var fieldHeight: CGFloat?
     var floatingLabelFontSize: FontSize
     var placeholderFontSize: FontSize
+    var isMandatory: Bool = false
+    var isEmailField: Bool = false
+    @Binding var showError: Bool
+    @Binding var showFormatError: Bool
     let trailing: Trailing
     
     @FocusState private var isFocused: Bool
+    @State private var hasValidatedEmail: Bool = false
     
     init(
         text: Binding<String>,
@@ -35,6 +40,10 @@ struct FormFieldView<Trailing: View>: View {
         fieldHeight: CGFloat? = nil,
         floatingLabelFontSize: FontSize? = nil,
         placeholderFontSize: FontSize? = nil,
+        isMandatory: Bool = false,
+        isEmailField: Bool = false,
+        showError: Binding<Bool> = .constant(false),
+        showFormatError: Binding<Bool> = .constant(false),
         @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) {
         self._text = text
@@ -48,6 +57,10 @@ struct FormFieldView<Trailing: View>: View {
         self.fieldHeight = fieldHeight
         self.floatingLabelFontSize = floatingLabelFontSize ?? .headline
         self.placeholderFontSize = placeholderFontSize ?? fontSize
+        self.isMandatory = isMandatory
+        self.isEmailField = isEmailField
+        self._showError = showError
+        self._showFormatError = showFormatError
         self.trailing = trailing()
     }
     
@@ -63,27 +76,58 @@ struct FormFieldView<Trailing: View>: View {
             HStack(spacing: DesignSystem.Spacing.s) {
                 VStack(alignment: .leading, spacing: DesignSystem.Spacing.xxs) {
                     if !text.isEmpty {
-                        Text(placeholder)
-                            .customFont(font: .robotoRegular, size: floatingLabelFontSize)
-                            .foregroundStyle(.secondaryText)
+                        HStack(spacing: 3) {
+                            Text(placeholder)
+                                .customFont(font: .robotoRegular, size: floatingLabelFontSize)
+                                .foregroundStyle(.secondaryText)
+                            
+                            if isMandatory {
+                                Text("*")
+                                    .customFont(font: .robotoRegular, size: floatingLabelFontSize)
+                                    .foregroundStyle(.primaryGreen)
+                            }
+                        }
                     }
 
                     TextField("", text: $text)
                         .customFont(font: font, size: fontSize)
-                        .foregroundStyle(isFocused ? .primaryGreen : .primaryText)
+                        .foregroundStyle(textColorForState)
                         .keyboardType(keyboardType)
                         .autocorrectionDisabled(autocorrectionDisabled)
                         .submitLabel(.done)
                         .focused($isFocused)
                         .tint(.primaryGreen)
                         .placeholder(when: text.isEmpty) {
-                            Text(placeholder)
-                                .customFont(font: font, size: placeholderFontSize)
-                                .foregroundStyle(.secondaryText)
+                            HStack(spacing: 3) {
+                                Text(placeholder)
+                                    .customFont(font: font, size: placeholderFontSize)
+                                    .foregroundStyle(.secondaryText)
+                                
+                                if isMandatory {
+                                    Text("*")
+                                        .customFont(font: font, size: placeholderFontSize)
+                                        .foregroundStyle(.primaryGreen)
+                                }
+                            }
                         }
                         .onSubmit {
                             isFocused = false
                             hideKeyboard()
+                        }
+                        .onChange(of: text) { oldValue, newValue in
+                            if !newValue.isEmpty && showError {
+                                showError = false
+                            }
+                        }
+                        .onChange(of: isFocused) { oldValue, newValue in
+                            if !newValue && isEmailField && !text.isEmpty {
+                                hasValidatedEmail = true
+                                if text.isValidEmail() {
+                                    showFormatError = false
+                                } else {
+                                    showFormatError = true
+                                }
+                            }
                         }
                 }
 
@@ -96,8 +140,23 @@ struct FormFieldView<Trailing: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.l))
             .overlay(
                 RoundedRectangle(cornerRadius: DesignSystem.Radius.l)
-                    .stroke(isFocused ? Color.primaryGreenBorder : Color.white.opacity(DesignSystem.Opacity.subtle), lineWidth: DesignSystem.Border.thin)
+                    .stroke(borderColorForState, lineWidth: DesignSystem.Border.thin)
             )
+            
+            // Error messages
+            if showError && isMandatory && text.isEmpty {
+                Text("\(placeholder) is required")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.primaryRed)
+                    .padding(.leading, DesignSystem.Spacing.m)
+            }
+            
+            if showFormatError && isEmailField && (!text.isEmpty || hasValidatedEmail) {
+                Text("Please enter a valid email address")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.primaryRed)
+                    .padding(.leading, DesignSystem.Spacing.m)
+            }
         }
         .toolbar {
             if isFocused {
@@ -112,6 +171,20 @@ struct FormFieldView<Trailing: View>: View {
         }
         .applyTextInputAutocapitalization(textInputAutocapitalization)
     }
+    
+    private var borderColorForState: Color {
+        if (showError && isMandatory && text.isEmpty) || (showFormatError && isEmailField && (!text.isEmpty || hasValidatedEmail)) {
+            return Color.primaryRed
+        }
+        return isFocused ? Color.primaryGreenBorder : Color.white.opacity(DesignSystem.Opacity.subtle)
+    }
+    
+    private var textColorForState: Color {
+        if !text.isEmpty {
+            return .primaryText
+        }
+        return .primaryGreen
+    }
 }
 
 private extension View {
@@ -124,4 +197,3 @@ private extension View {
         }
     }
 }
-

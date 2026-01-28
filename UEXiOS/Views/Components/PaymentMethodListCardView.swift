@@ -19,32 +19,69 @@ struct PaymentMethodListCardView: View {
                     .customFont(font: .robotoBold, size: .body)
                     .foregroundStyle(.primaryText)
                 
-                VStack(spacing: 5) {
-                    if let email = method.email, !email.isEmpty {
-                        Text(email)
-                            .customFont(font: .robotoRegular, size: .body)
-                            .foregroundStyle(.primaryText)
+                Group {
+                    if method.type == .zelle {
+                        if let zelleId = method.zelleId, !zelleId.isEmpty {
+                            Text(zelleId)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                        }
                     }
                     
-                    if let phone = method.phone, !phone.isEmpty {
-                        Text(phone)
-                            .customFont(font: .robotoRegular, size: .body)
-                            .foregroundStyle(.primaryText)
+                    else if method.type == .paypal {
+                        if let email = method.email, !email.isEmpty {
+                            Text(email)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                        }
                     }
+                    
+                    else if method.type == .bank || method.type == .wire {
+                        if let bankName = method.bankName, !bankName.isEmpty {
+                            Text(bankName)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                        } else if let accountName = method.accountName, !accountName.isEmpty {
+                            Text(accountName)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                        }
+                    }
+                    
+                    else {
+                        if let email = method.email, !email.isEmpty {
+                            Text(email)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                        } else if let phone = method.phone, !phone.isEmpty {
+                            Text(phone)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                        } else if let zelleId = method.zelleId, !zelleId.isEmpty {
+                            Text(zelleId)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                        } else {
+                            Text(method.label)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
+                        }
+                    }
+                }
+                
+                if (method.type == .bank || method.type == .wire),
+                   let accountName = method.accountName,
+                   !accountName.isEmpty,
+                   method.bankName?.isEmpty == false {
+                    Text(accountName)
+                        .customFont(font: .robotoRegular, size: .footnote)
+                        .foregroundStyle(.secondaryText)
+                        .padding(.top, 2)
                 }
             }
             .padding(.top, 6)
             
             Spacer()
-            
-                /*
-            Button(action: {}) {
-                Image(systemName: "ellipsis")
-                    .foregroundStyle(.primaryGrayIcons)
-                    .padding(.top, 6)
-            }
-            .buttonStyle(.plain)
-                 */
         }
         .padding(10)
         .background(Color.white.opacity(0.08))
@@ -64,5 +101,3 @@ struct PaymentMethodListCardView: View {
         }
     }
 }
-
-
