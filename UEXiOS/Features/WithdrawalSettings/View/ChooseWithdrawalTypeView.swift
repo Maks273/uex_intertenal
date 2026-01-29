@@ -25,7 +25,14 @@ struct ChooseWithdrawalTypeView: View {
                     searchText: $searchText,
                     selectedItem: Binding(
                         get: { viewModel.selectedPaymentMethod.map { SelectionPaymentMethodWrapper(method: $0) } },
-                        set: { viewModel.selectedPaymentMethod = $0?.method }
+                        set: { newValue in
+                            if let method = newValue?.method {
+                                viewModel.selectPaymentMethod(method)
+                            } else {
+                                viewModel.selectedPaymentMethod = nil
+                                viewModel.selectedWithdrawalType = nil
+                            }
+                        }
                     ),
                     items: viewModel.availablePaymentMethods.map { SelectionPaymentMethodWrapper(method: $0) },
                     emptyTitleText: "No withdrawal types available",

@@ -66,7 +66,7 @@ struct LoginView: View {
                         Spacer()
                         
                         Button {
-                            router.push(.forgotPassword(ForgotPasswordViewModel()))
+                            router.push(.forgotPassword(ForgotPasswordViewModel(api: viewModel.api)))
                         } label: {
                             Text("Forgot password?")
                                 .buttonStyle(.secondary(fontSize: .body))
@@ -106,7 +106,12 @@ struct LoginView: View {
         }
         .onChange(of: viewModel.loadingState) { oldValue, newValue in
             if newValue == .success {
-                router.push(.loggedIn(LoggedInViewModel(api: viewModel.api, windowManager: windowManager)))
+                if viewModel.requiresTwoFactor, let pendingToken = viewModel.pendingToken {
+                    UserDefaults.standard.set(true, forKey: SecurityVerificationViewModel.pendingTwoFactorKey)
+                    router.push(.securityVerification(SecurityVerificationViewModel(api: viewModel.api, pendingToken: pendingToken)))
+                } else {
+                    router.push(.loggedIn(LoggedInViewModel(api: viewModel.api, windowManager: windowManager)))
+                }
             }
         }
     }

@@ -52,6 +52,7 @@ struct WithdrawCashCompleteView: View {
                             leftButton: { },
                             rightButton: {
                                 PrimaryActionButton(title: "Withdraw again") {
+                                    viewModel.resetForNewWithdrawal()
                                     router.pop(count: 2)
                                 }
                             }

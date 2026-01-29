@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SecurityVerificationView: View {
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var windowManager: WindowManager
     @StateObject private var viewModel: SecurityVerificationViewModel
     private let boxAmount: Int = 6
     
@@ -20,7 +21,7 @@ struct SecurityVerificationView: View {
         GeometryReader { geometry in
             VStack(alignment: .leading, spacing: 30) {
                 Button {
-                    router.pop()
+                    viewModel.cancelVerification()
                 } label: {
                     Image(.backIc)
                         .padding(.leading, 23)
@@ -59,28 +60,65 @@ struct SecurityVerificationView: View {
                             }
                         }
                         
+                        /*
                         HStack(alignment: .center, spacing: 15) {
-                            Image(.checkBoxIc)
+                            Button {
+                                viewModel.rememberDevice.toggle()
+                            } label: {
+                                Image(viewModel.rememberDevice ? .checkboxSelectedIc : .checkBoxIc)
+                            }
+                            .buttonStyle(.plain)
                             
                             Text("Remember me in this device for 1 week")
                                 .customFont(font: .robotoRegular, size: .footnote)
                                 .foregroundStyle(.primaryText)
                         }
+                         */
                         
-                        Button {
-                            
+                        AsyncButton {
+                            _ = await viewModel.verifyCode()
                         } label: {
-                            Text("Continue")
-                                .buttonStyle(.primary)
+                            HStack(spacing: 12) {
+                                if viewModel.loadingState == .loading {
+                                    TwoCircleSpinner()
+                                }
+                                
+                                Text("Continue")
+                            }
+                            .buttonStyle(.primary, isDisabled: viewModel.code.count != boxAmount)
                         }
+                        .disabled(viewModel.code.count != boxAmount)
                     }
                 }
             }
             .gradientBackground()
         }
+        .onChange(of: viewModel.shouldNavigateToSignIn) { _, newValue in
+            if newValue {
+                router.popToRoot()
+                router.push(.login(LoginViewModel(api: viewModel.api), false))
+            }
+        }
+        .onChange(of: viewModel.shouldNavigateToDashboard) { _, newValue in
+            if newValue {
+                router.push(.loggedIn(LoggedInViewModel(api: viewModel.api, windowManager: windowManager)))
+            }
+        }
+        .alert("Error", isPresented: $viewModel.showErrorAlert) {
+            Button("OK", role: .cancel) {
+                viewModel.errorMessage = nil
+            }
+        } message: {
+            if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
+            }
+        }
+        .onChange(of: viewModel.errorMessage) { oldValue, newValue in
+            viewModel.showErrorAlert = newValue != nil
+        }
     }
 }
 
 #Preview {
-    SecurityVerificationView(viewModel: SecurityVerificationViewModel())
+    SecurityVerificationView(viewModel: SecurityVerificationViewModel(api: MockApiManager(), pendingToken: "token"))
 }

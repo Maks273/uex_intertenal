@@ -27,6 +27,7 @@ struct WithdrawalSettingsView: View {
                     
                     Text("All the options you have or can create to withdraw from your wallet")
                         .customFont(font: .robotoRegular, size: .body)
+                        .padding(.horizontal, 23)
                     
                     PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                         VStack(spacing: 10) {

@@ -51,26 +51,47 @@ struct ForgotPasswordView: View {
                         .padding(.top, -10)
                         .padding(.bottom, 20)
                     
-                    Button {
+                    AsyncButton {
                         if viewModel.email.isEmpty {
                             showEmailError = true
                         } else if !viewModel.email.isValidEmail() {
                             showEmailFormatError = true
                         } else {
-                            // TODO: Implement send logic
+                            let isSent = await viewModel.sendResetEmail()
+                            if isSent {
+                                router.push(.forgotPasswordEmailSent(viewModel))
+                            }
                         }
                     } label: {
-                        Text("Send")
-                            .buttonStyle(.primary)
+                        HStack(spacing: 12) {
+                            if viewModel.loadingState == .loading {
+                                TwoCircleSpinner()
+                            }
+                            
+                            Text("Send")
+                        }
+                        .buttonStyle(.primary)
                     }
                 }
             }
         }
         .gradientBackground()
         .focusCancellable()
+        .alert("Error", isPresented: $viewModel.showErrorAlert) {
+            Button("OK", role: .cancel) {
+                viewModel.errorMessage = nil
+            }
+        } message: {
+            if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
+            }
+        }
+        .onChange(of: viewModel.errorMessage) { oldValue, newValue in
+            viewModel.showErrorAlert = newValue != nil
+        }
     }
 }
 
 #Preview {
-    ForgotPasswordView(viewModel: ForgotPasswordViewModel())
+    ForgotPasswordView(viewModel: ForgotPasswordViewModel(api: MockApiManager()))
 }

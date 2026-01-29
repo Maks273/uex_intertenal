@@ -5,13 +5,17 @@
 //  Created by Maks Paidych on 23.01.2026.
 //
 
+import Foundation
 import Combine
 
 @MainActor class DepositCashViewModel: ObservableObject {
-    @Published var selectedPaymentMethod: CashPaymentMethod?
+    @Published var selectedPaymentMethod: WithdrawalSettingItem?
     @Published var selectedCurrency: CurrencyOption?
     @Published var amountText: String = ""
     @Published var selectedFeePayment: FeePaymentOption = .usd
+    @Published var paymentMethodSearchText: String = ""
+    @Published var errorMessage: String?
+    @Published private(set) var isPaymentMethodsLoading: Bool = false
     
     @Published var availableCurrencies: [CurrencyOption] = [
         CurrencyOption(code: "USD", name: "US Dollar"),
@@ -21,12 +25,8 @@ import Combine
         CurrencyOption(code: "AUD", name: "Australian Dollar")
     ]
     
-    @Published var availablePaymentMethods: [CashPaymentMethod] = [
-        CashPaymentMethod(type: .card, title: "VISA / MASTERCARD"),
-        CashPaymentMethod(type: .paypal, title: "PAYPAL"),
-        CashPaymentMethod(type: .zelle, title: "ZELLE"),
-        CashPaymentMethod(type: .wire, title: "WIRE TRANSFER")
-    ]
+    @Published private(set) var availablePaymentMethods: [WithdrawalSettingItem] = []
+    @Published private(set) var availableCountries: [CountryResponse] = []
 
     let api: APIManagerProtocol
 
@@ -36,6 +36,10 @@ import Combine
 
     var selectedCurrencyCode: String {
         selectedCurrency?.code ?? "USD"
+    }
+
+    var selectedPaymentMethodTitle: String {
+        selectedPaymentMethod?.label ?? ""
     }
     
     var availableBalanceText: String {
@@ -56,6 +60,110 @@ import Combine
 
     func setMaxAmount() {
         amountText = "500"
+    }
+
+    func loadPaymentMethods(force: Bool = false) async {
+        guard !isPaymentMethodsLoading else { return }
+        guard force || availablePaymentMethods.isEmpty else { return }
+
+        isPaymentMethodsLoading = true
+        defer { isPaymentMethodsLoading = false }
+
+        do {
+            async let settingsTask = api.getWithdrawalSettings()
+            async let countriesTask = api.getCountries()
+
+            let settingsResponse = try await settingsTask
+            let countriesResponse = try await countriesTask
+
+            availablePaymentMethods = settingsResponse.data.map { mapSetting($0) }
+            availableCountries = countriesResponse.data
+
+            if let selected = selectedPaymentMethod,
+               let updated = availablePaymentMethods.first(where: { $0.id == selected.id }) {
+                selectedPaymentMethod = updated
+            }
+        } catch {
+            errorMessage = "Failed to load payment methods."
+        }
+    }
+
+    var filteredPaymentMethods: [WithdrawalSettingItem] {
+        guard !paymentMethodSearchText.isEmpty else { return availablePaymentMethods }
+        return availablePaymentMethods.filter { method in
+            let matchesLabel = method.label.localizedCaseInsensitiveContains(paymentMethodSearchText)
+            let matchesEmail = method.email?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
+            let matchesPhone = method.phone?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
+            let matchesZelle = method.zelleId?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
+            let matchesAccount = method.accountName?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
+            let matchesBank = method.bankName?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
+            return matchesLabel || matchesEmail || matchesPhone || matchesZelle || matchesAccount || matchesBank
+        }
+    }
+
+    func paymentMethodTitle(for method: WithdrawalSettingItem) -> String {
+        let detail = paymentMethodDetail(for: method)
+        return detail == nil ? method.label : "\(method.label):"
+    }
+
+    func paymentMethodDetail(for method: WithdrawalSettingItem) -> String? {
+        switch method.type {
+        case .paypal:
+            return nonEmptyValue(method.email)
+        case .zelle:
+            return nonEmptyValue(method.zelleId) ?? nonEmptyValue(method.email) ?? nonEmptyValue(method.phone)
+        case .bank, .wire:
+            let bankName = nonEmptyValue(method.bankName) ?? nonEmptyValue(method.accountName)
+            let countryName = countryDisplayName(for: method.country)
+            return [bankName, countryName].compactMap { $0 }.joined(separator: ", ")
+        default:
+            return nonEmptyValue(method.email) ?? nonEmptyValue(method.phone)
+        }
+    }
+
+    private func countryDisplayName(for countryId: Int?) -> String? {
+        guard let countryId,
+              let country = availableCountries.first(where: { $0.id == countryId }) else {
+            return nil
+        }
+        let name = country.name ?? country.shortName
+        let code = country.shortName
+        switch (name, code) {
+        case let (name?, code?) where !name.isEmpty && !code.isEmpty:
+            return "\(name) (\(code))"
+        case let (name?, _) where !name.isEmpty:
+            return name
+        case let (_, code?) where !code.isEmpty:
+            return code
+        default:
+            return nil
+        }
+    }
+
+    private func nonEmptyValue(_ value: String?) -> String? {
+        guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return value
+    }
+
+    private func mapSetting(_ response: WithdrawalSettingResponse) -> WithdrawalSettingItem {
+        let data = response.paymentMethodData.data
+        return WithdrawalSettingItem(
+            id: response.id,
+            paymentMethodId: response.paymentMethodData.paymentMethodId,
+            label: response.paymentMethodData.label,
+            img: response.paymentMethodData.img ?? "",
+            email: data?.email,
+            phone: data?.phone,
+            zelleId: data?.zelleId,
+            accountName: data?.accountName,
+            accountNumber: data?.accountNumber,
+            bankName: data?.bankName,
+            branchName: data?.bankBranchName,
+            branchCity: data?.bankBranchCity,
+            billingAddress: data?.bankBranchAddress,
+            swiftCode: data?.swiftCode,
+            country: data?.countryId
+        )
     }
 }
 

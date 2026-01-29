@@ -17,6 +17,8 @@ import Combine
     @Published var showEmailFormatError = false
     @Published var showPasswordError = false
     @Published var showErrorAlert = false
+    @Published var requiresTwoFactor = false
+    @Published var pendingToken: String?
     
     let api: APIManagerProtocol
     
@@ -42,10 +44,26 @@ import Combine
         
         loadingState = .loading
         errorMessage = nil
+        requiresTwoFactor = false
+        pendingToken = nil
         do {
             let response = try await api.login(LoginRequest(email: email, password: password))
-            KeychainManager.shared.setAccessToken(response.data.token)
-            loadingState = .success
+            print("LoginViewModel: fetching /users for 2FA flag")
+            let user = try? await api.fetchUserData(token: response.data.token)
+            let is2faEnabled = user?.profile?.is2faEnabled
+            print("LoginViewModel: /users is_2fa_enabled = \(String(describing: is2faEnabled))")
+            let requiresTwoFactor = is2faEnabled
+                ?? response.data.twoFactorRequired
+                ?? response.data.twoFactorEnabled
+                ?? tokenRequiresTwoFactor(response.data.token)
+            if requiresTwoFactor == true {
+                self.requiresTwoFactor = true
+                pendingToken = response.data.token
+                loadingState = .success
+            } else {
+                KeychainManager.shared.setAccessToken(response.data.token)
+                loadingState = .success
+            }
         } catch {
             if let apiError = error as? APIError {
                 errorMessage = apiError.errorMessage
@@ -54,5 +72,54 @@ import Combine
             }
             loadingState = .failure
         }
+    }
+
+    private func tokenRequiresTwoFactor(_ token: String) -> Bool? {
+        let segments = token.split(separator: ".")
+        guard segments.count >= 2 else { return nil }
+        let payload = String(segments[1])
+        guard let payloadData = decodeJWTBase64URL(payload) else { return nil }
+        guard let json = try? JSONSerialization.jsonObject(with: payloadData) as? [String: Any] else {
+            return nil
+        }
+        let keys = [
+            "two_factor_enabled",
+            "twoFactorEnabled",
+            "is_two_factor_enabled",
+            "two_factor_required",
+            "twoFactorRequired",
+            "is_two_factor_required",
+            "2fa_enabled",
+            "2fa_required",
+            "otp_enabled",
+            "otp_required"
+        ]
+        for key in keys {
+            if let value = json[key] as? Bool {
+                return value
+            }
+            if let value = json[key] as? Int {
+                return value == 1
+            }
+            if let value = json[key] as? String {
+                if value == "1" || value.lowercased() == "true" {
+                    return true
+                }
+                if value == "0" || value.lowercased() == "false" {
+                    return false
+                }
+            }
+        }
+        return nil
+    }
+
+    private func decodeJWTBase64URL(_ value: String) -> Data? {
+        var base64 = value.replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        let paddingLength = 4 - (base64.count % 4)
+        if paddingLength < 4 {
+            base64 += String(repeating: "=", count: paddingLength)
+        }
+        return Data(base64Encoded: base64)
     }
 }

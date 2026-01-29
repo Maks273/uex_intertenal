@@ -11,8 +11,11 @@ enum AppRoute: Hashable {
     case launch(APIManagerProtocol)
     case signUpStep1(SignUpViewModel)
     case signUpStep2(SignUpViewModel)
+    case confirmEmail(ConfirmEmailViewModel)
     case login(LoginViewModel, Bool)
     case forgotPassword(ForgotPasswordViewModel)
+    case forgotPasswordEmailSent(ForgotPasswordViewModel)
+    case securityVerification(SecurityVerificationViewModel)
     case dashboard(DashboardViewModel)
     case loggedIn(LoggedInViewModel)
     case notifications(NotificationsViewModel)
@@ -51,9 +54,15 @@ enum AppRoute: Hashable {
             return vm1 === vm2
         case let (.signUpStep2(vm1), .signUpStep2(vm2)):
             return vm1 === vm2
+        case let (.confirmEmail(vm1), .confirmEmail(vm2)):
+            return vm1 === vm2
         case let (.login(vm1, _), .login(vm2, _)):
             return vm1 === vm2
         case let (.forgotPassword(vm1), .forgotPassword(vm2)):
+            return vm1 === vm2
+        case let (.forgotPasswordEmailSent(vm1), .forgotPasswordEmailSent(vm2)):
+            return vm1 === vm2
+        case let (.securityVerification(vm1), .securityVerification(vm2)):
             return vm1 === vm2
         case let (.dashboard(vm1), .dashboard(vm2)):
             return vm1 === vm2
@@ -128,9 +137,15 @@ enum AppRoute: Hashable {
             hasher.combine(ObjectIdentifier(vm))
         case let .signUpStep2(vm):
             hasher.combine(ObjectIdentifier(vm))
+        case let .confirmEmail(vm):
+            hasher.combine(ObjectIdentifier(vm))
         case let .login(vm, _):
             hasher.combine(ObjectIdentifier(vm))
         case let .forgotPassword(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .forgotPasswordEmailSent(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .securityVerification(vm):
             hasher.combine(ObjectIdentifier(vm))
         case let .dashboard(vm):
             hasher.combine(ObjectIdentifier(vm))

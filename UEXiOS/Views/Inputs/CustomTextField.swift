@@ -22,11 +22,12 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
     var borderColor: Color = .white.opacity(0.1)
     var secureField: Bool = false
     var isEmailField: Bool = false
+    var onFocusChange: ((Bool) -> Void)?
     @Binding var showFormatError: Bool
     private let focusBorderColor: Color = .primaryGreen
     private let errorBorderColor: Color = .primaryRed
     
-    init(text: Binding<String>, placeholder: String, isMandatory: Bool, keyboardType: UIKeyboardType = .default, cornerRadius: CGFloat = 15, borderColor: Color = .white.opacity(0.1), secureField: Bool = false, showError: Binding<Bool> = .constant(false), isEmailField: Bool = false, showFormatError: Binding<Bool> = .constant(false)) {
+    init(text: Binding<String>, placeholder: String, isMandatory: Bool, keyboardType: UIKeyboardType = .default, cornerRadius: CGFloat = 15, borderColor: Color = .white.opacity(0.1), secureField: Bool = false, showError: Binding<Bool> = .constant(false), isEmailField: Bool = false, showFormatError: Binding<Bool> = .constant(false), onFocusChange: ((Bool) -> Void)? = nil) {
         self._text = text
         self.placeholder = placeholder
         self.isMandatory = isMandatory
@@ -37,6 +38,7 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
         self._showError = showError
         self.isEmailField = isEmailField
         self._showFormatError = showFormatError
+        self.onFocusChange = onFocusChange
     }
     
     var body: some View {
@@ -74,6 +76,7 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
                                         showFormatError = true
                                     }
                                 }
+                                onFocusChange?(newValue)
                             }
                     } else {
                         TextField("", text: $text)
@@ -108,6 +111,7 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
                                         showFormatError = true
                                     }
                                 }
+                                onFocusChange?(newValue)
                             }
                     }
                 }

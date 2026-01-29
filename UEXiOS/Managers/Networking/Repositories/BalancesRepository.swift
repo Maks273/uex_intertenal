@@ -42,8 +42,8 @@ struct BalancesRepository {
         return enrichedBalances
     }
     
-    func loadHolds() async -> (holds: [UexHoldItem], totalAmount: Decimal?, totalAmountUsd: Decimal?)? {
-        if await cacheManager.hasValidHoldsCache() {
+    func loadHolds(forceRefresh: Bool = false) async -> (holds: [UexHoldItem], totalAmount: Decimal?, totalAmountUsd: Decimal?)? {
+        if !forceRefresh, await cacheManager.hasValidHoldsCache() {
             return await cacheManager.getCachedHolds()
         }
         

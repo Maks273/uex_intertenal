@@ -40,7 +40,7 @@ struct ConfirmEmailView: View {
                         Spacer()
                     }
                     
-                    Text("We’ve sent a confirmation email to youremail@example.com To complete your registration, please check your inbox and click the link in the email to verify your email address.")
+                    Text("We’ve sent a confirmation email to \(viewModel.email). To complete your registration, please check your inbox and click the link in the email to verify your email address.")
                         .customFont()
                         .foregroundStyle(.primaryText)
                     
