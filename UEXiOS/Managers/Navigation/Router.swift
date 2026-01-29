@@ -85,10 +85,16 @@ final class Router: ObservableObject {
             SignUpStep1View(viewModel: signUpViewModel)
         case .signUpStep2(let signUpViewModel):
             SignUpStep2View(viewModel: signUpViewModel)
+        case .confirmEmail(let confirmEmailViewModel):
+            ConfirmEmailView(viewModel: confirmEmailViewModel)
         case .login(let loginViewModel, let openedFromEmailConfirmation):
             LoginView(viewModel: loginViewModel, openedFromEmailConfirmation: openedFromEmailConfirmation)
         case .forgotPassword(let forgotPasswordViewModel):
             ForgotPasswordView(viewModel: forgotPasswordViewModel)
+        case .forgotPasswordEmailSent(let forgotPasswordViewModel):
+            ForgotPasswordEmailSentView(viewModel: forgotPasswordViewModel)
+        case .securityVerification(let securityVerificationViewModel):
+            SecurityVerificationView(viewModel: securityVerificationViewModel)
         case .dashboard(let dashboardPasswordViewModel):
             DashboardView(viewModel: dashboardPasswordViewModel)
         case .loggedIn(let loggedInViewModel):

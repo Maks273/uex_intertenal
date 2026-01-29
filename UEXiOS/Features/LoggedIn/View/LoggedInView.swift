@@ -76,7 +76,7 @@ struct LoggedInView: View {
                         case .transactions:
                             TransactionsView(viewModel: TransactionsViewModel(api: viewModel.api))
                         case .account:
-                            EmptyView()
+                            AccountView(viewModel: viewModel)
                         }
                     }
                     .padding(.top, 15)
@@ -107,6 +107,9 @@ struct LoggedInView: View {
             }
         }
         .ignoresSafeArea(edges: .bottom)
+        .task {
+            await viewModel.prefetchHolds()
+        }
     }
 }
 

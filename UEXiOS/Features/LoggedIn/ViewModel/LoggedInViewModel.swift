@@ -16,10 +16,13 @@ import Foundation
     
     let api: APIManagerProtocol
     let windowManager: WindowManager
+    private let balancesRepository: BalancesRepository
+    private var didPrefetchHolds = false
     
     init(api: APIManagerProtocol, windowManager: WindowManager) {
         self.api = api
         self.windowManager = windowManager
+        self.balancesRepository = BalancesRepository(api: api)
     }
     
     func logout() async {
@@ -47,5 +50,11 @@ import Foundation
             windowManager.currentWindow = .launch
             shouldLogout = true
         }
+    }
+
+    func prefetchHolds() async {
+        guard !didPrefetchHolds else { return }
+        didPrefetchHolds = true
+        _ = await balancesRepository.loadHolds(forceRefresh: true)
     }
 }

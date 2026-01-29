@@ -35,8 +35,8 @@ struct WithdrawSelectPaymentMethodView: View {
                     headerVerticalPadding: 20
                 ) { item, isSelected in
                 PaymentMethodSelectionRowView(
-                    title: item.label,
-                    detail: item.email ?? item.phone,
+                    title: viewModel.paymentMethodTitle(for: item),
+                    detail: viewModel.paymentMethodDetail(for: item),
                     isSelected: isSelected
                 )
                 }

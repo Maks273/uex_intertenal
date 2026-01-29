@@ -10,9 +10,6 @@ import SwiftUI
 struct SignUpStep2View: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SignUpViewModel
-    @State private var showPasswordError = false
-    @State private var showConfirmPasswordError = false
-    @State private var isTermsAccepted = false
     
     init(viewModel: SignUpViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -20,14 +17,11 @@ struct SignUpStep2View: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
-            Button {
+            UexNavigationView(title: "") {
                 router.pop()
-            } label: {
-                Image(.backIc)
-                    .padding(.leading, 23)
             }
             
-            PaddedScrollView(verticalPadding: 0) {
+            PaddedScrollView(ignoresSafeArea: false, verticalPadding: 0) {
                 VStack(alignment: .leading, spacing: 30) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("CREATE ACCOUNT")
@@ -53,65 +47,118 @@ struct SignUpStep2View: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 25) {
-                        CustomTextField(text: $viewModel.password, placeholder: "Password", isMandatory: true, secureField: true, showError: $showPasswordError)
+                        CustomTextField(text: $viewModel.password, placeholder: "Password", isMandatory: true, secureField: true, showError: $viewModel.showPasswordError)
+                            .onChange(of: viewModel.password) { _, _ in
+                                viewModel.clearPasswordMismatchError()
+                            }
                         
-                        CustomTextField(text: $viewModel.confirmPassword, placeholder: "Confirm new password", isMandatory: true, secureField: true, showError: $showConfirmPasswordError)
+                        VStack(alignment: .leading, spacing: 5) {
+                            CustomTextField(text: $viewModel.confirmPassword, placeholder: "Confirm new password", isMandatory: true, secureField: true, showError: $viewModel.showConfirmPasswordError)
+                                .onChange(of: viewModel.confirmPassword) { _, _ in
+                                    viewModel.clearPasswordMismatchError()
+                                }
+                            
+                            if viewModel.showConfirmPasswordMismatchError {
+                                Text("Passwords do not match")
+                                    .customFont(font: .robotoRegular, size: .footnote)
+                                    .foregroundStyle(.primaryRed)
+                                    .padding(.leading, 20)
+                            }
+                        }
                     }
                     .padding(.bottom, 20)
                     
                     HStack(alignment: .center, spacing: 15) {
                         Button {
-                            isTermsAccepted.toggle()
+                            viewModel.isTermsAccepted.toggle()
                         } label: {
-                            Image(isTermsAccepted ? .checkboxSelectedIc : .checkBoxIc)
+                            Image(viewModel.isTermsAccepted ? .checkboxSelectedIc : .checkBoxIc)
                         }
                         .buttonStyle(.plain)
                         
-                        HStack(spacing: 0) {
-                            Text("I have read and accepted the terms of the UEXAPP ")
+                        VStack(alignment: .leading,spacing: 0) {
+                            Text("I have read and accepted the terms of the UEXAPP")
                                 .customFont(font: .robotoRegular, size: .footnote)
                                 .foregroundStyle(.primaryText)
-                            
-                            Button {
-                                // TODO: Open Privacy Policy link
-                            } label: {
-                                Text("Privacy Policy")
-                                    .customFont(font: .robotoRegular, size: .footnote)
-                                    .foregroundStyle(.secondaryButtonText)
-                                    .underline()
+                                .fixedSize(horizontal: false, vertical: true)
+                            HStack {
+                                Button {
+                                    // TODO: Open Privacy Policy link
+                                } label: {
+                                    Text("Privacy Policy")
+                                        .customFont(font: .robotoRegular, size: .footnote)
+                                        .foregroundStyle(.secondaryButtonText)
+                                        .underline()
+                                        .baselineOffset(0)
+                                }
+                                .buttonStyle(.plain)
+                                
+                                Spacer()
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                     
-                    Button {
-                        guard isTermsAccepted else { return }
-                        
-                        var hasError = false
-                        
-                        if viewModel.password.isEmpty {
-                            showPasswordError = true
-                            hasError = true
-                        }
-                        
-                        if viewModel.confirmPassword.isEmpty {
-                            showConfirmPasswordError = true
-                            hasError = true
-                        }
-                        
-                        if !hasError {
-                            // TODO: Implement continue logic
+                    AsyncButton {
+                        if viewModel.canSubmitStep2() {
+                            _ = await viewModel.register()
                         }
                     } label: {
-                        Text("Continue")
-                            .buttonStyle(.primary, isDisabled: !isTermsAccepted)
+                        HStack(spacing: 12) {
+                            if viewModel.loadingState == .loading {
+                                TwoCircleSpinner()
+                            }
+                            
+                            Text("Continue")
+                        }
+                        .buttonStyle(.primary, isDisabled: !viewModel.isTermsAccepted)
                     }
-                    .disabled(!isTermsAccepted)
+                    .disabled(!viewModel.isTermsAccepted)
                 }
             }
         }
         .gradientBackground()
         .focusCancellable()
+        .alert("Error", isPresented: $viewModel.showErrorAlert) {
+            Button("OK", role: .cancel) {
+                viewModel.errorMessage = nil
+            }
+        } message: {
+            if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
+            }
+        }
+        .alert("Success", isPresented: $viewModel.showSuccessAlert) {
+            Button("OK", role: .cancel) {
+                viewModel.successMessage = nil
+                router.push(.login(LoginViewModel(api: viewModel.api), false))
+            }
+        } message: {
+            if let successMessage = viewModel.successMessage {
+                Text(successMessage)
+            }
+        }
+        .alert("Request timed out", isPresented: $viewModel.showTimeoutAlert) {
+            Button("Sign In") {
+                viewModel.timeoutMessage = nil
+                router.push(.login(LoginViewModel(api: viewModel.api), false))
+            }
+            Button("OK", role: .cancel) {
+                viewModel.timeoutMessage = nil
+            }
+        } message: {
+            if let timeoutMessage = viewModel.timeoutMessage {
+                Text(timeoutMessage)
+            }
+        }
+        .onChange(of: viewModel.errorMessage) { oldValue, newValue in
+            viewModel.showErrorAlert = newValue != nil
+        }
+        .onChange(of: viewModel.successMessage) { oldValue, newValue in
+            viewModel.handleSuccessAlert()
+        }
+        .onChange(of: viewModel.timeoutMessage) { oldValue, newValue in
+            viewModel.handleTimeoutAlert()
+        }
     }
 }
 

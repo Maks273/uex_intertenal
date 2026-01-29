@@ -13,6 +13,10 @@ final class WindowManager: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     
     init() {
+        let pendingTwoFactor = UserDefaults.standard.bool(forKey: SecurityVerificationViewModel.pendingTwoFactorKey)
+        if pendingTwoFactor {
+            KeychainManager.shared.logout()
+        }
         self.currentWindow = KeychainManager.shared.getAccessToken() == nil ? .launch : .main
         
         // Observe force logout notification (when token expires)

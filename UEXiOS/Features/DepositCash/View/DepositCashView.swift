@@ -33,7 +33,7 @@ struct DepositCashView: View {
                 VStack(spacing: 18) {
                     SelectionFieldView(
                         title: "Choose payment method",
-                        value: viewModel.selectedPaymentMethod?.title ?? "",
+                        value: viewModel.selectedPaymentMethodTitle,
                         placeholder: "Payment method",
                         variant: .large
                     ) {

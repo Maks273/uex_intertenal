@@ -104,7 +104,7 @@ struct AddPaymentMethodView: View {
             } else if viewModel.selectedWithdrawalType == .bank || viewModel.selectedWithdrawalType == .wire {
                 VStack(spacing: 25) {
                     SelectionFieldView(
-                        title: "Country",
+                        title: "",
                         value: viewModel.selectedCountry?.name ?? "",
                         placeholder: "Country",
                         fieldHeight: 60
@@ -183,10 +183,6 @@ struct AddPaymentMethodView: View {
                         isMandatory: true
                     )
                 }
-            } else if viewModel.selectedWithdrawalType == nil && !viewModel.availablePaymentMethods.isEmpty {
-                Text("Please select a withdrawal type above")
-                    .foregroundColor(.gray)
-                    .padding()
             }
         }
     }

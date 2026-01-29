@@ -26,11 +26,11 @@ struct DepositCashConfirmView: View {
                 PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                     VStack(spacing: 18) {
                         if let method = viewModel.selectedPaymentMethod {
-                            PaymentMethodCardView(method: method)
+                            PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
                         }
                         
                         KeyValueListView {
-                            KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.title ?? "-")
+                            KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
                             KeyValueRowView(title: "Deposit Amount", value: viewModel.totalText)
                             KeyValueRowView(title: "Fee", value: viewModel.feeText)
                             KeyValueRowView(
@@ -104,7 +104,23 @@ struct DepositCashConfirmView: View {
 struct DepositCashConfirmView_Previews: PreviewProvider {
     static var previews: some View {
         let viewModel = DepositCashViewModel(api: MockApiManager())
-        viewModel.selectedPaymentMethod = viewModel.availablePaymentMethods.first
+        viewModel.selectedPaymentMethod = WithdrawalSettingItem(
+            id: 1,
+            paymentMethodId: 23,
+            label: "PayPal Standard",
+            img: "",
+            email: "test123456@gmail.com",
+            phone: nil,
+            zelleId: nil,
+            accountName: nil,
+            accountNumber: nil,
+            bankName: nil,
+            branchName: nil,
+            branchCity: nil,
+            billingAddress: nil,
+            swiftCode: nil,
+            country: nil
+        )
         viewModel.selectedCurrency = viewModel.availableCurrencies.first
         return DepositCashConfirmView(viewModel: viewModel)
             .environmentObject(Router())

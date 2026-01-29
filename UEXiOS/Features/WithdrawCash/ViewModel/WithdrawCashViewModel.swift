@@ -174,6 +174,26 @@ enum WithdrawActionContext {
         return rows
     }
 
+    func paymentMethodTitle(for method: WithdrawalSettingItem) -> String {
+        let detail = paymentMethodDetail(for: method)
+        return detail == nil ? method.label : "\(method.label):"
+    }
+
+    func paymentMethodDetail(for method: WithdrawalSettingItem) -> String? {
+        switch method.type {
+        case .paypal:
+            return nonEmptyValue(method.email)
+        case .zelle:
+            return nonEmptyValue(method.zelleId) ?? nonEmptyValue(method.email) ?? nonEmptyValue(method.phone)
+        case .bank, .wire:
+            let bankName = nonEmptyValue(method.bankName) ?? nonEmptyValue(method.accountName)
+            let countryName = countryDisplayName(for: method.country)
+            return [bankName, countryName].compactMap { $0 }.joined(separator: ", ")
+        default:
+            return nonEmptyValue(method.email) ?? nonEmptyValue(method.phone)
+        }
+    }
+
     func filteredPaymentMethods(searchText: String) -> [WithdrawalSettingItem] {
         guard !searchText.isEmpty else { return availablePaymentMethods }
         return availablePaymentMethods.filter {
@@ -284,6 +304,20 @@ enum WithdrawActionContext {
 
     func resetSubmissionState() {
         didSubmitWithdrawal = false
+    }
+
+    func resetForNewWithdrawal() {
+        selectedPaymentMethod = nil
+        selectedCurrency = nil
+        amountText = ""
+        selectedFeePayment = .usd
+        limitInfo = nil
+        paymentMethodSearchText = ""
+        currencySearchText = ""
+        errorMessage = nil
+        showPaymentMethodAlert = false
+        showAmountAlert = false
+        paymentMethodAlertMessage = ""
     }
 
     func handleMissingPaymentMethod(for context: WithdrawActionContext) {
@@ -399,6 +433,30 @@ enum WithdrawActionContext {
            let updated = availablePaymentMethods.first(where: { $0.id == selected.id }) {
             selectedPaymentMethod = updated
         }
+    }
+
+    private func countryDisplayName(for countryId: Int?) -> String? {
+        guard let countryId,
+              let country = availableCountries.first(where: { $0.id == countryId }) else {
+            return nil
+        }
+        let name = country.name ?? country.shortName
+        let code = country.shortName
+        switch (name, code) {
+        case let (name?, code?) where !name.isEmpty && !code.isEmpty:
+            return "\(name) (\(code))"
+        case let (name?, _) where !name.isEmpty:
+            return name
+        case let (_, code?) where !code.isEmpty:
+            return code
+        default:
+            return nil
+        }
+    }
+
+    private func nonEmptyValue(_ value: String?) -> String? {
+        guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return value
     }
 
     private func paymentMethodLogo(for paymentMethodId: Int) -> String? {

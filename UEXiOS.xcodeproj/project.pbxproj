@@ -11,6 +11,7 @@
 		600B45002F193E2500326F0D /* ExchangeRatingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B44FF2F193E2500326F0D /* ExchangeRatingOverlay.swift */; };
 		600B45022F19414300326F0D /* FeedbackAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B45012F19414300326F0D /* FeedbackAPIManagerProtocol.swift */; };
 		600B45042F19416B00326F0D /* FeedbackModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B45032F19416B00326F0D /* FeedbackModels.swift */; };
+		A3C0DE012F3A000100C0DE01 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE022F3A000100C0DE02 /* AccountView.swift */; };
 		60126B062F0EAADD00549457 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60126B052F0EAADD00549457 /* ThemeManager.swift */; };
 		6025083C2F22863A00C08118 /* LoadableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6025083B2F22863A00C08118 /* LoadableViewModel.swift */; };
 		60287F9A2F2100310004EE17 /* BalancesRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60287F982F2100310004EE17 /* BalancesRepository.swift */; };
@@ -97,6 +98,7 @@
 		8377C5802ED8671C0020D547 /* SortFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5732ED8671C0020D547 /* SortFilter.swift */; };
 		8377C5812ED8671C0020D547 /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5792ED8671C0020D547 /* APIError.swift */; };
 		8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */; };
+		A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9F0C2A02F9B1A1B00ABCDEF /* UserResponse.swift */; };
 		8377C5832ED8671C0020D547 /* APIManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C57A2ED8671C0020D547 /* APIManager.swift */; };
 		8377C5842ED8671C0020D547 /* APIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5762ED8671C0020D547 /* APIManagerProtocol.swift */; };
 		8377C5852ED8671C0020D547 /* ErrorResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5782ED8671C0020D547 /* ErrorResponse.swift */; };
@@ -205,6 +207,7 @@
 		600B44FF2F193E2500326F0D /* ExchangeRatingOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeRatingOverlay.swift; sourceTree = "<group>"; };
 		600B45012F19414300326F0D /* FeedbackAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		600B45032F19416B00326F0D /* FeedbackModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackModels.swift; sourceTree = "<group>"; };
+		A3C0DE022F3A000100C0DE02 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		60126B052F0EAADD00549457 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
 		6025083B2F22863A00C08118 /* LoadableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadableViewModel.swift; sourceTree = "<group>"; };
 		60287F982F2100310004EE17 /* BalancesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalancesRepository.swift; sourceTree = "<group>"; };
@@ -288,6 +291,7 @@
 		8377C56E2ED8671C0020D547 /* DataContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataContainer.swift; sourceTree = "<group>"; };
 		8377C56F2ED8671C0020D547 /* SuccessResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuccessResponse.swift; sourceTree = "<group>"; };
 		8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessTokenResponse.swift; sourceTree = "<group>"; };
+		A9F0C2A02F9B1A1B00ABCDEF /* UserResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserResponse.swift; sourceTree = "<group>"; };
 		8377C5712ED8671C0020D547 /* Pagination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pagination.swift; sourceTree = "<group>"; };
 		8377C5722ED8671C0020D547 /* PaginationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaginationContainer.swift; sourceTree = "<group>"; };
 		8377C5732ED8671C0020D547 /* SortFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortFilter.swift; sourceTree = "<group>"; };
@@ -686,6 +690,7 @@
 				603439892F1FBF050077C62E /* UexHoldsResponse.swift */,
 				6034398B2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift */,
 				8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */,
+				A9F0C2A02F9B1A1B00ABCDEF /* UserResponse.swift */,
 				8377C5712ED8671C0020D547 /* Pagination.swift */,
 				8377C5722ED8671C0020D547 /* PaginationContainer.swift */,
 				8377C5732ED8671C0020D547 /* SortFilter.swift */,
@@ -797,6 +802,22 @@
 				838FBD5C2EDE26E5000C7EAF /* LoggedInViewModel.swift */,
 			);
 			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		A3C0DE032F3A000100C0DE03 /* Account */ = {
+			isa = PBXGroup;
+			children = (
+				A3C0DE042F3A000100C0DE04 /* View */,
+			);
+			path = Account;
+			sourceTree = "<group>";
+		};
+		A3C0DE042F3A000100C0DE04 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				A3C0DE022F3A000100C0DE02 /* AccountView.swift */,
+			);
+			path = View;
 			sourceTree = "<group>";
 		};
 		838FBD5E2EDE27B3000C7EAF /* Transactions */ = {
@@ -971,6 +992,7 @@
 				8357DA882EDF1D4900EDF4C5 /* Exchange */,
 				838FBD5E2EDE27B3000C7EAF /* Transactions */,
 				838FBD562EDE26CA000C7EAF /* LoggedIn */,
+				A3C0DE032F3A000100C0DE03 /* Account */,
 				838FBD4A2EDE1B7B000C7EAF /* SideMenu */,
 				8377C5952ED8979E0020D547 /* DashboardFeature */,
 				83F914172ED4E633007BE6CB /* Auth */,
@@ -1541,8 +1563,10 @@
 				603439A12F20D38A0077C62E /* FilterPillButton.swift in Sources */,
 				8357DA872EDF046800EDF4C5 /* TransactionDetailsViewModel.swift in Sources */,
 				838FBD592EDE26D0000C7EAF /* LoggedInView.swift in Sources */,
+				A3C0DE012F3A000100C0DE01 /* AccountView.swift in Sources */,
 				8357DA952EDF484300EDF4C5 /* CreateExchangeOrderView.swift in Sources */,
 				8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */,
+				A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */,
 				6083BD5E2F100B8A0040F828 /* FilterDropdownView.swift in Sources */,
 				6083BD6E2F1128250040F828 /* AuthAPIManagerProtocol.swift in Sources */,
 				6034399F2F20CDFF0077C62E /* BalanceHistoryIntervalSelector.swift in Sources */,

@@ -9,11 +9,17 @@ import SwiftUI
 
 struct ForgotPasswordEmailSentView: View {
     @EnvironmentObject private var router: Router
+    @StateObject private var viewModel: ForgotPasswordViewModel
+    
+    init(viewModel: ForgotPasswordViewModel) {
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             Button {
-                router.pop()
+                router.popToRoot()
+                router.push(.login(LoginViewModel(api: viewModel.api), false))
             } label: {
                 Image(.backIc)
                     .padding(.leading, 23)
@@ -66,5 +72,5 @@ struct ForgotPasswordEmailSentView: View {
 }
 
 #Preview {
-    ForgotPasswordEmailSentView()
+    ForgotPasswordEmailSentView(viewModel: ForgotPasswordViewModel(api: MockApiManager()))
 }

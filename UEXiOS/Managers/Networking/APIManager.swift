@@ -14,6 +14,15 @@ final class APIManager: APIManagerProtocol {
     private var baseUrl: String {
         return Constants.environment == .DEBUG ? "https://api.stage-copr-qtech.site/api/" : "https://api.uex.us/api/"
     }
+    private var webBaseUrl: String {
+        return Constants.environment == .DEBUG ? "https://stage-copr-qtech.site" : "https://uex.us"
+    }
+    private var webApiUrl: String {
+        return webBaseUrl + "/api/"
+    }
+    private var webApiV2Url: String {
+        return webBaseUrl + "/api/v2/"
+    }
     private let timeInterval = 15.0
     private let jsonDecoder = JSONDecoder()
     private let jsonEncoder = JSONEncoder()
@@ -38,7 +47,13 @@ final class APIManager: APIManagerProtocol {
     
     func login(_ model: LoginRequest) async throws -> DataContainer<LoginResponse> {
         let endpoint = baseUrl + "authentication/login"
-        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: model, resultType: DataContainer<LoginResponse>.self)
+        return try await createRequest(
+            url: endpoint,
+            httpMethod: .POST,
+            requestBody: model,
+            resultType: DataContainer<LoginResponse>.self,
+            includeToken: false
+        )
     }
     
     func refreshAccessToken() async throws -> DataContainer<AccessTokenResponse>? {
@@ -50,6 +65,113 @@ final class APIManager: APIManagerProtocol {
     func logout() async throws -> NoContent {
         let endpoint = baseUrl + "authentication/logout"
         return try await createRequest(url: endpoint, httpMethod: .POST, resultType: NoContent.self, skipRetry: true)
+    }
+
+    func checkRegistrationEmail(_ email: String) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = webApiV2Url + "registration"
+        let request = RegistrationEmailCheckRequest(email: email)
+        return try await createRequest(
+            url: endpoint,
+            httpMethod: .POST,
+            requestBody: request,
+            resultType: DataContainer<SuccessResponse>.self,
+            includeToken: false
+        )
+    }
+
+    func register(_ request: RegistrationRequest) async throws -> RegistrationResponse {
+        let endpoint = webApiV2Url + "registration"
+        return try await createRequest(
+            url: endpoint,
+            httpMethod: .POST,
+            requestBody: request,
+            resultType: RegistrationResponse.self,
+            includeToken: false
+        )
+    }
+
+    func resetPassword(email: String) async throws -> OptionalDataContainer<NoContent> {
+        let endpoint = baseUrl + "user/password-reset"
+        return try await createRequest(
+            url: endpoint,
+            httpMethod: .POST,
+            requestBody: ["email": email],
+            resultType: OptionalDataContainer<NoContent>.self,
+            includeToken: false
+        )
+    }
+
+    func enableTwoFactor(_ request: TwoFactorVerificationRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = webBaseUrl + "/google2fa/verifyGoogle2faOtp"
+        printRequestDetails(httpMethod: .POST, url: endpoint)
+        let validatedURL = try validate(endpoint)
+        var urlRequest = createRequest(url: validatedURL, httpMethod: .POST, includeToken: false)
+        urlRequest.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        if !request.token.isEmpty {
+            urlRequest.setValue("Bearer \(request.token)", forHTTPHeaderField: "Authorization")
+        }
+        let parameters: [String: String] = [
+            "_token": request.token,
+            "one_time_password": request.oneTimePassword,
+            "two_step_verification_type": request.twoStepVerificationType,
+            "remember_otp": request.rememberOtp ? "1" : "0",
+            "browser_fingerprint": request.browserFingerprint
+        ]
+        urlRequest.httpBody = urlEncodedBody(parameters)
+        if let body = urlRequest.httpBody, !body.isEmpty {
+            let bodyString = String(data: body, encoding: .utf8) ?? "<non-utf8>"
+            print("Request body: \(bodyString)")
+        }
+        let (data, response) = try await session.data(for: urlRequest)
+        guard response.isStatusCodeValid() else {
+            print("API Error: Bad response. Code \(response.getStatusCode()) for POST \(endpoint)")
+            if !data.isEmpty {
+                print("Error response data:")
+                data.printJson()
+            }
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        }
+        print("API: Success! Code \(response.getStatusCode()) for POST \(endpoint)")
+        if !data.isEmpty {
+            data.printJson()
+        }
+        return try jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: data)
+    }
+
+    func disableTwoFactor(_ request: TwoFactorCodeRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = webApiUrl + "2fa/disabled"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<SuccessResponse>.self)
+    }
+
+    func generateTwoFactorSecret() async throws -> DataContainer<TwoFactorSecretResponse> {
+        let endpoint = webApiUrl + "2fa/generate-secret"
+        return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<TwoFactorSecretResponse>.self)
+    }
+
+    func toggleTwoFactorTransactions(_ request: TwoFactorTransactionRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = webApiUrl + "2fa/transaction"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<SuccessResponse>.self)
+    }
+
+    func fetchUserData(token: String) async throws -> UserResponse {
+        let endpoint = baseUrl + "users"
+        printRequestDetails(httpMethod: .GET, url: endpoint)
+        let validatedURL = try validate(endpoint)
+        var request = createRequest(url: validatedURL, httpMethod: .GET, includeToken: false)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await session.data(for: request)
+        guard response.isStatusCodeValid() else {
+            if !data.isEmpty {
+                data.printJson()
+            }
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        }
+        if !data.isEmpty {
+            print("API: Success! Code \(response.getStatusCode()) for GET \(endpoint)")
+            data.printJson()
+        }
+        let decoded = try jsonDecoder.decode(DataContainer<UserResponse>.self, from: data)
+        return decoded.data
     }
     
     // MARK: - Notifications
@@ -320,7 +442,8 @@ final class APIManager: APIManagerProtocol {
         requestBody: RequestBody = ["": ""],
         resultType: Result.Type,
         skipRetry: Bool = false,
-        logErrors: Bool = true
+        logErrors: Bool = true,
+        includeToken: Bool = true
     ) async throws -> Result {
         var currentRetry = 0
         while currentRetry < maxRetries {
@@ -329,7 +452,7 @@ final class APIManager: APIManagerProtocol {
                     printRequestDetails(httpMethod: httpMethod, url: url)
                 }
                 let validatedURL = try validate(url)
-                let request = createRequest(url: validatedURL, httpMethod: httpMethod)
+                let request = createRequest(url: validatedURL, httpMethod: httpMethod, includeToken: includeToken)
                 let (data, response): (Data, URLResponse)
                 if requestBody as? [String: String] != ["": ""] {
                     var postData: Data
@@ -411,6 +534,22 @@ final class APIManager: APIManagerProtocol {
         await MainActor.run {
             NotificationCenter.default.post(name: .forceLogout, object: nil)
         }
+    }
+
+    private func urlEncodedBody(_ parameters: [String: String]) -> Data? {
+        guard !parameters.isEmpty else { return nil }
+        let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._* ")
+        let encoded = parameters.map { key, value in
+            let encodedKey = key
+                .addingPercentEncoding(withAllowedCharacters: allowed)?
+                .replacingOccurrences(of: " ", with: "+") ?? key
+            let encodedValue = value
+                .addingPercentEncoding(withAllowedCharacters: allowed)?
+                .replacingOccurrences(of: " ", with: "+") ?? value
+            return "\(encodedKey)=\(encodedValue)"
+        }
+        .joined(separator: "&")
+        return encoded.data(using: .utf8)
     }
     
     private func deleteDeviceToken() async {

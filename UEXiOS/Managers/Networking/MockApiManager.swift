@@ -11,11 +11,54 @@ class MockApiManager: APIManagerProtocol {
     var shouldThrowError = false
     
     func login(_ model: LoginRequest) async throws -> DataContainer<LoginResponse> {
-        return DataContainer(data: LoginResponse(token: ""), status: true)
+        return DataContainer(
+            data: LoginResponse(token: "mock-token", twoFactorEnabled: false, twoFactorRequired: false),
+            status: true
+        )
     }
     
     func logout() async throws -> NoContent {
         return NoContent()
+    }
+
+    func checkRegistrationEmail(_ email: String) async throws -> DataContainer<SuccessResponse> {
+        return DataContainer(data: SuccessResponse(message: "Email is available"), status: true)
+    }
+
+    func register(_ request: RegistrationRequest) async throws -> RegistrationResponse {
+        return RegistrationResponse(
+            response: RegistrationResponseBody(
+                status: RegistrationStatus(message: "OK", code: 200),
+                records: RegistrationRecords(status: true, success: "Registration Successful!")
+            )
+        )
+    }
+
+    func resetPassword(email: String) async throws -> OptionalDataContainer<NoContent> {
+        return OptionalDataContainer(data: nil, code: 200, message: "Reset email sent")
+    }
+
+    func enableTwoFactor(_ request: TwoFactorVerificationRequest) async throws -> DataContainer<SuccessResponse> {
+        return DataContainer(data: SuccessResponse(message: "2FA enabled"), status: true)
+    }
+
+    func disableTwoFactor(_ request: TwoFactorCodeRequest) async throws -> DataContainer<SuccessResponse> {
+        return DataContainer(data: SuccessResponse(message: "2FA disabled"), status: true)
+    }
+
+    func generateTwoFactorSecret() async throws -> DataContainer<TwoFactorSecretResponse> {
+        return DataContainer(
+            data: TwoFactorSecretResponse(secret: "MOCKSECRET", qrCode: nil, otpauthUrl: nil),
+            status: true
+        )
+    }
+
+    func toggleTwoFactorTransactions(_ request: TwoFactorTransactionRequest) async throws -> DataContainer<SuccessResponse> {
+        return DataContainer(data: SuccessResponse(message: "2FA transactions updated"), status: true)
+    }
+
+    func fetchUserData(token: String) async throws -> UserResponse {
+        return UserResponse(id: 1, email: "mock@uex.us", profile: UserProfile(is2faEnabled: false, isTxn2faEnabled: nil, emailVerification: nil, defaultCurrency: nil), verification: nil)
     }
     
     func getLatestNotifications() async throws -> DataContainer<[NotificationModel]> {
