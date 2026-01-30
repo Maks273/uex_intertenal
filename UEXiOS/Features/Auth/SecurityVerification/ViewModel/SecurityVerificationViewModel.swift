@@ -10,7 +10,6 @@ import Combine
 
 @MainActor class SecurityVerificationViewModel: ObservableObject {
     static let pendingTwoFactorKey = "pendingTwoFactorVerification"
-    private static let browserFingerprintKey = "browserFingerprint"
     @Published var codes: [String] = Array(repeating: "", count: 6)
     @Published var isFirstResponders: [Bool] = [true, false, false, false, false, false]
     @Published var rememberDevice = false
@@ -47,12 +46,9 @@ import Combine
         loadingState = .loading
         errorMessage = nil
         do {
-            let request = TwoFactorVerificationRequest(
+            let request = TwoFactorVerifyRequest(
                 token: pendingToken,
-                oneTimePassword: code,
-                twoStepVerificationType: "google_authenticator",
-                rememberOtp: rememberDevice,
-                browserFingerprint: Self.browserFingerprint
+                oneTimePassword: code
             )
             _ = try await api.enableTwoFactor(request)
             KeychainManager.shared.setAccessToken(pendingToken)
@@ -81,12 +77,4 @@ import Combine
         shouldNavigateToSignIn = true
     }
 
-    private static var browserFingerprint: String {
-        if let value = UserDefaults.standard.string(forKey: browserFingerprintKey) {
-            return value
-        }
-        let value = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
-        UserDefaults.standard.set(value, forKey: browserFingerprintKey)
-        return value
-    }
 }

@@ -13,6 +13,7 @@ import Foundation
     @Published private(set) var notificationsCount: Int = 0
     @Published private(set) var shouldLogout: Bool = false
     @Published private(set) var isLoggingOut: Bool = false
+    @Published var accountFlowViewModel: AccountFlowViewModel
     
     let api: APIManagerProtocol
     let windowManager: WindowManager
@@ -23,6 +24,7 @@ import Foundation
         self.api = api
         self.windowManager = windowManager
         self.balancesRepository = BalancesRepository(api: api)
+        self.accountFlowViewModel = AccountFlowViewModel.mockVerified()
     }
     
     func logout() async {

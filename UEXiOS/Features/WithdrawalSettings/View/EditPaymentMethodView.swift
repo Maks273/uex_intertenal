@@ -69,7 +69,7 @@ struct EditPaymentMethodView: View {
                             // Для Bank/Wire Transfer
                             else if viewModel.selectedWithdrawalType == .bank {
                                 SelectionFieldView(
-                                    title: "Country",
+                                    title: "",
                                     value: viewModel.selectedCountry?.name ?? "",
                                     placeholder: "Country",
                                     fieldHeight: 60
@@ -187,61 +187,34 @@ struct EditPaymentMethodView: View {
     }
     
     private var deleteConfirmation: some View {
-        ZStack {
-            VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
-                .ignoresSafeArea()
-                .overlay(Color.black.opacity(0.35))
-                .onTapGesture { viewModel.showDeleteConfirm = false }
-            
-            VStack {
-                Spacer()
-                
-                VStack(spacing: 20) {
-                    Text("Delete payment method?")
-                        .customFont(font: .robotoBold, size: .title2)
-                        .foregroundStyle(.primaryText)
-                    
-                    Text("Are you sure you want to delete this payment method?\nYou won’t be able to use it for future payments.")
-                        .customFont(font: .robotoRegular, size: .body)
-                        .foregroundStyle(.primaryText)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 6)
-                    
-                    HStack(spacing: 12) {
-                        SecondaryActionButton(title: "Cancel") {
-                            viewModel.showDeleteConfirm = false
-                        }
-                        .frame(height: 44)
-                        
-                        PrimaryActionButton(title: "Delete", isDisabled: viewModel.isSaving) {
-                            Task {
-                                let success = await viewModel.deleteSetting()
-                                viewModel.showDeleteConfirm = false
-                                if success {
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                                        if router.globalPath.count >= 2 {
-                                            router.pop(count: 1)
-                                        } else {
-                                            router.popToRoot()
-                                        }
-                                    }
-                                }
+        ConfirmationBottomSheet(
+            title: "Delete payment method?",
+            message: "Are you sure you want to delete this payment method?\nYou won’t be able to use it for future payments.",
+            primaryTitle: "Delete",
+            secondaryTitle: "Cancel",
+            isPrimaryDisabled: viewModel.isSaving,
+            onPrimary: {
+                Task {
+                    let success = await viewModel.deleteSetting()
+                    viewModel.showDeleteConfirm = false
+                    if success {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            if router.globalPath.count >= 2 {
+                                router.pop(count: 1)
+                            } else {
+                                router.popToRoot()
                             }
                         }
-                        .frame(height: 44)
                     }
-                    .padding(.top, 30)
-                    .padding(.bottom, 70)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 30)
-                .padding(.bottom, 24)
-                .frame(maxWidth: .infinity)
-                .background(Color.primaryBackground)
-                .clipShape(RoundedCorner(radius: 25, corners: [.topLeft, .topRight]))
-                .padding(.bottom, 8)
+            },
+            onSecondary: {
+                viewModel.showDeleteConfirm = false
+            },
+            onTapOutside: {
+                viewModel.showDeleteConfirm = false
             }
-        }
+        )
     }
 }
 

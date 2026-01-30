@@ -11,6 +11,11 @@ struct SuccessResponse: Decodable {
     let message: String
 }
 
+struct StatusMessageResponse: Decodable {
+    let status: Bool
+    let message: String
+}
+
 struct RegistrationResponse: Decodable {
     let response: RegistrationResponseBody
 }
@@ -51,19 +56,12 @@ struct TwoFactorCodeRequest: Encodable {
     let code: String
 }
 
-struct TwoFactorVerificationRequest: Encodable {
+struct TwoFactorVerifyRequest: Encodable {
     let token: String
     let oneTimePassword: String
-    let twoStepVerificationType: String
-    let rememberOtp: Bool
-    let browserFingerprint: String
 
     enum CodingKeys: String, CodingKey {
-        case token = "_token"
         case oneTimePassword = "one_time_password"
-        case twoStepVerificationType = "two_step_verification_type"
-        case rememberOtp = "remember_otp"
-        case browserFingerprint = "browser_fingerprint"
     }
 }
 

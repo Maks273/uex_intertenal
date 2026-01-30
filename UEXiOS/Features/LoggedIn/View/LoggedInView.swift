@@ -83,7 +83,9 @@ struct LoggedInView: View {
                 }
             }
             
-            TabBarView(selectedTab: $viewModel.selectedTab)
+            if !shouldHideTabBar {
+                TabBarView(selectedTab: $viewModel.selectedTab)
+            }
             
             if activeActionSheet != nil {
                 VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
@@ -110,6 +112,18 @@ struct LoggedInView: View {
         .task {
             await viewModel.prefetchHolds()
         }
+    }
+
+    private var shouldHideTabBar: Bool {
+        if activeActionSheet != nil {
+            return true
+        }
+        if viewModel.selectedTab == .account {
+            return viewModel.accountFlowViewModel.showDisableTwoFactorConfirm
+                || viewModel.accountFlowViewModel.showDisableFaceIdConfirm
+                || viewModel.accountFlowViewModel.showLogoutConfirm
+        }
+        return false
     }
 }
 

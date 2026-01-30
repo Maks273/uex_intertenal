@@ -47,6 +47,20 @@ enum AppRoute: Hashable {
     case withdrawalSettingsEdit(WithdrawalSettingsViewModel)
     case withdrawalSettingsSelectType(WithdrawalSettingsViewModel)
     case withdrawalSettingsSelectCountry(WithdrawalSettingsViewModel)
+    case accountInformation(AccountFlowViewModel)
+    case accountChangeName(AccountFlowViewModel)
+    case accountChangePhone(AccountFlowViewModel)
+    case accountChangeTimeZone(AccountFlowViewModel)
+    case accountChangeCountry(AccountFlowViewModel)
+    case accountChangeState(AccountFlowViewModel)
+    case accountChangeCity(AccountFlowViewModel)
+    case accountChangeAddress1(AccountFlowViewModel)
+    case accountChangeAddress2(AccountFlowViewModel)
+    case accountChangeEmail(ChangeEmailViewModel)
+    case accountChangePassword(ChangePasswordViewModel)
+    case accountTwoFactorSettings(TwoFactorSettingsViewModel)
+    case accountTwoFactorQRCode
+    case accountTwoFactorVerifyCode(TwoFactorVerificationViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
         switch (lhs, rhs) {
@@ -126,6 +140,34 @@ enum AppRoute: Hashable {
             return vm1 === vm2
         case let (.withdrawalSettingsSelectCountry(vm1), .withdrawalSettingsSelectCountry(vm2)):
             return vm1 === vm2
+        case let (.accountInformation(vm1), .accountInformation(vm2)):
+            return vm1 === vm2
+        case let (.accountChangeName(vm1), .accountChangeName(vm2)):
+            return vm1 === vm2
+        case let (.accountChangePhone(vm1), .accountChangePhone(vm2)):
+            return vm1 === vm2
+        case let (.accountChangeTimeZone(vm1), .accountChangeTimeZone(vm2)):
+            return vm1 === vm2
+        case let (.accountChangeCountry(vm1), .accountChangeCountry(vm2)):
+            return vm1 === vm2
+        case let (.accountChangeState(vm1), .accountChangeState(vm2)):
+            return vm1 === vm2
+        case let (.accountChangeCity(vm1), .accountChangeCity(vm2)):
+            return vm1 === vm2
+        case let (.accountChangeAddress1(vm1), .accountChangeAddress1(vm2)):
+            return vm1 === vm2
+        case let (.accountChangeAddress2(vm1), .accountChangeAddress2(vm2)):
+            return vm1 === vm2
+        case let (.accountChangeEmail(vm1), .accountChangeEmail(vm2)):
+            return vm1 === vm2
+        case let (.accountChangePassword(vm1), .accountChangePassword(vm2)):
+            return vm1 === vm2
+        case let (.accountTwoFactorSettings(vm1), .accountTwoFactorSettings(vm2)):
+            return vm1 === vm2
+        case let (.accountTwoFactorVerifyCode(vm1), .accountTwoFactorVerifyCode(vm2)):
+            return vm1 === vm2
+        case (.accountTwoFactorQRCode, .accountTwoFactorQRCode):
+            return true
         default:
             return false
         }
@@ -208,6 +250,34 @@ enum AppRoute: Hashable {
         case let .withdrawalSettingsSelectType(vm):
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawalSettingsSelectCountry(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountInformation(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangeName(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangePhone(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangeTimeZone(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangeCountry(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangeState(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangeCity(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangeAddress1(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangeAddress2(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangeEmail(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountChangePassword(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountTwoFactorSettings(vm):
+            hasher.combine(ObjectIdentifier(vm))
+        case .accountTwoFactorQRCode:
+            hasher.combine("accountTwoFactorQRCode")
+        case let .accountTwoFactorVerifyCode(vm):
             hasher.combine(ObjectIdentifier(vm))
         default:
             break

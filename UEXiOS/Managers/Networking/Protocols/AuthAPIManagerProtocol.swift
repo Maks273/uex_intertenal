@@ -13,7 +13,7 @@ protocol AuthAPIManagerProtocol {
     func checkRegistrationEmail(_ email: String) async throws -> DataContainer<SuccessResponse>
     func register(_ request: RegistrationRequest) async throws -> RegistrationResponse
     func resetPassword(email: String) async throws -> OptionalDataContainer<NoContent>
-    func enableTwoFactor(_ request: TwoFactorVerificationRequest) async throws -> DataContainer<SuccessResponse>
+    func enableTwoFactor(_ request: TwoFactorVerifyRequest) async throws -> DataContainer<SuccessResponse>
     func disableTwoFactor(_ request: TwoFactorCodeRequest) async throws -> DataContainer<SuccessResponse>
     func generateTwoFactorSecret() async throws -> DataContainer<TwoFactorSecretResponse>
     func toggleTwoFactorTransactions(_ request: TwoFactorTransactionRequest) async throws -> DataContainer<SuccessResponse>

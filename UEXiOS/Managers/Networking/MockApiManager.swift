@@ -38,7 +38,7 @@ class MockApiManager: APIManagerProtocol {
         return OptionalDataContainer(data: nil, code: 200, message: "Reset email sent")
     }
 
-    func enableTwoFactor(_ request: TwoFactorVerificationRequest) async throws -> DataContainer<SuccessResponse> {
+    func enableTwoFactor(_ request: TwoFactorVerifyRequest) async throws -> DataContainer<SuccessResponse> {
         return DataContainer(data: SuccessResponse(message: "2FA enabled"), status: true)
     }
 
