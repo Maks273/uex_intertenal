@@ -189,6 +189,8 @@ final class Router: ObservableObject {
             TwoFactorQRCodeView()
         case .accountTwoFactorVerifyCode(let viewModel):
             TwoFactorVerifyCodeView(viewModel: viewModel)
+        case .accountKycVerification(let viewModel):
+            KycVerificationView(viewModel: viewModel)
         }
     }
     
