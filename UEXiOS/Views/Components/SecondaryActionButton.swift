@@ -10,6 +10,7 @@ import SwiftUI
 struct SecondaryActionButton: View {
     let title: String
     var isDisabled: Bool = false
+    var showsBorder: Bool = true
     let action: () -> Void
     
     var body: some View {
@@ -24,10 +25,12 @@ struct SecondaryActionButton: View {
         }
         .background(Color.white.opacity(0.1))
         .clipShape(RoundedRectangle(cornerRadius: 50))
-        .overlay(
-            RoundedRectangle(cornerRadius: 50)
-                .stroke(Color.white.opacity(0.16), lineWidth: DesignSystem.Border.thin)
-        )
+        .overlay {
+            if showsBorder {
+                RoundedRectangle(cornerRadius: 50)
+                    .stroke(Color.white.opacity(0.16), lineWidth: DesignSystem.Border.thin)
+            }
+        }
         .disabled(isDisabled)
         .allowsHitTesting(!isDisabled)
     }

@@ -91,36 +91,14 @@ final class APIManager: APIManagerProtocol {
     }
 
     func resetPassword(email: String) async throws -> OptionalDataContainer<NoContent> {
-        let endpoint = baseUrl + "user/password-reset"
-        return try await createRequest(
-            url: endpoint,
-            httpMethod: .POST,
-            requestBody: ["email": email],
-            resultType: OptionalDataContainer<NoContent>.self,
-            includeToken: false
-        )
-    }
-
-    func enableTwoFactor(_ request: TwoFactorVerificationRequest) async throws -> DataContainer<SuccessResponse> {
-        let endpoint = webBaseUrl + "/google2fa/verifyGoogle2faOtp"
+        let endpoint = baseUrl + "authentication/forgot-password"
         printRequestDetails(httpMethod: .POST, url: endpoint)
         let validatedURL = try validate(endpoint)
         var urlRequest = createRequest(url: validatedURL, httpMethod: .POST, includeToken: false)
-        urlRequest.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
-        if !request.token.isEmpty {
-            urlRequest.setValue("Bearer \(request.token)", forHTTPHeaderField: "Authorization")
-        }
-        let parameters: [String: String] = [
-            "_token": request.token,
-            "one_time_password": request.oneTimePassword,
-            "two_step_verification_type": request.twoStepVerificationType,
-            "remember_otp": request.rememberOtp ? "1" : "0",
-            "browser_fingerprint": request.browserFingerprint
-        ]
-        urlRequest.httpBody = urlEncodedBody(parameters)
-        if let body = urlRequest.httpBody, !body.isEmpty {
-            let bodyString = String(data: body, encoding: .utf8) ?? "<non-utf8>"
-            print("Request body: \(bodyString)")
+        let body = ["email": email]
+        urlRequest.httpBody = try jsonEncoder.encode(body)
+        if let bodyData = urlRequest.httpBody, !bodyData.isEmpty {
+            bodyData.printJson()
         }
         let (data, response) = try await session.data(for: urlRequest)
         guard response.isStatusCodeValid() else {
@@ -135,7 +113,57 @@ final class APIManager: APIManagerProtocol {
         if !data.isEmpty {
             data.printJson()
         }
-        return try jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: data)
+        do {
+            return try jsonDecoder.decode(OptionalDataContainer<NoContent>.self, from: data)
+        } catch {
+            if let statusResponse = try? jsonDecoder.decode(StatusMessageResponse.self, from: data) {
+                return OptionalDataContainer(
+                    data: nil,
+                    code: response.getStatusCode(),
+                    message: statusResponse.message
+                )
+            }
+            throw error
+        }
+    }
+
+    func enableTwoFactor(_ request: TwoFactorVerifyRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "2fa/verify"
+        printRequestDetails(httpMethod: .POST, url: endpoint)
+        let validatedURL = try validate(endpoint)
+        var urlRequest = createRequest(url: validatedURL, httpMethod: .POST, includeToken: false)
+        if !request.token.isEmpty {
+            urlRequest.setValue("Bearer \(request.token)", forHTTPHeaderField: "Authorization")
+        }
+        let body = ["one_time_password": request.oneTimePassword]
+        urlRequest.httpBody = try jsonEncoder.encode(body)
+        if let bodyData = urlRequest.httpBody, !bodyData.isEmpty {
+            bodyData.printJson()
+        }
+        let (data, response) = try await session.data(for: urlRequest)
+        guard response.isStatusCodeValid() else {
+            print("API Error: Bad response. Code \(response.getStatusCode()) for POST \(endpoint)")
+            if !data.isEmpty {
+                print("Error response data:")
+                data.printJson()
+            }
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        }
+        print("API: Success! Code \(response.getStatusCode()) for POST \(endpoint)")
+        if !data.isEmpty {
+            data.printJson()
+        }
+        do {
+            return try jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: data)
+        } catch {
+            if let statusResponse = try? jsonDecoder.decode(StatusMessageResponse.self, from: data) {
+                return DataContainer(
+                    data: SuccessResponse(message: statusResponse.message),
+                    status: statusResponse.status
+                )
+            }
+            throw error
+        }
     }
 
     func disableTwoFactor(_ request: TwoFactorCodeRequest) async throws -> DataContainer<SuccessResponse> {

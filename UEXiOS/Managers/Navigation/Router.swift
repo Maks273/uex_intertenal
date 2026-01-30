@@ -161,6 +161,34 @@ final class Router: ObservableObject {
             ChooseWithdrawalTypeView(viewModel: withdrawalSettingsViewModel)
         case .withdrawalSettingsSelectCountry(let withdrawalSettingsViewModel):
             ChooseCountryView(viewModel: withdrawalSettingsViewModel)
+        case .accountInformation(let accountViewModel):
+            AccountInformationView(viewModel: accountViewModel)
+        case .accountChangeName(let accountViewModel):
+            ChangeNameView(viewModel: accountViewModel)
+        case .accountChangePhone(let accountViewModel):
+            ChangePhoneView(viewModel: accountViewModel)
+        case .accountChangeTimeZone(let accountViewModel):
+            ChangeTimeZoneView(viewModel: accountViewModel)
+        case .accountChangeCountry(let accountViewModel):
+            ChangeCountryView(viewModel: accountViewModel)
+        case .accountChangeState(let accountViewModel):
+            ChangeStateView(viewModel: accountViewModel)
+        case .accountChangeCity(let accountViewModel):
+            ChangeCityView(viewModel: accountViewModel)
+        case .accountChangeAddress1(let accountViewModel):
+            ChangeAddressLineView(viewModel: accountViewModel, lineType: .line1)
+        case .accountChangeAddress2(let accountViewModel):
+            ChangeAddressLineView(viewModel: accountViewModel, lineType: .line2)
+        case .accountChangeEmail(let viewModel):
+            ChangeEmailView(viewModel: viewModel)
+        case .accountChangePassword(let viewModel):
+            ChangePasswordView(viewModel: viewModel)
+        case .accountTwoFactorSettings(let viewModel):
+            TwoFactorSettingsView(viewModel: viewModel)
+        case .accountTwoFactorQRCode:
+            TwoFactorQRCodeView()
+        case .accountTwoFactorVerifyCode(let viewModel):
+            TwoFactorVerifyCodeView(viewModel: viewModel)
         }
     }
     
