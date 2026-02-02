@@ -12,15 +12,10 @@ import UIKit
 @MainActor class TransactionDetailsViewModel: ObservableObject {
     @Published private(set) var transactionDetails: TransactionDetails?
     @Published private(set) var loadingState: LoadingState = .idle
-    @Published var showPDFSuccessAlert: Bool = false
-    @Published var showPDFErrorAlert: Bool = false
-    @Published var showPDFOpenInBrowserAlert: Bool = false
-    @Published var pdfErrorMessage: String?
-    @Published var pdfSuccessMessage: String = "Transaction PDF has been downloaded successfully."
     
     var pdfWebURL: URL? {
-        let baseWebUrl = Constants.environment == .DEBUG 
-            ? "https://stage-copr-qtech.site" 
+        let baseWebUrl = Constants.environment == .DEBUG
+            ? "https://stage-copr-qtech.site"
             : "https://uex.us"
         return URL(string: "\(baseWebUrl)/v2/transactions/\(transaction.id)/pdf")
     }
@@ -85,23 +80,16 @@ import UIKit
                 if let activityType = activityType {
                     if sharingActivityTypes.contains(activityType) || activityType.rawValue.lowercased().contains("share") || activityType.rawValue.lowercased().contains("message") {
                         // User shared/sent the file
-                        self.pdfSuccessMessage = "File has been sent successfully."
+                        ToastManager.shared.show(type: .success, message: "File has been sent successfully.")
                     } else if activityType == .saveToCameraRoll || activityType.rawValue.lowercased().contains("save") {
                         // User saved the file
-                        self.pdfSuccessMessage = "Transaction PDF has been saved successfully."
+                        ToastManager.shared.show(type: .success, message: "Transaction PDF has been saved successfully.")
                     } else {
                         // User completed some other action (like copy, print, etc.)
-                        // For actions like "Save to Files" or "Copy", show download message
-                        self.pdfSuccessMessage = "Transaction PDF has been downloaded successfully."
+                        ToastManager.shared.show(type: .success, message: "Transaction PDF has been downloaded successfully.")
                     }
                 } else {
-                    // If we can't present the share sheet, still show success
-                    self.pdfSuccessMessage = "Transaction PDF has been downloaded successfully."
-                }
-                
-                // Show alert after a small delay to ensure share sheet is fully dismissed
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    self.showPDFSuccessAlert = true
+                    ToastManager.shared.show(type: .success, message: "Transaction PDF has been downloaded successfully.")
                 }
             }
             
@@ -109,33 +97,38 @@ import UIKit
                let rootViewController = windowScene.windows.first?.rootViewController {
                 rootViewController.present(activityVC, animated: true)
             } else {
-                // If we can't present the share sheet, still show success
-                pdfSuccessMessage = "Transaction PDF has been downloaded successfully."
-                showPDFSuccessAlert = true
+                ToastManager.shared.show(type: .success, message: "Transaction PDF has been downloaded successfully.")
             }
         } catch {
             print("Error downloading PDF: \(error)")
-            await MainActor.run {
-                // Extract error message
-                let nsError = error as NSError
-                if nsError.domain == "TransactionDetailsViewModel" {
-                    pdfErrorMessage = nsError.localizedDescription
-                    showPDFErrorAlert = true
-                } else if let apiError = error as? APIError {
-                    let statusCode = apiError.statusCode ?? 0
-                    if statusCode == 404 {
-                        // PDF not available via API, offer to open in browser
-                        showPDFOpenInBrowserAlert = true
-                    } else {
-                        pdfErrorMessage = "Failed to download PDF: \(apiError.errorMessage). Would you like to open it in browser instead?"
-                        showPDFErrorAlert = true
-                    }
-                } else {
-                    pdfErrorMessage = "Failed to download PDF: \(error.localizedDescription). Would you like to open it in browser instead?"
-                    showPDFErrorAlert = true
-                }
-            }
+            handlePDFError(error)
         }
+    }
+
+    private func handlePDFError(_ error: Error) {
+        let nsError = error as NSError
+        
+        if nsError.domain == "TransactionDetailsViewModel" {
+            ToastManager.shared.show(type: .error, message: nsError.localizedDescription)
+        } else if let apiError = error as? APIError {
+            let statusCode = apiError.statusCode ?? 0
+            if statusCode == 404 {
+                // PDF not available via API
+                Task {
+                    await showOpenInBrowserPrompt()
+                }
+            } else {
+                ToastManager.shared.show(type: .error, message: "Failed to download PDF: \(apiError.errorMessage)")
+            }
+        } else {
+            ToastManager.shared.show(type: .error, message: "Failed to download PDF: \(error.localizedDescription)")
+        }
+    }
+    
+    private func showOpenInBrowserPrompt() async {
+        ToastManager.shared.show(type: .info, message: "PDF is not available for download. Opening in browser...")
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        openPDFInBrowser()
     }
 
     private func preparePDFFile(from data: Data, transactionId: Int) async throws -> URL {
@@ -167,16 +160,14 @@ import UIKit
     
     func openPDFInBrowser() {
         guard let url = pdfWebURL else {
-            pdfErrorMessage = "Unable to open PDF in browser. Invalid URL."
-            showPDFErrorAlert = true
+            ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser. Invalid URL.")
             return
         }
         
         if UIApplication.shared.canOpenURL(url) {
             UIApplication.shared.open(url)
         } else {
-            pdfErrorMessage = "Unable to open PDF in browser."
-            showPDFErrorAlert = true
+            ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser.")
         }
     }
 }

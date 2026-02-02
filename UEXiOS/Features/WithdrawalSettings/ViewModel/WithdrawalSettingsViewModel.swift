@@ -41,10 +41,29 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
     @Published var swiftCodeText: String = ""
     
     @Published var showDeleteConfirm: Bool = false
-    @Published var showDeleteSuccessAlert: Bool = false
     @Published private(set) var isLoading: Bool = false
     @Published private(set) var isSaving: Bool = false
-    @Published var errorMessage: String?
+    @Published var errorMessage: String? {
+        didSet {
+            if let errorMessage = errorMessage, !errorMessage.isEmpty {
+                ToastManager.shared.show(type: .error, message: errorMessage)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.errorMessage = nil
+                }
+            }
+        }
+    }
+    
+    @Published var successMessage: String? {
+        didSet {
+            if let successMessage = successMessage, !successMessage.isEmpty {
+                ToastManager.shared.show(type: .success, message: successMessage)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.successMessage = nil
+                }
+            }
+        }
+    }
     
     @Published private(set) var availableCountries: [CountryOption] = []
     @Published private(set) var availablePaymentMethods: [WithdrawalPaymentMethodResponse] = []
@@ -213,6 +232,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             let newItem = mapSetting(response.data)
             methods.append(newItem)
             selectedMethod = newItem
+            successMessage = "Payment method added successfully."
             return true
         } catch {
             errorMessage = "Failed to add payment method."
@@ -238,6 +258,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
                 methods[index] = updated
             }
             self.selectedMethod = updated
+            successMessage = "Payment method updated successfully."
             return true
         } catch {
             errorMessage = "Failed to update payment method."
@@ -277,12 +298,13 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         do {
             _ = try await api.deleteWithdrawalSetting(DeleteWithdrawalSettingRequest(withdrawalsSettingId: selectedMethod.id))
         } catch {
-            
+            errorMessage = "Failed to delete payment method."
+            return false
         }
         
         methods.removeAll { $0.id == selectedMethod.id }
         self.selectedMethod = nil
-        showDeleteSuccessAlert = true
+        successMessage = "The payment method was deleted successfully."
         return true
     }
 
@@ -294,7 +316,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         emailText = ""
         phoneText = ""
         zelleIdText = ""
-        accountNameText = "" 
+        accountNameText = ""
         accountNumberText = ""
         bankNameText = ""
         branchNameText = ""

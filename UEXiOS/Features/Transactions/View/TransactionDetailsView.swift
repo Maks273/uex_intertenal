@@ -95,12 +95,6 @@ struct TransactionDetailsView: View {
         return trimmedNote
     }
     
-    private var topSafeAreaInset: CGFloat {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        let keyWindow = scenes.flatMap { $0.windows }.first { $0.isKeyWindow }
-        return keyWindow?.safeAreaInsets.top ?? 0
-    }
-    
     var body: some View {
         ZStack(alignment: .top) {
             Image(.backgraundBlur)
@@ -173,7 +167,6 @@ struct TransactionDetailsView: View {
                             
                             HStack(alignment: .top, spacing: 24) {
                                 VStack(alignment: .leading, spacing: 15) {
-                                    //Text("Exchanged By")
                                     Text("Transaction ID")
                                     Text("Transaction Type")
                                     Text("Payment Method")
@@ -185,7 +178,6 @@ struct TransactionDetailsView: View {
                                 .foregroundStyle(.primaryText)
                                 
                                 VStack(alignment: .leading, spacing: 15) {
-                                    //Text(transactionDetails?.userEnd?.fullName ?? viewModel.transaction.userEnd?.fullName ?? "-")
                                     Text(transactionDetails?.uuid ?? viewModel.transaction.uuid)
                                     Text(transactionDetails?.transactionType.label ?? viewModel.transaction.transactionType.label)
                                     Text(transactionDetails?.paymentMethod.name ?? viewModel.transaction.paymentMethod.name)
@@ -201,7 +193,6 @@ struct TransactionDetailsView: View {
                             }
                             .padding(.vertical, 15)
                             .padding(.horizontal, 16)
-                            //.background(.white.opacity(0.03))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
@@ -299,30 +290,8 @@ struct TransactionDetailsView: View {
                 .task {
                     await viewModel.loadTransactionDetails()
                 }
-                .alert("PDF Downloaded", isPresented: $viewModel.showPDFSuccessAlert) {
-                    Button("OK", role: .cancel) { }
-                } message: {
-                    Text(viewModel.pdfSuccessMessage)
-                }
-                .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
-                    Button("OK", role: .cancel) { }
-                    if viewModel.pdfWebURL != nil {
-                        Button("Open in Browser") {
-                            viewModel.openPDFInBrowser()
-                        }
-                    }
-                } message: {
-                    Text(viewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
-                }
-                .alert("PDF Not Available", isPresented: $viewModel.showPDFOpenInBrowserAlert) {
-                    Button("Cancel", role: .cancel) { }
-                    Button("Open in Browser") {
-                        viewModel.openPDFInBrowser()
-                    }
-                } message: {
-                    Text("PDF is not available for download. Would you like to open it in your browser instead?")
-                }
-        }
+                .toastable()
+            }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea(edges: .bottom)
         }

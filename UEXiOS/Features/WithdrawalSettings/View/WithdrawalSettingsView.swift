@@ -58,11 +58,7 @@ struct WithdrawalSettingsView: View {
             guard loadOnAppear else { return }
             await viewModel.loadData()
         }
-        .alert("Payment method deleted", isPresented: $viewModel.showDeleteSuccessAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text("The payment method was deleted successfully.")
-        }
+        .toastable()
     }
     
     private var filterRow: some View {

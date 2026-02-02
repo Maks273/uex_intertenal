@@ -11,8 +11,16 @@ import Combine
 @MainActor class ForgotPasswordViewModel: ObservableObject {
     @Published var email: String = ""
     @Published private(set) var loadingState: LoadingState = .idle
-    @Published var errorMessage: String?
-    @Published var showErrorAlert = false
+    @Published var errorMessage: String? {
+        didSet {
+            if let errorMessage = errorMessage, !errorMessage.isEmpty {
+                ToastManager.shared.show(type: .error, message: errorMessage)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.errorMessage = nil
+                }
+            }
+        }
+    }
     
     let api: APIManagerProtocol
     
