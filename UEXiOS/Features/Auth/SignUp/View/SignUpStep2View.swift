@@ -99,8 +99,15 @@ struct SignUpStep2View: View {
                     }
                     
                     AsyncButton {
-                        if viewModel.canSubmitStep2() {
-                            _ = await viewModel.register()
+                        Task {
+                            if viewModel.canSubmitStep2() {
+                                let success = await viewModel.register()
+                                if success {
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                        router.push(.login(LoginViewModel(api: viewModel.api), false))
+                                    }
+                                }
+                            }
                         }
                     } label: {
                         HStack(spacing: 12) {
@@ -118,47 +125,7 @@ struct SignUpStep2View: View {
         }
         .gradientBackground()
         .focusCancellable()
-        .alert("Error", isPresented: $viewModel.showErrorAlert) {
-            Button("OK", role: .cancel) {
-                viewModel.errorMessage = nil
-            }
-        } message: {
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-            }
-        }
-        .alert("Success", isPresented: $viewModel.showSuccessAlert) {
-            Button("OK", role: .cancel) {
-                viewModel.successMessage = nil
-                router.push(.login(LoginViewModel(api: viewModel.api), false))
-            }
-        } message: {
-            if let successMessage = viewModel.successMessage {
-                Text(successMessage)
-            }
-        }
-        .alert("Request timed out", isPresented: $viewModel.showTimeoutAlert) {
-            Button("Sign In") {
-                viewModel.timeoutMessage = nil
-                router.push(.login(LoginViewModel(api: viewModel.api), false))
-            }
-            Button("OK", role: .cancel) {
-                viewModel.timeoutMessage = nil
-            }
-        } message: {
-            if let timeoutMessage = viewModel.timeoutMessage {
-                Text(timeoutMessage)
-            }
-        }
-        .onChange(of: viewModel.errorMessage) { oldValue, newValue in
-            viewModel.showErrorAlert = newValue != nil
-        }
-        .onChange(of: viewModel.successMessage) { oldValue, newValue in
-            viewModel.handleSuccessAlert()
-        }
-        .onChange(of: viewModel.timeoutMessage) { oldValue, newValue in
-            viewModel.handleTimeoutAlert()
-        }
+        .toastable()        
     }
 }
 

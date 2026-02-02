@@ -24,12 +24,11 @@ import Combine
     @Published var showConfirmPasswordMismatchError = false
     @Published var isTermsAccepted = false
     @Published private(set) var loadingState: LoadingState = .idle
-    @Published var errorMessage: String?
-    @Published var showErrorAlert = false
-    @Published var successMessage: String?
-    @Published var showSuccessAlert = false
-    @Published var timeoutMessage: String?
-    @Published var showTimeoutAlert = false
+    
+    private var _errorMessage: String?
+    private var _successMessage: String?
+    private var _timeoutMessage: String?
+    
     let api: APIManagerProtocol
     
     init(api: APIManagerProtocol) {
@@ -42,19 +41,35 @@ import Combine
         if firstName.isEmpty {
             showFirstNameError = true
             hasError = true
+            ToastManager.shared.show(
+                type: .error,
+                message: "First name is required"
+            )
         }
         
         if lastName.isEmpty {
             showLastNameError = true
             hasError = true
+            ToastManager.shared.show(
+                type: .error,
+                message: "Last name is required"
+            )
         }
         
         if email.isEmpty {
             showEmailError = true
             hasError = true
+            ToastManager.shared.show(
+                type: .error,
+                message: "Email is required"
+            )
         } else if !email.isValidEmail() {
             showEmailFormatError = true
             hasError = true
+            ToastManager.shared.show(
+                type: .error,
+                message: "Please enter a valid email address"
+            )
         }
         
         return !hasError
@@ -67,21 +82,39 @@ import Combine
         if password.isEmpty {
             showPasswordError = true
             hasError = true
+            ToastManager.shared.show(
+                type: .error,
+                message: "Password is required"
+            )
         }
         
         if confirmPassword.isEmpty {
             showConfirmPasswordError = true
             hasError = true
+            ToastManager.shared.show(
+                type: .error,
+                message: "Please confirm your password"
+            )
         } else if confirmPassword != password {
             showConfirmPasswordMismatchError = true
             hasError = true
+            ToastManager.shared.show(
+                type: .error,
+                message: "Passwords do not match"
+            )
         }
         
         return !hasError
     }
 
     func canSubmitStep2() -> Bool {
-        guard isTermsAccepted else { return false }
+        guard isTermsAccepted else {
+            ToastManager.shared.show(
+                type: .warning,
+                message: "Please accept the terms and conditions"
+            )
+            return false
+        }
         return validateStep2()
     }
 
@@ -89,12 +122,9 @@ import Combine
         showConfirmPasswordMismatchError = false
     }
 
-
     func register() async -> Bool {
         loadingState = .loading
-        errorMessage = nil
-        successMessage = nil
-        timeoutMessage = nil
+        
         let cleanedPhone = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
         let phoneValue = cleanedPhone.isEmpty ? nil : cleanedPhone
         let request = RegistrationRequest(
@@ -109,11 +139,18 @@ import Combine
             phone: phoneValue,
             type: "user"
         )
+        
         do {
             let response = try await api.register(request)
-            successMessage = response.response.records.success
+            
+            ToastManager.shared.show(
+                type: .success,
+                message: response.response.records.success
+            )
+            
             loadingState = .success
             return true
+            
         } catch {
             if handleRegistrationSpecialCases(error) {
                 return false
@@ -124,17 +161,26 @@ import Combine
     }
 
     private func handle(error: Error) {
+        let message: String
+        
         if let apiError = error as? APIError {
-            errorMessage = apiError.errorMessage
+            message = apiError.errorMessage
         } else {
-            errorMessage = error.localizedDescription.isEmpty ? "An error occurred. Please try again." : error.localizedDescription
+            message = error.localizedDescription.isEmpty ?
+                "An error occurred. Please try again." :
+                error.localizedDescription
         }
+        
+        ToastManager.shared.show(type: .error, message: message)
         loadingState = .failure
     }
 
     private func handleRegistrationSpecialCases(_ error: Error) -> Bool {
         if let urlError = error as? URLError, urlError.code == .timedOut {
-            timeoutMessage = "Request timed out. If you received a confirmation email, please sign in."
+            let message = "Request timed out. If you received a confirmation email, please sign in."
+            
+            ToastManager.shared.show(type: .warning, message: message)
+            
             loadingState = .failure
             return true
         }
@@ -143,20 +189,15 @@ import Combine
            case let .badResponse(statusCode, _) = apiError,
            statusCode == 422,
            apiError.errorMessage.contains("Email has already been taken") {
-            successMessage = "Email already registered. Please sign in."
+            
+            let message = "Email already registered. Please sign in."
+            
+            ToastManager.shared.show(type: .error, message: message)
+            
             loadingState = .failure
             return true
         }
         
         return false
     }
-
-    func handleSuccessAlert() {
-        showSuccessAlert = successMessage != nil
-    }
-
-    func handleTimeoutAlert() {
-        showTimeoutAlert = timeoutMessage != nil
-    }
-
 }

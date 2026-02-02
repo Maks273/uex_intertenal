@@ -41,16 +41,7 @@ struct SendCryptoSelectNetworkView: View {
             guard viewModel.selectedNetwork != nil else { return }
             router.push(.sendCryptoForm(viewModel))
         }
-        .alert("Error", isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )) {
-            Button("OK") { }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
-            }
-        }
+        .toastable()
     }
 }
 
@@ -58,4 +49,3 @@ struct SendCryptoSelectNetworkView: View {
     SendCryptoSelectNetworkView(viewModel: SendCryptoViewModel(api: MockApiManager()))
         .environmentObject(Router())
 }
-

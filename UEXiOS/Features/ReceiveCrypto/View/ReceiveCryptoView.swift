@@ -42,24 +42,6 @@ struct ReceiveCryptoStep1View: View {
         .task { // TODO: replace with taskOnLoad
             await viewModel.load()
         }
-        .alert("Error", isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )) {
-            Button("OK") { }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
-            }
-        }
-        .alert("Copied", isPresented: Binding(
-            get: { viewModel.showCopySuccessAlert },
-            set: { if !$0 { viewModel.showCopySuccessAlert = false } }
-        )) {
-            Button("OK") { }
-        } message: {
-            Text("Address copied to clipboard")
-        }
+        .toastable()
     }
 }
-

@@ -44,16 +44,7 @@ struct ExchangeConfirmView: View {
                 router.push(.exchangeComplete(viewModel))
             }
         }
-        .alert("Error", isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )) {
-            Button("OK") { }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
-            }
-        }
+        .toastable()
         .background(
             Image(.background2Ic)
                 .resizable()
@@ -89,4 +80,3 @@ struct ExchangeConfirmView: View {
 #Preview {
     ExchangeConfirmView(viewModel: ExchangeViewModel(api: MockApiManager()))
 }
-

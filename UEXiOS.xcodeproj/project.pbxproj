@@ -61,6 +61,9 @@
 		6083BD702F1128250040F828 /* BalancesAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD6A2F1128250040F828 /* BalancesAPIManagerProtocol.swift */; };
 		6083BD712F1128250040F828 /* NotificationsAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD6B2F1128250040F828 /* NotificationsAPIManagerProtocol.swift */; };
 		6083BD732F112EAC0040F828 /* QRCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD722F112EAC0040F828 /* QRCodeView.swift */; };
+		6093210B2F30D641009110E5 /* ToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6093210A2F30D641009110E5 /* ToastView.swift */; };
+		6093210D2F30E4F1009110E5 /* ToastType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6093210C2F30E4F1009110E5 /* ToastType.swift */; };
+		6093210F2F30E884009110E5 /* ToastManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6093210E2F30E884009110E5 /* ToastManager.swift */; };
 		60B2D3E4F5A60718293A4B5E /* ExchangeCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */; };
 		60B2D3E4F5A60718293A4B5F /* ExchangeConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */; };
 		60B2D3E4F5A60718293A4B62 /* ExchangeCompleteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */; };
@@ -124,9 +127,6 @@
 		8377C5992ED897B50020D547 /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5982ED897B50020D547 /* DashboardViewModel.swift */; };
 		8377C59B2ED897D40020D547 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C59A2ED897D40020D547 /* DashboardView.swift */; };
 		8377C59D2ED898C60020D547 /* TwoCircleSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C59C2ED898C60020D547 /* TwoCircleSpinner.swift */; };
-		838FBD4C2EDE1B7E000C7EAF /* SideMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD4B2EDE1B7E000C7EAF /* SideMenu.swift */; };
-		838FBD4E2EDE1B8F000C7EAF /* SideMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD4D2EDE1B8F000C7EAF /* SideMenuView.swift */; };
-		838FBD522EDE1BFB000C7EAF /* SideMenuRowType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD512EDE1BFB000C7EAF /* SideMenuRowType.swift */; };
 		838FBD592EDE26D0000C7EAF /* LoggedInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD582EDE26D0000C7EAF /* LoggedInView.swift */; };
 		838FBD5D2EDE26E5000C7EAF /* LoggedInViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD5C2EDE26E5000C7EAF /* LoggedInViewModel.swift */; };
 		838FBD632EDE27CC000C7EAF /* TransactionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD622EDE27CC000C7EAF /* TransactionsView.swift */; };
@@ -296,6 +296,9 @@
 		6083BD6B2F1128250040F828 /* NotificationsAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		6083BD6C2F1128250040F828 /* TransactionsAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		6083BD722F112EAC0040F828 /* QRCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeView.swift; sourceTree = "<group>"; };
+		6093210A2F30D641009110E5 /* ToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastView.swift; sourceTree = "<group>"; };
+		6093210C2F30E4F1009110E5 /* ToastType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastType.swift; sourceTree = "<group>"; };
+		6093210E2F30E884009110E5 /* ToastManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastManager.swift; sourceTree = "<group>"; };
 		60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCreateView.swift; sourceTree = "<group>"; };
 		60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeConfirmView.swift; sourceTree = "<group>"; };
 		60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCompleteScreen.swift; sourceTree = "<group>"; };
@@ -359,9 +362,6 @@
 		8377C5982ED897B50020D547 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
 		8377C59A2ED897D40020D547 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		8377C59C2ED898C60020D547 /* TwoCircleSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoCircleSpinner.swift; sourceTree = "<group>"; };
-		838FBD4B2EDE1B7E000C7EAF /* SideMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideMenu.swift; sourceTree = "<group>"; };
-		838FBD4D2EDE1B8F000C7EAF /* SideMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideMenuView.swift; sourceTree = "<group>"; };
-		838FBD512EDE1BFB000C7EAF /* SideMenuRowType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideMenuRowType.swift; sourceTree = "<group>"; };
 		838FBD582EDE26D0000C7EAF /* LoggedInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggedInView.swift; sourceTree = "<group>"; };
 		838FBD5C2EDE26E5000C7EAF /* LoggedInViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggedInViewModel.swift; sourceTree = "<group>"; };
 		838FBD622EDE27CC000C7EAF /* TransactionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsView.swift; sourceTree = "<group>"; };
@@ -875,32 +875,6 @@
 			path = ViewModel;
 			sourceTree = "<group>";
 		};
-		838FBD4A2EDE1B7B000C7EAF /* SideMenu */ = {
-			isa = PBXGroup;
-			children = (
-				838FBD4F2EDE1BEC000C7EAF /* Model */,
-				838FBD502EDE1BF4000C7EAF /* View */,
-			);
-			path = SideMenu;
-			sourceTree = "<group>";
-		};
-		838FBD4F2EDE1BEC000C7EAF /* Model */ = {
-			isa = PBXGroup;
-			children = (
-				838FBD512EDE1BFB000C7EAF /* SideMenuRowType.swift */,
-			);
-			path = Model;
-			sourceTree = "<group>";
-		};
-		838FBD502EDE1BF4000C7EAF /* View */ = {
-			isa = PBXGroup;
-			children = (
-				838FBD4D2EDE1B8F000C7EAF /* SideMenuView.swift */,
-				838FBD4B2EDE1B7E000C7EAF /* SideMenu.swift */,
-			);
-			path = View;
-			sourceTree = "<group>";
-		};
 		838FBD562EDE26CA000C7EAF /* LoggedIn */ = {
 			isa = PBXGroup;
 			children = (
@@ -1100,7 +1074,6 @@
 				838FBD5E2EDE27B3000C7EAF /* Transactions */,
 				838FBD562EDE26CA000C7EAF /* LoggedIn */,
 				A3C0DE032F3A000100C0DE03 /* Account */,
-				838FBD4A2EDE1B7B000C7EAF /* SideMenu */,
 				8377C5952ED8979E0020D547 /* DashboardFeature */,
 				83F914172ED4E633007BE6CB /* Auth */,
 				83F914012ED4D4E5007BE6CB /* Launch */,
@@ -1126,6 +1099,7 @@
 		83F913E02ED4CFA9007BE6CB /* Enums */ = {
 			isa = PBXGroup;
 			children = (
+				6093210C2F30E4F1009110E5 /* ToastType.swift */,
 				DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */,
 				83F913E12ED4CFCA007BE6CB /* FontNames.swift */,
 				83F913E22ED4CFCA007BE6CB /* LoadingState.swift */,
@@ -1169,6 +1143,7 @@
 		83F913FF2ED4D3EA007BE6CB /* Managers */ = {
 			isa = PBXGroup;
 			children = (
+				6093210E2F30E884009110E5 /* ToastManager.swift */,
 				60126B052F0EAADD00549457 /* ThemeManager.swift */,
 				8377C5882ED8682B0020D547 /* AppEnvironment.swift */,
 				8377C57B2ED8671C0020D547 /* Networking */,
@@ -1586,6 +1561,7 @@
 		E3F6631D075447A38E5F997F /* Overlays */ = {
 			isa = PBXGroup;
 			children = (
+				6093210A2F30D641009110E5 /* ToastView.swift */,
 				600B44FD2F191AF700326F0D /* DepositWithdrawSheetOverlay.swift */,
 				600B44FF2F193E2500326F0D /* ExchangeRatingOverlay.swift */,
 				9A8B7C6C1234567890ABCDEF /* ConfirmationBottomSheet.swift */,
@@ -1750,6 +1726,7 @@
 				6080F0372F2CBA7F00E2A605 /* ChangeCountryView.swift in Sources */,
 				603DC9782F1E21D90021F82D /* FilterSelectionSheetView.swift in Sources */,
 				83F914152ED4DC51007BE6CB /* CustomTextField.swift in Sources */,
+				6093210D2F30E4F1009110E5 /* ToastType.swift in Sources */,
 				83F9142A2ED4EBB2007BE6CB /* ForgotPasswordView.swift in Sources */,
 				83F914162ED4DC51007BE6CB /* SecuredTextFieldView.swift in Sources */,
 				83F914102ED4D9CF007BE6CB /* SignUpStep1View.swift in Sources */,
@@ -1774,7 +1751,6 @@
 				838FBD652EDE27D7000C7EAF /* TransactionsViewModel.swift in Sources */,
 				603439992F2043340077C62E /* FundsOnHoldView.swift in Sources */,
 				60CBEA2D2F0FD1B500F93CB6 /* TransactionMetadata.swift in Sources */,
-				838FBD4C2EDE1B7E000C7EAF /* SideMenu.swift in Sources */,
 				603439A12F20D38A0077C62E /* FilterPillButton.swift in Sources */,
 				8357DA872EDF046800EDF4C5 /* TransactionDetailsViewModel.swift in Sources */,
 				838FBD592EDE26D0000C7EAF /* LoggedInView.swift in Sources */,
@@ -1867,8 +1843,6 @@
 				6061DA102F1526F80016E335 /* CurrencyPickerPopoverView.swift in Sources */,
 				60F1A0062F30000100000001 /* SendCryptoSelectCryptoView.swift in Sources */,
 				60CBEA1E2F0EB2D700F93CB6 /* NotificationsViewModel.swift in Sources */,
-				838FBD4E2EDE1B8F000C7EAF /* SideMenuView.swift in Sources */,
-				838FBD522EDE1BFB000C7EAF /* SideMenuRowType.swift in Sources */,
 				83F914382ED4F0CD007BE6CB /* VerficationTextField.swift in Sources */,
 				83F914362ED4EFE3007BE6CB /* SecurityVerificationView.swift in Sources */,
 				60CBEA2F2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift in Sources */,
@@ -1895,12 +1869,14 @@
 				603439A72F20D5360077C62E /* VisualEffectView.swift in Sources */,
 				8377C58D2ED8696C0020D547 /* URLResponse+Extension.swift in Sources */,
 				6080F0412F2CC49A00E2A605 /* ChangePhoneView.swift in Sources */,
+				6093210F2F30E884009110E5 /* ToastManager.swift in Sources */,
 				6025083C2F22863A00C08118 /* LoadableViewModel.swift in Sources */,
 				60CBEA232F0EB2ED00F93CB6 /* NotificationModel.swift in Sources */,
 				83F913DE2ED4CF37007BE6CB /* Color+Extension.swift in Sources */,
 				83F913DF2ED4CF37007BE6CB /* Font+Extension.swift in Sources */,
 				8377C5892ED8682B0020D547 /* AppEnvironment.swift in Sources */,
 				6034399D2F20CDF10077C62E /* BalanceHistoryInlineView.swift in Sources */,
+				6093210B2F30D641009110E5 /* ToastView.swift in Sources */,
 				8377C5902ED886E50020D547 /* LoginRequest.swift in Sources */,
 				6080F03F2F2CC48400E2A605 /* ChangeNameView.swift in Sources */,
 				6080F0392F2CBC6B00E2A605 /* ChangeStateView.swift in Sources */,

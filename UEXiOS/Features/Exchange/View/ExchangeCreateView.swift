@@ -40,16 +40,7 @@ struct ExchangeCreateView: View {
         .task {
             await viewModel.loadCurrencies()
         }
-        .alert("Error", isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )) {
-            Button("OK") { }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
-            }
-        }
+        .toastable()
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -93,4 +84,3 @@ struct ExchangeCreateView: View {
 #Preview {
     ExchangeCreateView(viewModel: ExchangeViewModel(api: MockApiManager()))
 }
-

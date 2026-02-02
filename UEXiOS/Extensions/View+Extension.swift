@@ -74,3 +74,10 @@ struct UexGradientBackground2Modifier: ViewModifier {
             .background(Image(.background2Ic).resizable().ignoresSafeArea())
     }
 }
+
+
+extension View {
+    func toastable() -> some View {
+        modifier(ToastModifier())
+    }
+}

@@ -57,11 +57,7 @@ struct ExchangeCompleteScreen: View {
                 .transition(.opacity)
             }
         }
-        .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(viewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
-        }
+        .toastable()
         .background(
             Image(.background2Ic)
                 .resizable()
@@ -97,4 +93,3 @@ struct ExchangeCompleteScreen: View {
 #Preview {
     ExchangeCompleteScreen(viewModel: ExchangeViewModel(api: MockApiManager()))
 }
-
