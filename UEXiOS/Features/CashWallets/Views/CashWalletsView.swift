@@ -196,7 +196,7 @@ struct CashWalletsView: View {
                 Rectangle()
                     .frame(width: 32, height: 32)
                     .clipShape(Circle())
-                    .foregroundStyle(Color.primaryGreenBorder.opacity(0.1))
+                    .foregroundStyle(Color.primaryGreenBorder)
                 
                 if let imageURL = balance.currency.logoUrl {
                     RemoteImageView(imageUrl: imageURL, currencyCode: balance.currency.code)
@@ -245,7 +245,7 @@ struct CashWalletsView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke(Color.primaryGreenBorder.opacity(0.1), lineWidth: 1)
+                .stroke(Color.primaryGreenBorder, lineWidth: 1)
         )
     }
 }

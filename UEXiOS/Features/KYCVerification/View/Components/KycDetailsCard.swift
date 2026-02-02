@@ -39,7 +39,7 @@ struct KycDetailsCard: View {
 
                 if index != rows.indices.last {
                     Divider()
-                        .background(Color.primaryGreenBorder.opacity(0.1))
+                        .background(Color.primaryGreenBorder)
                         .padding(.horizontal, 16)
                 }
             }
@@ -47,7 +47,7 @@ struct KycDetailsCard: View {
             if let footer {
                 if !rows.isEmpty {
                     Divider()
-                        .background(Color.primaryGreenBorder.opacity(0.1))
+                        .background(Color.primaryGreenBorder)
                         .padding(.horizontal, 16)
                 }
                 footer
@@ -59,7 +59,7 @@ struct KycDetailsCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .overlay {
             RoundedRectangle(cornerRadius: 20)
-                .stroke(Color.primaryGreenBorder.opacity(0.1), lineWidth: 1)
+                .stroke(Color.primaryGreenBorder, lineWidth: 1)
         }
     }
 }

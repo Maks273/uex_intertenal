@@ -26,7 +26,7 @@ struct AccountView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let bottomInset = geometry.safeAreaInsets.bottom + 80
+            let bottomInset = geometry.safeAreaInsets.bottom + 100
             ZStack(alignment: .top) {
                 Image(.background2Ic)
                     .resizable()
@@ -102,7 +102,6 @@ struct AccountView: View {
                             AccountSectionHeaderView(title: "Other settings")
 
                             AccountSettingsRow(title: "Language", value: accountViewModel.selectedLanguage) {
-                                router.push(.accountInformation(accountViewModel))
                             }
 
                             HStack(spacing: 10) {
@@ -136,6 +135,7 @@ struct AccountView: View {
                         .padding(.bottom, bottomInset)
                     }
                 }
+                .padding(.top, 10)
                 .frame(height: geometry.size.height, alignment: .top)
             }
         }

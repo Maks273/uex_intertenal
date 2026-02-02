@@ -43,7 +43,7 @@ struct KeyValueRowView: View {
             if showsDivider {
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundColor(Color.primaryGreenBorder.opacity(DesignSystem.Opacity.soft))
+                    .foregroundColor(Color.primaryGreenBorder)
             }
         }
     }

@@ -232,9 +232,9 @@
 		A3C0DE342F3A000100C0DE34 /* KycStatusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE422F3A000100C0DE42 /* KycStatusCard.swift */; };
 		A3C0DE352F3A000100C0DE35 /* KycDetailsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE432F3A000100C0DE43 /* KycDetailsCard.swift */; };
 		A3C0DE362F3A000100C0DE36 /* KycFilePickerRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE442F3A000100C0DE44 /* KycFilePickerRow.swift */; };
-		A3C0DE4E2F3A000100C0DE4E /* KycDocumentFileRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */; };
 		A3C0DE372F3A000100C0DE37 /* KycRequirementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE452F3A000100C0DE45 /* KycRequirementsView.swift */; };
 		A3C0DE392F3A000100C0DE39 /* KycTierPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */; };
+		A3C0DE4E2F3A000100C0DE4E /* KycDocumentFileRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */; };
 		A76E263B1F384B0293A69FB4 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */; };
 		A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9F0C2A02F9B1A1B00ABCDEF /* UserResponse.swift */; };
 		C92BDAFEC5494318BE5C0374 /* FormFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA88E753040048959DFF6C48 /* FormFieldView.swift */; };
@@ -467,9 +467,9 @@
 		A3C0DE422F3A000100C0DE42 /* KycStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycStatusCard.swift; sourceTree = "<group>"; };
 		A3C0DE432F3A000100C0DE43 /* KycDetailsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycDetailsCard.swift; sourceTree = "<group>"; };
 		A3C0DE442F3A000100C0DE44 /* KycFilePickerRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycFilePickerRow.swift; sourceTree = "<group>"; };
-		A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycDocumentFileRow.swift; sourceTree = "<group>"; };
 		A3C0DE452F3A000100C0DE45 /* KycRequirementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycRequirementsView.swift; sourceTree = "<group>"; };
 		A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycTierPlaceholderView.swift; sourceTree = "<group>"; };
+		A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycDocumentFileRow.swift; sourceTree = "<group>"; };
 		A9F0C2A02F9B1A1B00ABCDEF /* UserResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserResponse.swift; sourceTree = "<group>"; };
 		CA88E753040048959DFF6C48 /* FormFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormFieldView.swift; sourceTree = "<group>"; };
 		DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
@@ -559,54 +559,6 @@
 				A3C0DE4C2F3A000100C0DE4C /* Supporting */,
 			);
 			path = View;
-			sourceTree = "<group>";
-		};
-		A3C0DE482F3A000100C0DE48 /* Components */ = {
-			isa = PBXGroup;
-			children = (
-				A3C0DE422F3A000100C0DE42 /* KycStatusCard.swift */,
-				A3C0DE432F3A000100C0DE43 /* KycDetailsCard.swift */,
-				A3C0DE442F3A000100C0DE44 /* KycFilePickerRow.swift */,
-				A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */,
-				A3C0DE452F3A000100C0DE45 /* KycRequirementsView.swift */,
-			);
-			path = Components;
-			sourceTree = "<group>";
-		};
-		A3C0DE492F3A000100C0DE49 /* Sections */ = {
-			isa = PBXGroup;
-			children = (
-				A3C0DE3C2F3A000100C0DE3C /* IdentityVerificationSection.swift */,
-				A3C0DE3D2F3A000100C0DE3D /* AddressVerificationSection.swift */,
-			);
-			path = Sections;
-			sourceTree = "<group>";
-		};
-		A3C0DE4A2F3A000100C0DE4A /* Forms */ = {
-			isa = PBXGroup;
-			children = (
-				A3C0DE3E2F3A000100C0DE3E /* IdentityFormView.swift */,
-				A3C0DE3F2F3A000100C0DE3F /* AddressFormView.swift */,
-			);
-			path = Forms;
-			sourceTree = "<group>";
-		};
-		A3C0DE4B2F3A000100C0DE4B /* Status */ = {
-			isa = PBXGroup;
-			children = (
-				A3C0DE402F3A000100C0DE40 /* IdentityStatusView.swift */,
-				A3C0DE412F3A000100C0DE41 /* AddressStatusView.swift */,
-			);
-			path = Status;
-			sourceTree = "<group>";
-		};
-		A3C0DE4C2F3A000100C0DE4C /* Supporting */ = {
-			isa = PBXGroup;
-			children = (
-				A3C0DE3A2F3A000100C0DE3A /* KycStatus.swift */,
-				A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */,
-			);
-			path = Supporting;
 			sourceTree = "<group>";
 		};
 		603405462F2D0C7100179AFF /* ViewModel */ = {
@@ -1581,6 +1533,54 @@
 				A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */,
 			);
 			path = Components;
+			sourceTree = "<group>";
+		};
+		A3C0DE482F3A000100C0DE48 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				A3C0DE422F3A000100C0DE42 /* KycStatusCard.swift */,
+				A3C0DE432F3A000100C0DE43 /* KycDetailsCard.swift */,
+				A3C0DE442F3A000100C0DE44 /* KycFilePickerRow.swift */,
+				A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */,
+				A3C0DE452F3A000100C0DE45 /* KycRequirementsView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		A3C0DE492F3A000100C0DE49 /* Sections */ = {
+			isa = PBXGroup;
+			children = (
+				A3C0DE3C2F3A000100C0DE3C /* IdentityVerificationSection.swift */,
+				A3C0DE3D2F3A000100C0DE3D /* AddressVerificationSection.swift */,
+			);
+			path = Sections;
+			sourceTree = "<group>";
+		};
+		A3C0DE4A2F3A000100C0DE4A /* Forms */ = {
+			isa = PBXGroup;
+			children = (
+				A3C0DE3E2F3A000100C0DE3E /* IdentityFormView.swift */,
+				A3C0DE3F2F3A000100C0DE3F /* AddressFormView.swift */,
+			);
+			path = Forms;
+			sourceTree = "<group>";
+		};
+		A3C0DE4B2F3A000100C0DE4B /* Status */ = {
+			isa = PBXGroup;
+			children = (
+				A3C0DE402F3A000100C0DE40 /* IdentityStatusView.swift */,
+				A3C0DE412F3A000100C0DE41 /* AddressStatusView.swift */,
+			);
+			path = Status;
+			sourceTree = "<group>";
+		};
+		A3C0DE4C2F3A000100C0DE4C /* Supporting */ = {
+			isa = PBXGroup;
+			children = (
+				A3C0DE3A2F3A000100C0DE3A /* KycStatus.swift */,
+				A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */,
+			);
+			path = Supporting;
 			sourceTree = "<group>";
 		};
 		E3F6631D075447A38E5F997F /* Overlays */ = {

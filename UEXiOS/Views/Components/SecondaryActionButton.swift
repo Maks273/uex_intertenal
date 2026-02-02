@@ -28,12 +28,16 @@ struct SecondaryActionButton: View {
         .overlay {
             if showsBorder {
                 RoundedRectangle(cornerRadius: 50)
-                    .stroke(Color.white.opacity(0.16), lineWidth: DesignSystem.Border.thin)
+                    .stroke(.primaryGrayBorder, lineWidth: DesignSystem.Border.thin)
             }
         }
         .disabled(isDisabled)
         .allowsHitTesting(!isDisabled)
     }
+}
+
+#Preview {
+    SecondaryActionButton(title: "Cancel", isDisabled: true, showsBorder: true, action: {})
 }
 
 

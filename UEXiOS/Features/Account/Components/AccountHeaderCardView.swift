@@ -60,7 +60,7 @@ struct AccountHeaderCardView: View {
             .clipShape(RoundedRectangle(cornerRadius: 15))
             .overlay {
                 RoundedRectangle(cornerRadius: 15)
-                    .stroke(Color.primaryGreenBorder.opacity(0.1), lineWidth: 1)
+                    .stroke(Color.primaryGreenBorder, lineWidth: 1)
             }
         }
         .buttonStyle(.plain)

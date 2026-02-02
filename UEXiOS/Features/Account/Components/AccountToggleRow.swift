@@ -29,7 +29,7 @@ struct AccountToggleRow: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.primaryGreenBorder.opacity(0.1), lineWidth: 1)
+                .stroke(Color.primaryGreenBorder, lineWidth: 1)
         }
     }
 }

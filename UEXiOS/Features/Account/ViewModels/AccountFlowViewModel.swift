@@ -6,6 +6,7 @@
 //
 
 import Combine
+import Foundation
 
 @MainActor
 final class AccountFlowViewModel: ObservableObject {
@@ -15,11 +16,15 @@ final class AccountFlowViewModel: ObservableObject {
     @Published var showDisableTwoFactorConfirm = false
     @Published var showDisableFaceIdConfirm = false
     @Published var showLogoutConfirm = false
+    private static let faceIdEnabledKey = "faceIdEnabled"
 
     init(profile: AccountProfile, information: AccountInformation, selectedLanguage: String) {
         self.profile = profile
         self.information = information
         self.selectedLanguage = selectedLanguage
+        if let storedValue = UserDefaults.standard.object(forKey: Self.faceIdEnabledKey) as? Bool {
+            self.profile.isFaceIdEnabled = storedValue
+        }
     }
 
     func updateName(firstName: String, lastName: String) {
@@ -62,6 +67,7 @@ final class AccountFlowViewModel: ObservableObject {
 
     func setFaceIdEnabled(_ value: Bool) {
         profile.isFaceIdEnabled = value
+        UserDefaults.standard.set(value, forKey: Self.faceIdEnabledKey)
     }
 
     func requestTwoFactorToggleChange(_ value: Bool) {
@@ -84,6 +90,7 @@ final class AccountFlowViewModel: ObservableObject {
     func requestFaceIdToggleChange(_ value: Bool) {
         if value {
             profile.isFaceIdEnabled = true
+            UserDefaults.standard.set(true, forKey: Self.faceIdEnabledKey)
         } else {
             showDisableFaceIdConfirm = true
         }
@@ -91,6 +98,7 @@ final class AccountFlowViewModel: ObservableObject {
 
     func confirmDisableFaceId() {
         profile.isFaceIdEnabled = false
+        UserDefaults.standard.set(false, forKey: Self.faceIdEnabledKey)
         showDisableFaceIdConfirm = false
     }
 
@@ -137,8 +145,8 @@ extension AccountFlowViewModel {
     static func mockVerified() -> AccountFlowViewModel {
         let viewModel = AccountFlowViewModel.mockNewUser()
         viewModel.profile.kycStatus = .verified
-        viewModel.profile.isTwoFactorEnabled = true
-        viewModel.profile.isFaceIdEnabled = true
+        viewModel.profile.isTwoFactorEnabled = false
+        viewModel.profile.isFaceIdEnabled = false
         return viewModel
     }
 }
