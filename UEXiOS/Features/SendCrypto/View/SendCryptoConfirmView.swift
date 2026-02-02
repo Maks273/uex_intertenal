@@ -105,7 +105,7 @@ struct SendCryptoConfirmView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.primaryGreenBorder.opacity(0.1), lineWidth: 1)
+                    .stroke(Color.primaryGreenBorder, lineWidth: 1)
             )
         }
     }

@@ -38,7 +38,7 @@ struct PaymentMethodCardView: View {
     private var paymentIcon: some View {
         ZStack {
             Circle()
-                .fill(Color.primaryGreenBorder.opacity(0.12))
+                .fill(Color.primaryGreenBorder)
                 .frame(width: 52, height: 52)
             
             if let imageURL {

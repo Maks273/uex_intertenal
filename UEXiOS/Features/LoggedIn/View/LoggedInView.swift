@@ -6,16 +6,22 @@
 //
 
 import SwiftUI
+import LocalAuthentication
 
 struct LoggedInView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var windowManager: WindowManager
     @EnvironmentObject private var router: Router
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var viewModel: LoggedInViewModel
+    @ObservedObject private var accountFlowViewModel: AccountFlowViewModel
     @State private var activeActionSheet: DashboardActionSheetItem?
+    @State private var wasInBackground = false
+    @State private var isAuthenticatingFaceId = false
     
     init(viewModel: LoggedInViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        self.accountFlowViewModel = viewModel.accountFlowViewModel
     }
     
     var body: some View {
@@ -64,22 +70,22 @@ struct LoggedInView: View {
                 }
                 
                 ZStack {
-                    Group {
-                        switch viewModel.selectedTab {
-                        case .home:
-                            DashboardView(
-                                viewModel: DashboardViewModel(api: viewModel.api),
-                                activeActionSheet: $activeActionSheet
-                            )
-                        case .wallets:
-                            CashWalletsView(viewModel: CashWalletsViewModel(api: viewModel.api))
-                        case .transactions:
-                            TransactionsView(viewModel: TransactionsViewModel(api: viewModel.api))
-                        case .account:
-                            AccountView(viewModel: viewModel)
-                        }
+                    switch viewModel.selectedTab {
+                    case .home:
+                        DashboardView(
+                            viewModel: DashboardViewModel(api: viewModel.api),
+                            activeActionSheet: $activeActionSheet
+                        )
+                        .padding(.top, 15)
+                    case .wallets:
+                        CashWalletsView(viewModel: CashWalletsViewModel(api: viewModel.api))
+                            .padding(.top, 15)
+                    case .transactions:
+                        TransactionsView(viewModel: TransactionsViewModel(api: viewModel.api))
+                            .padding(.top, 15)
+                    case .account:
+                        AccountView(viewModel: viewModel)
                     }
-                    .padding(.top, 15)
                 }
             }
             
@@ -112,6 +118,36 @@ struct LoggedInView: View {
         .task {
             await viewModel.prefetchHolds()
         }
+        .onChange(of: scenePhase) { _, newValue in
+            switch newValue {
+            case .background:
+                wasInBackground = true
+            case .active:
+                if wasInBackground {
+                    wasInBackground = false
+                    authenticateWithFaceIdIfNeeded()
+                }
+            default:
+                break
+            }
+        }
+    }
+
+    private func authenticateWithFaceIdIfNeeded() {
+        guard accountFlowViewModel.profile.isFaceIdEnabled else { return }
+        guard !isAuthenticatingFaceId else { return }
+
+        let context = LAContext()
+        var error: NSError?
+        let canEvaluate = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        guard canEvaluate else { return }
+
+        isAuthenticatingFaceId = true
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Unlock with Face ID") { _, _ in
+            DispatchQueue.main.async {
+                isAuthenticatingFaceId = false
+            }
+        }
     }
 
     private var shouldHideTabBar: Bool {
@@ -119,9 +155,9 @@ struct LoggedInView: View {
             return true
         }
         if viewModel.selectedTab == .account {
-            return viewModel.accountFlowViewModel.showDisableTwoFactorConfirm
-                || viewModel.accountFlowViewModel.showDisableFaceIdConfirm
-                || viewModel.accountFlowViewModel.showLogoutConfirm
+            return accountFlowViewModel.showDisableTwoFactorConfirm
+                || accountFlowViewModel.showDisableFaceIdConfirm
+                || accountFlowViewModel.showLogoutConfirm
         }
         return false
     }

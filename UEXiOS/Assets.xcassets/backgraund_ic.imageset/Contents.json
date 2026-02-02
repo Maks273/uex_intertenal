@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "backgraund.png",
+      "filename" : "backgraund 2.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "backgraund@2x.png",
+      "filename" : "backgraund@2x 2.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "backgraund@3x.png",
+      "filename" : "backgraund@3x 2.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

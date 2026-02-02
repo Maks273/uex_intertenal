@@ -77,7 +77,7 @@ struct FeeDetailsSectionView: View {
     private var dividerLine: some View {
         Rectangle()
             .frame(height: 1)
-            .foregroundStyle(Color.primaryGreenBorder.opacity(0.1))
+            .foregroundStyle(Color.primaryGreenBorder)
     }
     
     private func feeOptionButton(option: FeeOptionItem) -> some View {
