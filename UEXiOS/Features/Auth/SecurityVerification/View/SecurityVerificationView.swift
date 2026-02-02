@@ -6,11 +6,13 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct SecurityVerificationView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var windowManager: WindowManager
     @StateObject private var viewModel: SecurityVerificationViewModel
+    @FocusState private var focusedField: Int?
     private let boxAmount: Int = 6
     
     init(viewModel: SecurityVerificationViewModel) {
@@ -49,31 +51,40 @@ struct SecurityVerificationView: View {
                         
                         HStack(spacing: 12) {
                             ForEach(0..<6, id: \.self) { index in
-                                VerficationTextField(text: $viewModel.codes[index], isFirstResponder: viewModel.isFirstResponders[index],
-                                                     onChanged: { value in
-                                    viewModel.changeFirstResponder(index + 1)
-                                },
-                                                     onDelete: {
-                                    viewModel.changeFirstResponder(index - 1)
-                                })
-                                .frame(width: max(0, CGFloat(geometry.size.width / 6) - 19), height: max(0, CGFloat(geometry.size.width / 6) - 19))
+                                TextField("", text: $viewModel.codes[index])
+                                    .keyboardType(.numberPad)
+                                    .multilineTextAlignment(.center)
+                                    .font(.custom("Roboto-Bold", size: 16))
+                                    .foregroundColor(.primaryText)
+                                    .frame(width: max(0, CGFloat(geometry.size.width / 6) - 19), height: max(0, CGFloat(geometry.size.width / 6) - 19))
+                                    .background(Color.white.opacity(0.05))
+                                    .cornerRadius(12)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(focusedField == index ? Color.primaryGreen : Color.white.opacity(0.1), lineWidth: 1)
+                                    )
+                                    .focused($focusedField, equals: index)
+                                    .onChange(of: viewModel.codes[index]) { oldValue, newValue in
+                                        if newValue.count > 1 {
+                                            viewModel.codes[index] = String(newValue.prefix(1))
+                                        }
+                                        
+                                        if !newValue.isEmpty && index < 5 {
+                                            focusedField = index + 1
+                                        }
+                                        
+                                        if newValue.isEmpty && index > 0 {
+                                            focusedField = index - 1
+                                        }
+                                        
+                                        if viewModel.code.count == 6 {
+                                            Task {
+                                                await viewModel.verifyCode()
+                                            }
+                                        }
+                                    }
                             }
                         }
-                        
-                        /*
-                        HStack(alignment: .center, spacing: 15) {
-                            Button {
-                                viewModel.rememberDevice.toggle()
-                            } label: {
-                                Image(viewModel.rememberDevice ? .checkboxSelectedIc : .checkBoxIc)
-                            }
-                            .buttonStyle(.plain)
-                            
-                            Text("Remember me in this device for 1 week")
-                                .customFont(font: .robotoRegular, size: .footnote)
-                                .foregroundStyle(.primaryText)
-                        }
-                         */
                         
                         AsyncButton {
                             _ = await viewModel.verifyCode()
@@ -92,6 +103,15 @@ struct SecurityVerificationView: View {
                 }
             }
             .gradientBackground()
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        focusedField = nil
+                        hideKeyboard()
+                    }
+                }
+            }
         }
         .onChange(of: viewModel.shouldNavigateToSignIn) { _, newValue in
             if newValue {
@@ -104,18 +124,7 @@ struct SecurityVerificationView: View {
                 router.push(.loggedIn(LoggedInViewModel(api: viewModel.api, windowManager: windowManager)))
             }
         }
-        .alert("Error", isPresented: $viewModel.showErrorAlert) {
-            Button("OK", role: .cancel) {
-                viewModel.errorMessage = nil
-            }
-        } message: {
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-            }
-        }
-        .onChange(of: viewModel.errorMessage) { oldValue, newValue in
-            viewModel.showErrorAlert = newValue != nil
-        }
+        .toastable()
     }
 }
 

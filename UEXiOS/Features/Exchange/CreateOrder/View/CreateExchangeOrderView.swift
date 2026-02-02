@@ -39,16 +39,7 @@ struct CreateExchangeOrderView: View {
         .background(gradientBackground)
         .cornerRadius(35)
         .overlay(borderOverlay)
-        .alert("Error", isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )) {
-            Button("OK") { }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
-            }
-        }
+        .toastable()
         .toolbar {
             ToolbarItem(placement: .keyboard) {
                 HStack {

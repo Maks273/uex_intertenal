@@ -46,27 +46,13 @@ struct DashboardView: View {
             async let loadHeader: Void = viewModel.loadHeaderData()
             _ = await (loadExchangeCurrencies, loadHeader)
         }
-        .alert("Error", isPresented: Binding(
-            get: { exchangeViewModel.errorMessage != nil },
-            set: { if !$0 { exchangeViewModel.errorMessage = nil } }
-        )) {
-            Button("OK") { }
-        } message: {
-            if let error = exchangeViewModel.errorMessage {
-                Text(error)
-            }
-        }
         .fullScreenCover(isPresented: $viewModel.showFundsOnHold) {
             FundsOnHoldView(
                 viewModel: FundsOnHoldViewModel(api: viewModel.api),
                 isPresented: $viewModel.showFundsOnHold
             )
         }
-        .alert("Error", isPresented: $exchangeViewModel.showPDFErrorAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(exchangeViewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
-        }
+        .toastable()
     }
     
     private var headerSection: some View {

@@ -92,18 +92,7 @@ struct LoginView: View {
         }
         .gradientBackground()
         .focusCancellable()
-        .alert("Error", isPresented: $viewModel.showErrorAlert) {
-            Button("OK", role: .cancel) {
-                viewModel.errorMessage = nil
-            }
-        } message: {
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-            }
-        }
-        .onChange(of: viewModel.errorMessage) { oldValue, newValue in
-            viewModel.showErrorAlert = newValue != nil
-        }
+        .toastable() // Додано для відображення тостів
         .onChange(of: viewModel.loadingState) { oldValue, newValue in
             if newValue == .success {
                 if viewModel.requiresTwoFactor, let pendingToken = viewModel.pendingToken {
