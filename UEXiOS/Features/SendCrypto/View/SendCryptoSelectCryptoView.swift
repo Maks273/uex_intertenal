@@ -40,16 +40,7 @@ struct SendCryptoSelectCryptoView: View {
         .task {
             await viewModel.load()
         }
-        .alert("Error", isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )) {
-            Button("OK") { }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
-            }
-        }
+        .toastable()
     }
 }
 
@@ -57,4 +48,3 @@ struct SendCryptoSelectCryptoView: View {
     SendCryptoSelectCryptoView(viewModel: SendCryptoViewModel(api: MockApiManager()))
         .environmentObject(Router())
 }
-

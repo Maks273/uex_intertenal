@@ -79,11 +79,7 @@ struct SendCryptoCompleteScreen: View {
             }
         }
         .padding(.horizontal, 20)
-        .alert("Error", isPresented: $viewModel.showPDFErrorAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(viewModel.pdfErrorMessage ?? "Failed to download PDF. Please try again.")
-        }
+        .toastable()
         .background(
             Image(.background2Ic)
                 .resizable()
@@ -119,4 +115,3 @@ struct SendCryptoCompleteScreen: View {
     SendCryptoCompleteScreen(viewModel: SendCryptoViewModel(api: MockApiManager()))
         .environmentObject(Router())
 }
-

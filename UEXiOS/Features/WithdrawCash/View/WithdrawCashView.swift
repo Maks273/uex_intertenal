@@ -28,6 +28,7 @@ struct WithdrawCashView: View {
         .task {
             await viewModel.loadData()
         }
+        .toastable()
     }
     
     private var content: some View {
@@ -120,16 +121,6 @@ struct WithdrawCashView: View {
                 }
             }
         }
-        .alert("", isPresented: $viewModel.showPaymentMethodAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(viewModel.paymentMethodAlertMessage)
-        }
-        .alert("", isPresented: $viewModel.showAmountAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(viewModel.amountAlertMessage ?? "Please enter an amount before continuing.")
-        }
     }
     
     
@@ -168,6 +159,3 @@ struct WithdrawCashView_Previews: PreviewProvider {
             .environmentObject(Router())
     }
 }
-
-
-

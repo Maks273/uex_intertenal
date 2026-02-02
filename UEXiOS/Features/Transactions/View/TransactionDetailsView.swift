@@ -163,7 +163,7 @@ struct TransactionDetailsView: View {
                                 LinearGradient(
                                     gradient: Gradient(colors: [
                                         Color(hex: "00FFAE").opacity(0.09),
-                                        Color(hex: "0066DD").opacity(0.09)
+                                        Color.primaryBlue.opacity(0.09)
                                     ]),
                                     startPoint: .leading,
                                     endPoint: .trailing
@@ -325,13 +325,6 @@ struct TransactionDetailsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea(edges: .bottom)
-            .onAppear {
-//                NotificationCenter.default.post(name: .hideTabBar, object: nil)
-//                NotificationCenter.default.post(name: .hideTopBar, object: nil)
-            }
-            .onDisappear {
-//                NotificationCenter.default.post(name: .showTabBar, object: nil)
-            }
         }
     }
 

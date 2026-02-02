@@ -31,7 +31,6 @@ enum WithdrawActionContext {
     @Published private(set) var withdrawalLimits: WithdrawalLimitsResponse?
     @Published private(set) var availableFiatPaymentMethods: [WithdrawalPaymentMethodResponse] = []
     @Published private(set) var availableCountries: [CountryResponse] = []
-    @Published var errorMessage: String?
     @Published private(set) var isSubmitting: Bool = false
     
     @Published private(set) var balances: [Balance] = []
@@ -41,9 +40,6 @@ enum WithdrawActionContext {
     @Published private(set) var didSubmitWithdrawal: Bool = false
     @Published var paymentMethodSearchText: String = ""
     @Published var currencySearchText: String = ""
-    @Published var showPaymentMethodAlert: Bool = false
-    @Published var showAmountAlert: Bool = false
-    @Published var paymentMethodAlertMessage: String = ""
     
     let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
@@ -220,7 +216,7 @@ enum WithdrawActionContext {
             availablePaymentMethods = settingsResponse.data.map { mapSetting($0) }
             loadingState = .success
         } else {
-            errorMessage = "Failed to load payment methods."
+            ToastManager.shared.show(type: .error, message: "Failed to load payment methods.")
             loadingState = .failure
         }
         
@@ -239,33 +235,35 @@ enum WithdrawActionContext {
     
     func submitWithdrawal() async -> Bool {
         guard let currency = selectedCurrency, let paymentMethod = selectedPaymentMethod else {
-            errorMessage = "Please select a payment method."
+            ToastManager.shared.show(type: .error, message: "Please select a payment method.")
             return false
         }
         
         guard let amount = apiAmountString else {
-            errorMessage = "Please enter a valid amount."
+            ToastManager.shared.show(type: .error, message: "Please enter a valid amount.")
             return false
         }
         
         guard let amountDecimal = apiAmountDecimal, amountDecimal > 0 else {
-            errorMessage = "Amount must be greater than 0."
+            ToastManager.shared.show(type: .error, message: "Amount must be greater than 0.")
             return false
         }
         
         let balanceValue = parseDecimal(availableBalanceValue) ?? 0
         if amountDecimal > balanceValue {
-            errorMessage = "Insufficient balance."
+            ToastManager.shared.show(type: .error, message: "Insufficient balance.")
             return false
         }
         
         if let minLimit = parseDecimal(limitInfo?.minLimit), amountDecimal < minLimit {
-            errorMessage = "Minimum withdrawal amount is \(formatAmount(minLimit.description)) \(selectedCurrencyCode)."
+            let formattedMin = formatAmount(minLimit.description)
+            ToastManager.shared.show(type: .error, message: "Minimum withdrawal amount is \(formattedMin) \(selectedCurrencyCode).")
             return false
         }
         
         if let maxLimit = parseDecimal(limitInfo?.maxLimit), amountDecimal > maxLimit {
-            errorMessage = "Maximum withdrawal amount is \(formatAmount(maxLimit.description)) \(selectedCurrencyCode)."
+            let formattedMax = formatAmount(maxLimit.description)
+            ToastManager.shared.show(type: .error, message: "Maximum withdrawal amount is \(formattedMax) \(selectedCurrencyCode).")
             return false
         }
         
@@ -284,13 +282,16 @@ enum WithdrawActionContext {
             print("Creating withdrawal with request: \(request)")
             
             _ = try await api.createFiatWithdrawal(request)
+            ToastManager.shared.show(type: .success, message: "Withdrawal request submitted successfully!")
             return true
         } catch {
+            let message: String
             if let apiError = error as? APIError {
-                errorMessage = apiError.errorMessage
+                message = apiError.errorMessage
             } else {
-                errorMessage = "Failed to create withdrawal: \(error.localizedDescription)"
+                message = "Failed to create withdrawal: \(error.localizedDescription)"
             }
+            ToastManager.shared.show(type: .error, message: message)
             return false
         }
     }
@@ -314,21 +315,17 @@ enum WithdrawActionContext {
         limitInfo = nil
         paymentMethodSearchText = ""
         currencySearchText = ""
-        errorMessage = nil
-        showPaymentMethodAlert = false
-        showAmountAlert = false
-        paymentMethodAlertMessage = ""
     }
 
     func handleMissingPaymentMethod(for context: WithdrawActionContext) {
         if let message = paymentMethodAlertMessage(for: context) {
-            paymentMethodAlertMessage = message
-            showPaymentMethodAlert = true
+            ToastManager.shared.show(type: .warning, message: message)
         }
     }
 
     func handleMissingAmount() {
-        showAmountAlert = true
+        let message = amountAlertMessage ?? "Please enter an amount before continuing."
+        ToastManager.shared.show(type: .warning, message: message)
     }
 
     func ensureCurrenciesLoaded() async {
@@ -365,7 +362,7 @@ enum WithdrawActionContext {
                 selectedCurrency = availableCurrencies.first
             }
         } catch {
-            errorMessage = "Failed to load currencies."
+            ToastManager.shared.show(type: .error, message: "Failed to load currencies.")
         }
     }
     

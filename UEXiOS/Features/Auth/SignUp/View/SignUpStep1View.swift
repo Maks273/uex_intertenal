@@ -84,18 +84,7 @@ struct SignUpStep1View: View {
         }
         .gradientBackground()
         .focusCancellable()
-        .alert("Error", isPresented: $viewModel.showErrorAlert) {
-            Button("OK", role: .cancel) {
-                viewModel.errorMessage = nil
-            }
-        } message: {
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-            }
-        }
-        .onChange(of: viewModel.errorMessage) { oldValue, newValue in
-            viewModel.showErrorAlert = newValue != nil
-        }
+        .toastable()
     }
 }
 

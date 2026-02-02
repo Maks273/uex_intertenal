@@ -19,8 +19,17 @@ import UIKit
     @Published private(set) var receivingAddress: String?
     @Published private(set) var loadingState: LoadingState = .idle
     @Published private(set) var isLoadingAddress: Bool = false
-    @Published var errorMessage: String?
-    @Published var showCopySuccessAlert: Bool = false
+    
+    @Published var errorMessage: String? {
+        didSet {
+            if let errorMessage = errorMessage, !errorMessage.isEmpty {
+                ToastManager.shared.show(type: .error, message: errorMessage)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.errorMessage = nil
+                }
+            }
+        }
+    }
     
     private var addressLoadingTask: Task<Void, Never>?
     
@@ -114,7 +123,7 @@ import UIKit
             
             loadingState = .success
         } catch {
-            errorMessage = "Failed to load cryptocurrencies. Please try again."
+            ToastManager.shared.show(type: .error, message: "Failed to load cryptocurrencies. Please try again.")
             loadingState = .failure
         }
     }
@@ -211,7 +220,6 @@ import UIKit
         selectedNetwork = nil
         receivingAddress = nil
         isLoadingAddress = false
-        errorMessage = nil
         searchText = ""
         
         Task {
@@ -224,7 +232,6 @@ import UIKit
         guard network.currency.code == selectedCrypto.currency.code else { return }
         
         addressLoadingTask?.cancel()
-        errorMessage = nil
         receivingAddress = nil
         isLoadingAddress = true
         
@@ -238,7 +245,6 @@ import UIKit
         
         if let existingAddress = network.address, !existingAddress.isEmpty {
             receivingAddress = existingAddress
-            errorMessage = nil
             isLoadingAddress = false
             return
         }
@@ -252,16 +258,15 @@ import UIKit
             
             if address.isEmpty {
                 receivingAddress = nil
-                errorMessage = "Failed to create wallet address. Please try again later."
+                ToastManager.shared.show(type: .error, message: "Failed to create wallet address. Please try again later.")
             } else {
                 receivingAddress = address
-                errorMessage = nil
             }
             isLoadingAddress = false
         } catch {
             guard !Task.isCancelled else { return }
             
-            errorMessage = "Failed to create wallet address. Please try again later."
+            ToastManager.shared.show(type: .error, message: "Failed to create wallet address. Please try again later.")
             receivingAddress = nil
             isLoadingAddress = false
         }
@@ -272,10 +277,8 @@ import UIKit
         searchText = ""
         if currentStep == 1 {
             guard selectedCrypto != nil else { return }
-            errorMessage = nil
         } else if currentStep == 2 {
             guard selectedNetwork != nil else { return }
-            errorMessage = nil
         }
         
         currentStep += 1
@@ -287,7 +290,6 @@ import UIKit
         currentStep -= 1
         
         searchText = ""
-        errorMessage = nil
         
         if currentStep == 1 {
             // Cancel any ongoing address loading
@@ -313,7 +315,7 @@ import UIKit
     func copyAddress() {
         guard let address = receivingAddress else { return }
         UIPasteboard.general.string = address
-        showCopySuccessAlert = true
+        ToastManager.shared.show(type: .success, message: "Address copied to clipboard")
     }
 }
 

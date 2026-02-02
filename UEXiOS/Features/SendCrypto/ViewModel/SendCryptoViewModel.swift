@@ -24,14 +24,33 @@ struct SendCryptoAddress: Identifiable, Hashable {
     @Published var selectedCrypto: Balance?
     @Published var selectedNetwork: Balance?
     @Published private(set) var loadingState: LoadingState = .idle
-    @Published var errorMessage: String?
+    
+    @Published var errorMessage: String? {
+        didSet {
+            if let errorMessage = errorMessage, !errorMessage.isEmpty {
+                ToastManager.shared.show(type: .error, message: errorMessage)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.errorMessage = nil
+                }
+            }
+        }
+    }
     
     @Published var recipientText: String = ""
     @Published var amountText: String = ""
     @Published var savedAddresses: [SendCryptoAddress] = []
     @Published var selectedAddress: SendCryptoAddress?
-    @Published var showPDFErrorAlert: Bool = false
-    @Published var pdfErrorMessage: String?
+    
+    @Published var pdfErrorMessage: String? {
+        didSet {
+            if let pdfErrorMessage = pdfErrorMessage, !pdfErrorMessage.isEmpty {
+                ToastManager.shared.show(type: .error, message: pdfErrorMessage)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.pdfErrorMessage = nil
+                }
+            }
+        }
+    }
     
     private let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
@@ -164,10 +183,10 @@ struct SendCryptoAddress: Identifiable, Hashable {
             }
             
             loadingState = .failure
-            errorMessage = "Failed to load cryptocurrencies. Please try again."
+            ToastManager.shared.show(type: .error, message: "Failed to load cryptocurrencies. Please try again.")
         } catch {
             loadingState = .failure
-            errorMessage = "Failed to load cryptocurrencies. Please try again."
+            ToastManager.shared.show(type: .error, message: "Failed to load cryptocurrencies. Please try again.")
         }
     }
     
@@ -190,6 +209,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
     
     func confirmTransfer() {
         currentStep = 5
+        ToastManager.shared.show(type: .success, message: "Money has been transferred successfully")
     }
     
     func load() async {
@@ -197,14 +217,14 @@ struct SendCryptoAddress: Identifiable, Hashable {
     }
     
     func openTransferPDF() {
-        pdfErrorMessage = "PDF export is not available yet."
-        showPDFErrorAlert = true
+        ToastManager.shared.show(type: .warning, message: "PDF export is not available yet.")
     }
 
     func copyRecipientAddress() {
         let trimmed = recipientText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         UIPasteboard.general.string = trimmed
+        ToastManager.shared.show(type: .success, message: "Address copied to clipboard")
     }
     
     private func uniqueCryptos(from balances: [Balance]) -> [Balance] {
@@ -224,4 +244,3 @@ struct SendCryptoAddress: Identifiable, Hashable {
         return uniqueCryptos
     }
 }
-

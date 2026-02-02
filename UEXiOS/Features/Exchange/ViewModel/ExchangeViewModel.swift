@@ -28,12 +28,9 @@ enum FeeBannerState {
     @Published private(set) var exchangeRate: ExchangeRateResponse?
     @Published private(set) var loadingState: LoadingState = .idle
     @Published private(set) var isLoadingRate: Bool = false
-    @Published var errorMessage: String?
     @Published private(set) var exchangeResult: CreateExchangeResponse?
     @Published var feeOtherCurrency: Bool = false // true = pay fee in UEXC, false = pay fee in "from" currency
     @Published private(set) var hasSubmittedFeedback: Bool = false
-    @Published var showPDFErrorAlert: Bool = false
-    @Published var pdfErrorMessage: String?
     @Published var showUexcBanner: Bool = true
     @Published var showRatingOverlay: Bool = false
     @Published var rating: Int = 0
@@ -43,6 +40,28 @@ enum FeeBannerState {
     private var pendingToCode: String?
     private var cancellables = Set<AnyCancellable>()
     let feedbackType: Int = 2
+
+    @Published var errorMessage: String? {
+        didSet {
+            if let errorMessage = errorMessage, !errorMessage.isEmpty {
+                ToastManager.shared.show(type: .error, message: errorMessage)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.errorMessage = nil
+                }
+            }
+        }
+    }
+    
+    @Published var pdfErrorMessage: String? {
+        didSet {
+            if let pdfErrorMessage = pdfErrorMessage, !pdfErrorMessage.isEmpty {
+                ToastManager.shared.show(type: .error, message: pdfErrorMessage)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.pdfErrorMessage = nil
+                }
+            }
+        }
+    }
 
     var title: String {
         switch currentStep {
@@ -286,7 +305,7 @@ enum FeeBannerState {
             
             loadingState = .success
         } catch {
-            errorMessage = "Failed to load currencies. Please try again."
+            ToastManager.shared.show(type: .error, message: "Failed to load currencies. Please try again.")
             loadingState = .failure
         }
     }
@@ -473,7 +492,7 @@ enum FeeBannerState {
             toAmount = response.data.convert
             isLoadingRate = false
         } catch {
-            errorMessage = "Failed to calculate exchange rate. Please try again."
+            ToastManager.shared.show(type: .error, message: "Failed to calculate exchange rate. Please try again.")
             exchangeRate = nil
             toAmount = ""
             isLoadingRate = false
@@ -484,14 +503,12 @@ enum FeeBannerState {
     func nextStep() {
         guard currentStep < maxSteps else { return }
         
-        errorMessage = nil
-        
         if currentStep == 1 {
             guard selectedFromCurrency != nil,
                   selectedToCurrency != nil,
                   !fromAmount.isEmpty,
                   exchangeRate != nil else {
-                errorMessage = "Please select currencies and enter amount"
+                ToastManager.shared.show(type: .warning, message: "Please select currencies and enter amount")
                 return
             }
             searchText = ""
@@ -509,7 +526,6 @@ enum FeeBannerState {
         guard currentStep > 1 else { return }
         currentStep -= 1
         searchText = ""
-        errorMessage = nil
     }
     
     // MARK: - Exchange Methods
@@ -517,12 +533,11 @@ enum FeeBannerState {
         guard let fromCurrency = selectedFromCurrency,
               let toCurrency = selectedToCurrency,
               !fromAmount.isEmpty else {
-            errorMessage = "Please fill in all required fields"
+            ToastManager.shared.show(type: .error, message: "Please fill in all required fields")
             return
         }
         
         loadingState = .loading
-        errorMessage = nil
         
         do {
             let request = CreateExchangeRequest(
@@ -534,8 +549,8 @@ enum FeeBannerState {
             let response = try await api.createExchange(request: request)
             exchangeResult = response.data
             loadingState = .success
-            errorMessage = nil
             currentStep += 1
+            ToastManager.shared.show(type: .success, message: "Exchange completed successfully!")
         } catch {
             print("Exchange creation error: \(error)")
             if let decodingError = error as? DecodingError {
@@ -553,7 +568,7 @@ enum FeeBannerState {
                     print("Unknown decoding error: \(decodingError)")
                 }
             }
-            errorMessage = "Failed to create exchange. Please try again."
+            ToastManager.shared.show(type: .error, message: "Failed to create exchange. Please try again.")
             loadingState = .failure
         }
     }
@@ -602,11 +617,9 @@ enum FeeBannerState {
         toAmount = ""
         exchangeRate = nil
         exchangeResult = nil
-        errorMessage = nil
         feeOtherCurrency = false
         hasSubmittedFeedback = false
         resetRating()
-        showPDFErrorAlert = false
         
         if selectedFromCurrency == nil || selectedToCurrency == nil {
             if let usd = availableCurrencies.first(where: { $0.code == "USD" }) {
@@ -665,8 +678,7 @@ enum FeeBannerState {
             }
         }
         
-        pdfErrorMessage = "Unable to open PDF in browser. Transaction not found."
-        showPDFErrorAlert = true
+        ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser. Transaction not found.")
     }
     
     private func fetchLatestExchangeTransactionId() async -> Int? {
@@ -692,18 +704,16 @@ enum FeeBannerState {
             
             return transactions.first?.id
         } catch {
-            pdfErrorMessage = "Unable to open PDF in browser. Failed to load transactions."
-            showPDFErrorAlert = true
+            ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser. Failed to load transactions.")
             return nil
         }
     }
     
     private func openPDF(url: URL) {
-        UIApplication.shared.open(url, options: [:]) { [weak self] success in
+        UIApplication.shared.open(url, options: [:]) { success in
             guard !success else { return }
             Task { @MainActor in
-                self?.pdfErrorMessage = "Unable to open PDF in browser."
-                self?.showPDFErrorAlert = true
+                ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser.")
             }
         }
     }
@@ -741,9 +751,10 @@ enum FeeBannerState {
             let request = FeedbackRequest(rating: rating, type: type, description: description)
             _ = try await api.addFeedback(request: request)
             hasSubmittedFeedback = true
+            ToastManager.shared.show(type: .success, message: "Thank you for your feedback!")
             return true
         } catch {
-            errorMessage = "Failed to submit feedback. Please try again."
+            ToastManager.shared.show(type: .error, message: "Failed to submit feedback. Please try again.")
             return false
         }
     }
