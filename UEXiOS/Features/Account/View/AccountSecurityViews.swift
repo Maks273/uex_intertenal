@@ -24,7 +24,7 @@ struct TwoFactorSettingsView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 16) {
-                    UexNavigationView(title: "2-factor Authentication") {
+                    UexNavigationView(title: "") {
                         router.pop()
                     }
 

@@ -49,7 +49,7 @@ struct ChangeAddressLineView: View {
         self.viewModel = viewModel
         self.lineType = lineType
         _address = State(
-            initialValue: lineType == .line1 ? viewModel.information.address1 : viewModel.information.address2
+            initialValue: (lineType == .line1 ? viewModel.user.profile?.address1 : viewModel.user.profile?.address2) ?? ""
         )
     }
 
@@ -80,14 +80,4 @@ struct ChangeAddressLineView: View {
             )
         }
     }
-}
-
-#Preview("Change Address 1") {
-    ChangeAddressLineView(viewModel: .mockNewUser(), lineType: .line1)
-        .environmentObject(Router())
-}
-
-#Preview("Change Address 2") {
-    ChangeAddressLineView(viewModel: .mockNewUser(), lineType: .line2)
-        .environmentObject(Router())
 }

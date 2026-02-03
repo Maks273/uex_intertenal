@@ -14,7 +14,7 @@ struct ChangePhoneView: View {
 
     init(viewModel: AccountFlowViewModel) {
         self.viewModel = viewModel
-        _phone = State(initialValue: viewModel.information.phone)
+        _phone = State(initialValue: viewModel.user.phone ?? "")
     }
 
     var body: some View {
@@ -40,10 +40,4 @@ struct ChangePhoneView: View {
             )
         }
     }
-}
-
-
-#Preview("Change Phone") {
-    ChangePhoneView(viewModel: .mockNewUser())
-        .environmentObject(Router())
 }

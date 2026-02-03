@@ -202,6 +202,50 @@ final class APIManager: APIManagerProtocol {
         return decoded.data
     }
     
+    func getUser() async throws -> DataContainer<UserResponse> {
+        let endpoint = baseUrl + "users"
+        return try await createRequest(
+            url: endpoint,
+            httpMethod: .GET,
+            resultType: DataContainer<UserResponse>.self
+        )
+    }
+    
+    func uploadProfileImage(_ data: Data) async throws -> String {
+        let endpoint = baseUrl + "user/upload-profile-image"
+        let url = try validate(endpoint)
+        
+        var request = createRequest(url: url, httpMethod: .POST)
+        
+        let boundary = "Boundary-\(UUID().uuidString)"
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try createMultipartBody(data: data, boundary: boundary, fileName: "profile.jpg", fieldName: "file")
+        
+        let (responseData, response) = try await session.data(for: request)
+        guard response.isStatusCodeValid() else {
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: responseData)
+        }
+        
+        let decoded = try jsonDecoder.decode(DataContainer<String>.self, from: responseData)
+        return decoded.data
+    }
+
+
+    private func createMultipartBody(data: Data, boundary: String, fileName: String, fieldName: String) throws -> Data {
+        var body = Data()
+        let lineBreak = "\r\n"
+        
+        body.append("--\(boundary)\(lineBreak)".data(using: .utf8)!)
+        body.append("Content-Disposition: form-data; name=\"\(fieldName)\"; filename=\"\(fileName)\"\(lineBreak)".data(using: .utf8)!)
+        body.append("Content-Type: image/jpeg\(lineBreak + lineBreak)".data(using: .utf8)!)
+        body.append(data)
+        body.append(lineBreak.data(using: .utf8)!)
+        body.append("--\(boundary)--\(lineBreak)".data(using: .utf8)!)
+        
+        return body
+    }
+
+
     // MARK: - Notifications
     
     func getLatestNotifications() async throws -> DataContainer<[NotificationModel]> {

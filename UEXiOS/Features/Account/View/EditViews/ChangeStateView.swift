@@ -15,7 +15,7 @@ struct ChangeStateView: View {
 
     init(viewModel: AccountFlowViewModel) {
         self.viewModel = viewModel
-        _state = State(initialValue: viewModel.information.state)
+        _state = State(initialValue: viewModel.user.profile?.state ?? "")
     }
 
     var body: some View {
@@ -43,8 +43,3 @@ struct ChangeStateView: View {
     }
 }
 
-
-#Preview("Change State") {
-    ChangeStateView(viewModel: .mockNewUser())
-        .environmentObject(Router())
-}

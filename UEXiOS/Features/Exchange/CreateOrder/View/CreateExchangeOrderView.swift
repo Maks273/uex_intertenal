@@ -207,6 +207,7 @@ struct CreateExchangeOrderView: View {
                 Text(amount.isEmpty ? "0" : amount)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .foregroundStyle(.primaryText)
+                    .lineLimit(1)
             }
         }
         .customFont(font: .robotoBold, size: .headline)

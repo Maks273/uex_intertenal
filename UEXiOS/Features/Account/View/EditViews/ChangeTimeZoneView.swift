@@ -15,7 +15,7 @@ struct ChangeTimeZoneView: View {
 
     init(viewModel: AccountFlowViewModel) {
         self.viewModel = viewModel
-        _timeZone = State(initialValue: viewModel.information.timeZone)
+        _timeZone = State(initialValue: viewModel.timeZone)
     }
 
     var body: some View {
@@ -41,9 +41,3 @@ struct ChangeTimeZoneView: View {
     }
 }
 
-
-
-#Preview("Change Time Zone") {
-    ChangeTimeZoneView(viewModel: .mockNewUser())
-        .environmentObject(Router())
-}
