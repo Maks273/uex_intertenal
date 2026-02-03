@@ -15,8 +15,8 @@ struct ChangeNameView: View {
 
     init(viewModel: AccountFlowViewModel) {
         self.viewModel = viewModel
-        _firstName = State(initialValue: viewModel.information.firstName)
-        _lastName = State(initialValue: viewModel.information.lastName)
+        _firstName = State(initialValue: viewModel.user.firstName ?? "")
+        _lastName = State(initialValue: viewModel.user.lastName ?? "")
     }
 
     var body: some View {
@@ -55,8 +55,3 @@ struct ChangeNameView: View {
     }
 }
 
-
-#Preview("Change Name") {
-    ChangeNameView(viewModel: .mockNewUser())
-        .environmentObject(Router())
-}

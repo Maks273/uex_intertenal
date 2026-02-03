@@ -11,6 +11,42 @@ struct AccountInformationView: View {
     @EnvironmentObject private var router: Router
     @ObservedObject var viewModel: AccountFlowViewModel
 
+    private var fullName: String {
+        let first = viewModel.user.firstName ?? ""
+        let last = viewModel.user.lastName ?? ""
+        let combined = "\(first) \(last)".trimmingCharacters(in: .whitespaces)
+        return combined.isEmpty ? viewModel.user.fullName ?? "" : combined
+    }
+
+    private var phone: String {
+        viewModel.user.phone ?? "—"
+    }
+
+    private var timeZone: String {
+        // UserResponse currently we don`t have timeZone, for now we can use current
+        TimeZone.current.identifier
+    }
+
+    private var country: String {
+        viewModel.user.profile?.country?.name ?? "—"
+    }
+
+    private var state: String {
+        viewModel.user.profile?.state ?? "—"
+    }
+
+    private var city: String {
+        viewModel.user.profile?.city ?? "—"
+    }
+
+    private var address1: String {
+        viewModel.user.profile?.address1 ?? "—"
+    }
+
+    private var address2: String {
+        viewModel.user.profile?.address2 ?? "—"
+    }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
@@ -28,35 +64,35 @@ struct AccountInformationView: View {
                         VStack(spacing: 8) {
                             AccountInfoRow(title: "Edit Avatar", value: nil) {}
 
-                            AccountInfoRow(title: "Name", value: viewModel.information.fullName) {
+                            AccountInfoRow(title: "Name", value: fullName) {
                                 router.push(.accountChangeName(viewModel))
                             }
 
-                            AccountInfoRow(title: "Phone", value: viewModel.information.phone) {
+                            AccountInfoRow(title: "Phone", value: phone) {
                                 router.push(.accountChangePhone(viewModel))
                             }
 
-                            AccountInfoRow(title: "Time zone", value: viewModel.information.timeZone) {
+                            AccountInfoRow(title: "Time zone", value: timeZone) {
                                 router.push(.accountChangeTimeZone(viewModel))
                             }
 
-                            AccountInfoRow(title: "Country", value: viewModel.information.country) {
+                            AccountInfoRow(title: "Country", value: country) {
                                 router.push(.accountChangeCountry(viewModel))
                             }
 
-                            AccountInfoRow(title: "State", value: viewModel.information.state) {
+                            AccountInfoRow(title: "State", value: state) {
                                 router.push(.accountChangeState(viewModel))
                             }
 
-                            AccountInfoRow(title: "City", value: viewModel.information.city) {
+                            AccountInfoRow(title: "City", value: city) {
                                 router.push(.accountChangeCity(viewModel))
                             }
 
-                            AccountInfoRow(title: "Adress 1", value: viewModel.information.address1) {
+                            AccountInfoRow(title: "Address 1", value: address1) {
                                 router.push(.accountChangeAddress1(viewModel))
                             }
 
-                            AccountInfoRow(title: "Adress 2", value: viewModel.information.address2) {
+                            AccountInfoRow(title: "Address 2", value: address2) {
                                 router.push(.accountChangeAddress2(viewModel))
                             }
                         }
@@ -70,7 +106,3 @@ struct AccountInformationView: View {
     }
 }
 
-#Preview {
-    AccountInformationView(viewModel: .mockNewUser())
-        .environmentObject(Router())
-}

@@ -10,11 +10,11 @@ import SwiftUI
 struct ChangePasswordView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: ChangePasswordViewModel
-
+    
     init(viewModel: ChangePasswordViewModel = ChangePasswordViewModel()) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
-
+    
     var body: some View {
         AccountEditContainer(
             title: "Change Password",
@@ -25,22 +25,24 @@ struct ChangePasswordView: View {
                 router.pop()
             }
         ) {
-            VStack(spacing: 30) {
-                CustomTextField(
-                    text: $viewModel.oldPassword,
-                    placeholder: "Old password",
-                    isMandatory: false
-                )
-                CustomTextField(
-                    text: $viewModel.newPassword,
-                    placeholder: "New password",
-                    isMandatory: false
-                )
-                CustomTextField(
-                    text: $viewModel.confirmPassword,
-                    placeholder: "Confirm password",
-                    isMandatory: false
-                )
+            PaddedScrollView() {
+                VStack(spacing: 30) {
+                    CustomTextField(
+                        text: $viewModel.oldPassword,
+                        placeholder: "Old password",
+                        isMandatory: false
+                    )
+                    CustomTextField(
+                        text: $viewModel.newPassword,
+                        placeholder: "New password",
+                        isMandatory: false
+                    )
+                    CustomTextField(
+                        text: $viewModel.confirmPassword,
+                        placeholder: "Confirm password",
+                        isMandatory: false
+                    )
+                }
             }
         }
     }

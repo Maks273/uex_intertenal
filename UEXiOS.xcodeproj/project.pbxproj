@@ -78,6 +78,8 @@
 		60CBEA2F2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */; };
 		60CBEA322F0FEE4100F93CB6 /* ImageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */; };
 		60CBEA342F0FEE5C00F93CB6 /* RemoteImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */; };
+		60E2AC7A2F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */; };
+		60E2AC7C2F32414700FBF6C7 /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */; };
 		60E5F4382F18ECCC002C77E6 /* TabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E5F4372F18ECCC002C77E6 /* TabBarView.swift */; };
 		60E683F02F0E7CF200BD7F41 /* String+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E683EF2F0E7CF200BD7F41 /* String+Extension.swift */; };
 		60F1A0022F30000100000001 /* SuccessCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A0012F30000100000001 /* SuccessCompleteView.swift */; };
@@ -211,7 +213,6 @@
 		A10000000000000000000020 /* PaymentMethodListCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* PaymentMethodListCardView.swift */; };
 		A10000000000000000000021 /* SecondaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* SecondaryActionButton.swift */; };
 		A3C0DE012F3A000100C0DE01 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE022F3A000100C0DE02 /* AccountView.swift */; };
-		A3C0DE062F3A000100C0DE06 /* AccountModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE052F3A000100C0DE05 /* AccountModels.swift */; };
 		A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE072F3A000100C0DE07 /* AccountFlowViewModel.swift */; };
 		A3C0DE0A2F3A000100C0DE0A /* AccountHeaderCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */; };
 		A3C0DE0C2F3A000100C0DE0C /* AccountInformationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE0B2F3A000100C0DE0B /* AccountInformationView.swift */; };
@@ -313,6 +314,8 @@
 		60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaravelPaginationContainer.swift; sourceTree = "<group>"; };
 		60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageManager.swift; sourceTree = "<group>"; };
 		60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImageView.swift; sourceTree = "<group>"; };
+		60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPIManagerProtocol.swift; sourceTree = "<group>"; };
+		60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
 		60E5F4372F18ECCC002C77E6 /* TabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarView.swift; sourceTree = "<group>"; };
 		60E683EF2F0E7CF200BD7F41 /* String+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Extension.swift"; sourceTree = "<group>"; };
 		60F1A0012F30000100000001 /* SuccessCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuccessCompleteView.swift; sourceTree = "<group>"; };
@@ -446,7 +449,6 @@
 		A20000000000000000000020 /* PaymentMethodListCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodListCardView.swift; sourceTree = "<group>"; };
 		A20000000000000000000021 /* SecondaryActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondaryActionButton.swift; sourceTree = "<group>"; };
 		A3C0DE022F3A000100C0DE02 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
-		A3C0DE052F3A000100C0DE05 /* AccountModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountModels.swift; sourceTree = "<group>"; };
 		A3C0DE072F3A000100C0DE07 /* AccountFlowViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountFlowViewModel.swift; sourceTree = "<group>"; };
 		A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountHeaderCardView.swift; sourceTree = "<group>"; };
 		A3C0DE0B2F3A000100C0DE0B /* AccountInformationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountInformationView.swift; sourceTree = "<group>"; };
@@ -491,6 +493,7 @@
 		235F74D20AAC429E9AD1FF92 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */,
 				83F913D62ED4CEEC007BE6CB /* PaddedScrollView.swift */,
 				8377C59C2ED898C60020D547 /* TwoCircleSpinner.swift */,
 				603439A62F20D5360077C62E /* VisualEffectView.swift */,
@@ -647,6 +650,7 @@
 				603439872F1FBEE80077C62E /* HoldsAPIManagerProtocol.swift */,
 				6083BD6C2F1128250040F828 /* TransactionsAPIManagerProtocol.swift */,
 				6061DA0D2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift */,
+				60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */,
 			);
 			path = Protocols;
 			sourceTree = "<group>";
@@ -1459,7 +1463,6 @@
 		A3C0DE032F3A000100C0DE03 /* Account */ = {
 			isa = PBXGroup;
 			children = (
-				A3C0DE0F2F3A000100C0DE0F /* Model */,
 				A3C0DE042F3A000100C0DE04 /* View */,
 				A3C0DE102F3A000100C0DE10 /* ViewModels */,
 				A3C0DE112F3A000100C0DE11 /* Components */,
@@ -1477,14 +1480,6 @@
 				A3C0DE262F3A000100C0DE26 /* AccountSecurityViews.swift */,
 			);
 			path = View;
-			sourceTree = "<group>";
-		};
-		A3C0DE0F2F3A000100C0DE0F /* Model */ = {
-			isa = PBXGroup;
-			children = (
-				A3C0DE052F3A000100C0DE05 /* AccountModels.swift */,
-			);
-			path = Model;
 			sourceTree = "<group>";
 		};
 		A3C0DE102F3A000100C0DE10 /* ViewModels */ = {
@@ -1709,6 +1704,7 @@
 				6061DA0C2F1521010016E335 /* ExchangeModels.swift in Sources */,
 				6083BD662F1126F10040F828 /* Balance.swift in Sources */,
 				6083BD672F1126F10040F828 /* BalanceCacheManager.swift in Sources */,
+				60E2AC7A2F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift in Sources */,
 				603439A52F20D4E50077C62E /* DayView.swift in Sources */,
 				83F913D72ED4CEEC007BE6CB /* PaddedScrollView.swift in Sources */,
 				83F913E62ED4CFCA007BE6CB /* FontNames.swift in Sources */,
@@ -1758,13 +1754,13 @@
 				8357DA952EDF484300EDF4C5 /* CreateExchangeOrderView.swift in Sources */,
 				8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */,
 				A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */,
-				A3C0DE062F3A000100C0DE06 /* AccountModels.swift in Sources */,
 				A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */,
 				A3C0DE0A2F3A000100C0DE0A /* AccountHeaderCardView.swift in Sources */,
 				A3C0DE0C2F3A000100C0DE0C /* AccountInformationView.swift in Sources */,
 				A3C0DE0E2F3A000100C0DE0E /* AccountEditContainer.swift in Sources */,
 				A3C0DE212F3A000100C0DE21 /* AccountSecurityViewModels.swift in Sources */,
 				A3C0DE232F3A000100C0DE23 /* ChangeEmailView.swift in Sources */,
+				60E2AC7C2F32414700FBF6C7 /* ImagePicker.swift in Sources */,
 				A3C0DE252F3A000100C0DE25 /* ChangePasswordView.swift in Sources */,
 				A3C0DE272F3A000100C0DE27 /* AccountSecurityViews.swift in Sources */,
 				A3C0DE292F3A000100C0DE29 /* KycVerificationViewModel.swift in Sources */,

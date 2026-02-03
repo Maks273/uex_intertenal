@@ -7,37 +7,68 @@
 
 import Foundation
 
-struct UserResponse: Decodable {
-    let id: Int?
-    let email: String?
-    let profile: UserProfile?
-    let verification: UserVerification?
+// MARK: - Models
+struct UserResponse: Decodable, Identifiable {
+    var id: Int?
+    var email: String?
+    var firstName: String?
+    var lastName: String?
+    var fullName: String?
+    var phone: String?
+    var isAddressVerified: Bool?
+    var isIdentityVerified: Bool?
+    var isSubVerified: Bool?
+    var profile: UserProfile?
+    var verification: UserVerification?
+    var picture: String?
+    var pictureThumb: String?
+    var type: String?
+    var applicantId: String?
+    var totalVolumes: String?
+    var nameMismatchAttempts: Int?
 
-    enum CodingKeys: String, CodingKey {
-        case id
-        case email
-        case profile
-        case verification
-    }
 }
 
 struct UserProfile: Decodable {
-    let is2faEnabled: Bool?
-    let isTxn2faEnabled: Bool?
-    let emailVerification: Bool?
-    let defaultCurrency: String?
+    var id: Int?
+    var is2faEnabled: Bool?
+    var isTxn2faEnabled: Bool?
+    var emailVerification: Bool?
+    var defaultCurrency: String?
+    var country: Country?
+    var state: String?
+    var city: String?
+    var address1: String?
+    var address2: String?
+    var zipCode: String?
+    var confirmResident: String?
+    var accreditationFile: String?
+    var isExistAddress: Bool?
 
-    enum CodingKeys: String, CodingKey {
-        case is2faEnabled = "is2FaEnabled"
-        case isTxn2faEnabled = "isTxn2FaEnabled"
-        case emailVerification
-        case defaultCurrency
-    }
+   
+}
+
+struct Country: Decodable {
+    var id: Int?
+    var name: String?
+    var shortName: String?
+    var iso3: String?
+    var numberCode: Int?
+    var phoneCode: Int?
+
 }
 
 struct UserVerification: Decodable {
-    let isAddressVerified: Bool?
-    let isIdentityVerified: Bool?
-    let isSubVerified: Bool?
-    let step: Int?
+    var isAddressVerified: Bool?
+    var isIdentityVerified: Bool?
+    var isSubVerified: Bool?
+    var step: Int?
+
+    
 }
+
+enum KYCStatus {
+    case verified
+    case notPassed
+}
+

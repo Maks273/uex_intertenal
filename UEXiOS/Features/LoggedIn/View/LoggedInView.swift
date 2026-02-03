@@ -134,19 +134,15 @@ struct LoggedInView: View {
     }
 
     private func authenticateWithFaceIdIfNeeded() {
-        guard accountFlowViewModel.profile.isFaceIdEnabled else { return }
+        guard accountFlowViewModel.user.profile?.is2faEnabled == true else { return }
         guard !isAuthenticatingFaceId else { return }
-
         let context = LAContext()
         var error: NSError?
-        let canEvaluate = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
-        guard canEvaluate else { return }
-
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else { return }
+        
         isAuthenticatingFaceId = true
         context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Unlock with Face ID") { _, _ in
-            DispatchQueue.main.async {
-                isAuthenticatingFaceId = false
-            }
+            DispatchQueue.main.async { isAuthenticatingFaceId = false }
         }
     }
 

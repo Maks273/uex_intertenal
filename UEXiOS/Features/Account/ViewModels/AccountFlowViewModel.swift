@@ -5,81 +5,143 @@
 //  Created by Maks Paidych on 2026-01-30.
 //
 
-import Combine
 import Foundation
+import Combine
+import UIKit
+import _PhotosUI_SwiftUI
 
 @MainActor
 final class AccountFlowViewModel: ObservableObject {
-    @Published var profile: AccountProfile
-    @Published var information: AccountInformation
+    @Published var user: UserResponse
     @Published var selectedLanguage: String
     @Published var showDisableTwoFactorConfirm = false
     @Published var showDisableFaceIdConfirm = false
     @Published var showLogoutConfirm = false
-    private static let faceIdEnabledKey = "faceIdEnabled"
+    @Published var timeZone: String = TimeZone.current.identifier
 
-    init(profile: AccountProfile, information: AccountInformation, selectedLanguage: String) {
-        self.profile = profile
-        self.information = information
-        self.selectedLanguage = selectedLanguage
-        if let storedValue = UserDefaults.standard.object(forKey: Self.faceIdEnabledKey) as? Bool {
-            self.profile.isFaceIdEnabled = storedValue
+    private static let faceIdEnabledKey = "faceIdEnabled"
+    private let api: APIManagerProtocol
+    
+    init(user: UserResponse, api: APIManagerProtocol, selectedLanguage: String = "ENG") {
+            self.user = user
+            self.api = api
+            self.selectedLanguage = selectedLanguage
+
+            if let storedValue = UserDefaults.standard.object(forKey: Self.faceIdEnabledKey) as? Bool {
+                self.user.profile?.is2faEnabled = storedValue
+            }
         }
+
+    var fullName: String {
+        user.fullName ?? "\(user.firstName ?? "") \(user.lastName ?? "")"
     }
 
+    var accountId: String {
+        user.id.map { "100\($0)" } ?? ""
+    }
+
+    var profilePictureUrl: String? {
+        guard let pictureThumb = user.pictureThumb else {
+            print("AccountFlowViewModel: No pictureThumb available")
+            return nil
+        }
+        
+        print("AccountFlowViewModel: Original pictureThumb: \(pictureThumb)")
+        
+        let apiBaseUrl = Constants.environment == .DEBUG
+            ? "https://api.stage-copr-qtech.site"
+            : "https://api.uex.us"
+        
+        let webBaseUrl = Constants.environment == .DEBUG
+            ? "https://stage-copr-qtech.site"
+            : "https://uex.us"
+        
+
+        if pictureThumb.hasPrefix("http") {
+            return pictureThumb
+        }
+        
+        if pictureThumb.hasPrefix("/") {
+            let apiUrl = apiBaseUrl + pictureThumb
+            let webUrl = webBaseUrl + pictureThumb
+            print("AccountFlowViewModel: API URL: \(apiUrl)")
+            print("AccountFlowViewModel: Web URL: \(webUrl)")
+            
+            return apiUrl
+        }
+        
+        return apiBaseUrl + "/uploads/user-profile/" + pictureThumb
+    }
+
+    var kycStatus: KYCStatus {
+        if user.isAddressVerified == true,
+           user.isIdentityVerified == true,
+           user.isSubVerified == true {
+            return .verified
+        }
+        return .notPassed
+    }
+
+    // MARK: - Update Functions
+
     func updateName(firstName: String, lastName: String) {
-        information.firstName = firstName
-        information.lastName = lastName
-        profile.fullName = information.fullName
+        user.firstName = firstName
+        user.lastName = lastName
+        user.fullName = "\(firstName) \(lastName)"
     }
 
     func updatePhone(_ value: String) {
-        information.phone = value
+        user.phone = value
     }
 
     func updateTimeZone(_ value: String) {
-        information.timeZone = value
+        user.profile?.defaultCurrency = value
     }
 
     func updateCountry(_ value: String) {
-        information.country = value
+        if user.profile == nil { user.profile = UserProfile() }
+        user.profile?.country?.name = value
     }
 
     func updateState(_ value: String) {
-        information.state = value
+        if user.profile == nil { user.profile = UserProfile() }
+        user.profile?.state = value
     }
 
     func updateCity(_ value: String) {
-        information.city = value
+        if user.profile == nil { user.profile = UserProfile() }
+        user.profile?.city = value
     }
 
     func updateAddress1(_ value: String) {
-        information.address1 = value
+        if user.profile == nil { user.profile = UserProfile() }
+        user.profile?.address1 = value
     }
 
     func updateAddress2(_ value: String) {
-        information.address2 = value
+        if user.profile == nil { user.profile = UserProfile() }
+        user.profile?.address2 = value
     }
 
     func setTwoFactorEnabled(_ value: Bool) {
-        profile.isTwoFactorEnabled = value
+        if user.profile == nil { user.profile = UserProfile() }
+        user.profile?.is2faEnabled = value
     }
 
     func setFaceIdEnabled(_ value: Bool) {
-        profile.isFaceIdEnabled = value
         UserDefaults.standard.set(value, forKey: Self.faceIdEnabledKey)
     }
 
     func requestTwoFactorToggleChange(_ value: Bool) {
         if value {
-            profile.isTwoFactorEnabled = true
+            setTwoFactorEnabled(true)
         } else {
             showDisableTwoFactorConfirm = true
         }
     }
 
     func confirmDisableTwoFactor() {
-        profile.isTwoFactorEnabled = false
+        setTwoFactorEnabled(false)
         showDisableTwoFactorConfirm = false
     }
 
@@ -89,16 +151,14 @@ final class AccountFlowViewModel: ObservableObject {
 
     func requestFaceIdToggleChange(_ value: Bool) {
         if value {
-            profile.isFaceIdEnabled = true
-            UserDefaults.standard.set(true, forKey: Self.faceIdEnabledKey)
+            setFaceIdEnabled(true)
         } else {
             showDisableFaceIdConfirm = true
         }
     }
 
     func confirmDisableFaceId() {
-        profile.isFaceIdEnabled = false
-        UserDefaults.standard.set(false, forKey: Self.faceIdEnabledKey)
+        setFaceIdEnabled(false)
         showDisableFaceIdConfirm = false
     }
 
@@ -113,40 +173,42 @@ final class AccountFlowViewModel: ObservableObject {
     func cancelLogoutConfirmation() {
         showLogoutConfirm = false
     }
-
-}
-
-extension AccountFlowViewModel {
-    static func mockNewUser() -> AccountFlowViewModel {
-        AccountFlowViewModel(
-            profile: AccountProfile(
-                fullName: "Alexandr Jonsonson",
-                accountId: "ID 11234346636",
-                email: "alexandr@example.com",
-                kycStatus: .notPassed,
-                isTwoFactorEnabled: false,
-                isFaceIdEnabled: false
-            ),
-            information: AccountInformation(
-                firstName: "Alexandr",
-                lastName: "Jonsonson",
-                phone: "+1 201 555 1234",
-                timeZone: "Eastern Standard Time, EST",
-                country: "United States",
-                state: "Michigan",
-                city: "Detroit",
-                address1: "—",
-                address2: "—"
-            ),
-            selectedLanguage: "ENG"
-        )
+    
+    func copyAddress() {
+        UIPasteboard.general.string = accountId
+        ToastManager.shared.show(type: .success, message: "Address copied to clipboard")
+    }
+    
+    func uploadProfileImage(item: PhotosPickerItem) async {
+        do {
+            if let data = try await item.loadTransferable(type: Data.self) {
+                let url = try await api.uploadProfileImage(data)
+                await MainActor.run {
+                    user.pictureThumb = url
+                    ToastManager.shared.show(type: .success, message: "Profile image updated!")
+                }
+            }
+        } catch {
+            await MainActor.run {
+                ToastManager.shared.show(type: .error, message: "Upload failed: \(error.localizedDescription)")
+                print(error.localizedDescription)
+            }
+        }
+    }
+    
+    func uploadProfileImage(data: Data) async {
+        do {
+            let url = try await api.uploadProfileImage(data)
+            await MainActor.run {
+                user.pictureThumb = url
+                ToastManager.shared.show(type: .success, message: "Profile image updated!")
+            }
+        } catch {
+            await MainActor.run {
+                ToastManager.shared.show(type: .error, message: "Upload failed: \(error.localizedDescription)")
+                print(error.localizedDescription)
+            }
+        }
     }
 
-    static func mockVerified() -> AccountFlowViewModel {
-        let viewModel = AccountFlowViewModel.mockNewUser()
-        viewModel.profile.kycStatus = .verified
-        viewModel.profile.isTwoFactorEnabled = false
-        viewModel.profile.isFaceIdEnabled = false
-        return viewModel
-    }
 }

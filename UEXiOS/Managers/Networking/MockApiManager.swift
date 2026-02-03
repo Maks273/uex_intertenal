@@ -8,6 +8,10 @@
 import Foundation
 
 class MockApiManager: APIManagerProtocol {
+    func uploadProfileImage(_ data: Data) async throws -> String {
+        return ""
+    }
+    
     var shouldThrowError = false
     
     func login(_ model: LoginRequest) async throws -> DataContainer<LoginResponse> {
@@ -58,7 +62,90 @@ class MockApiManager: APIManagerProtocol {
     }
 
     func fetchUserData(token: String) async throws -> UserResponse {
-        return UserResponse(id: 1, email: "mock@uex.us", profile: UserProfile(is2faEnabled: false, isTxn2faEnabled: nil, emailVerification: nil, defaultCurrency: nil), verification: nil)
+        return UserResponse(
+            id: 0,
+            email: "",
+            firstName: "",
+            lastName: "",
+            fullName: "",
+            phone: nil,
+            isAddressVerified: false,
+            isIdentityVerified: false,
+            isSubVerified: false,
+            profile: UserProfile(
+                id: 566,
+                is2faEnabled: false,
+                isTxn2faEnabled: false,
+                emailVerification: false,
+                defaultCurrency: "1",
+                country: Country(
+                    id: 226,
+                    name: "United States",
+                    shortName: "US",
+                    iso3: "USA",
+                    numberCode: 840,
+                    phoneCode: 1
+                ),
+                state: nil,
+                city: nil,
+                address1: nil,
+                address2: nil,
+                zipCode: nil
+            ),
+            verification: UserVerification(
+                isAddressVerified: false,
+                isIdentityVerified: false,
+                isSubVerified: false,
+                step: 0
+            ),
+            picture: "/uploads/user-profile/Screenshot2026-02-03at111659.webp",
+            pictureThumb: "/uploads/user-profile/thumb/Screenshot2026-02-03at111659.webp"
+        )
+    }
+    
+    func getUser() async throws -> DataContainer<UserResponse> {
+        return DataContainer(
+            data: UserResponse(
+                id: 0,
+                email: "",
+                firstName: "",
+                lastName: "",
+                fullName: "",
+                phone: nil,
+                isAddressVerified: false,
+                isIdentityVerified: false,
+                isSubVerified: false,
+                profile: UserProfile(
+                    id: 566,
+                    is2faEnabled: false,
+                    isTxn2faEnabled: false,
+                    emailVerification: false,
+                    defaultCurrency: "1",
+                    country: Country(
+                        id: 226,
+                        name: "United States",
+                        shortName: "US",
+                        iso3: "USA",
+                        numberCode: 840,
+                        phoneCode: 1
+                    ),
+                    state: nil,
+                    city: nil,
+                    address1: nil,
+                    address2: nil,
+                    zipCode: nil
+                ),
+                verification: UserVerification(
+                    isAddressVerified: false,
+                    isIdentityVerified: false,
+                    isSubVerified: false,
+                    step: 0
+                ),
+                picture: "/uploads/user-profile/Screenshot2026-02-03at111659.webp",
+                pictureThumb: "/uploads/user-profile/thumb/Screenshot2026-02-03at111659.webp"
+            ),
+            status: true
+        )
     }
     
     func getLatestNotifications() async throws -> DataContainer<[NotificationModel]> {
