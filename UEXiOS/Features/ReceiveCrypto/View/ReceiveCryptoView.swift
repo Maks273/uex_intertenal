@@ -39,6 +39,12 @@ struct ReceiveCryptoStep1View: View {
             viewModel.nextStep()
             router.push(.receiveCryptoStep2(viewModel))
         }
+        .onAppear {
+            while viewModel.currentStep > 1 {
+                viewModel.previousStep()
+            }
+            viewModel.selectedCrypto = nil
+        }
         .task { // TODO: replace with taskOnLoad
             await viewModel.load()
         }
