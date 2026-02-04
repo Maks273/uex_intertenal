@@ -252,14 +252,45 @@ final class AccountFlowViewModel: ObservableObject {
             raw.filter(\.isNumber)
         }
 
+        func formatPhoneForBackend(_ raw: String, countryPhoneCode: Int?) -> String? {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return nil }
+            
+            if trimmed.hasPrefix("+") {
+                let digits = normalizePhoneDigits(trimmed)
+                guard !digits.isEmpty else { return nil }
+                return "+" + digits
+            }
+            
+            let digits = normalizePhoneDigits(trimmed)
+            guard !digits.isEmpty else { return nil }
+            
+            // Prefer Swagger-style E.164 if we know country phone code.
+            if let code = countryPhoneCode {
+                let codeString = String(code)
+                if digits.hasPrefix(codeString) {
+                    return "+" + digits
+                } else {
+                    return "+" + codeString + digits
+                }
+            }
+            
+            // Fallback: digits-only (some backends accept it).
+            return digits
+        }
+
         func isValidPhoneDigits(_ digits: String) -> Bool {
             // Backend accepts digits-only phone like "22222222222" (11 digits).
             // Keep this intentionally permissive to cover most real-world cases.
             (10...15).contains(digits.count)
         }
 
-        let currentPhoneDigits = normalizePhoneDigits(user.phone ?? "")
-        var phoneToSend: String?
+        let countryPhoneCode = profile?.country?.phoneCode
+        let storedPhoneRaw = user.phone ?? ""
+        let storedDigits = normalizePhoneDigits(storedPhoneRaw)
+        let currentPhoneDigits = storedDigits
+        
+        let phoneToSend: String
         let shouldUseAddressEndpoint = firstName == nil && lastName == nil && phone == nil
 
         if let phone {
@@ -272,25 +303,31 @@ final class AccountFlowViewModel: ObservableObject {
                 ToastManager.shared.show(type: .error, message: "Enter a valid phone number (10–15 digits).")
                 return false
             }
-
-            // Work around backend unique validation bug:
-            // if the user didn't actually change the phone, omit it from payload.
-            if newDigits != currentPhoneDigits || currentPhoneDigits.isEmpty {
-                phoneToSend = newDigits
-            } else {
-                phoneToSend = nil
-            }
+            phoneToSend = formatPhoneForBackend(phone, countryPhoneCode: countryPhoneCode) ?? newDigits
         } else {
-            // When editing other fields (country/state/city/etc), omit phone to avoid backend
-            // incorrectly failing uniqueness validation for the current user's own phone.
-            phoneToSend = nil
+            // Requirement: even unchanged fields must be sent.
+            guard !currentPhoneDigits.isEmpty else {
+                ToastManager.shared.show(type: .error, message: "Phone number is required.")
+                return false
+            }
+            guard isValidPhoneDigits(currentPhoneDigits) else {
+                ToastManager.shared.show(type: .error, message: "Enter a valid phone number (10–15 digits).")
+                return false
+            }
+            // Send the stored format if possible (to match backend expectations), otherwise format it.
+            phoneToSend = formatPhoneForBackend(storedPhoneRaw, countryPhoneCode: countryPhoneCode) ?? currentPhoneDigits
         }
 
-        let request = UpdatePersonalInformationRequest(
+        guard let resolvedCountryId = (countryId ?? profile?.country?.id) else {
+            ToastManager.shared.show(type: .error, message: "Country is required.")
+            return false
+        }
+
+        var request = UpdatePersonalInformationRequest(
             firstName: firstName ?? user.firstName ?? "",
             lastName: lastName ?? user.lastName ?? "",
             phone: phoneToSend,
-            countryId: countryId ?? profile?.country?.id,
+            countryId: resolvedCountryId,
             // Backend validation requires these keys to be present
             state: state ?? profile?.state ?? "",
             city: city ?? profile?.city ?? "",
@@ -331,23 +368,25 @@ final class AccountFlowViewModel: ObservableObject {
                 }
                 return true
             } catch {
-                // Fallback: if backend truly requires phone, retry once with current value.
-                if phoneToSend == nil,
-                   let apiError = error as? APIError,
+                // Workaround: backend may reject unchanged phone as "already taken".
+                // We still send full payload first (per requirement), then retry once without `phone`.
+                if let apiError = error as? APIError,
                    apiError.errorMessage.localizedCaseInsensitiveContains("phone"),
-                   apiError.errorMessage.localizedCaseInsensitiveContains("required"),
-                   !currentPhoneDigits.isEmpty {
-                    var retry = request
-                    retry.phone = currentPhoneDigits
-                    let response = try await api.updatePersonalInformation(retry)
-                    let refreshed = try? await api.getUser()
-                    await MainActor.run {
-                        if let refreshed {
-                            self.user = refreshed.data
+                   apiError.errorMessage.localizedCaseInsensitiveContains("already been taken") {
+                    let sentDigits = normalizePhoneDigits(phoneToSend)
+                    let isUnchanged = phone == nil || (sentDigits == currentPhoneDigits && !currentPhoneDigits.isEmpty)
+                    if isUnchanged {
+                        request.omitPhone = true
+                        let response = try await api.updatePersonalInformation(request)
+                        let refreshed = try? await api.getUser()
+                        await MainActor.run {
+                            if let refreshed {
+                                self.user = refreshed.data
+                            }
+                            ToastManager.shared.show(type: .success, message: response.data.message)
                         }
-                        ToastManager.shared.show(type: .success, message: response.data.message)
+                        return true
                     }
-                    return true
                 }
                 throw error
             }
