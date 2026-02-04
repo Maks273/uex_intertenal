@@ -59,7 +59,7 @@ enum AppRoute: Hashable {
     case accountChangeEmail(ChangeEmailViewModel)
     case accountChangePassword(ChangePasswordViewModel)
     case accountTwoFactorSettings(TwoFactorSettingsViewModel)
-    case accountTwoFactorQRCode
+    case accountTwoFactorQRCode(TwoFactorSetupViewModel)
     case accountTwoFactorVerifyCode(TwoFactorVerificationViewModel)
     case accountKycVerification(KycVerificationViewModel)
     case accountEditAvatar(AccountFlowViewModel)
@@ -170,8 +170,8 @@ enum AppRoute: Hashable {
             return vm1 === vm2
         case let (.accountTwoFactorVerifyCode(vm1), .accountTwoFactorVerifyCode(vm2)):
             return vm1 === vm2
-        case (.accountTwoFactorQRCode, .accountTwoFactorQRCode):
-            return true
+        case let (.accountTwoFactorQRCode(vm1), .accountTwoFactorQRCode(vm2)):
+            return vm1 === vm2
         case let (.accountKycVerification(vm1), .accountKycVerification(vm2)):
             return vm1 === vm2
         case let (.accountEditAvatar(vm1), .accountEditAvatar(vm2)):
@@ -337,8 +337,9 @@ enum AppRoute: Hashable {
         case let .accountTwoFactorSettings(vm):
             hasher.combine("accountTwoFactorSettings")
             hasher.combine(ObjectIdentifier(vm))
-        case .accountTwoFactorQRCode:
+        case let .accountTwoFactorQRCode(vm):
             hasher.combine("accountTwoFactorQRCode")
+            hasher.combine(ObjectIdentifier(vm))
         case let .accountTwoFactorVerifyCode(vm):
             hasher.combine("accountTwoFactorVerifyCode")
             hasher.combine(ObjectIdentifier(vm))

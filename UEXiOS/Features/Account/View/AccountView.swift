@@ -86,7 +86,18 @@ struct AccountView: View {
                                         isOn: Binding(
                                             get: { accountViewModel.user.profile?.is2faEnabled ?? false },
                                             set: { newValue in
-                                                accountViewModel.requestTwoFactorToggleChange(newValue)
+                                                if newValue {
+                                                    router.push(
+                                                        .accountTwoFactorSettings(
+                                                            TwoFactorSettingsViewModel(
+                                                                api: loggedInViewModel.api,
+                                                                accountViewModel: accountViewModel
+                                                            )
+                                                        )
+                                                    )
+                                                } else {
+                                                    accountViewModel.showDisableTwoFactorConfirm = true
+                                                }
                                             }
                                         )
                                     )
@@ -143,6 +154,51 @@ struct AccountView: View {
             .navigationBarHidden(true)
             .toolbar(showAnyOverlay ? .hidden : .visible, for: .tabBar)
             .overlay {
+                if accountViewModel.showDisableTwoFactorConfirm {
+                    ConfirmationBottomSheet(
+                        title: "Disable 2-factor authentication?",
+                        message: "To disable 2FA, please confirm with your authenticator code.",
+                        primaryTitle: "Continue",
+                        secondaryTitle: "Cancel",
+                        isPrimaryDisabled: false,
+                        onPrimary: {
+                            accountViewModel.showDisableTwoFactorConfirm = false
+                            router.push(
+                                .accountTwoFactorVerifyCode(
+                                    TwoFactorVerificationViewModel(
+                                        api: loggedInViewModel.api,
+                                        accountViewModel: accountViewModel,
+                                        purpose: .disable
+                                    )
+                                )
+                            )
+                        },
+                        onSecondary: {
+                            accountViewModel.showDisableTwoFactorConfirm = false
+                        },
+                        onTapOutside: {
+                            accountViewModel.showDisableTwoFactorConfirm = false
+                        }
+                    )
+                }
+                if accountViewModel.showDisableFaceIdConfirm {
+                    ConfirmationBottomSheet(
+                        title: "Disable Face ID?",
+                        message: "Are you sure you want to disable Face ID for this app?",
+                        primaryTitle: "Disable",
+                        secondaryTitle: "Cancel",
+                        isPrimaryDisabled: false,
+                        onPrimary: {
+                            accountViewModel.confirmDisableFaceId()
+                        },
+                        onSecondary: {
+                            accountViewModel.cancelDisableFaceId()
+                        },
+                        onTapOutside: {
+                            accountViewModel.cancelDisableFaceId()
+                        }
+                    )
+                }
                 if accountViewModel.showLogoutConfirm {
                     ConfirmationBottomSheet(
                         title: "Log out",

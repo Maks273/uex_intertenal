@@ -26,15 +26,21 @@ enum TwoFactorMethod: String, CaseIterable, Identifiable {
 
 @MainActor
 final class TwoFactorSettingsViewModel: ObservableObject {
+    let api: APIManagerProtocol
+    let accountViewModel: AccountFlowViewModel
     @Published var selectedMethod: TwoFactorMethod
     @Published var requireTransactions: Bool
     @Published var isMethodSheetPresented: Bool
 
     init(
+        api: APIManagerProtocol = APIManager(),
+        accountViewModel: AccountFlowViewModel,
         selectedMethod: TwoFactorMethod = .disabled,
         requireTransactions: Bool = false,
         isMethodSheetPresented: Bool = false
     ) {
+        self.api = api
+        self.accountViewModel = accountViewModel
         self.selectedMethod = selectedMethod
         self.requireTransactions = requireTransactions
         self.isMethodSheetPresented = isMethodSheetPresented
@@ -117,27 +123,3 @@ final class ChangePasswordViewModel: ObservableObject {
     }
 }
 
-@MainActor
-final class TwoFactorVerificationViewModel: ObservableObject {
-    @Published var codes: [String]
-    @Published var isFirstResponders: [Bool]
-    @Published var rememberDevice: Bool
-
-    init(codeLength: Int = 6) {
-        self.codes = Array(repeating: "", count: codeLength)
-        self.isFirstResponders = Array(repeating: false, count: codeLength)
-        self.rememberDevice = false
-        if !isFirstResponders.isEmpty {
-            isFirstResponders[0] = true
-        }
-    }
-
-    var code: String {
-        codes.joined()
-    }
-
-    func changeFirstResponder(_ index: Int) {
-        guard index >= 0 && index < isFirstResponders.count else { return }
-        isFirstResponders = isFirstResponders.indices.map { $0 == index }
-    }
-}
