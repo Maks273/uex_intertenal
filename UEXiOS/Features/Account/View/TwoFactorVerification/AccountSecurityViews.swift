@@ -1,0 +1,125 @@
+//
+//  AccountSecurityViews.swift
+//  UEXiOS
+//
+//  Created by Maks Paidych on 2026-01-30.
+//
+
+import SwiftUI
+
+struct TwoFactorSettingsView: View {
+    @EnvironmentObject private var router: Router
+    @StateObject private var viewModel: TwoFactorSettingsViewModel
+
+    init(viewModel: TwoFactorSettingsViewModel) {
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                Image(.background2Ic)
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
+
+                VStack(spacing: 16) {
+                    UexNavigationView(title: "") {
+                        router.pop()
+                    }
+
+                    PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("2-FACTOR AUTHENTICATION")
+                                .customFont(font: .robotoBold, size: .titleXL)
+                                .foregroundStyle(.primaryText)
+                                .kerning(1.2)
+
+                            Text("Secure your account with 2-step verification")
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.secondaryText)
+
+                            SelectionFieldView(
+                                title: "2-factor Authentication:",
+                                value: viewModel.selectedMethod.title,
+                                placeholder: "",
+                                variant: .large
+                            ) {
+                                viewModel.isMethodSheetPresented = true
+                            }
+
+                            Button {
+                                viewModel.requireTransactions.toggle()
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Image(viewModel.requireTransactions ? .checkboxSelectedIc : .checkBoxIc)
+                                    Text("Require 2FA for transactions")
+                                        .customFont(font: .robotoRegular, size: .body)
+                                        .foregroundStyle(.primaryText)
+                                }
+                            }
+                            .buttonStyle(.plain)
+
+                            HStack(spacing: 12) {
+                                SecondaryActionButton(title: "Cancel", showsBorder: false) {
+                                    router.pop()
+                                }
+                                .frame(height: 44)
+
+                                PrimaryActionButton(title: "Submit") {
+                                    if viewModel.selectedMethod == .googleAuthenticator {
+                                        router.push(
+                                            .accountTwoFactorQRCode(
+                                                TwoFactorSetupViewModel(
+                                                    api: viewModel.api,
+                                                    accountViewModel: viewModel.accountViewModel
+                                                )
+                                            )
+                                        )
+                                    } else {
+                                        router.pop()
+                                    }
+                                }
+                                .frame(height: 44)
+                            }
+                            .padding(.top, 20)
+                        }
+                        .padding(.top, 16)
+                    }
+                    .frame(height: geometry.size.height, alignment: .top)
+                }
+            }
+            .overlay {
+                if viewModel.isMethodSheetPresented {
+                    TwoFactorMethodSheet(selectedMethod: $viewModel.selectedMethod) {
+                        viewModel.isMethodSheetPresented = false
+                    }
+                }
+            }
+        }
+        .navigationBarHidden(true)
+    }
+}
+
+#if DEBUG
+#Preview("2FA Settings") {
+    let emptyUser = UserResponse(
+        id: nil,
+        email: nil,
+        firstName: nil,
+        lastName: nil,
+        fullName: nil,
+        phone: nil,
+        isAddressVerified: false,
+        isIdentityVerified: false,
+        isSubVerified: false,
+        profile: UserProfile(),
+        verification: nil,
+        picture: nil,
+        pictureThumb: nil
+    )
+    let accountVM = AccountFlowViewModel(user: emptyUser, api: MockApiManager())
+    TwoFactorSettingsView(viewModel: TwoFactorSettingsViewModel(api: MockApiManager(), accountViewModel: accountVM))
+        .environmentObject(Router())
+}
+#endif
