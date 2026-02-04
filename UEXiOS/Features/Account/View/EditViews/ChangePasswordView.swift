@@ -22,27 +22,30 @@ struct ChangePasswordView: View {
             onBack: { router.pop() },
             onCancel: { router.pop() },
             onSave: {
-                router.pop()
+                Task {
+                    let ok = await viewModel.submit()
+                    if ok {
+                        router.pop()
+                    }
+                }
             }
         ) {
-            PaddedScrollView() {
-                VStack(spacing: 30) {
-                    CustomTextField(
-                        text: $viewModel.oldPassword,
-                        placeholder: "Old password",
-                        isMandatory: false
-                    )
-                    CustomTextField(
-                        text: $viewModel.newPassword,
-                        placeholder: "New password",
-                        isMandatory: false
-                    )
-                    CustomTextField(
-                        text: $viewModel.confirmPassword,
-                        placeholder: "Confirm password",
-                        isMandatory: false
-                    )
-                }
+            VStack(spacing: 30) {
+                CustomTextField(
+                    text: $viewModel.oldPassword,
+                    placeholder: "Old password",
+                    isMandatory: false
+                )
+                CustomTextField(
+                    text: $viewModel.newPassword,
+                    placeholder: "New password",
+                    isMandatory: false
+                )
+                CustomTextField(
+                    text: $viewModel.confirmPassword,
+                    placeholder: "Confirm password",
+                    isMandatory: false
+                )
             }
         }
     }

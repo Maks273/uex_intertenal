@@ -24,6 +24,9 @@ struct RouterView<Content: View>: View {
                     router.view(for: route)
                 }
         }
+        // Prevent system keyboard avoidance from shifting layouts.
+        // Individual screens can still use their own scroll behavior if needed.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .environmentObject(router)
         .onAppear {
             router.windowManager = windowManager

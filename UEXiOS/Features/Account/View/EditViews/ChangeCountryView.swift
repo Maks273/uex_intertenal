@@ -24,8 +24,14 @@ struct ChangeCountryView: View {
             onBack: { router.pop() },
             onCancel: { router.pop() },
             onSave: {
-                viewModel.updateCountry(country)
-                router.pop()
+                // NOTE: API expects `country_id`. Country selection is not implemented on this screen yet,
+                // so we don't mutate local state here to avoid persisting an invalid/unsynced country.
+                Task {
+                    let ok = await viewModel.savePersonalInformation()
+                    if ok {
+                        router.pop()
+                    }
+                }
             }
         ) {
             SelectionFieldView(

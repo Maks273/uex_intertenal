@@ -62,17 +62,20 @@ enum AppRoute: Hashable {
     case accountTwoFactorQRCode
     case accountTwoFactorVerifyCode(TwoFactorVerificationViewModel)
     case accountKycVerification(KycVerificationViewModel)
+    case accountEditAvatar(AccountFlowViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
         switch (lhs, rhs) {
+        case let (.launch(api1), .launch(api2)):
+            return api1 === api2
         case let (.signUpStep1(vm1), .signUpStep1(vm2)):
             return vm1 === vm2
         case let (.signUpStep2(vm1), .signUpStep2(vm2)):
             return vm1 === vm2
         case let (.confirmEmail(vm1), .confirmEmail(vm2)):
             return vm1 === vm2
-        case let (.login(vm1, _), .login(vm2, _)):
-            return vm1 === vm2
+        case let (.login(vm1, opened1), .login(vm2, opened2)):
+            return vm1 === vm2 && opened1 == opened2
         case let (.forgotPassword(vm1), .forgotPassword(vm2)):
             return vm1 === vm2
         case let (.forgotPasswordEmailSent(vm1), .forgotPasswordEmailSent(vm2)):
@@ -171,6 +174,8 @@ enum AppRoute: Hashable {
             return true
         case let (.accountKycVerification(vm1), .accountKycVerification(vm2)):
             return vm1 === vm2
+        case let (.accountEditAvatar(vm1), .accountEditAvatar(vm2)):
+            return vm1 === vm2
         default:
             return false
         }
@@ -178,114 +183,171 @@ enum AppRoute: Hashable {
     
     func hash(into hasher: inout Hasher) {
         switch self {
+        case let .launch(api):
+            hasher.combine("launch")
+            hasher.combine(ObjectIdentifier(api))
         case let .signUpStep1(vm):
+            hasher.combine("signUpStep1")
             hasher.combine(ObjectIdentifier(vm))
         case let .signUpStep2(vm):
+            hasher.combine("signUpStep2")
             hasher.combine(ObjectIdentifier(vm))
         case let .confirmEmail(vm):
+            hasher.combine("confirmEmail")
             hasher.combine(ObjectIdentifier(vm))
-        case let .login(vm, _):
+        case let .login(vm, openedFromEmailConfirmation):
+            hasher.combine("login")
             hasher.combine(ObjectIdentifier(vm))
+            hasher.combine(openedFromEmailConfirmation)
         case let .forgotPassword(vm):
+            hasher.combine("forgotPassword")
             hasher.combine(ObjectIdentifier(vm))
         case let .forgotPasswordEmailSent(vm):
+            hasher.combine("forgotPasswordEmailSent")
             hasher.combine(ObjectIdentifier(vm))
         case let .securityVerification(vm):
+            hasher.combine("securityVerification")
             hasher.combine(ObjectIdentifier(vm))
         case let .dashboard(vm):
+            hasher.combine("dashboard")
             hasher.combine(ObjectIdentifier(vm))
         case let .loggedIn(vm):
+            hasher.combine("loggedIn")
             hasher.combine(ObjectIdentifier(vm))
         case let .notifications(vm):
+            hasher.combine("notifications")
             hasher.combine(ObjectIdentifier(vm))
         case let .receiveCryptoStep1(vm):
+            hasher.combine("receiveCryptoStep1")
             hasher.combine(ObjectIdentifier(vm))
         case let .receiveCryptoStep2(vm):
+            hasher.combine("receiveCryptoStep2")
             hasher.combine(ObjectIdentifier(vm))
         case let .receiveCryptoStep3(vm):
+            hasher.combine("receiveCryptoStep3")
             hasher.combine(ObjectIdentifier(vm))
         case let .exchange(vm):
+            hasher.combine("exchange")
             hasher.combine(ObjectIdentifier(vm))
         case let .exchangeCreate(vm):
+            hasher.combine("exchangeCreate")
             hasher.combine(ObjectIdentifier(vm))
         case let .exchangeConfirm(vm):
+            hasher.combine("exchangeConfirm")
             hasher.combine(ObjectIdentifier(vm))
         case let .exchangeComplete(vm):
+            hasher.combine("exchangeComplete")
             hasher.combine(ObjectIdentifier(vm))
         case let .sendCryptoSelectCrypto(vm):
+            hasher.combine("sendCryptoSelectCrypto")
             hasher.combine(ObjectIdentifier(vm))
         case let .sendCryptoSelectNetwork(vm):
+            hasher.combine("sendCryptoSelectNetwork")
             hasher.combine(ObjectIdentifier(vm))
         case let .sendCryptoForm(vm):
+            hasher.combine("sendCryptoForm")
             hasher.combine(ObjectIdentifier(vm))
         case let .sendCryptoConfirm(vm):
+            hasher.combine("sendCryptoConfirm")
             hasher.combine(ObjectIdentifier(vm))
         case let .sendCryptoComplete(vm):
+            hasher.combine("sendCryptoComplete")
             hasher.combine(ObjectIdentifier(vm))
         case let .sendCryptoSelectAddress(vm):
+            hasher.combine("sendCryptoSelectAddress")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawCashStart(vm):
+            hasher.combine("withdrawCashStart")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawCashConfirm(vm):
+            hasher.combine("withdrawCashConfirm")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawCashComplete(vm):
+            hasher.combine("withdrawCashComplete")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawCashSelectCurrency(vm):
+            hasher.combine("withdrawCashSelectCurrency")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawCashSelectPaymentMethod(vm):
+            hasher.combine("withdrawCashSelectPaymentMethod")
             hasher.combine(ObjectIdentifier(vm))
         case let .depositCashStart(vm):
+            hasher.combine("depositCashStart")
             hasher.combine(ObjectIdentifier(vm))
         case let .depositCashConfirm(vm):
+            hasher.combine("depositCashConfirm")
             hasher.combine(ObjectIdentifier(vm))
         case let .depositCashComplete(vm):
+            hasher.combine("depositCashComplete")
             hasher.combine(ObjectIdentifier(vm))
         case let .depositCashSelectCurrency(vm):
+            hasher.combine("depositCashSelectCurrency")
             hasher.combine(ObjectIdentifier(vm))
         case let .depositCashSelectPaymentMethod(vm):
+            hasher.combine("depositCashSelectPaymentMethod")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawalSettings(vm):
+            hasher.combine("withdrawalSettings")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawalSettingsAdd(vm):
+            hasher.combine("withdrawalSettingsAdd")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawalSettingsEdit(vm):
+            hasher.combine("withdrawalSettingsEdit")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawalSettingsSelectType(vm):
+            hasher.combine("withdrawalSettingsSelectType")
             hasher.combine(ObjectIdentifier(vm))
         case let .withdrawalSettingsSelectCountry(vm):
+            hasher.combine("withdrawalSettingsSelectCountry")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountInformation(vm):
+            hasher.combine("accountInformation")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangeName(vm):
+            hasher.combine("accountChangeName")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangePhone(vm):
+            hasher.combine("accountChangePhone")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangeTimeZone(vm):
+            hasher.combine("accountChangeTimeZone")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangeCountry(vm):
+            hasher.combine("accountChangeCountry")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangeState(vm):
+            hasher.combine("accountChangeState")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangeCity(vm):
+            hasher.combine("accountChangeCity")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangeAddress1(vm):
+            hasher.combine("accountChangeAddress1")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangeAddress2(vm):
+            hasher.combine("accountChangeAddress2")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangeEmail(vm):
+            hasher.combine("accountChangeEmail")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountChangePassword(vm):
+            hasher.combine("accountChangePassword")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountTwoFactorSettings(vm):
+            hasher.combine("accountTwoFactorSettings")
             hasher.combine(ObjectIdentifier(vm))
         case .accountTwoFactorQRCode:
             hasher.combine("accountTwoFactorQRCode")
         case let .accountTwoFactorVerifyCode(vm):
+            hasher.combine("accountTwoFactorVerifyCode")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountKycVerification(vm):
+            hasher.combine("accountKycVerification")
             hasher.combine(ObjectIdentifier(vm))
-        default:
-            break
+        case let .accountEditAvatar(vm):
+            hasher.combine("accountEditAvatar")
+            hasher.combine(ObjectIdentifier(vm))
         }
     }
 }

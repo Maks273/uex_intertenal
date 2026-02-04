@@ -8,8 +8,27 @@
 import Foundation
 
 class MockApiManager: APIManagerProtocol {
-    func uploadProfileImage(_ data: Data) async throws -> String {
-        return ""
+    func uploadProfileImage(_ data: Data, fileName: String, mimeType: String) async throws -> UploadProfileImageResult {
+        return UploadProfileImageResult(
+            status: true,
+            message: "Successfully uploaded image",
+            data: UploadProfileImageData(
+                picture: "/uploads/user-profile/\(fileName)",
+                pictureThumb: "/uploads/user-profile/thumb/\(fileName)"
+            )
+        )
+    }
+
+    func updatePersonalInformation(_ request: UpdatePersonalInformationRequest) async throws -> DataContainer<SuccessResponse> {
+        return DataContainer(data: SuccessResponse(message: "Successfully updated personal information."), status: true)
+    }
+
+    func updateAddress(_ request: UpdateAddressRequest) async throws -> DataContainer<SuccessResponse> {
+        return DataContainer(data: SuccessResponse(message: "Successfully updated address."), status: true)
+    }
+
+    func changePassword(_ request: ChangePasswordRequest) async throws -> DataContainer<SuccessResponse> {
+        return DataContainer(data: SuccessResponse(message: "Password changed"), status: true)
     }
     
     var shouldThrowError = false

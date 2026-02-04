@@ -62,7 +62,9 @@ struct AccountInformationView: View {
 
                     PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                         VStack(spacing: 8) {
-                            AccountInfoRow(title: "Edit Avatar", value: nil) {}
+                            AccountInfoRow(title: "Edit Avatar", value: nil) {
+                                router.push(.accountEditAvatar(viewModel))
+                            }
 
                             AccountInfoRow(title: "Name", value: fullName) {
                                 router.push(.accountChangeName(viewModel))
@@ -71,10 +73,11 @@ struct AccountInformationView: View {
                             AccountInfoRow(title: "Phone", value: phone) {
                                 router.push(.accountChangePhone(viewModel))
                             }
-
+                            /*
                             AccountInfoRow(title: "Time zone", value: timeZone) {
                                 router.push(.accountChangeTimeZone(viewModel))
                             }
+                             */
 
                             AccountInfoRow(title: "Country", value: country) {
                                 router.push(.accountChangeCountry(viewModel))

@@ -24,8 +24,12 @@ struct ChangePhoneView: View {
             onBack: { router.pop() },
             onCancel: { router.pop() },
             onSave: {
-                viewModel.updatePhone(phone)
-                router.pop()
+                Task {
+                    let ok = await viewModel.savePersonalInformation(phone: phone)
+                    if ok {
+                        router.pop()
+                    }
+                }
             }
         ) {
             FormFieldView(

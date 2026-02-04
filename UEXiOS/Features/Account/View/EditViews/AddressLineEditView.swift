@@ -60,13 +60,18 @@ struct ChangeAddressLineView: View {
             onBack: { router.pop() },
             onCancel: { router.pop() },
             onSave: {
-                switch lineType {
-                case .line1:
-                    viewModel.updateAddress1(address)
-                case .line2:
-                    viewModel.updateAddress2(address)
+                Task {
+                    let ok: Bool
+                    switch lineType {
+                    case .line1:
+                        ok = await viewModel.savePersonalInformation(address1: address)
+                    case .line2:
+                        ok = await viewModel.savePersonalInformation(address2: address)
+                    }
+                    if ok {
+                        router.pop()
+                    }
                 }
-                router.pop()
             }
         ) {
             FormFieldView(

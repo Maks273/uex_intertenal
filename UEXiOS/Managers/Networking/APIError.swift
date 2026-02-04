@@ -59,6 +59,27 @@ enum APIError: Error {
                             return allErrors.joined(separator: "\n")
                         }
                     }
+                    // Try errors as dictionary of strings: { "errors": { "phone": "The phone has already been taken." } }
+                    if let errorsDict = dict["errors"] as? [String: String] {
+                        let allErrors = Array(errorsDict.values).filter { !$0.isEmpty }
+                        if !allErrors.isEmpty {
+                            return allErrors.joined(separator: "\n")
+                        }
+                    }
+                    // Try mixed errors dictionary: { "errors": { "phone": "...", "email": ["..."] } }
+                    if let errorsAny = dict["errors"] as? [String: Any] {
+                        var messages: [String] = []
+                        for value in errorsAny.values {
+                            if let str = value as? String, !str.isEmpty {
+                                messages.append(str)
+                            } else if let arr = value as? [String] {
+                                messages.append(contentsOf: arr.filter { !$0.isEmpty })
+                            }
+                        }
+                        if !messages.isEmpty {
+                            return messages.joined(separator: "\n")
+                        }
+                    }
                 }
                 
                 // Try array of error strings

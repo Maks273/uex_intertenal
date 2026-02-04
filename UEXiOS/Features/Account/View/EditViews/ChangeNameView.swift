@@ -26,8 +26,15 @@ struct ChangeNameView: View {
             onBack: { router.pop() },
             onCancel: { router.pop() },
             onSave: {
-                viewModel.updateName(firstName: firstName, lastName: lastName)
-                router.pop()
+                Task {
+                    let ok = await viewModel.savePersonalInformation(
+                        firstName: firstName,
+                        lastName: lastName
+                    )
+                    if ok {
+                        router.pop()
+                    }
+                }
             }
         ) {
             VStack(spacing: 30) {

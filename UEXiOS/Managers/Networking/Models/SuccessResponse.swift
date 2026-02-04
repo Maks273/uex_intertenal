@@ -16,6 +16,28 @@ struct StatusMessageResponse: Decodable {
     let message: String
 }
 
+/// Response returned by `POST /api/profile/upload-profile-image`.
+///
+/// Backend response shape observed:
+/// - `{ "status": true, "message": "Successfully uploaded image" }`
+///
+/// Some environments may also include updated picture fields in `data`.
+struct UploadProfileImageResult: Decodable {
+    let status: Bool
+    let message: String
+    let data: UploadProfileImageData?
+}
+
+struct UploadProfileImageData: Decodable {
+    let picture: String?
+    let pictureThumb: String?
+
+    enum CodingKeys: String, CodingKey {
+        case picture
+        case pictureThumb = "picture_thumb"
+    }
+}
+
 struct RegistrationResponse: Decodable {
     let response: RegistrationResponseBody
 }
