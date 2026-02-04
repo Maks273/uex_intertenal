@@ -10,7 +10,20 @@ import SwiftUI
 struct AccountSettingsRow: View {
     let title: String
     let value: String?
+    let hideArrow: Bool
     let onTap: () -> Void
+    
+    init(
+        title: String,
+        value: String? = nil,
+        hideArrow: Bool = false,
+        onTap: @escaping () -> Void
+    ) {
+        self.title = title
+        self.value = value
+        self.hideArrow = hideArrow
+        self.onTap = onTap
+    }
 
     var body: some View {
         Button(action: onTap) {
@@ -27,9 +40,11 @@ struct AccountSettingsRow: View {
                         .foregroundStyle(.primaryText)
                 }
 
-                Image(.arrowForwardIc)
-                    .renderingMode(.template)
-                    .foregroundStyle(.primaryText)
+                if !hideArrow {
+                    Image(.arrowForwardIc)
+                        .renderingMode(.template)
+                        .foregroundStyle(.primaryText)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 15)
@@ -45,7 +60,7 @@ struct AccountSettingsRow: View {
 }
 
 #Preview("AccountSettingsRow") {
-    AccountSettingsRow(title: "Email", value: "al***@****") {}
+    AccountSettingsRow(title: "Email", value: "al***@****", hideArrow: true) {}
         .padding()
         .background(Color.primaryBackground)
 }

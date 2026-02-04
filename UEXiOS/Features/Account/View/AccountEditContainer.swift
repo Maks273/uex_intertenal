@@ -38,7 +38,7 @@ struct AccountEditContainer<Content: View>: View {
                 .scaledToFill()
                 .ignoresSafeArea()
 
-            PaddedScrollView(verticalPadding: 0, horizontalPadding: 0) {
+            PaddedScrollView(ignoresSafeArea: false,verticalPadding: 0, horizontalPadding: 0) {
                 VStack(alignment: .leading, spacing: 20) {
                     Button(action: onBack) {
                         Image(.backSmallIc)
@@ -83,5 +83,10 @@ struct AccountEditContainer<Content: View>: View {
             }
         }
         .navigationBarHidden(true)
+        .toastable()
     }
+}
+
+#Preview {
+    AccountEditContainer(title: "", subtitle: "", onBack: {}, onCancel: {}, onSave: {}, content: {})
 }

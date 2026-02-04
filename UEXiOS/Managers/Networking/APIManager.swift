@@ -211,38 +211,210 @@ final class APIManager: APIManagerProtocol {
         )
     }
     
-    func uploadProfileImage(_ data: Data) async throws -> String {
-        let endpoint = baseUrl + "user/upload-profile-image"
+    func uploadProfileImage(_ data: Data, fileName: String, mimeType: String) async throws -> UploadProfileImageResult {
+        let endpoint = baseUrl + "profile/upload-profile-image"
+        printRequestDetails(httpMethod: .POST, url: endpoint)
         let url = try validate(endpoint)
-        
+
         var request = createRequest(url: url, httpMethod: .POST)
-        
+
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try createMultipartBody(data: data, boundary: boundary, fileName: "profile.jpg", fieldName: "file")
-        
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.httpBody = try createMultipartBody(
+            data: data,
+            boundary: boundary,
+            fileName: fileName,
+            fieldName: "avatar",
+            mimeType: mimeType
+        )
+
         let (responseData, response) = try await session.data(for: request)
         guard response.isStatusCodeValid() else {
+            if !responseData.isEmpty {
+                responseData.printJson()
+            }
             throw APIError.badResponse(statusCode: response.getStatusCode(), data: responseData)
         }
-        
-        let decoded = try jsonDecoder.decode(DataContainer<String>.self, from: responseData)
-        return decoded.data
+
+        if !responseData.isEmpty {
+            print("API: Success! Code \(response.getStatusCode()) for POST \(endpoint)")
+            responseData.printJson()
+        }
+
+        struct UploadPayload: Decodable {
+            let message: String
+            let picture: String?
+            let pictureThumb: String?
+
+            enum CodingKeys: String, CodingKey {
+                case message
+                case picture
+                case pictureThumb = "picture_thumb"
+            }
+        }
+
+        // Prefer decoding the most explicit shape first.
+        if let result = try? jsonDecoder.decode(UploadProfileImageResult.self, from: responseData) {
+            return result
+        }
+
+        // Sometimes the API wraps payload under `data`.
+        if let container = try? jsonDecoder.decode(DataContainer<UploadPayload>.self, from: responseData) {
+            return UploadProfileImageResult(
+                status: container.status,
+                message: container.data.message,
+                data: UploadProfileImageData(picture: container.data.picture, pictureThumb: container.data.pictureThumb)
+            )
+        }
+
+        // Backward compatibility with other success wrappers.
+        if let container = try? jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: responseData) {
+            return UploadProfileImageResult(status: container.status, message: container.data.message, data: nil)
+        }
+
+        // Fallback for `{ status: true, message: "..." }`
+        if let statusResponse = try? jsonDecoder.decode(StatusMessageResponse.self, from: responseData) {
+            return UploadProfileImageResult(status: statusResponse.status, message: statusResponse.message, data: nil)
+        }
+
+        throw APIError.cannotDecode
     }
 
 
-    private func createMultipartBody(data: Data, boundary: String, fileName: String, fieldName: String) throws -> Data {
+    private func createMultipartBody(
+        data: Data,
+        boundary: String,
+        fileName: String,
+        fieldName: String,
+        mimeType: String
+    ) throws -> Data {
         var body = Data()
         let lineBreak = "\r\n"
         
         body.append("--\(boundary)\(lineBreak)".data(using: .utf8)!)
         body.append("Content-Disposition: form-data; name=\"\(fieldName)\"; filename=\"\(fileName)\"\(lineBreak)".data(using: .utf8)!)
-        body.append("Content-Type: image/jpeg\(lineBreak + lineBreak)".data(using: .utf8)!)
+        body.append("Content-Type: \(mimeType)\(lineBreak + lineBreak)".data(using: .utf8)!)
         body.append(data)
         body.append(lineBreak.data(using: .utf8)!)
         body.append("--\(boundary)--\(lineBreak)".data(using: .utf8)!)
         
         return body
+    }
+
+    // MARK: - Account
+
+    func updatePersonalInformation(_ request: UpdatePersonalInformationRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "profile/update-personal-information"
+        printRequestDetails(httpMethod: .POST, url: endpoint)
+        let validatedURL = try validate(endpoint)
+
+        var urlRequest = createRequest(url: validatedURL, httpMethod: .POST)
+        urlRequest.httpBody = try jsonEncoder.encode(request)
+
+        if let body = urlRequest.httpBody, !body.isEmpty {
+            body.printJson()
+        }
+
+        let (data, response) = try await session.data(for: urlRequest)
+        guard response.isStatusCodeValid() else {
+            if !data.isEmpty {
+                data.printJson()
+            }
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        }
+
+        if !data.isEmpty {
+            print("API: Success! Code \(response.getStatusCode()) for POST \(endpoint)")
+            data.printJson()
+        }
+
+        do {
+            return try jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: data)
+        } catch {
+            // Fallback for `{ status: true, message: "..." }`
+            if let statusResponse = try? jsonDecoder.decode(StatusMessageResponse.self, from: data) {
+                return DataContainer(
+                    data: SuccessResponse(message: statusResponse.message),
+                    status: statusResponse.status
+                )
+            }
+            throw error
+        }
+    }
+
+    func updateAddress(_ request: UpdateAddressRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "profile/update-address"
+        printRequestDetails(httpMethod: .POST, url: endpoint)
+        let validatedURL = try validate(endpoint)
+
+        var urlRequest = createRequest(url: validatedURL, httpMethod: .POST)
+        urlRequest.httpBody = try jsonEncoder.encode(request)
+
+        if let body = urlRequest.httpBody, !body.isEmpty {
+            body.printJson()
+        }
+
+        let (data, response) = try await session.data(for: urlRequest)
+        guard response.isStatusCodeValid() else {
+            if !data.isEmpty {
+                data.printJson()
+            }
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        }
+
+        if !data.isEmpty {
+            print("API: Success! Code \(response.getStatusCode()) for POST \(endpoint)")
+            data.printJson()
+        }
+
+        // This endpoint may return either DataContainer or `{ status, message }`.
+        do {
+            return try jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: data)
+        } catch {
+            if let statusResponse = try? jsonDecoder.decode(StatusMessageResponse.self, from: data) {
+                return DataContainer(
+                    data: SuccessResponse(message: statusResponse.message),
+                    status: statusResponse.status
+                )
+            }
+            throw error
+        }
+    }
+
+    func changePassword(_ request: ChangePasswordRequest) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "profile/change-password"
+        printRequestDetails(httpMethod: .POST, url: endpoint)
+        let validatedURL = try validate(endpoint)
+        var urlRequest = createRequest(url: validatedURL, httpMethod: .POST)
+        urlRequest.httpBody = try jsonEncoder.encode(request)
+        if let body = urlRequest.httpBody, !body.isEmpty {
+            body.printJson()
+        }
+
+        let (data, response) = try await session.data(for: urlRequest)
+        guard response.isStatusCodeValid() else {
+            if !data.isEmpty {
+                data.printJson()
+            }
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        }
+
+        if !data.isEmpty {
+            data.printJson()
+        }
+
+        do {
+            return try jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: data)
+        } catch {
+            if let statusResponse = try? jsonDecoder.decode(StatusMessageResponse.self, from: data) {
+                return DataContainer(
+                    data: SuccessResponse(message: statusResponse.message),
+                    status: statusResponse.status
+                )
+            }
+            throw error
+        }
     }
 
 

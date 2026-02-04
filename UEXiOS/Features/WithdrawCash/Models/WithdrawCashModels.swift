@@ -187,6 +187,17 @@ struct CountryResponse: Codable, Identifiable {
     }
 }
 
+extension CountryResponse: Equatable {
+    static func == (lhs: CountryResponse, rhs: CountryResponse) -> Bool {
+        lhs.id == rhs.id
+            && lhs.name == rhs.name
+            && lhs.shortName == rhs.shortName
+            && lhs.iso3 == rhs.iso3
+            && lhs.numberCode == rhs.numberCode
+            && lhs.phoneCode == rhs.phoneCode
+    }
+}
+
 struct WithdrawalSettingItem: Identifiable, Equatable {
     let id: Int
     let paymentMethodId: Int

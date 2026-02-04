@@ -9,6 +9,7 @@ import Foundation
 import UIKit
 import SwiftUI
 import CryptoKit
+import ImageIO
 
 class ImageManager {
     static let shared = ImageManager()
@@ -224,11 +225,28 @@ class ImageManager {
 
     private func decodeImage(from data: Data) async throws -> UIImage {
         try await Task.detached(priority: .utility) {
-            guard let image = UIImage(data: data) else {
-                throw ImageError.invalidData
+            if let image = UIImage(data: data) {
+                return image
             }
-            return image
+
+            // Fallback for formats that `UIImage(data:)` may not decode (e.g. WebP on some iOS versions).
+            if let image = await Self.decodeWithImageIO(data: data) {
+                return image
+            }
+
+            throw ImageError.invalidData
         }.value
+    }
+
+    private static func decodeWithImageIO(data: Data) -> UIImage? {
+        let cfData = data as CFData
+        guard let source = CGImageSourceCreateWithData(cfData, nil) else {
+            return nil
+        }
+        guard let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            return nil
+        }
+        return UIImage(cgImage: cgImage)
     }
 
     private func getInFlightTask(forKey key: String) -> Task<UIImage, Error>? {

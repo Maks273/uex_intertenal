@@ -25,8 +25,12 @@ struct ChangeCityView: View {
             onBack: { router.pop() },
             onCancel: { router.pop() },
             onSave: {
-                viewModel.updateCity(city)
-                router.pop()
+                Task {
+                    let ok = await viewModel.savePersonalInformation(city: city)
+                    if ok {
+                        router.pop()
+                    }
+                }
             }
         ) {
             FormFieldView(

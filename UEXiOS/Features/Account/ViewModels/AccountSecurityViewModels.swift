@@ -6,6 +6,7 @@
 //
 
 import Combine
+import Foundation
 
 enum TwoFactorMethod: String, CaseIterable, Identifiable {
     case disabled
@@ -53,14 +54,64 @@ final class ChangeEmailViewModel: ObservableObject {
 
 @MainActor
 final class ChangePasswordViewModel: ObservableObject {
+    private let api: APIManagerProtocol
     @Published var oldPassword: String
     @Published var newPassword: String
     @Published var confirmPassword: String
+    @Published var oneTimePassword: String
+    @Published var isSaving: Bool
+    @Published var errorMessage: String?
 
-    init(oldPassword: String = "", newPassword: String = "", confirmPassword: String = "") {
+    init(
+        api: APIManagerProtocol = APIManager(),
+        oldPassword: String = "",
+        newPassword: String = "",
+        confirmPassword: String = "",
+        oneTimePassword: String = ""
+    ) {
+        self.api = api
         self.oldPassword = oldPassword
         self.newPassword = newPassword
         self.confirmPassword = confirmPassword
+        self.oneTimePassword = oneTimePassword
+        self.isSaving = false
+    }
+
+    func submit() async -> Bool {
+        guard !isSaving else { return false }
+        errorMessage = nil
+
+        guard !oldPassword.isEmpty, !newPassword.isEmpty, !confirmPassword.isEmpty else {
+            errorMessage = "Please fill all fields"
+            return false
+        }
+        guard newPassword == confirmPassword else {
+            errorMessage = "Passwords do not match"
+            return false
+        }
+
+        isSaving = true
+        defer { isSaving = false }
+
+        do {
+            _ = try await api.changePassword(
+                ChangePasswordRequest(
+                    oldPassword: oldPassword,
+                    newPassword: newPassword,
+                    passwordConfirmation: confirmPassword,
+                    oneTimePassword: oneTimePassword.isEmpty ? nil : oneTimePassword
+                )
+            )
+            return true
+        } catch {
+            // Show backend validation message when possible.
+            if let apiError = error as? APIError {
+                errorMessage = apiError.errorMessage
+            } else {
+                errorMessage = error.localizedDescription
+            }
+            return false
+        }
     }
 }
 

@@ -170,7 +170,7 @@ final class Router: ObservableObject {
         case .accountChangeTimeZone(let accountViewModel):
             ChangeTimeZoneView(viewModel: accountViewModel)
         case .accountChangeCountry(let accountViewModel):
-            ChangeCountryView(viewModel: accountViewModel)
+            AccountChooseCountryView(viewModel: accountViewModel)
         case .accountChangeState(let accountViewModel):
             ChangeStateView(viewModel: accountViewModel)
         case .accountChangeCity(let accountViewModel):
@@ -191,6 +191,8 @@ final class Router: ObservableObject {
             TwoFactorVerifyCodeView(viewModel: viewModel)
         case .accountKycVerification(let viewModel):
             KycVerificationView(viewModel: viewModel)
+        case .accountEditAvatar(let accountViewModel):
+            EditAvatarView(viewModel: accountViewModel)
         }
     }
     

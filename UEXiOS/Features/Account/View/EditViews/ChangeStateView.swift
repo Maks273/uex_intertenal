@@ -26,8 +26,12 @@ struct ChangeStateView: View {
             onBack: { router.pop() },
             onCancel: { router.pop() },
             onSave: {
-                viewModel.updateState(state)
-                router.pop()
+                Task {
+                    let ok = await viewModel.savePersonalInformation(state: state)
+                    if ok {
+                        router.pop()
+                    }
+                }
             }
         ) {
             FormFieldView(

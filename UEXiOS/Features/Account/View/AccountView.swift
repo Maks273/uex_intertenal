@@ -11,9 +11,11 @@ struct AccountView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var themeManager: ThemeManager
     @ObservedObject private var loggedInViewModel: LoggedInViewModel
+    @ObservedObject private var accountViewModel: AccountFlowViewModel
 
     init(viewModel: LoggedInViewModel) {
         self.loggedInViewModel = viewModel
+        self.accountViewModel = viewModel.accountFlowViewModel
     }
 
     private var showAnyOverlay: Bool {
@@ -22,10 +24,6 @@ struct AccountView: View {
             || accountViewModel.showLogoutConfirm
     }
 
-    private var accountViewModel: AccountFlowViewModel {
-           loggedInViewModel.accountFlowViewModel
-       }
-    
     var body: some View {
             GeometryReader { geometry in
                 let bottomInset = geometry.safeAreaInsets.bottom + 100
@@ -35,7 +33,7 @@ struct AccountView: View {
                         .scaledToFill()
                         .ignoresSafeArea()
 
-                    if loggedInViewModel.isLoadingUserData && (accountViewModel.user.fullName ?? "").isEmpty {
+                    if loggedInViewModel.isLoadingUserData && accountViewModel.fullName.isEmpty {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             .scaleEffect(1.5)
@@ -45,7 +43,7 @@ struct AccountView: View {
                             VStack(spacing: 16) {
                                 AccountHeaderCardView(
                                     viewModel: accountViewModel,
-                                    name: accountViewModel.user.fullName ?? "",
+                                    name: accountViewModel.fullName,
                                     accountId: accountViewModel.accountId,
                                     onTap: {
                                         router.push(.accountInformation(accountViewModel))
@@ -71,8 +69,8 @@ struct AccountView: View {
                                 VStack(alignment: .leading, spacing: 12) {
                                     AccountSectionHeaderView(title: "Security")
 
-                                    AccountSettingsRow(title: "Email", value: accountViewModel.user.email ?? "") {
-                                        router.push(.accountChangeEmail(ChangeEmailViewModel(oldEmail: accountViewModel.user.email ?? "")))
+                                    AccountSettingsRow(title: "Email", value:  accountViewModel.user.email ?? "", hideArrow: true) {
+                                        //router.push(.accountChangeEmail(ChangeEmailViewModel(oldEmail: accountViewModel.user.email ?? "")))
                                     }
 
                                     AccountSettingsRow(title: "Password", value: "••••••••••") {
@@ -131,6 +129,7 @@ struct AccountView: View {
                                     AccountSettingsRow(title: "Log out", value: nil) {
                                         accountViewModel.requestLogoutConfirmation()
                                     }
+                                    .padding(.vertical, 15)
                                 }
                                 .padding(.bottom, bottomInset)
                             }
@@ -143,6 +142,29 @@ struct AccountView: View {
             }
             .navigationBarHidden(true)
             .toolbar(showAnyOverlay ? .hidden : .visible, for: .tabBar)
+            .overlay {
+                if accountViewModel.showLogoutConfirm {
+                    ConfirmationBottomSheet(
+                        title: "Log out",
+                        message: "Are you sure you want to log out of your account?",
+                        primaryTitle: "Log out",
+                        secondaryTitle: "Cancel",
+                        isPrimaryDisabled: loggedInViewModel.isLoggingOut,
+                        onPrimary: {
+                            Task {
+                                await loggedInViewModel.logout()
+                                accountViewModel.cancelLogoutConfirmation()
+                            }
+                        },
+                        onSecondary: {
+                            accountViewModel.cancelLogoutConfirmation()
+                        },
+                        onTapOutside: {
+                            accountViewModel.cancelLogoutConfirmation()
+                        }
+                    )
+                }
+            }
         }
 }
 
