@@ -56,7 +56,7 @@ struct AccountView: View {
 
                                 HStack(spacing: 10) {
                                     AccountStatusPillView(
-                                        title: accountViewModel.kycStatus == .verified ? "Verified" : "Not verified",
+                                        title: accountViewModel.kycStatus == .verified ? "KYC Verified" : "KYC Not Passed",
                                         isActive: accountViewModel.kycStatus == .verified
                                     )
                                     AccountStatusPillView(

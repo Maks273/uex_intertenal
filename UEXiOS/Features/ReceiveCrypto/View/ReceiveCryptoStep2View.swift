@@ -21,6 +21,8 @@ struct ReceiveCryptoStep2View: View {
             emptyText: "No networks available",
             loadingState: viewModel.loadingState,
             onBack: {
+                viewModel.previousStep()
+                viewModel.selectedCrypto = nil
                 router.pop()
             },
             onRefresh: {
@@ -41,6 +43,16 @@ struct ReceiveCryptoStep2View: View {
             guard viewModel.currentStep == 2, viewModel.selectedNetwork != nil else { return }
             viewModel.nextStep()
             router.push(.receiveCryptoStep3(viewModel))
+        }
+        .onAppear {
+            if viewModel.currentStep != 2 {
+                while viewModel.currentStep > 2 {
+                    viewModel.previousStep()
+                }
+                while viewModel.currentStep < 2 {
+                    viewModel.nextStep()
+                }
+            }
         }
         .toastable()
     }
