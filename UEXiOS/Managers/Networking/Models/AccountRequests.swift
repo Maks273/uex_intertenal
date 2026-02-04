@@ -53,30 +53,12 @@ struct UpdateAddressRequest: Encodable {
 struct ChangePasswordRequest: Encodable {
     let oldPassword: String
     let newPassword: String
-    let passwordConfirmation: String
-    let oneTimePassword: String?
+    let oneTimePassword: String
 
     enum CodingKeys: String, CodingKey {
         case oldPassword = "old_password"
         case newPassword = "new_password"
-        case passwordConfirmation = "password_confirmation"
-        case newPasswordConfirmation = "new_password_confirmation"
-        case password = "password"
         case oneTimePassword = "one_time_password"
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(oldPassword, forKey: .oldPassword)
-        try container.encode(newPassword, forKey: .newPassword)
-        // Some backends validate `new_password_confirmation`, some `password_confirmation`.
-        try container.encode(passwordConfirmation, forKey: .passwordConfirmation)
-        try container.encode(passwordConfirmation, forKey: .newPasswordConfirmation)
-        // Backward compatibility if backend still reads `password`.
-        try container.encode(newPassword, forKey: .password)
-        if let oneTimePassword, !oneTimePassword.isEmpty {
-            try container.encode(oneTimePassword, forKey: .oneTimePassword)
-        }
     }
 }
 

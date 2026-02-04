@@ -94,21 +94,23 @@ final class ChangePasswordViewModel: ObservableObject {
         defer { isSaving = false }
 
         do {
-            _ = try await api.changePassword(
+            let response = try await api.changePassword(
                 ChangePasswordRequest(
                     oldPassword: oldPassword,
                     newPassword: newPassword,
-                    passwordConfirmation: confirmPassword,
-                    oneTimePassword: oneTimePassword.isEmpty ? nil : oneTimePassword
+                    oneTimePassword: ""
                 )
             )
+            ToastManager.shared.show(type: .success, message: response.data.message)
             return true
         } catch {
             // Show backend validation message when possible.
             if let apiError = error as? APIError {
                 errorMessage = apiError.errorMessage
+                ToastManager.shared.show(type: .error, message: apiError.errorMessage)
             } else {
                 errorMessage = error.localizedDescription
+                ToastManager.shared.show(type: .error, message: error.localizedDescription)
             }
             return false
         }
