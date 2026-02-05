@@ -51,18 +51,17 @@ struct UpdatePersonalInformationRequest: Encodable {
 }
 
 struct UpdateAddressRequest: Encodable {
-    var countryId: Int?
-    var state: String?
-    var city: String?
-    var address1: String?
-    var address2: String?
-    var zipCode: String?
+    let countryId: Int
+    let state: String
+    let city: String
+    let address1: String
+    let address2: String
+    let zipCode: String
 
     enum CodingKeys: String, CodingKey {
         case countryId = "country_id"
         case state
         case city
-        // Backend expects `address1` / `address2` keys (not snake_case)
         case address1 = "address1"
         case address2 = "address2"
         case zipCode = "zip_code"

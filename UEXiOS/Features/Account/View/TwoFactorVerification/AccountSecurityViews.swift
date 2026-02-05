@@ -77,7 +77,20 @@ struct TwoFactorSettingsView: View {
                                             )
                                         )
                                     } else {
-                                        router.pop()
+                                        // When switching to Disabled in settings, ask for code and disable via API.
+                                        if viewModel.accountViewModel.user.profile?.is2faEnabled == true {
+                                            router.push(
+                                                .accountTwoFactorVerifyCode(
+                                                    TwoFactorVerificationViewModel(
+                                                        api: viewModel.api,
+                                                        accountViewModel: viewModel.accountViewModel,
+                                                        purpose: .disable
+                                                    )
+                                                )
+                                            )
+                                        } else {
+                                            router.pop()
+                                        }
                                     }
                                 }
                                 .frame(height: 44)
@@ -100,26 +113,3 @@ struct TwoFactorSettingsView: View {
         .navigationBarHidden(true)
     }
 }
-
-#if DEBUG
-#Preview("2FA Settings") {
-    let emptyUser = UserResponse(
-        id: nil,
-        email: nil,
-        firstName: nil,
-        lastName: nil,
-        fullName: nil,
-        phone: nil,
-        isAddressVerified: false,
-        isIdentityVerified: false,
-        isSubVerified: false,
-        profile: UserProfile(),
-        verification: nil,
-        picture: nil,
-        pictureThumb: nil
-    )
-    let accountVM = AccountFlowViewModel(user: emptyUser, api: MockApiManager())
-    TwoFactorSettingsView(viewModel: TwoFactorSettingsViewModel(api: MockApiManager(), accountViewModel: accountVM))
-        .environmentObject(Router())
-}
-#endif

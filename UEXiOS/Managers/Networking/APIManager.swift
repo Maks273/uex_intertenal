@@ -127,13 +127,16 @@ final class APIManager: APIManagerProtocol {
         }
     }
 
-    func enableTwoFactor(_ request: TwoFactorVerifyRequest) async throws -> DataContainer<SuccessResponse> {
+    func verifyTwoFactorCode(_ request: TwoFactorVerifyRequest) async throws -> DataContainer<SuccessResponse> {
         let endpoint = baseUrl + "2fa/verify"
         printRequestDetails(httpMethod: .POST, url: endpoint)
         let validatedURL = try validate(endpoint)
-        var urlRequest = createRequest(url: validatedURL, httpMethod: .POST, includeToken: false)
+        var urlRequest: URLRequest
         if !request.token.isEmpty {
+            urlRequest = createRequest(url: validatedURL, httpMethod: .POST, includeToken: false)
             urlRequest.setValue("Bearer \(request.token)", forHTTPHeaderField: "Authorization")
+        } else {
+            urlRequest = createRequest(url: validatedURL, httpMethod: .POST, includeToken: true)
         }
         let body = ["one_time_password": request.oneTimePassword]
         urlRequest.httpBody = try jsonEncoder.encode(body)
@@ -167,12 +170,54 @@ final class APIManager: APIManagerProtocol {
     }
 
     func disableTwoFactor(_ request: TwoFactorCodeRequest) async throws -> DataContainer<SuccessResponse> {
-        let endpoint = webApiUrl + "2fa/disabled"
-        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<SuccessResponse>.self)
+        try await postTwoFactorToggle(path: "2fa/disabled", request: request)
+    }
+
+    func enableTwoFactor(_ request: TwoFactorCodeRequest) async throws -> DataContainer<SuccessResponse> {
+        try await postTwoFactorToggle(path: "2fa/enabled", request: request)
+    }
+    
+    private func postTwoFactorToggle(
+        path: String,
+        request: TwoFactorCodeRequest
+    ) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + path
+        printRequestDetails(httpMethod: .POST, url: endpoint)
+        let validatedURL = try validate(endpoint)
+
+        var urlRequest = createRequest(url: validatedURL, httpMethod: .POST)
+        urlRequest.httpBody = try jsonEncoder.encode(request)
+        if let body = urlRequest.httpBody, !body.isEmpty {
+            body.printJson()
+        }
+
+        let (data, response) = try await session.data(for: urlRequest)
+        guard response.isStatusCodeValid() else {
+            if !data.isEmpty {
+                data.printJson()
+            }
+            throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+        }
+
+        if !data.isEmpty {
+            print("API: Success! Code \(response.getStatusCode()) for POST \(endpoint)")
+            data.printJson()
+        }
+
+        if let decoded = try? jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: data) {
+            return decoded
+        }
+        if let statusResponse = try? jsonDecoder.decode(StatusMessageResponse.self, from: data) {
+            return DataContainer(data: SuccessResponse(message: statusResponse.message), status: statusResponse.status)
+        }
+        if let successResponse = try? jsonDecoder.decode(SuccessMessageResponse.self, from: data) {
+            return DataContainer(data: SuccessResponse(message: successResponse.message), status: successResponse.success)
+        }
+        throw APIError.cannotDecode
     }
 
     func generateTwoFactorSecret() async throws -> DataContainer<TwoFactorSecretResponse> {
-        let endpoint = webApiUrl + "2fa/generate-secret"
+        let endpoint = baseUrl + "2fa/generate-secret"
         return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<TwoFactorSecretResponse>.self)
     }
 

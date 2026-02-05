@@ -46,6 +46,10 @@ final class TwoFactorVerificationViewModel: ObservableObject {
     var code: String {
         codes.joined()
     }
+    
+    var popCountOnSuccess: Int {
+        purpose == .enable ? 3 : 1
+    }
 
     func changeFirstResponder(_ index: Int) {
         guard index >= 0 && index < isFirstResponders.count else { return }
@@ -63,9 +67,9 @@ final class TwoFactorVerificationViewModel: ObservableObject {
         do {
             switch purpose {
             case .enable:
-                let token = KeychainManager.shared.getAccessToken() ?? ""
-                let request = TwoFactorVerifyRequest(token: token, oneTimePassword: code)
-                let response = try await api.enableTwoFactor(request)
+                // Backend may require verifying the code first.
+                _ = try await api.verifyTwoFactorCode(TwoFactorVerifyRequest(token: "", oneTimePassword: code))
+                let response = try await api.enableTwoFactor(TwoFactorCodeRequest(code: code))
                 ToastManager.shared.show(type: .success, message: response.data.message)
             case .disable:
                 let response = try await api.disableTwoFactor(TwoFactorCodeRequest(code: code))
@@ -88,34 +92,4 @@ final class TwoFactorVerificationViewModel: ObservableObject {
     }
 }
 
-@MainActor
-final class TwoFactorSetupViewModel: ObservableObject {
-    private let api: APIManagerProtocol
-    let accountViewModel: AccountFlowViewModel
 
-    @Published private(set) var secret: String?
-    @Published private(set) var qrText: String?
-    @Published private(set) var isLoading: Bool = false
-    @Published var errorMessage: String?
-
-    init(api: APIManagerProtocol = APIManager(), accountViewModel: AccountFlowViewModel) {
-        self.api = api
-        self.accountViewModel = accountViewModel
-    }
-
-    func loadSecret() async {
-        guard !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
-
-        do {
-            let response = try await api.generateTwoFactorSecret()
-            secret = response.data.secret
-            qrText = response.data.otpauthUrl ?? response.data.qrCode ?? response.data.secret
-        } catch {
-            let msg = (error as? APIError)?.errorMessage ?? error.localizedDescription
-            errorMessage = msg
-            ToastManager.shared.show(type: .error, message: msg)
-        }
-    }
-}

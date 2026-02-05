@@ -65,7 +65,7 @@ import Combine
                 token: pendingToken,
                 oneTimePassword: code
             )
-            _ = try await api.enableTwoFactor(request)
+            _ = try await api.verifyTwoFactorCode(request)
             KeychainManager.shared.setAccessToken(pendingToken)
             UserDefaults.standard.set(false, forKey: Self.pendingTwoFactorKey)
             

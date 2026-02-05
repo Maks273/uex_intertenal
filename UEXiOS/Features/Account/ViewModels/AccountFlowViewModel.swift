@@ -338,13 +338,29 @@ final class AccountFlowViewModel: ObservableObject {
 
         do {
             if shouldUseAddressEndpoint {
+                func resolveAddressRequiredField(newValue: String?, currentValue: String?) -> String {
+                    let candidate = (newValue ?? currentValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                    // Backend rejects empty strings (often converted to null). Use "-" which matches UI placeholder.
+                    return candidate.isEmpty ? "-" : candidate
+                }
+
+                func resolveAddressOptionalField(newValue: String?, currentValue: String?) -> String {
+                    (newValue ?? currentValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                }
+
+                let resolvedState = resolveAddressRequiredField(newValue: state, currentValue: profile?.state)
+                let resolvedCity = resolveAddressRequiredField(newValue: city, currentValue: profile?.city)
+                let resolvedAddress1 = resolveAddressRequiredField(newValue: address1, currentValue: profile?.address1)
+                let resolvedZipCode = resolveAddressRequiredField(newValue: zipCode, currentValue: profile?.zipCode)
+                let resolvedAddress2 = resolveAddressOptionalField(newValue: address2, currentValue: profile?.address2)
+
                 let addressRequest = UpdateAddressRequest(
-                    countryId: countryId ?? profile?.country?.id,
-                    state: state ?? profile?.state ?? "",
-                    city: city ?? profile?.city ?? "",
-                    address1: address1 ?? profile?.address1 ?? "",
-                    address2: address2 ?? profile?.address2 ?? "",
-                    zipCode: zipCode ?? profile?.zipCode ?? ""
+                    countryId: resolvedCountryId,
+                    state: resolvedState,
+                    city: resolvedCity,
+                    address1: resolvedAddress1,
+                    address2: resolvedAddress2,
+                    zipCode: resolvedZipCode
                 )
                 let response = try await api.updateAddress(addressRequest)
                 let refreshed = try? await api.getUser()

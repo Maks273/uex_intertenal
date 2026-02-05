@@ -102,6 +102,7 @@ struct AccountInformationView: View {
                     }
                     .padding(.top, 16)
                 }
+                .toastable()
                 .frame(height: geometry.size.height, alignment: .top)
             }
         }

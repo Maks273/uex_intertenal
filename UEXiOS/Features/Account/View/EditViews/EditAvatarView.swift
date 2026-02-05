@@ -188,26 +188,7 @@ struct EditAvatarView: View {
     }
 }
 
-#Preview {
-    let mockUser = UserResponse(
-        id: 22585,
-        email: "maks.p@qtech.nyc",
-        firstName: "Maksym",
-        lastName: "Paidych",
-        fullName: "Maksym Paidych",
-        phone: nil,
-        isAddressVerified: false,
-        isIdentityVerified: false,
-        isSubVerified: false,
-        profile: UserProfile(is2faEnabled: false, isTxn2faEnabled: false, emailVerification: false, defaultCurrency: "1"),
-        verification: nil,
-        picture: "/uploads/user-profile/Screenshot2026-02-03at111659.webp",
-        pictureThumb: "/uploads/user-profile/thumb/Screenshot2026-02-03at111659.webp"
-    )
 
-    EditAvatarView(viewModel: AccountFlowViewModel(user: mockUser, api: MockApiManager()))
-        .environmentObject(Router())
-}
 
 // MARK: - UIImage Resize
 private extension UIImage {
