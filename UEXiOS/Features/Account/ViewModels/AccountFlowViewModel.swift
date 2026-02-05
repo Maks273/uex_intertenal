@@ -16,6 +16,7 @@ final class AccountFlowViewModel: ObservableObject {
     @Published var selectedLanguage: String
     @Published var showDisableTwoFactorConfirm = false
     @Published var showDisableFaceIdConfirm = false
+    @Published var isFaceIdEnabled: Bool
     @Published var showLogoutConfirm = false
     @Published var timeZone: String = TimeZone.current.identifier
     @Published private var avatarCacheBuster: String = "0"
@@ -27,13 +28,7 @@ final class AccountFlowViewModel: ObservableObject {
             self.user = user
             self.api = api
             self.selectedLanguage = selectedLanguage
-
-            if let storedValue = UserDefaults.standard.object(forKey: Self.faceIdEnabledKey) as? Bool {
-                // Face ID flag is stored separately from 2FA
-                // (UI reads it from UserDefaults, but we keep a single source of truth here too)
-                // Nothing to map into `user` object.
-                _ = storedValue
-            }
+            self.isFaceIdEnabled = UserDefaults.standard.object(forKey: Self.faceIdEnabledKey) as? Bool ?? false
         }
 
     var fullName: String {
@@ -142,6 +137,7 @@ final class AccountFlowViewModel: ObservableObject {
 
     func setFaceIdEnabled(_ value: Bool) {
         UserDefaults.standard.set(value, forKey: Self.faceIdEnabledKey)
+        isFaceIdEnabled = value
     }
 
     func requestTwoFactorToggleChange(_ value: Bool) {

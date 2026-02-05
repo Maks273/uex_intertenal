@@ -18,12 +18,6 @@ struct AccountView: View {
         self.accountViewModel = viewModel.accountFlowViewModel
     }
 
-    private var showAnyOverlay: Bool {
-        accountViewModel.showDisableTwoFactorConfirm
-            || accountViewModel.showDisableFaceIdConfirm
-            || accountViewModel.showLogoutConfirm
-    }
-
     var body: some View {
             GeometryReader { geometry in
                 let bottomInset = geometry.safeAreaInsets.bottom + 100
@@ -105,7 +99,7 @@ struct AccountView: View {
                                     AccountToggleRow(
                                         title: "Face ID enabled",
                                         isOn: Binding(
-                                            get: { UserDefaults.standard.bool(forKey: "faceIdEnabled") },
+                                            get: { accountViewModel.isFaceIdEnabled },
                                             set: { accountViewModel.requestFaceIdToggleChange($0) }
                                         )
                                     )
@@ -152,75 +146,6 @@ struct AccountView: View {
                 .toastable()
             }
             .navigationBarHidden(true)
-            .toolbar(showAnyOverlay ? .hidden : .visible, for: .tabBar)
-            .overlay {
-                if accountViewModel.showDisableTwoFactorConfirm {
-                    ConfirmationBottomSheet(
-                        title: "Disable 2-factor authentication?",
-                        message: "To disable 2FA, please confirm with your authenticator code.",
-                        primaryTitle: "Continue",
-                        secondaryTitle: "Cancel",
-                        isPrimaryDisabled: false,
-                        onPrimary: {
-                            accountViewModel.showDisableTwoFactorConfirm = false
-                            router.push(
-                                .accountTwoFactorVerifyCode(
-                                    TwoFactorVerificationViewModel(
-                                        api: loggedInViewModel.api,
-                                        accountViewModel: accountViewModel,
-                                        purpose: .disable
-                                    )
-                                )
-                            )
-                        },
-                        onSecondary: {
-                            accountViewModel.showDisableTwoFactorConfirm = false
-                        },
-                        onTapOutside: {
-                            accountViewModel.showDisableTwoFactorConfirm = false
-                        }
-                    )
-                }
-                if accountViewModel.showDisableFaceIdConfirm {
-                    ConfirmationBottomSheet(
-                        title: "Disable Face ID?",
-                        message: "Are you sure you want to disable Face ID for this app?",
-                        primaryTitle: "Disable",
-                        secondaryTitle: "Cancel",
-                        isPrimaryDisabled: false,
-                        onPrimary: {
-                            accountViewModel.confirmDisableFaceId()
-                        },
-                        onSecondary: {
-                            accountViewModel.cancelDisableFaceId()
-                        },
-                        onTapOutside: {
-                            accountViewModel.cancelDisableFaceId()
-                        }
-                    )
-                }
-                if accountViewModel.showLogoutConfirm {
-                    ConfirmationBottomSheet(
-                        title: "Log out",
-                        message: "Are you sure you want to log out of your account?",
-                        primaryTitle: "Log out",
-                        secondaryTitle: "Cancel",
-                        isPrimaryDisabled: loggedInViewModel.isLoggingOut,
-                        onPrimary: {
-                            Task {
-                                await loggedInViewModel.logout()
-                                accountViewModel.cancelLogoutConfirmation()
-                            }
-                        },
-                        onSecondary: {
-                            accountViewModel.cancelLogoutConfirmation()
-                        },
-                        onTapOutside: {
-                            accountViewModel.cancelLogoutConfirmation()
-                        }
-                    )
-                }
-            }
         }
 }
 

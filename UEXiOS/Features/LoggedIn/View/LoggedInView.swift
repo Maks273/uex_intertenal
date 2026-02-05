@@ -18,6 +18,7 @@ struct LoggedInView: View {
     @State private var activeActionSheet: DashboardActionSheetItem?
     @State private var wasInBackground = false
     @State private var isAuthenticatingFaceId = false
+    @State private var isFaceIdLocked = false
     
     init(viewModel: LoggedInViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -113,6 +114,110 @@ struct LoggedInView: View {
                     }
                 }
             }
+
+            // Global confirmations should appear above tab bar and on pushed screens too.
+            if accountFlowViewModel.showDisableTwoFactorConfirm {
+                ConfirmationBottomSheet(
+                    title: "Disable 2-factor authentication?",
+                    message: "To disable 2FA, please confirm with your authenticator code.",
+                    primaryTitle: "Continue",
+                    secondaryTitle: "Cancel",
+                    isPrimaryDisabled: false,
+                    onPrimary: {
+                        accountFlowViewModel.showDisableTwoFactorConfirm = false
+                        router.push(
+                            .accountTwoFactorVerifyCode(
+                                TwoFactorVerificationViewModel(
+                                    api: viewModel.api,
+                                    accountViewModel: accountFlowViewModel,
+                                    purpose: .disable
+                                )
+                            )
+                        )
+                    },
+                    onSecondary: {
+                        accountFlowViewModel.showDisableTwoFactorConfirm = false
+                    },
+                    onTapOutside: {
+                        accountFlowViewModel.showDisableTwoFactorConfirm = false
+                    }
+                )
+            }
+
+            if accountFlowViewModel.showDisableFaceIdConfirm {
+                ConfirmationBottomSheet(
+                    title: "Disable Face ID?",
+                    message: "Are you sure you want to disable Face ID for this app?",
+                    primaryTitle: "Disable",
+                    secondaryTitle: "Cancel",
+                    isPrimaryDisabled: false,
+                    onPrimary: {
+                        accountFlowViewModel.confirmDisableFaceId()
+                    },
+                    onSecondary: {
+                        accountFlowViewModel.cancelDisableFaceId()
+                    },
+                    onTapOutside: {
+                        accountFlowViewModel.cancelDisableFaceId()
+                    }
+                )
+            }
+
+            if accountFlowViewModel.showLogoutConfirm {
+                ConfirmationBottomSheet(
+                    title: "Log out",
+                    message: "Are you sure you want to log out of your account?",
+                    primaryTitle: "Log out",
+                    secondaryTitle: "Cancel",
+                    isPrimaryDisabled: viewModel.isLoggingOut,
+                    onPrimary: {
+                        Task {
+                            await viewModel.logout()
+                            accountFlowViewModel.cancelLogoutConfirmation()
+                        }
+                    },
+                    onSecondary: {
+                        accountFlowViewModel.cancelLogoutConfirmation()
+                    },
+                    onTapOutside: {
+                        accountFlowViewModel.cancelLogoutConfirmation()
+                    }
+                )
+            }
+
+            // Face ID lock overlay (blur + block interaction) until authenticated.
+            if isFaceIdLocked {
+                VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .overlay {
+                        VStack(spacing: 14) {
+                            Text("Face ID required")
+                                .customFont(font: .robotoBold, size: .title3)
+                                .foregroundStyle(.primaryText)
+
+                            Text("Unlock the app to continue.")
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText.opacity(0.8))
+
+                            Button {
+                                authenticateWithFaceIdIfNeeded(force: true)
+                            } label: {
+                                Text(isAuthenticatingFaceId ? "Unlocking..." : "Unlock")
+                                    .customFont(font: .robotoBold, size: .body)
+                                    .foregroundStyle(.primaryText)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(Color.primaryBlue.opacity(isAuthenticatingFaceId ? 0.4 : 1.0))
+                                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                            }
+                            .disabled(isAuthenticatingFaceId)
+                            .padding(.horizontal, 32)
+                        }
+                        .padding(.bottom, 40)
+                    }
+                    .zIndex(10)
+            }
         }
         .ignoresSafeArea(edges: .bottom)
         .toastable()
@@ -120,12 +225,22 @@ struct LoggedInView: View {
             await viewModel.prefetchHolds()
         }
         .onChange(of: scenePhase) { _, newValue in
+            // When the app becomes inactive (not always background), we still want to re-auth on return.
+            // But ignore scene changes while Face ID prompt is already active to avoid loops.
+            if isAuthenticatingFaceId { return }
             switch newValue {
             case .background:
                 wasInBackground = true
+                // Hide app content in App Switcher snapshot.
+                isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
+            case .inactive:
+                wasInBackground = true
+                // iOS takes the App Switcher snapshot around this moment.
+                isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
             case .active:
                 if wasInBackground {
                     wasInBackground = false
+                    isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
                     authenticateWithFaceIdIfNeeded()
                 }
             default:
@@ -134,16 +249,27 @@ struct LoggedInView: View {
         }
     }
 
-    private func authenticateWithFaceIdIfNeeded() {
-        guard accountFlowViewModel.user.profile?.is2faEnabled == true else { return }
+    private func authenticateWithFaceIdIfNeeded(force: Bool = false) {
+        guard accountFlowViewModel.isFaceIdEnabled == true else { return }
         guard !isAuthenticatingFaceId else { return }
+        if !force, isFaceIdLocked == false { return }
         let context = LAContext()
         var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else { return }
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
+            isFaceIdLocked = false
+            return
+        }
         
         isAuthenticatingFaceId = true
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Unlock with Face ID") { _, _ in
-            DispatchQueue.main.async { isAuthenticatingFaceId = false }
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Unlock with Face ID") { success, _ in
+            DispatchQueue.main.async {
+                isAuthenticatingFaceId = false
+                if success {
+                    isFaceIdLocked = false
+                } else {
+                    isFaceIdLocked = true
+                }
+            }
         }
     }
 
@@ -151,12 +277,13 @@ struct LoggedInView: View {
         if activeActionSheet != nil {
             return true
         }
-        if viewModel.selectedTab == .account {
-            return accountFlowViewModel.showDisableTwoFactorConfirm
-                || accountFlowViewModel.showDisableFaceIdConfirm
-                || accountFlowViewModel.showLogoutConfirm
+        if !router.globalPath.isEmpty {
+            return true
         }
-        return false
+        return isFaceIdLocked
+            || accountFlowViewModel.showDisableTwoFactorConfirm
+            || accountFlowViewModel.showDisableFaceIdConfirm
+            || accountFlowViewModel.showLogoutConfirm
     }
 }
 
