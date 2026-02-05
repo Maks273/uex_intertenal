@@ -19,6 +19,7 @@ struct LoggedInView: View {
     @State private var wasInBackground = false
     @State private var isAuthenticatingFaceId = false
     @State private var isFaceIdLocked = false
+    @State private var isConfirmingDisableFaceId = false
     
     init(viewModel: LoggedInViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -115,6 +116,55 @@ struct LoggedInView: View {
                 }
             }
 
+            // Face ID lock overlay (Binance-like): hide content + block interaction.
+            if isFaceIdLocked {
+                ZStack {
+                    Color.primaryBackground
+                        .ignoresSafeArea()
+
+                    VStack {
+                        HStack {
+                            Spacer()
+                            Button {
+                                accountFlowViewModel.requestLogoutConfirmation()
+                            } label: {
+                                Text("Log out")
+                                    .customFont(font: .robotoRegular, size: .body)
+                                    .foregroundStyle(Color.white)
+                            }
+                            .padding(.trailing, 20)
+                            .padding(.top, 8)
+                        }
+
+                        Spacer()
+
+                        Image(.logoIc)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 140, height: 140)
+
+                        Spacer()
+
+                        Button {
+                            authenticateWithFaceIdIfNeeded(force: true)
+                        } label: {
+                            Text(isAuthenticatingFaceId ? "Unlocking..." : "Unlock")
+                                .customFont(font: .robotoBold, size: .body)
+                                .foregroundStyle(.primaryText)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(Color.primaryBlue.opacity(isAuthenticatingFaceId ? 0.5 : 1.0))
+                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                        }
+                        .disabled(isAuthenticatingFaceId)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 28)
+                    }
+                }
+                .transition(.opacity)
+                .zIndex(10)
+            }
+
             // Global confirmations should appear above tab bar and on pushed screens too.
             if accountFlowViewModel.showDisableTwoFactorConfirm {
                 ConfirmationBottomSheet(
@@ -142,6 +192,7 @@ struct LoggedInView: View {
                         accountFlowViewModel.showDisableTwoFactorConfirm = false
                     }
                 )
+                .zIndex(20)
             }
 
             if accountFlowViewModel.showDisableFaceIdConfirm {
@@ -150,9 +201,9 @@ struct LoggedInView: View {
                     message: "Are you sure you want to disable Face ID for this app?",
                     primaryTitle: "Disable",
                     secondaryTitle: "Cancel",
-                    isPrimaryDisabled: false,
+                    isPrimaryDisabled: isConfirmingDisableFaceId,
                     onPrimary: {
-                        accountFlowViewModel.confirmDisableFaceId()
+                        confirmDisableFaceIdWithBiometrics()
                     },
                     onSecondary: {
                         accountFlowViewModel.cancelDisableFaceId()
@@ -161,6 +212,7 @@ struct LoggedInView: View {
                         accountFlowViewModel.cancelDisableFaceId()
                     }
                 )
+                .zIndex(20)
             }
 
             if accountFlowViewModel.showLogoutConfirm {
@@ -183,40 +235,7 @@ struct LoggedInView: View {
                         accountFlowViewModel.cancelLogoutConfirmation()
                     }
                 )
-            }
-
-            // Face ID lock overlay (blur + block interaction) until authenticated.
-            if isFaceIdLocked {
-                VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
-                    .ignoresSafeArea()
-                    .transition(.opacity)
-                    .overlay {
-                        VStack(spacing: 14) {
-                            Text("Face ID required")
-                                .customFont(font: .robotoBold, size: .title3)
-                                .foregroundStyle(.primaryText)
-
-                            Text("Unlock the app to continue.")
-                                .customFont(font: .robotoRegular, size: .body)
-                                .foregroundStyle(.primaryText.opacity(0.8))
-
-                            Button {
-                                authenticateWithFaceIdIfNeeded(force: true)
-                            } label: {
-                                Text(isAuthenticatingFaceId ? "Unlocking..." : "Unlock")
-                                    .customFont(font: .robotoBold, size: .body)
-                                    .foregroundStyle(.primaryText)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(Color.primaryBlue.opacity(isAuthenticatingFaceId ? 0.4 : 1.0))
-                                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                            }
-                            .disabled(isAuthenticatingFaceId)
-                            .padding(.horizontal, 32)
-                        }
-                        .padding(.bottom, 40)
-                    }
-                    .zIndex(10)
+                .zIndex(20)
             }
         }
         .ignoresSafeArea(edges: .bottom)
@@ -227,7 +246,7 @@ struct LoggedInView: View {
         .onChange(of: scenePhase) { _, newValue in
             // When the app becomes inactive (not always background), we still want to re-auth on return.
             // But ignore scene changes while Face ID prompt is already active to avoid loops.
-            if isAuthenticatingFaceId { return }
+            if isAuthenticatingFaceId || isConfirmingDisableFaceId { return }
             switch newValue {
             case .background:
                 wasInBackground = true
@@ -245,6 +264,28 @@ struct LoggedInView: View {
                 }
             default:
                 break
+            }
+        }
+    }
+
+    private func confirmDisableFaceIdWithBiometrics() {
+        guard !isConfirmingDisableFaceId else { return }
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
+            ToastManager.shared.show(type: .error, message: "Face ID is not available on this device.")
+            return
+        }
+
+        isConfirmingDisableFaceId = true
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Confirm to disable Face ID") { success, _ in
+            DispatchQueue.main.async {
+                isConfirmingDisableFaceId = false
+                if success {
+                    accountFlowViewModel.confirmDisableFaceId()
+                } else {
+                    ToastManager.shared.show(type: .error, message: "Face ID verification failed.")
+                }
             }
         }
     }
