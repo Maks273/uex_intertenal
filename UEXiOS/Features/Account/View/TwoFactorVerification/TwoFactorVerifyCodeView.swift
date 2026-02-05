@@ -26,7 +26,7 @@ struct TwoFactorVerifyCodeView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 16) {
-                    UexNavigationView(title: "2-factor Authentication") {
+                    UexNavigationView(title: "") {
                         router.pop()
                     }
 
@@ -91,7 +91,7 @@ struct TwoFactorVerifyCodeView: View {
                                     Task {
                                         let ok = await viewModel.submit()
                                         if ok {
-                                            router.pop(count: 2)
+                                            router.pop(count: viewModel.popCountOnSuccess)
                                         }
                                     }
                                 }
@@ -106,27 +106,6 @@ struct TwoFactorVerifyCodeView: View {
             }
         }
         .navigationBarHidden(true)
+        .toastable()
     }
-}
-
-
-#Preview("2FA Verify Code") {
-    let emptyUser = UserResponse(
-        id: nil,
-        email: nil,
-        firstName: nil,
-        lastName: nil,
-        fullName: nil,
-        phone: nil,
-        isAddressVerified: false,
-        isIdentityVerified: false,
-        isSubVerified: false,
-        profile: UserProfile(),
-        verification: nil,
-        picture: nil,
-        pictureThumb: nil
-    )
-    let accountVM = AccountFlowViewModel(user: emptyUser, api: MockApiManager())
-    TwoFactorVerifyCodeView(viewModel: TwoFactorVerificationViewModel(api: MockApiManager(), accountViewModel: accountVM, purpose: .enable))
-        .environmentObject(Router())
 }

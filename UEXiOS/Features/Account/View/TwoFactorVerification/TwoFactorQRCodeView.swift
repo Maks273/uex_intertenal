@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 
 struct TwoFactorQRCodeView: View {
@@ -25,7 +26,7 @@ struct TwoFactorQRCodeView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 16) {
-                    UexNavigationView(title: "2-factor Authentication") {
+                    UexNavigationView(title: "") {
                         router.pop()
                     }
 
@@ -44,22 +45,63 @@ struct TwoFactorQRCodeView: View {
                             }
 
                             if let secret = viewModel.secret, !secret.isEmpty {
-                                Text(secret)
-                                    .customFont(font: .robotoRegular, size: .footnote)
-                                    .foregroundStyle(.secondaryText)
-                                    .multilineTextAlignment(.center)
+                                VStack(spacing: 12) {
+                                    Text("Or manually enter this key:")
+                                        .customFont(font: .robotoRegular, size: .headline)
+                                        .foregroundStyle(.primaryText)
+                                        .multilineTextAlignment(.center)
+
+                                    HStack(spacing: 12) {
+                                        Text(secret)
+                                            .customFont(font: .robotoRegular, size: .headline)
+                                            .foregroundStyle(.primaryText)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.6)
+                                            .truncationMode(.middle)
+
+                                        Spacer(minLength: 0)
+
+                                        Button {
+                                            UIPasteboard.general.string = secret
+                                            ToastManager.shared.show(type: .success, message: "Copied to clipboard")
+                                        } label: {
+                                            Text("Copy")
+                                                .customFont(font: .robotoBold, size: .headline)
+                                                .foregroundStyle(.primaryText)
+                                                .padding(.horizontal, 18)
+                                                .padding(.vertical, 10)
+                                                .background(Color.primaryBlue)
+                                                .clipShape(Capsule())
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
                                     .padding(.horizontal, 16)
+                                    .padding(.vertical, 10)
+                                    .background(Color.white.opacity(0.08))
+                                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .stroke(Color.white.opacity(0.10), lineWidth: 1)
+                                    }
+                                }
                             }
 
                             HStack(spacing: 10) {
                                 Image(systemName: "exclamationmark.circle.fill")
-                                    .foregroundStyle(.primaryGreen)
+                                    .resizable()
+                                    .foregroundColor(.white.opacity(0.65))
+                                    .frame(width: 30, height: 30)
+                                    .scaledToFill()
+                                    .padding(.leading, 10)
+                                
                                 Text("Set up your Google Authenticator app before continuing.\nYou will be unable to verify otherwise.")
                                     .customFont(font: .robotoRegular, size: .footnote)
                                     .foregroundStyle(.primaryText)
+                                    .padding(.trailing, 16)
+                                    .frame(maxWidth: .infinity)
+                                    .multilineTextAlignment(.leading)
                             }
                             .padding(.vertical, 12)
-                            .padding(.horizontal, 16)
                             .background(Color.white.opacity(0.08))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
 
@@ -69,6 +111,8 @@ struct TwoFactorQRCodeView: View {
                                 }
                                 .frame(height: 44)
 
+                                Spacer(minLength: 100)
+                                
                                 PrimaryActionButton(title: "Next", systemImageName: "chevron.right") {
                                     router.push(
                                         .accountTwoFactorVerifyCode(
@@ -88,33 +132,14 @@ struct TwoFactorQRCodeView: View {
                     }
                     .frame(height: geometry.size.height, alignment: .top)
                 }
+                .toastable()
             }
         }
         .task {
             await viewModel.loadSecret()
         }
         .navigationBarHidden(true)
+        .toastable()
     }
 }
 
-
-#Preview("2FA QR Code") {
-    let emptyUser = UserResponse(
-        id: nil,
-        email: nil,
-        firstName: nil,
-        lastName: nil,
-        fullName: nil,
-        phone: nil,
-        isAddressVerified: false,
-        isIdentityVerified: false,
-        isSubVerified: false,
-        profile: UserProfile(),
-        verification: nil,
-        picture: nil,
-        pictureThumb: nil
-    )
-    let accountVM = AccountFlowViewModel(user: emptyUser, api: MockApiManager())
-    TwoFactorQRCodeView(viewModel: TwoFactorSetupViewModel(api: MockApiManager(), accountViewModel: accountVM))
-        .environmentObject(Router())
-}

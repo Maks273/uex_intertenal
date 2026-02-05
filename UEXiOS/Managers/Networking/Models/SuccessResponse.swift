@@ -16,6 +16,12 @@ struct StatusMessageResponse: Decodable {
     let message: String
 }
 
+/// Some endpoints respond with `{ "success": true, "message": "..." }`.
+struct SuccessMessageResponse: Decodable {
+    let success: Bool
+    let message: String
+}
+
 /// Response returned by `POST /api/profile/upload-profile-image`.
 ///
 /// Backend response shape observed:
