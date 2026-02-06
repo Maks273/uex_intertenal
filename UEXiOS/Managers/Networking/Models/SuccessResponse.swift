@@ -74,6 +74,7 @@ struct RegistrationRequest: Encodable {
     let formattedPhone: String?
     let phone: String?
     let type: String
+    let code: String?
 }
 
 struct RegistrationEmailCheckRequest: Encodable {

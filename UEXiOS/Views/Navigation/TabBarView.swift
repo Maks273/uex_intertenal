@@ -19,7 +19,7 @@ enum Tab: CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .home: return "Home"
-        case .wallets: return "Cash wallets"
+        case .wallets: return "Wallets"
         case .transactions: return "Transactions"
         case .account: return "Account"
         }
@@ -75,13 +75,13 @@ struct TabBarView: View {
                     .renderingMode(.template)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 24, height: 24)
+                    .frame(width: 27, height: 27)
                     .foregroundStyle(
                         selectedTab == tab ? .white : .white.opacity(0.6)
                     )
                 
                 Text(tab.title)
-                    .customFont(font: .robotoRegular, size: .body)
+                    .customFont(font: .robotoMedium, size: .caption3)
                     .foregroundStyle(
                         selectedTab == tab ? .white : .white.opacity(0.6)
                     )
@@ -117,4 +117,9 @@ struct TabBarView: View {
         let keyWindow = windowScene?.windows.first { $0.isKeyWindow }
         return keyWindow?.safeAreaInsets.bottom ?? 0
     }
+}
+
+
+#Preview {
+    TabBarView(selectedTab: .constant(.home))
 }
