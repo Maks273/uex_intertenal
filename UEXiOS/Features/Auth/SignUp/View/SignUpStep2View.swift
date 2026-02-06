@@ -65,6 +65,10 @@ struct SignUpStep2View: View {
                                     .padding(.leading, 20)
                             }
                         }
+                        
+                        CustomTextField(text: $viewModel.referralCode, placeholder: "Referral Code", isMandatory: false)
+                        
+                        
                     }
                     .padding(.bottom, 20)
                     

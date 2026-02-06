@@ -15,6 +15,7 @@ import Combine
     @Published var phoneNumber: String = ""
     @Published var password: String = ""
     @Published var confirmPassword: String = ""
+    @Published var referralCode: String = ""
     @Published var showFirstNameError = false
     @Published var showLastNameError = false
     @Published var showEmailError = false
@@ -127,6 +128,8 @@ import Combine
         
         let cleanedPhone = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
         let phoneValue = cleanedPhone.isEmpty ? nil : cleanedPhone
+        let cleanedReferral = referralCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        let referralValue = cleanedReferral.isEmpty ? nil : cleanedReferral
         let request = RegistrationRequest(
             firstName: firstName,
             lastName: lastName,
@@ -137,7 +140,8 @@ import Combine
             carrierCode: nil,
             formattedPhone: phoneValue,
             phone: phoneValue,
-            type: "user"
+            type: "user",
+            code: referralValue
         )
         
         do {

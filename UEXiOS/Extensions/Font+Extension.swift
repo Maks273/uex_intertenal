@@ -21,7 +21,7 @@ enum FontSize: CGFloat {
     case footnote = 12
     case caption1 = 11
     case caption2 = 10
-    
+    case caption3 = 9
     case tiny = 7
 }
 
