@@ -16,13 +16,13 @@ enum DashboardActionSheetItem {
         case .deposit:
             return [
                 ("Deposit Cash", Image(.withdrawDashboardIc), .depositCash),
-                ("Send Crypto", Image(.sendCryptoIc), .sendCrypto),
+                ("Receive Crypto", Image(.receiveCryptoIc), .receiveCrypto)
                 //("Exchange", Image(.exchangeIc), .exchange)
             ]
         case .withdraw:
             return [
                 ("Withdraw Cash", Image(.withdrawDashboardIc), .withdrawCash),
-                ("Receive Crypto", Image(.receiveCryptoIc), .receiveCrypto)
+                ("Send Crypto", Image(.sendCryptoIc), .sendCrypto),
             ]
         }
     }
