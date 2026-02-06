@@ -121,7 +121,8 @@ struct SecurityVerificationView: View {
         }
         .onChange(of: viewModel.shouldNavigateToDashboard) { _, newValue in
             if newValue {
-                router.push(.loggedIn(LoggedInViewModel(api: viewModel.api, windowManager: windowManager)))
+                router.popToRoot()
+                windowManager.currentWindow = .main
             }
         }
         .toastable()

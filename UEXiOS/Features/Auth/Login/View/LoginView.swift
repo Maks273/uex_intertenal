@@ -99,7 +99,8 @@ struct LoginView: View {
                     UserDefaults.standard.set(true, forKey: SecurityVerificationViewModel.pendingTwoFactorKey)
                     router.push(.securityVerification(SecurityVerificationViewModel(api: viewModel.api, pendingToken: pendingToken)))
                 } else {
-                    router.push(.loggedIn(LoggedInViewModel(api: viewModel.api, windowManager: windowManager)))
+                    router.popToRoot()
+                    windowManager.currentWindow = .main
                 }
             }
         }
