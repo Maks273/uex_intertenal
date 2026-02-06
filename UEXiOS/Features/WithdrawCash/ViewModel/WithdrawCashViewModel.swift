@@ -181,6 +181,8 @@ enum WithdrawActionContext {
             return nonEmptyValue(method.email)
         case .zelle:
             return nonEmptyValue(method.zelleId) ?? nonEmptyValue(method.email) ?? nonEmptyValue(method.phone)
+        case .wise:
+            return nonEmptyValue(method.wiseTag)
         case .bank, .wire:
             let bankName = nonEmptyValue(method.bankName) ?? nonEmptyValue(method.accountName)
             let countryName = countryDisplayName(for: method.country)
@@ -197,6 +199,7 @@ enum WithdrawActionContext {
             ($0.email?.localizedCaseInsensitiveContains(searchText) ?? false) ||
             ($0.phone?.localizedCaseInsensitiveContains(searchText) ?? false) ||
             ($0.zelleId?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.wiseTag?.localizedCaseInsensitiveContains(searchText) ?? false) ||
             ($0.accountName?.localizedCaseInsensitiveContains(searchText) ?? false) ||
             ($0.bankName?.localizedCaseInsensitiveContains(searchText) ?? false)
         }
@@ -393,6 +396,7 @@ enum WithdrawActionContext {
                               email: setting.paymentMethodData.data?.email,
                               phone: setting.paymentMethodData.data?.phone,
                               zelleId: setting.paymentMethodData.data?.zelleId,
+                              wiseTag: setting.paymentMethodData.data?.wiseTag,
                               accountName: setting.paymentMethodData.data?.accountName,
                               accountNumber: setting.paymentMethodData.data?.accountNumber,
                               bankName: setting.paymentMethodData.data?.bankName,
@@ -416,6 +420,7 @@ enum WithdrawActionContext {
                 email: item.email,
                 phone: item.phone,
                 zelleId: item.zelleId,
+                wiseTag: item.wiseTag,
                 accountName: item.accountName,
                 accountNumber: item.accountNumber,
                 bankName: item.bankName,

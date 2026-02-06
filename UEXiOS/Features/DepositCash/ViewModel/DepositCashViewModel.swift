@@ -95,9 +95,10 @@ import Combine
             let matchesEmail = method.email?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
             let matchesPhone = method.phone?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
             let matchesZelle = method.zelleId?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
+            let matchesWise = method.wiseTag?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
             let matchesAccount = method.accountName?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
             let matchesBank = method.bankName?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
-            return matchesLabel || matchesEmail || matchesPhone || matchesZelle || matchesAccount || matchesBank
+            return matchesLabel || matchesEmail || matchesPhone || matchesZelle || matchesWise || matchesAccount || matchesBank
         }
     }
 
@@ -112,6 +113,8 @@ import Combine
             return nonEmptyValue(method.email)
         case .zelle:
             return nonEmptyValue(method.zelleId) ?? nonEmptyValue(method.email) ?? nonEmptyValue(method.phone)
+        case .wise:
+            return nonEmptyValue(method.wiseTag)
         case .bank, .wire:
             let bankName = nonEmptyValue(method.bankName) ?? nonEmptyValue(method.accountName)
             let countryName = countryDisplayName(for: method.country)
@@ -155,6 +158,7 @@ import Combine
             email: data?.email,
             phone: data?.phone,
             zelleId: data?.zelleId,
+            wiseTag: data?.wiseTag,
             accountName: data?.accountName,
             accountNumber: data?.accountNumber,
             bankName: data?.bankName,

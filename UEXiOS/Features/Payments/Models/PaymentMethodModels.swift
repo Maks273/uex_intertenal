@@ -10,6 +10,7 @@ import Foundation
 enum CashPaymentMethodType: String, CaseIterable, Identifiable {
     case paypal = "PayPal"
     case zelle = "Zelle"
+    case wise = "Wise"
     case bank = "Bank"
     case card = "Card"
     case wire = "Wire Transfer"
