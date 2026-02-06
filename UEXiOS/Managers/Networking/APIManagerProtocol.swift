@@ -17,5 +17,6 @@ protocol APIManagerProtocol: AnyObject, Sendable,
                               FeedbackAPIManagerProtocol,
                               HoldsAPIManagerProtocol,
                               WithdrawalAPIManagerProtocol,
-                              AccountAPIManagerProtocol {
+                              AccountAPIManagerProtocol,
+                              KycAPIManagerProtocol {
 }

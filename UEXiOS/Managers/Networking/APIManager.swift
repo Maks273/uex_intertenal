@@ -347,6 +347,31 @@ final class APIManager: APIManagerProtocol {
         return body
     }
 
+    private func createMultipartBody(
+        fields: [String: String],
+        file: KycUploadFile,
+        boundary: String,
+        fileFieldName: String
+    ) throws -> Data {
+        var body = Data()
+        let lineBreak = "\r\n"
+
+        for (key, value) in fields {
+            body.append("--\(boundary)\(lineBreak)".data(using: .utf8)!)
+            body.append("Content-Disposition: form-data; name=\"\(key)\"\(lineBreak + lineBreak)".data(using: .utf8)!)
+            body.append("\(value)\(lineBreak)".data(using: .utf8)!)
+        }
+
+        body.append("--\(boundary)\(lineBreak)".data(using: .utf8)!)
+        body.append("Content-Disposition: form-data; name=\"\(fileFieldName)\"; filename=\"\(file.fileName)\"\(lineBreak)".data(using: .utf8)!)
+        body.append("Content-Type: \(file.mimeType)\(lineBreak + lineBreak)".data(using: .utf8)!)
+        body.append(file.data)
+        body.append(lineBreak.data(using: .utf8)!)
+        body.append("--\(boundary)--\(lineBreak)".data(using: .utf8)!)
+
+        return body
+    }
+
     // MARK: - Account
 
     func updatePersonalInformation(_ request: UpdatePersonalInformationRequest) async throws -> DataContainer<SuccessResponse> {
@@ -460,6 +485,138 @@ final class APIManager: APIManagerProtocol {
             }
             throw error
         }
+    }
+
+    // MARK: - KYC
+
+    func getAllKycDocuments() async throws -> DataContainer<[KycDocumentResponse]> {
+        let endpoint = baseUrl + "doc/get-all-docs"
+        printRequestDetails(httpMethod: .GET, url: endpoint)
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DataContainer<[KycDocumentResponse]>.self)
+    }
+
+    func storeKycDocument(_ request: KycDocumentStoreRequest, file: KycUploadFile) async throws -> DataContainer<SuccessResponse> {
+        let endpoint = baseUrl + "doc/store"
+        printRequestDetails(httpMethod: .POST, url: endpoint)
+        let url = try validate(endpoint)
+
+        struct KycErrorEnvelope: Decodable {
+            let status: Bool?
+            let message: String?
+            let code: Int?
+        }
+
+        func performUpload(fields: [String: String]) async throws -> (Data, URLResponse) {
+            var urlRequest = createRequest(url: url, httpMethod: .POST)
+            let boundary = "Boundary-\(UUID().uuidString)"
+            urlRequest.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+            urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+            urlRequest.httpBody = try createMultipartBody(fields: fields, file: file, boundary: boundary, fileFieldName: "file")
+            return try await session.data(for: urlRequest)
+        }
+
+        let vt = request.verificationType.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+
+        func buildFields(verificationType: String, includeEmptyIdentityKeys: Bool) -> [String: String] {
+            var fields: [String: String] = ["verification_type": verificationType]
+            if includeEmptyIdentityKeys {
+                fields["identity_type"] = request.identityType ?? ""
+                fields["identity_number"] = request.identityNumber ?? ""
+            } else {
+                if let identityType = request.identityType, !identityType.isEmpty { fields["identity_type"] = identityType }
+                if let identityNumber = request.identityNumber, !identityNumber.isEmpty { fields["identity_number"] = identityNumber }
+            }
+            return fields
+        }
+
+        func decodeSuccess(from data: Data) -> DataContainer<SuccessResponse>? {
+            if let container = try? jsonDecoder.decode(DataContainer<SuccessResponse>.self, from: data) {
+                return container
+            }
+            if let statusMessage = try? jsonDecoder.decode(StatusMessageResponse.self, from: data) {
+                return DataContainer(data: SuccessResponse(message: statusMessage.message), status: statusMessage.status)
+            }
+            if let successMessage = try? jsonDecoder.decode(SuccessMessageResponse.self, from: data) {
+                return DataContainer(data: SuccessResponse(message: successMessage.message), status: successMessage.success)
+            }
+            return nil
+        }
+
+        func tryOnce(fields: [String: String]) async throws -> DataContainer<SuccessResponse> {
+#if DEBUG
+            let dbgVt = fields["verification_type"] ?? ""
+            let dbgIdentityType = fields["identity_type"] ?? ""
+            let dbgIdentityNumber = fields["identity_number"] ?? ""
+            debugPrint("KYC API doc/store -> verification_type=\(dbgVt) identity_type=\(dbgIdentityType) identity_number=\(dbgIdentityNumber) file=\(file.fileName) mime=\(file.mimeType) size=\(file.data.count)B")
+#endif
+
+            let (data, response) = try await performUpload(fields: fields)
+            guard response.isStatusCodeValid() else {
+                if !data.isEmpty { data.printJson() }
+                throw APIError.badResponse(statusCode: response.getStatusCode(), data: data)
+            }
+            if !data.isEmpty {
+                print("API: Success! Code \(response.getStatusCode()) for POST \(endpoint)")
+                data.printJson()
+            }
+            return decodeSuccess(from: data)
+                ?? DataContainer(data: SuccessResponse(message: "Your file successfully uploaded"), status: true)
+        }
+
+        // For identity: keep it strict (single attempt).
+        // For address: backend is unstable and may expect a slightly different "verification_type" string
+        // or may crash on empty vs missing fields. We try several safe shapes.
+        if vt != "address" {
+            return try await tryOnce(fields: buildFields(verificationType: request.verificationType, includeEmptyIdentityKeys: false))
+        }
+
+        // We tested additional variants and backend responds with:
+        // `verification_type: The selected verification type is invalid.`
+        // So the only accepted value is `"address"`.
+        let addressTypeCandidates: [String] = [request.verificationType]
+
+        func shouldRetry(_ error: Error) -> Bool {
+            guard let apiError = error as? APIError,
+                  case let .badResponse(statusCode, errorData) = apiError,
+                  let data = errorData else {
+                return false
+            }
+            // Retry only on server/validation style failures.
+            guard statusCode >= 400 else { return false }
+            if let envelope = try? jsonDecoder.decode(KycErrorEnvelope.self, from: data) {
+                let msg = (envelope.message ?? "").lowercased()
+                if msg.contains("validation") { return true }
+                if msg.contains("identity_type") || msg.contains("identity_number") { return true }
+                if msg.contains("internal server error") { return true }
+                // We've seen backend return random "code" values for this crash.
+                if envelope.code != nil { return true }
+            } else {
+                // If we can't decode the envelope but it's 5xx, allow retry.
+                if statusCode >= 500 { return true }
+            }
+            return false
+        }
+
+        var lastError: Error?
+        for verificationType in addressTypeCandidates {
+            let primary = buildFields(verificationType: verificationType, includeEmptyIdentityKeys: false)
+            do {
+                return try await tryOnce(fields: primary)
+            } catch {
+                lastError = error
+                if !shouldRetry(error) { throw error }
+            }
+
+            let fallback = buildFields(verificationType: verificationType, includeEmptyIdentityKeys: true)
+            do {
+                return try await tryOnce(fields: fallback)
+            } catch {
+                lastError = error
+                if !shouldRetry(error) { throw error }
+            }
+        }
+
+        throw lastError ?? APIError.badResponse(statusCode: 500, data: nil)
     }
 
 

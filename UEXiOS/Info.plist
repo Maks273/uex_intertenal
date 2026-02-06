@@ -4,6 +4,10 @@
 <dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to securely unlock and protect your account.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Use the camera to capture documents for verification.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Select documents from your photo library for verification.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Roboto-Bold.ttf</string>

@@ -6,12 +6,13 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct KycVerificationView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: KycVerificationViewModel
 
-    init(viewModel: KycVerificationViewModel = KycVerificationViewModel()) {
+    init(viewModel: KycVerificationViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
 
@@ -65,12 +66,117 @@ struct KycVerificationView: View {
             }
         }
         .navigationBarHidden(true)
+        .toastable()
+        .task {
+            await viewModel.refreshKycStatuses()
+        }
+        .fullScreenCover(isPresented: $viewModel.showIdentityTypePicker) {
+            let options: [ExchangeCurrency] = KycIdentityTypeOption.allCases.enumerated().map { index, opt in
+                ExchangeCurrency(
+                    id: index + 1,
+                    code: opt.title,
+                    name: opt.title,
+                    symbol: "",
+                    logo: "",
+                    decimal: 0,
+                    balance: nil,
+                    balanceUsd: nil
+                )
+            }
+            CurrencyPickerPopoverView(
+                currencies: options,
+                selectedCurrency: nil,
+                onSelect: { selected in
+                    let chosen = KycIdentityTypeOption.allCases.first(where: { $0.title == selected.code }) ?? .nationalId
+                    viewModel.setIdentityTypeOption(chosen)
+                },
+                onDismiss: { viewModel.showIdentityTypePicker = false },
+                title: "Select identity type",
+                headerTitle: "",
+                searchPlaceholder: "Search",
+                showsIcon: false,
+                showsHeaderTitle: false,
+                showsTopBarOnAppear: true,
+                showsTopBarOnDismiss: true
+            )
+        }
+        .fullScreenCover(isPresented: $viewModel.showFileSourcePicker) {
+            let options: [ExchangeCurrency] = KycFileSourceOption.allCases.enumerated().map { index, opt in
+                ExchangeCurrency(
+                    id: index + 1,
+                    code: opt.title,
+                    name: opt.title,
+                    symbol: "",
+                    logo: "",
+                    decimal: 0,
+                    balance: nil,
+                    balanceUsd: nil
+                )
+            }
+            CurrencyPickerPopoverView(
+                currencies: options,
+                selectedCurrency: nil,
+                onSelect: { selected in
+                    let chosen = KycFileSourceOption.allCases.first(where: { $0.title == selected.code }) ?? .fileManager
+                    viewModel.chooseFileSource(chosen)
+                },
+                onDismiss: { viewModel.showFileSourcePicker = false },
+                title: "Select upload method",
+                headerTitle: "",
+                searchPlaceholder: "Search",
+                showsIcon: false,
+                showsHeaderTitle: false,
+                showsTopBarOnAppear: true,
+                showsTopBarOnDismiss: true
+            )
+        }
+        .sheet(isPresented: $viewModel.showDocumentPicker) {
+            DocumentPicker(
+                allowedTypes: [UTType.pdf, UTType.jpeg, UTType.png, UTType.image],
+                onPick: { url in
+                    let fileName = url.lastPathComponent
+                    let ext = url.pathExtension.lowercased()
+                    let mimeType: String = switch ext {
+                    case "pdf": "application/pdf"
+                    case "png": "image/png"
+                    case "jpg", "jpeg": "image/jpeg"
+                    default: "application/octet-stream"
+                    }
+                    do {
+                        let data = try Data(contentsOf: url)
+                        viewModel.setPickedFile(KycUploadFile(data: data, fileName: fileName, mimeType: mimeType))
+                    } catch {
+                        ToastManager.shared.show(type: .error, message: error.localizedDescription)
+                    }
+                    viewModel.showDocumentPicker = false
+                },
+                onCancel: { viewModel.showDocumentPicker = false }
+            )
+        }
+        .sheet(isPresented: $viewModel.showCameraPicker) {
+            CameraPickerSheet(
+                onPick: { file in
+                    viewModel.setPickedFile(file)
+                    viewModel.showCameraPicker = false
+                },
+                onCancel: { viewModel.showCameraPicker = false }
+            )
+        }
+        .sheet(isPresented: $viewModel.showGalleryPicker) {
+            PhotoLibraryPicker(
+                onPick: { file in
+                    viewModel.setPickedFile(file)
+                    viewModel.showGalleryPicker = false
+                },
+                onCancel: { viewModel.showGalleryPicker = false }
+            )
+        }
     }
 }
 
 
 #Preview("KYC Identity Form") {
-    KycVerificationView(viewModel: KycVerificationViewModel())
+    KycVerificationView(viewModel: KycVerificationViewModel(api: MockApiManager()))
         .environmentObject(Router())
 }
 

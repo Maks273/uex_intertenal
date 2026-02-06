@@ -17,7 +17,7 @@ struct AddressFormView: View {
                     title: "Attach Address Proof:",
                     fileName: viewModel.addressFileName
                 ) {
-                    viewModel.addressFileName = viewModel.addressFileName.isEmpty ? "IMG 1234.jpg" : ""
+                    viewModel.presentFileSourcePicker(for: .address)
                 }
                 
                 Text("* The document must be no older than 3 months and clearly show your name and address")
@@ -26,7 +26,9 @@ struct AddressFormView: View {
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, 30)
 
-                PrimaryActionButton(title: "Verify Address", verticalPaddingsForText: 2) {}
+                PrimaryActionButton(title: "Verify Address", verticalPaddingsForText: 2) {
+                    Task { await viewModel.submitAddress() }
+                }
                     .padding(.top, 4)
             }
             .padding(16)
@@ -48,7 +50,7 @@ struct AddressFormView: View {
 }
 
 private struct AddressFormViewPreview: View {
-    @StateObject private var viewModel = KycVerificationViewModel(selectedTab: .address)
+    @StateObject private var viewModel = KycVerificationViewModel(api: MockApiManager(), selectedTab: .address)
 
     var body: some View {
         AddressFormView(viewModel: viewModel)

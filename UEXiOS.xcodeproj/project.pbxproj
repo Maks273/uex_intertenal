@@ -28,6 +28,9 @@
 		603439A32F20D3CD0077C62E /* CryptoBalanceItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439A22F20D3CD0077C62E /* CryptoBalanceItemView.swift */; };
 		603439A52F20D4E50077C62E /* DayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439A42F20D4E50077C62E /* DayView.swift */; };
 		603439A72F20D5360077C62E /* VisualEffectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439A62F20D5360077C62E /* VisualEffectView.swift */; };
+		C0FFEE000000000000000301 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000201 /* DocumentPicker.swift */; };
+		C0FFEE000000000000000302 /* PhotoLibraryPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000202 /* PhotoLibraryPicker.swift */; };
+		C0FFEE000000000000000303 /* CameraPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000203 /* CameraPickerSheet.swift */; };
 		6036CEF62F34B51700F0F4C7 /* TwoFactorSetupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6036CEF52F34B51700F0F4C7 /* TwoFactorSetupViewModel.swift */; };
 		603DC9742F1A8F7C0021F82D /* CustomHorizontalSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603DC9732F1A8F7C0021F82D /* CustomHorizontalSelector.swift */; };
 		603DC9762F1A90E40021F82D /* TotalBalanceHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603DC9752F1A90E40021F82D /* TotalBalanceHeaderView.swift */; };
@@ -80,6 +83,7 @@
 		60CBEA322F0FEE4100F93CB6 /* ImageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */; };
 		60CBEA342F0FEE5C00F93CB6 /* RemoteImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */; };
 		60E2AC7A2F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */; };
+		C0FFEE000000000000000502 /* KycAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000501 /* KycAPIManagerProtocol.swift */; };
 		60E2AC7C2F32414700FBF6C7 /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */; };
 		60E2AC7E2F33991500FBF6C7 /* TwoFactorVerificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC7D2F33991500FBF6C7 /* TwoFactorVerificationViewModel.swift */; };
 		60E2AC802F339A0500FBF6C7 /* TwoFactorMethodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC7F2F339A0500FBF6C7 /* TwoFactorMethodSheet.swift */; };
@@ -273,6 +277,9 @@
 		603439A22F20D3CD0077C62E /* CryptoBalanceItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoBalanceItemView.swift; sourceTree = "<group>"; };
 		603439A42F20D4E50077C62E /* DayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayView.swift; sourceTree = "<group>"; };
 		603439A62F20D5360077C62E /* VisualEffectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectView.swift; sourceTree = "<group>"; };
+		C0FFEE000000000000000201 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
+		C0FFEE000000000000000202 /* PhotoLibraryPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryPicker.swift; sourceTree = "<group>"; };
+		C0FFEE000000000000000203 /* CameraPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerSheet.swift; sourceTree = "<group>"; };
 		6036CEF52F34B51700F0F4C7 /* TwoFactorSetupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorSetupViewModel.swift; sourceTree = "<group>"; };
 		603DC9732F1A8F7C0021F82D /* CustomHorizontalSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomHorizontalSelector.swift; sourceTree = "<group>"; };
 		603DC9752F1A90E40021F82D /* TotalBalanceHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TotalBalanceHeaderView.swift; sourceTree = "<group>"; };
@@ -325,6 +332,7 @@
 		60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageManager.swift; sourceTree = "<group>"; };
 		60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImageView.swift; sourceTree = "<group>"; };
 		60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPIManagerProtocol.swift; sourceTree = "<group>"; };
+		C0FFEE000000000000000501 /* KycAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
 		60E2AC7D2F33991500FBF6C7 /* TwoFactorVerificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorVerificationViewModel.swift; sourceTree = "<group>"; };
 		60E2AC7F2F339A0500FBF6C7 /* TwoFactorMethodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorMethodSheet.swift; sourceTree = "<group>"; };
@@ -512,6 +520,8 @@
 			isa = PBXGroup;
 			children = (
 				60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */,
+				C0FFEE000000000000000201 /* DocumentPicker.swift */,
+				C0FFEE000000000000000202 /* PhotoLibraryPicker.swift */,
 				83F913D62ED4CEEC007BE6CB /* PaddedScrollView.swift */,
 				8377C59C2ED898C60020D547 /* TwoCircleSpinner.swift */,
 				603439A62F20D5360077C62E /* VisualEffectView.swift */,
@@ -671,6 +681,7 @@
 				6083BD6C2F1128250040F828 /* TransactionsAPIManagerProtocol.swift */,
 				6061DA0D2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift */,
 				60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */,
+				C0FFEE000000000000000501 /* KycAPIManagerProtocol.swift */,
 			);
 			path = Protocols;
 			sourceTree = "<group>";
@@ -1583,6 +1594,7 @@
 			isa = PBXGroup;
 			children = (
 				A3C0DE3A2F3A000100C0DE3A /* KycStatus.swift */,
+				C0FFEE000000000000000203 /* CameraPickerSheet.swift */,
 				A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */,
 			);
 			path = Supporting;
@@ -1742,6 +1754,7 @@
 				6083BD662F1126F10040F828 /* Balance.swift in Sources */,
 				6083BD672F1126F10040F828 /* BalanceCacheManager.swift in Sources */,
 				60E2AC7A2F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift in Sources */,
+				C0FFEE000000000000000502 /* KycAPIManagerProtocol.swift in Sources */,
 				603439A52F20D4E50077C62E /* DayView.swift in Sources */,
 				83F913D72ED4CEEC007BE6CB /* PaddedScrollView.swift in Sources */,
 				83F913E62ED4CFCA007BE6CB /* FontNames.swift in Sources */,
@@ -1819,6 +1832,9 @@
 				A3C0DE4E2F3A000100C0DE4E /* KycDocumentFileRow.swift in Sources */,
 				A3C0DE372F3A000100C0DE37 /* KycRequirementsView.swift in Sources */,
 				A3C0DE392F3A000100C0DE39 /* KycTierPlaceholderView.swift in Sources */,
+				C0FFEE000000000000000301 /* DocumentPicker.swift in Sources */,
+				C0FFEE000000000000000302 /* PhotoLibraryPicker.swift in Sources */,
+				C0FFEE000000000000000303 /* CameraPickerSheet.swift in Sources */,
 				6036CEF62F34B51700F0F4C7 /* TwoFactorSetupViewModel.swift in Sources */,
 				A3C0DE5F2F3A000100C0DE5F /* AccountRequests.swift in Sources */,
 				6083BD5E2F100B8A0040F828 /* FilterDropdownView.swift in Sources */,

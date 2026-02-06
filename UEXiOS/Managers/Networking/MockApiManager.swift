@@ -9,6 +9,8 @@ import Foundation
 
 class MockApiManager: APIManagerProtocol {
     func uploadProfileImage(_ data: Data, fileName: String, mimeType: String) async throws -> UploadProfileImageResult {
+        _ = data
+        _ = mimeType
         return UploadProfileImageResult(
             status: true,
             message: "Successfully uploaded image",
@@ -17,18 +19,6 @@ class MockApiManager: APIManagerProtocol {
                 pictureThumb: "/uploads/user-profile/thumb/\(fileName)"
             )
         )
-    }
-
-    func updatePersonalInformation(_ request: UpdatePersonalInformationRequest) async throws -> DataContainer<SuccessResponse> {
-        return DataContainer(data: SuccessResponse(message: "Successfully updated personal information."), status: true)
-    }
-
-    func updateAddress(_ request: UpdateAddressRequest) async throws -> DataContainer<SuccessResponse> {
-        return DataContainer(data: SuccessResponse(message: "Successfully updated address."), status: true)
-    }
-
-    func changePassword(_ request: ChangePasswordRequest) async throws -> DataContainer<SuccessResponse> {
-        return DataContainer(data: SuccessResponse(message: "Password changed"), status: true)
     }
     
     var shouldThrowError = false
@@ -62,15 +52,32 @@ class MockApiManager: APIManagerProtocol {
     }
 
     func verifyTwoFactorCode(_ request: TwoFactorVerifyRequest) async throws -> DataContainer<SuccessResponse> {
-        return DataContainer(data: SuccessResponse(message: "2FA code is valid"), status: true)
+        _ = request
+        return DataContainer(data: SuccessResponse(message: "2FA code verified"), status: true)
     }
 
     func enableTwoFactor(_ request: TwoFactorCodeRequest) async throws -> DataContainer<SuccessResponse> {
-        return DataContainer(data: SuccessResponse(message: "2FA verification is enabled."), status: true)
+        _ = request
+        return DataContainer(data: SuccessResponse(message: "2FA enabled"), status: true)
     }
 
     func disableTwoFactor(_ request: TwoFactorCodeRequest) async throws -> DataContainer<SuccessResponse> {
         return DataContainer(data: SuccessResponse(message: "2FA disabled"), status: true)
+    }
+
+    func updatePersonalInformation(_ request: UpdatePersonalInformationRequest) async throws -> DataContainer<SuccessResponse> {
+        _ = request
+        return DataContainer(data: SuccessResponse(message: "Successfully updated personal information."), status: true)
+    }
+
+    func updateAddress(_ request: UpdateAddressRequest) async throws -> DataContainer<SuccessResponse> {
+        _ = request
+        return DataContainer(data: SuccessResponse(message: "Successfully updated address."), status: true)
+    }
+
+    func changePassword(_ request: ChangePasswordRequest) async throws -> DataContainer<SuccessResponse> {
+        _ = request
+        return DataContainer(data: SuccessResponse(message: "Password changed"), status: true)
     }
 
     func generateTwoFactorSecret() async throws -> DataContainer<TwoFactorSecretResponse> {
@@ -169,6 +176,16 @@ class MockApiManager: APIManagerProtocol {
             ),
             status: true
         )
+    }
+
+    func getAllKycDocuments() async throws -> DataContainer<[KycDocumentResponse]> {
+        return DataContainer(data: [], status: true)
+    }
+
+    func storeKycDocument(_ request: KycDocumentStoreRequest, file: KycUploadFile) async throws -> DataContainer<SuccessResponse> {
+        _ = request
+        _ = file
+        return DataContainer(data: SuccessResponse(message: "Your file successfully uploaded"), status: true)
     }
     
     func getLatestNotifications() async throws -> DataContainer<[NotificationModel]> {

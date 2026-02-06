@@ -18,7 +18,9 @@ struct IdentityFormView: View {
                     value: viewModel.identityType,
                     placeholder: "Select",
                     variant: .large
-                ) {}
+                ) {
+                    viewModel.presentIdentityTypePicker()
+                }
 
                 FormFieldView(
                     text: $viewModel.identityNumber,
@@ -32,10 +34,12 @@ struct IdentityFormView: View {
                     title: "Add a photo to the document:",
                     fileName: viewModel.identityFileName
                 ) {
-                    viewModel.identityFileName = viewModel.identityFileName.isEmpty ? "IMG 1234.jpg" : ""
+                    viewModel.presentFileSourcePicker(for: .identity)
                 }
 
-                PrimaryActionButton(title: "Verify Identity") {}
+                PrimaryActionButton(title: "Verify Identity") {
+                    Task { await viewModel.submitIdentity() }
+                }
                     .padding(.top, 15)
             }
             .padding(16)
@@ -57,7 +61,7 @@ struct IdentityFormView: View {
 }
 
 private struct IdentityFormViewPreview: View {
-    @StateObject private var viewModel = KycVerificationViewModel()
+    @StateObject private var viewModel = KycVerificationViewModel(api: MockApiManager())
 
     var body: some View {
         IdentityFormView(viewModel: viewModel)

@@ -41,7 +41,7 @@ struct IdentityVerificationSection: View {
 }
 
 private struct IdentityVerificationSectionPreview: View {
-    @StateObject private var viewModel = KycVerificationViewModel()
+    @StateObject private var viewModel = KycVerificationViewModel(api: MockApiManager())
 
     var body: some View {
         IdentityVerificationSection(viewModel: viewModel)

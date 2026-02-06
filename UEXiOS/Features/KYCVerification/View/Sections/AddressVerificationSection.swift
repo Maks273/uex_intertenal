@@ -35,7 +35,7 @@ struct AddressVerificationSection: View {
 }
 
 private struct AddressVerificationSectionPreview: View {
-    @StateObject private var viewModel = KycVerificationViewModel(selectedTab: .address)
+    @StateObject private var viewModel = KycVerificationViewModel(api: MockApiManager(), selectedTab: .address)
 
     var body: some View {
         AddressVerificationSection(viewModel: viewModel)
