@@ -61,6 +61,10 @@ struct PaymentMethodListCardView: View {
                             Text(zelleId)
                                 .customFont(font: .robotoRegular, size: .body)
                                 .foregroundStyle(.primaryText)
+                        } else if let wiseTag = method.wiseTag, !wiseTag.isEmpty {
+                            Text(wiseTag)
+                                .customFont(font: .robotoRegular, size: .body)
+                                .foregroundStyle(.primaryText)
                         } else {
                             Text(method.label)
                                 .customFont(font: .robotoRegular, size: .body)

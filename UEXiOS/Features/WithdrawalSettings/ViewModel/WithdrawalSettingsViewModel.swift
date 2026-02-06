@@ -32,6 +32,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
     @Published var emailText: String = ""
     @Published var phoneText: String = ""
     @Published var zelleIdText: String = ""
+    @Published var wiseTagText: String = ""
     @Published var accountNameText: String = ""
     @Published var accountNumberText: String = ""
     @Published var bankNameText: String = ""
@@ -82,6 +83,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
                 self.emailText = method.email ?? ""
                 self.phoneText = method.phone ?? ""
                 self.zelleIdText = method.zelleId ?? ""
+                self.wiseTagText = method.wiseTag ?? ""
                 self.accountNameText = method.accountName ?? ""
                 self.accountNumberText = method.accountNumber ?? ""
                 self.bankNameText = method.bankName ?? ""
@@ -148,6 +150,8 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             return !emailText.isEmpty && emailText.isValidEmail()
         case .zelle:
             return !zelleIdText.isEmpty
+        case .wise:
+            return !wiseTagText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .bank, .wire:
             return !accountNameText.isEmpty &&
                    !accountNumberText.isEmpty &&
@@ -235,7 +239,11 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             successMessage = "Payment method added successfully."
             return true
         } catch {
-            errorMessage = "Failed to add payment method."
+            if let apiError = error as? APIError {
+                errorMessage = apiError.errorMessage
+            } else {
+                errorMessage = "Failed to add payment method."
+            }
             return false
         }
     }
@@ -261,7 +269,11 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             successMessage = "Payment method updated successfully."
             return true
         } catch {
-            errorMessage = "Failed to update payment method."
+            if let apiError = error as? APIError {
+                errorMessage = apiError.errorMessage
+            } else {
+                errorMessage = "Failed to update payment method."
+            }
             return false
         }
     }
@@ -280,6 +292,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         emailText = ""
         phoneText = ""
         zelleIdText = ""
+        wiseTagText = ""
         accountNameText = ""
         accountNumberText = ""
         bankNameText = ""
@@ -298,7 +311,11 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         do {
             _ = try await api.deleteWithdrawalSetting(DeleteWithdrawalSettingRequest(withdrawalsSettingId: selectedMethod.id))
         } catch {
-            errorMessage = "Failed to delete payment method."
+            if let apiError = error as? APIError {
+                errorMessage = apiError.errorMessage
+            } else {
+                errorMessage = "Failed to delete payment method."
+            }
             return false
         }
         
@@ -316,6 +333,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         emailText = ""
         phoneText = ""
         zelleIdText = ""
+        wiseTagText = ""
         accountNameText = ""
         accountNumberText = ""
         bankNameText = ""
@@ -355,6 +373,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
             email: data?.email,
             phone: data?.phone,
             zelleId: data?.zelleId,
+            wiseTag: data?.wiseTag,
             accountName: data?.accountName,
             accountNumber: data?.accountNumber,
             bankName: data?.bankName,
@@ -373,6 +392,12 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         }
         if lowercased.contains("zelle") {
             return .zelle
+        }
+        if lowercased.contains("wise") {
+            return .wise
+        }
+        if lowercased.contains("wire") {
+            return .wire
         }
         if lowercased.contains("wire") || lowercased.contains("bank") {
             return .bank
@@ -415,6 +440,22 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
                 bankBranchAddress: nil,
                 swiftCode: nil,
                 country: nil
+            )
+        case .wise:
+            let wiseTagValue = wiseTagText.trimmingCharacters(in: .whitespacesAndNewlines)
+            return WithdrawalSettingMetadata(
+                email: nil,
+                phone: nil,
+                zelleId: nil,
+                accountName: nil,
+                accountNumber: nil,
+                bankName: nil,
+                bankBranchName: nil,
+                bankBranchCity: nil,
+                bankBranchAddress: nil,
+                swiftCode: nil,
+                country: nil,
+                wiseTag: wiseTagValue.isEmpty ? nil : wiseTagValue
             )
             
         case .bank, .wire:

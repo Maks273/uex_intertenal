@@ -73,6 +73,7 @@ struct AddPaymentMethodView: View {
             }
         }
         .navigationBarHidden(true)
+        .toastable()
     }
     
     private var formFields: some View {
@@ -94,6 +95,18 @@ struct AddPaymentMethodView: View {
                     text: $viewModel.zelleIdText,
                     title: "Zelle Id (Email or Phone number)",
                     placeholder: "Email or Phone number",
+                    keyboardType: .default,
+                    fontSize: .headline,
+                    fieldHeight: 60,
+                    floatingLabelFontSize: .footnote,
+                    placeholderFontSize: .headline,
+                    isMandatory: true
+                )
+            } else if viewModel.selectedWithdrawalType == .wise {
+                FormFieldView(
+                    text: $viewModel.wiseTagText,
+                    title: "Wise Tag",
+                    placeholder: "Wise Tag",
                     keyboardType: .default,
                     fontSize: .headline,
                     fieldHeight: 60,

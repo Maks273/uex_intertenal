@@ -112,6 +112,7 @@ struct DepositCashConfirmView_Previews: PreviewProvider {
             email: "test123456@gmail.com",
             phone: nil,
             zelleId: nil,
+            wiseTag: nil,
             accountName: nil,
             accountNumber: nil,
             bankName: nil,

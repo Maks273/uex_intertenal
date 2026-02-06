@@ -35,7 +35,6 @@ struct EditPaymentMethodView: View {
                                 isInteractive: false
                             )
                             
-                            // Для PayPal
                             if viewModel.selectedWithdrawalType == .paypal {
                                 FormFieldView(
                                     text: $viewModel.emailText,
@@ -50,7 +49,6 @@ struct EditPaymentMethodView: View {
                                 )
                             }
                             
-                            // Для Zelle
                             else if viewModel.selectedWithdrawalType == .zelle {
                                 FormFieldView(
                                     text: $viewModel.zelleIdText,
@@ -65,9 +63,23 @@ struct EditPaymentMethodView: View {
                                 )
                                 .padding(.top, 10)
                             }
+
+                    else if viewModel.selectedWithdrawalType == .wise {
+                        FormFieldView(
+                            text: $viewModel.wiseTagText,
+                            title: "Wise Tag",
+                            placeholder: "Wise Tag",
+                            keyboardType: .default,
+                            fontSize: .headline,
+                            fieldHeight: 60,
+                            floatingLabelFontSize: .footnote,
+                            placeholderFontSize: .headline,
+                            isMandatory: true
+                        )
+                        .padding(.top, 10)
+                    }
                             
-                            // Для Bank/Wire Transfer
-                            else if viewModel.selectedWithdrawalType == .bank {
+                    else if viewModel.selectedWithdrawalType == .bank || viewModel.selectedWithdrawalType == .wire {
                                 SelectionFieldView(
                                     title: "",
                                     value: viewModel.selectedCountry?.name ?? "",
@@ -184,6 +196,7 @@ struct EditPaymentMethodView: View {
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .navigationBarHidden(true)
+        .toastable()
     }
     
     private var deleteConfirmation: some View {

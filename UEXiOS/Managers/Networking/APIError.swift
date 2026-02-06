@@ -34,21 +34,11 @@ enum APIError: Error {
                    let errors = dataDict["errors"] as? [String] {
                     return errors.joined(separator: "\n")
                 }
-                
-                // Try OptionalDataContainer format: { "data": null, "code": 400, "message": "..." }
-                if let dict = json as? [String: Any],
-                   let message = dict["message"] as? String, !message.isEmpty {
-                    return message
-                }
-                
-                // Try simple "message" key at root level
-                if let dict = json as? [String: Any],
-                   let message = dict["message"] as? String {
-                    return message
-                }
-                
-                // Try "errors" key at root level (could be array or dictionary)
+
+                // Prefer detailed validation errors over generic "message".
+                // Backend often returns: { "message": "Validation error", "errors": { ... } }
                 if let dict = json as? [String: Any] {
+                    // Try "errors" key at root level (could be array or dictionary)
                     if let errors = dict["errors"] as? [String] {
                         return errors.joined(separator: "\n")
                     }
@@ -59,7 +49,7 @@ enum APIError: Error {
                             return allErrors.joined(separator: "\n")
                         }
                     }
-                    // Try errors as dictionary of strings: { "errors": { "phone": "The phone has already been taken." } }
+                    // Try errors as dictionary of strings: { "errors": { "metadata": "..." } }
                     if let errorsDict = dict["errors"] as? [String: String] {
                         let allErrors = Array(errorsDict.values).filter { !$0.isEmpty }
                         if !allErrors.isEmpty {
@@ -80,6 +70,18 @@ enum APIError: Error {
                             return messages.joined(separator: "\n")
                         }
                     }
+                }
+                
+                // Try OptionalDataContainer format: { "data": null, "code": 400, "message": "..." }
+                if let dict = json as? [String: Any],
+                   let message = dict["message"] as? String, !message.isEmpty {
+                    return message
+                }
+                
+                // Try simple "message" key at root level
+                if let dict = json as? [String: Any],
+                   let message = dict["message"] as? String {
+                    return message
                 }
                 
                 // Try array of error strings

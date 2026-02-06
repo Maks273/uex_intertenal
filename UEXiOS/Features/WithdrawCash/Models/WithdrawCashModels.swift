@@ -31,6 +31,7 @@ struct WithdrawalSettingMetadata: Codable {
     let country: Int?
     let swiftCode, bankBranchCity, bankName, bankBranchName: String?
     let accountNumber, zelleId, email, phone: String?
+    let wiseTag: String?
 
     init(
         email: String?,
@@ -43,7 +44,8 @@ struct WithdrawalSettingMetadata: Codable {
         bankBranchCity: String?,
         bankBranchAddress: String?,
         swiftCode: String?,
-        country: Int?
+        country: Int?,
+        wiseTag: String? = nil
     ) {
         self.email = email
         self.phone = phone
@@ -56,6 +58,7 @@ struct WithdrawalSettingMetadata: Codable {
         self.bankBranchAddress = bankBranchAddress
         self.swiftCode = swiftCode
         self.country = country
+        self.wiseTag = wiseTag
     }
 
     var countryId: Int? {
@@ -206,6 +209,7 @@ struct WithdrawalSettingItem: Identifiable, Equatable {
     let email: String?
     let phone: String?
     let zelleId: String?
+    let wiseTag: String?
     let accountName: String?
     let accountNumber: String?
     let bankName: String?
@@ -223,6 +227,12 @@ struct WithdrawalSettingItem: Identifiable, Equatable {
         if lowercased.contains("zelle") {
             return .zelle
         }
+        if lowercased.contains("wise") {
+            return .wise
+        }
+        if lowercased.contains("wire") {
+            return .wire
+        }
         if lowercased.contains("wire") || lowercased.contains("bank") {
             return .bank
         }
@@ -239,6 +249,8 @@ struct WithdrawalSettingItem: Identifiable, Equatable {
             subtitle = zelleId
         case .paypal:
             subtitle = email
+        case .wise:
+            subtitle = wiseTag
         case .bank, .wire:
             subtitle = bankName ?? accountName
         default:
