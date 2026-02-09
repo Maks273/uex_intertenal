@@ -25,7 +25,12 @@ class MockApiManager: APIManagerProtocol {
     
     func login(_ model: LoginRequest) async throws -> DataContainer<LoginResponse> {
         return DataContainer(
-            data: LoginResponse(token: "mock-token", twoFactorEnabled: false, twoFactorRequired: false),
+            data: LoginResponse(
+                token: "mock-token",
+                refreshToken: "mock-refresh-token",
+                twoFactorEnabled: false,
+                twoFactorRequired: false
+            ),
             status: true
         )
     }

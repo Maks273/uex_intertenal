@@ -28,6 +28,7 @@ final class APIManager: APIManagerProtocol {
     private let jsonEncoder = JSONEncoder()
     private var session: URLSession
     private let maxRetries = 3
+    private let refreshCoordinator = RefreshCoordinator()
     
     init() {
         let configuration = URLSessionConfiguration.default
@@ -56,10 +57,19 @@ final class APIManager: APIManagerProtocol {
         )
     }
     
-    func refreshAccessToken() async throws -> DataContainer<AccessTokenResponse>? {
-        guard let refreshToken = KeychainManager.shared.getRefreshToken() else { return nil }
-        let endpoint = baseUrl + "user/token/refresh/"
-        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: ["request": refreshToken], resultType: DataContainer<AccessTokenResponse>?.self)
+    private func refreshAccessTokenBundle() async throws -> RefreshTokenResponse? {
+        guard let refreshToken = KeychainManager.shared.getRefreshToken(), !refreshToken.isEmpty else { return nil }
+        let endpoint = baseUrl + "authentication/refresh"
+        let request = RefreshTokenRequest(refreshToken: refreshToken)
+        let container = try await createRequest(
+            url: endpoint,
+            httpMethod: .POST,
+            requestBody: request,
+            resultType: DataContainer<RefreshTokenResponse>.self,
+            skipRetry: true,
+            includeToken: false
+        )
+        return container.data
     }
     
     func logout() async throws -> NoContent {
@@ -925,10 +935,17 @@ final class APIManager: APIManagerProtocol {
                     }
                     
                     if response.getStatusCode() == 401 && !skipRetry {
-                        print("Retrying due to 401 Unauthorized...")
-                        if let response = try await refreshAccessToken()?.data, currentRetry < maxRetries - 1 {
-                            KeychainManager.shared.setAccessToken(response.access)
-                            try await Task.sleep(nanoseconds: 2)
+                        if currentRetry < maxRetries - 1,
+                           let refreshed = try await refreshCoordinator.refresh(
+                               perform: { [weak self] in
+                               guard let self else { return nil }
+                               return try await self.refreshAccessTokenBundle()
+                               }
+                           ) {
+                            KeychainManager.shared.setAccessToken(refreshed.accessToken)
+                            if let newRefresh = refreshed.refreshToken, !newRefresh.isEmpty {
+                                KeychainManager.shared.setRefreshToken(newRefresh)
+                            }
                             currentRetry += 1
                             continue
                         } else {
@@ -965,10 +982,9 @@ final class APIManager: APIManagerProtocol {
         urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.addValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.httpMethod = httpMethod.rawValue
-        if let token = KeychainManager.shared.getAccessToken(), !url.absoluteString.contains("refresh_token"), includeToken {
-            debugPrint("Attaching access token!")
-            debugPrint(token)
+        if includeToken, let token = KeychainManager.shared.getAccessToken() {
             urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            debugPrint(token)
         }
         return urlRequest
     }
@@ -1004,5 +1020,22 @@ final class APIManager: APIManagerProtocol {
 //                _ = try await deleteDeviceToken(DeviceTokenRequest(user: userId, token: deviceToken))
 //            } catch { }
 //        }
+    }
+}
+
+private actor RefreshCoordinator {
+    private var task: Task<RefreshTokenResponse?, Error>?
+
+    func refresh(
+        perform: @Sendable @escaping () async throws -> RefreshTokenResponse?
+    ) async throws -> RefreshTokenResponse? {
+        if let task {
+            return try await task.value
+        }
+        let t = Task { try await perform() }
+        task = t
+        defer { task = nil }
+        let value = try await t.value
+        return value
     }
 }
