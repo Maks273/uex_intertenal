@@ -33,6 +33,7 @@ struct SignUpStep2View: View {
                             Text("Already have an account?")
                             
                             Button {
+                                router.popToRoot()
                                 router.push(.login(LoginViewModel(api: viewModel.api), false))
                             } label: {
                                 Text("Sign in")
@@ -104,6 +105,7 @@ struct SignUpStep2View: View {
                                 let success = await viewModel.register()
                                 if success {
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                        router.popToRoot()
                                         router.push(.login(LoginViewModel(api: viewModel.api), false))
                                     }
                                 }

@@ -33,6 +33,7 @@ struct SignUpStep1View: View {
                             Text("Already have an account?")
                             
                             Button {
+                                router.popToRoot()
                                 router.push(.login(LoginViewModel(api: viewModel.api), false))
                             } label: {
                                 Text("Sign in")
