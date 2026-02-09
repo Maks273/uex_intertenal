@@ -57,9 +57,15 @@ struct WithdrawCashConfirmView: View {
                                     await viewModel.confirmWithdrawal()
                                 }
                             } label: {
-                                Text("Confirm & Withdraw")
-                                    .padding(.vertical, 4)
-                                    .frame(maxWidth: .infinity)
+                                HStack(spacing: 12) {
+                                    if viewModel.isSubmitting {
+                                        PrimaryButtonSpinner()
+                                    }
+                                    
+                                    Text("Confirm & Withdraw")
+                                }
+                                .padding(.vertical, 4)
+                                .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.primary, isDisabled: viewModel.isSubmitting)
                             .padding(.top, 12)

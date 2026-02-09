@@ -30,6 +30,15 @@ struct ImagePicker: UIViewControllerRepresentable {
         picker.sourceType = sourceType
         picker.delegate = context.coordinator
         picker.allowsEditing = true
+        
+        // Camera on modern iOS devices can dismiss immediately if presented as a sheet
+        // or if it can't determine a valid capture configuration. Force stable settings.
+        picker.modalPresentationStyle = .fullScreen
+        if sourceType == .camera {
+            picker.cameraDevice = .rear
+            picker.cameraCaptureMode = .photo
+            picker.mediaTypes = ["public.image"]
+        }
         return picker
     }
 
