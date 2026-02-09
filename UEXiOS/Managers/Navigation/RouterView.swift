@@ -27,6 +27,8 @@ struct RouterView<Content: View>: View {
         // Prevent system keyboard avoidance from shifting layouts.
         // Individual screens can still use their own scroll behavior if needed.
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        // Provide a single global keyboard "Done" toolbar host to avoid duplicates.
+        .focusCancellable()
         .environmentObject(router)
         .onAppear {
             router.windowManager = windowManager

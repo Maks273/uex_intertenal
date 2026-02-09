@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct CreateExchangeOrderView: View {
+    @Environment(\.hasKeyboardDoneToolbarHost) private var hasKeyboardDoneToolbarHost
     @StateObject private var viewModel: ExchangeViewModel
     @State private var showFromCurrencyPicker = false
     @State private var showToCurrencyPicker = false
@@ -41,11 +42,13 @@ struct CreateExchangeOrderView: View {
         .overlay(borderOverlay)
         .toastable()
         .toolbar {
-            ToolbarItem(placement: .keyboard) {
-                HStack {
-                    Spacer()
-                    Button("Done") {
-                        isFromAmountFocused = false
+            if !hasKeyboardDoneToolbarHost {
+                ToolbarItem(placement: .keyboard) {
+                    HStack {
+                        Spacer()
+                        Button("Done") {
+                            isFromAmountFocused = false
+                        }
                     }
                 }
             }
@@ -157,11 +160,13 @@ struct CreateExchangeOrderView: View {
                 .foregroundStyle(.primaryText)
                 .focused(isFocused)
                 .toolbar {
-                    ToolbarItem(placement: .keyboard) {
-                        HStack {
-                            Spacer()
-                            Button("Done") {
-                                isFocused.wrappedValue = false
+                    if !hasKeyboardDoneToolbarHost {
+                        ToolbarItem(placement: .keyboard) {
+                            HStack {
+                                Spacer()
+                                Button("Done") {
+                                    isFocused.wrappedValue = false
+                                }
                             }
                         }
                     }

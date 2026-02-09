@@ -17,38 +17,41 @@ struct KycVerificationView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .top) {
-                Image(.background2Ic)
-                    .resizable()
-                    .scaledToFill()
-                    .ignoresSafeArea()
+        ZStack(alignment: .top) {
+            Image(.background2Ic)
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
 
-                VStack(spacing: 16) {
-                    UexNavigationView(title: "") {
-                        router.pop()
-                    }
+            VStack(spacing: 16) {
+                UexNavigationView(title: "") {
+                    router.pop()
+                }
 
-                    PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
-                        VStack(alignment: .leading, spacing: 16) {
-                            Text("KYC VERIFICATIONS")
-                                .customFont(font: .robotoBold, size: .titleXL)
-                                .foregroundStyle(.primaryText)
-                                .kerning(1.2)
+                PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("KYC VERIFICATIONS")
+                            .customFont(font: .robotoBold, size: .titleXL)
+                            .foregroundStyle(.primaryText)
+                            .kerning(1.2)
 
-                            Text("Verification is required to confirm your identity, ensure account security, and gain access to all features of the service")
-                                .customFont(font: .robotoRegular, size: .body)
-                                .foregroundStyle(.primaryText)
+                        Text("Verification is required to confirm your identity, ensure account security, and gain access to all features of the service")
+                            .customFont(font: .robotoRegular, size: .body)
+                            .foregroundStyle(.primaryText)
 
-                            CustomHorizontalSelector(
-                                options: KycTab.allCases,
-                                selectedOption: viewModel.selectedTab,
-                                baseLineHorizontalInset: -25,
-                                title: { $0.title }
-                            ) { option in
-                                viewModel.selectedTab = option
-                            }
+                        CustomHorizontalSelector(
+                            options: KycTab.allCases,
+                            selectedOption: viewModel.selectedTab,
+                            baseLineHorizontalInset: -25,
+                            title: { $0.title }
+                        ) { option in
+                            viewModel.selectedTab = option
+                        }
+                        // Ensure tabs stay tappable even if any content below overlaps.
+                        .contentShape(Rectangle())
+                        .zIndex(100)
 
+                        Group {
                             switch viewModel.selectedTab {
                             case .identity:
                                 IdentityVerificationSection(viewModel: viewModel)
@@ -58,12 +61,14 @@ struct KycVerificationView: View {
                                 KycTierPlaceholderView()
                             }
                         }
-                        .padding(.top, 8)
+                        .zIndex(0)
+                        Color.clear
+                            .frame(height: 24)
                     }
-                    .frame(height: geometry.size.height, alignment: .top)
+                    .padding(.top, 8)
                 }
-                .frame(height: geometry.size.height, alignment: .top)
             }
+            .padding(.top)
         }
         .navigationBarHidden(true)
         .toastable()

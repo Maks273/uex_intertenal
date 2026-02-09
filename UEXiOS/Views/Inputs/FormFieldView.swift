@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct FormFieldView<Trailing: View>: View {
+    @Environment(\.hasKeyboardDoneToolbarHost) private var hasKeyboardDoneToolbarHost
+
     @Binding var text: String
     let title: String?
     let placeholder: String
@@ -159,7 +161,7 @@ struct FormFieldView<Trailing: View>: View {
             }
         }
         .toolbar {
-            if isFocused {
+            if isFocused && !hasKeyboardDoneToolbarHost {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") {

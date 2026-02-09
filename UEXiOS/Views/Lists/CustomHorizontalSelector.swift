@@ -44,6 +44,8 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
                         VStack(alignment: .center, spacing: 8) {
                             Text(title(option))
                                 .customFont(font: .robotoBold, size: .body)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
                                 .foregroundColor(selectedOption == option ? .primaryBlue : .tertiaryText)
                             
                             Rectangle()
@@ -51,6 +53,8 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
                                 .foregroundStyle(selectedOption == option ? .primaryBlue : .clear)
                         }
                     }
+                    .buttonStyle(.plain)
+                    .contentShape(Rectangle())
                 }
             }
         }

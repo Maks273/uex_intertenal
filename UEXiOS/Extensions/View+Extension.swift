@@ -7,6 +7,17 @@
 
 import SwiftUI
 
+struct HasKeyboardDoneToolbarHostKey: EnvironmentKey {
+    static let defaultValue: Bool = false
+}
+
+extension EnvironmentValues {
+    var hasKeyboardDoneToolbarHost: Bool {
+        get { self[HasKeyboardDoneToolbarHostKey.self] }
+        set { self[HasKeyboardDoneToolbarHostKey.self] = newValue }
+    }
+}
+
 extension View {
     func placeholder<Content: View>(when shouldShow: Bool, alignment: Alignment = .leading, @ViewBuilder placeholder: () -> Content) -> some View {
         ZStack(alignment: alignment) {
