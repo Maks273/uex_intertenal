@@ -7,12 +7,15 @@
 
 import SwiftUI
 import UIKit
+import Photos
+import AVFoundation
 
 struct EditAvatarView: View {
     @EnvironmentObject private var router: Router
     @ObservedObject var viewModel: AccountFlowViewModel
 
-    @State private var showSourcePicker = false
+    @State private var activeActionSheet: DashboardActionSheetItem?
+    @State private var pendingPickerRoute: DashboardActionRoute?
     @State private var showImagePicker = false
     @State private var pickerSource: UIImagePickerController.SourceType = .photoLibrary
     @State private var selectedUIImage: UIImage?
@@ -69,7 +72,9 @@ struct EditAvatarView: View {
 
                 if !hasAvatar {
                     PrimaryActionButton(title: "Add avatar") {
-                        showSourcePicker = true
+                        withAnimation(.easeInOut) {
+                            activeActionSheet = .photoSource
+                        }
                     }
                     .frame(height: 50)
                     .padding(.top, 10)
@@ -85,7 +90,9 @@ struct EditAvatarView: View {
                          */
 
                         PrimaryActionButton(title: "Change photo") {
-                            showSourcePicker = true
+                            withAnimation(.easeInOut) {
+                                activeActionSheet = .photoSource
+                            }
                         }
                         .frame(height: 44)
                     }
@@ -111,29 +118,20 @@ struct EditAvatarView: View {
                     }
                 }
         }
-        .fullScreenCover(isPresented: $showSourcePicker) {
-            CurrencyPickerPopoverView(
-                currencies: photoSourceOptions,
-                selectedCurrency: nil,
-                onSelect: { option in
-                    switch option.id {
-                    case 2:
-                        pickerSource = .camera
-                    default:
-                        pickerSource = .photoLibrary
-                    }
-                    showSourcePicker = false
-                    showImagePicker = true
-                },
-                onDismiss: { showSourcePicker = false },
-                title: "Select Photo",
-                headerTitle: "",
-                searchPlaceholder: "Search",
-                showsIcon: false,
-                showsHeaderTitle: false
-            )
+        .onChange(of: activeActionSheet) { _, newValue in
+            // Present image picker only after the bottom sheet is fully dismissed.
+            guard newValue == nil, let route = pendingPickerRoute else { return }
+            pendingPickerRoute = nil
+            Task { @MainActor in
+                await handlePickerRoute(route)
+            }
         }
         .overlay {
+            DepositWithdrawSheetOverlay(activeActionSheet: $activeActionSheet) { route in
+                // Avoid presenting a new sheet while this one is animating out.
+                pendingPickerRoute = route
+            }
+
             if showRemoveConfirm {
                 ConfirmationBottomSheet(
                     title: "Remove avatar?",
@@ -158,11 +156,62 @@ struct EditAvatarView: View {
         .toastable()
     }
 
-    private var photoSourceOptions: [ExchangeCurrency] {
-        [
-            ExchangeCurrency(id: 1, code: "Upload from gallery", name: "", symbol: "", logo: "", decimal: 0, balance: nil, balanceUsd: nil),
-            ExchangeCurrency(id: 2, code: "Camera", name: "", symbol: "", logo: "", decimal: 0, balance: nil, balanceUsd: nil)
-        ]
+    @MainActor
+    private func handlePickerRoute(_ route: DashboardActionRoute) async {
+        switch route {
+        case .photoLibrary:
+            guard await ensurePhotoLibraryAccess() else { return }
+            pickerSource = .photoLibrary
+            showImagePicker = true
+        case .camera:
+            guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+                ToastManager.shared.show(type: .error, message: "Camera is not available on this device.")
+                return
+            }
+            guard await ensureCameraAccess() else { return }
+            pickerSource = .camera
+            showImagePicker = true
+        default:
+            break
+        }
+    }
+
+    @MainActor
+    private func ensurePhotoLibraryAccess() async -> Bool {
+        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        switch status {
+        case .authorized, .limited:
+            return true
+        case .notDetermined:
+            let newStatus = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+            return newStatus == .authorized || newStatus == .limited
+        case .denied, .restricted:
+            ToastManager.shared.show(type: .error, message: "Please allow Photo Library access in Settings.")
+            return false
+        @unknown default:
+            ToastManager.shared.show(type: .error, message: "Unable to access Photo Library.")
+            return false
+        }
+    }
+
+    @MainActor
+    private func ensureCameraAccess() async -> Bool {
+        let status = AVCaptureDevice.authorizationStatus(for: .video)
+        switch status {
+        case .authorized:
+            return true
+        case .notDetermined:
+            let granted = await withCheckedContinuation { cont in
+                AVCaptureDevice.requestAccess(for: .video) { cont.resume(returning: $0) }
+            }
+            return granted
+        case .denied, .restricted:
+            ToastManager.shared.show(type: .error, message: "Please allow Camera access in Settings.")
+            return false
+        @unknown default:
+            ToastManager.shared.show(type: .error, message: "Unable to access Camera.")
+            return false
+        }
     }
 
     private func uploadSelectedImage(_ image: UIImage, originalURL: URL?) async {

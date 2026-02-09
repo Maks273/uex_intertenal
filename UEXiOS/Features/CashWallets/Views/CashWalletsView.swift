@@ -129,13 +129,13 @@ struct CashWalletsView: View {
             Spacer()
             
             walletActionButton(title: "Deposit", icon: Image(.arrowLeftdownWhiteIc)) {
-                // TODO: route to deposit flow
+                router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api)))
             }
             
             Spacer()
             
             walletActionButton(title: "Withdraw", icon: Image(.withdrawDashboardIc)) {
-                // TODO: route to withdraw flow
+                router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api)))
             }
             
             Spacer()

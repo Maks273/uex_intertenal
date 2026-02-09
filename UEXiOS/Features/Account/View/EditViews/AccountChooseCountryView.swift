@@ -11,64 +11,11 @@ struct AccountChooseCountryView: View {
     @EnvironmentObject private var router: Router
     @ObservedObject var viewModel: AccountFlowViewModel
 
-    private struct CountryListItem: Identifiable, Equatable {
-        let id: UUID
-        let countryId: Int
-        let name: String
-    }
+    @StateObject private var screenViewModel: AccountChooseCountryViewModel
 
-    @State private var searchText: String = ""
-    @State private var availableCountries: [CountryListItem] = []
-    @State private var didFinishInitialSetup: Bool = false
-    @State private var initialCountryId: Int?
-
-    private var filteredItems: [CountryListItem] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return availableCountries }
-        return availableCountries.filter { $0.name.localizedCaseInsensitiveContains(query) }
-    }
-
-    private var header: some View {
-        HStack {
-            Text("Choose country")
-                .customFont(font: .robotoBold, size: .title3)
-                .foregroundStyle(.primaryText)
-
-            Spacer()
-
-            Button {
-                router.pop()
-            } label: {
-                Image(.closeIc)
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFill()
-                    .foregroundStyle(.primaryGrayIcons)
-                    .frame(width: 16, height: 16)
-                    .padding(12.5)
-                    .background(Color.white.opacity(0.1))
-                    .clipShape(Circle())
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 20)
-        .padding(.bottom, 10)
-    }
-
-    private func selectCountry(_ item: CountryListItem) {
-        guard didFinishInitialSetup else { return }
-        guard item.countryId != initialCountryId else {
-            router.pop()
-            return
-        }
-
-        Task {
-            await MainActor.run {
-                router.pop()
-            }
-            _ = await viewModel.savePersonalInformation(countryId: item.countryId)
-        }
+    init(viewModel: AccountFlowViewModel) {
+        self.viewModel = viewModel
+        _screenViewModel = StateObject(wrappedValue: AccountChooseCountryViewModel(accountViewModel: viewModel))
     }
 
     var body: some View {
@@ -78,44 +25,28 @@ struct AccountChooseCountryView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 16) {
-                header
-
-                UexSearchBar(searchText: $searchText)
-                    .padding(.horizontal, 20)
-
-                if availableCountries.isEmpty {
-                    VStack(spacing: 8) {
-                        Text("Loading...")
-                            .customFont(font: .robotoBold, size: .body)
+                SimpleSelectionListView(
+                    title: "Choose country",
+                    showsSearch: true,
+                    searchText: $screenViewModel.searchText,
+                    selectedItem: $screenViewModel.selectedCountry,
+                    items: screenViewModel.filteredItems,
+                    emptyTitleText: screenViewModel.didFinishInitialSetup ? "No countries available" : "Loading...",
+                    emptySubTitleText: "",
+                    onClose: { router.pop() },
+                    headerVerticalPadding: 20
+                ) { item, isSelected in
+                    HStack {
+                        Text(item.name)
+                            .customFont(font: .robotoRegular, size: .headline)
                             .foregroundStyle(.primaryText)
-                            .padding(.top, 30)
                         Spacer()
-                    }
-                } else {
-                    List {
-                        ForEach(filteredItems) { item in
-                            Button {
-                                selectCountry(item)
-                            } label: {
-                                HStack {
-                                    Text(item.name)
-                                        .customFont(font: .robotoRegular, size: .headline)
-                                        .foregroundStyle(.primaryText)
-                                    Spacer()
-                                    if item.countryId == initialCountryId {
-                                        Image(systemName: "checkmark")
-                                            .foregroundStyle(.primaryText)
-                                    }
-                                }
-                                .padding(.vertical, 14)
-                            }
-                            .buttonStyle(.plain)
-                            .listRowSeparator(.visible)
-                            .listRowBackground(Color.clear)
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(.primaryText)
                         }
                     }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
+                    .padding(.vertical, 14)
                 }
             }
             .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
@@ -125,31 +56,56 @@ struct AccountChooseCountryView: View {
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .navigationBarHidden(true)
-        .task {
-            if availableCountries.isEmpty {
-                let raw = await viewModel.fetchAvailableCountries()
-
-                // Avoid SwiftUI crashes from duplicated Identifiable ids (e.g. when id decoding fails → 0).
-                var seenIds = Set<Int>()
-                let items: [CountryListItem] = raw.compactMap { country in
-                    let id = country.id
-                    guard id != 0, !seenIds.contains(id) else { return nil }
-                    seenIds.insert(id)
-
-                    let name = (country.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !name.isEmpty else { return nil }
-
-                    return CountryListItem(id: UUID(), countryId: id, name: name)
-                }
-                .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-
-                let currentId = viewModel.user.profile?.country?.id
-                await MainActor.run {
-                    availableCountries = items
-                    initialCountryId = currentId
-                    didFinishInitialSetup = true
-                }
+        .onChange(of: screenViewModel.selectedCountry) { _, newValue in
+            screenViewModel.handleSelectionChange(newValue)
+        }
+        .onChange(of: screenViewModel.effect) { _, effect in
+            guard let effect else { return }
+            switch effect {
+            case .dismiss:
+                router.pop()
             }
+            screenViewModel.consumeEffect()
+        }
+        .task {
+            await screenViewModel.loadIfNeeded()
         }
     }
+}
+
+
+#Preview {
+    let api = MockApiManager()
+    let user = UserResponse(
+        id: 1,
+        email: "john.appleseed@uex.us",
+        firstName: "John",
+        lastName: "Appleseed",
+        fullName: nil,
+        phone: "+12223334444",
+        isAddressVerified: false,
+        isIdentityVerified: false,
+        isSubVerified: false,
+        profile: UserProfile(
+            country: Country(
+                id: 2,
+                name: "United States",
+                shortName: "US",
+                iso3: "USA",
+                numberCode: 840,
+                phoneCode: 1
+            )
+        ),
+        verification: nil,
+        picture: nil,
+        pictureThumb: nil,
+        type: nil,
+        applicantId: nil,
+        totalVolumes: nil,
+        nameMismatchAttempts: nil
+    )
+    let viewModel = AccountFlowViewModel(user: user, api: api)
+    
+    return AccountChooseCountryView(viewModel: viewModel)
+        .environmentObject(Router())
 }

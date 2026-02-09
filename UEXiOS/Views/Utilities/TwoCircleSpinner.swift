@@ -47,3 +47,16 @@ struct TwoCircleSpinner: View {
         .onDisappear { rotation = 0 }
     }
 }
+
+/// Standard loader used inside `.buttonStyle(.primary)` buttons.
+/// Keeps consistent sizing and contrast on the primary gradient background.
+struct PrimaryButtonSpinner: View {
+    var body: some View {
+        TwoCircleSpinner(
+            size: 18,
+            lineWidth: 2,
+            bgColor: .white.opacity(0.2),
+            highlightColor: .white
+        )
+    }
+}

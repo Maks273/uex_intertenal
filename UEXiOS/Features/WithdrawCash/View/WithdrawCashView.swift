@@ -58,10 +58,6 @@ struct WithdrawCashView: View {
                         placeholder: "USD",
                         variant: .large
                     ) {
-                        guard viewModel.paymentMethodAlertMessage(for: .selectCurrency) == nil else {
-                            viewModel.handleMissingPaymentMethod(for: .selectCurrency)
-                            return
-                        }
                         router.push(.withdrawCashSelectCurrency(viewModel))
                     }
                     

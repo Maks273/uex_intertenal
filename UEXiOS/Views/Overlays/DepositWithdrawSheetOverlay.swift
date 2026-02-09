@@ -10,6 +10,7 @@ import SwiftUI
 enum DashboardActionSheetItem {
     case deposit
     case withdraw
+    case photoSource
     
     var actions: [(title: String, icon: Image, route: DashboardActionRoute)] {
         switch self {
@@ -24,6 +25,11 @@ enum DashboardActionSheetItem {
                 ("Withdraw Cash", Image(.withdrawDashboardIc), .withdrawCash),
                 ("Send Crypto", Image(.sendCryptoIc), .sendCrypto),
             ]
+        case .photoSource:
+            return [
+                ("Upload from gallery", Image(systemName: "photo.on.rectangle"), .photoLibrary),
+                ("Camera", Image(systemName: "camera"), .camera)
+            ]
         }
     }
     
@@ -31,6 +37,7 @@ enum DashboardActionSheetItem {
         switch self {
         case .deposit: return "Deposit"
         case .withdraw: return "Withdraw"
+        case .photoSource: return "Select Photo"
         }
     }
 }
@@ -41,6 +48,8 @@ enum DashboardActionRoute {
     case sendCrypto
     case receiveCrypto
     case exchange
+    case photoLibrary
+    case camera
 }
 
 struct DepositWithdrawSheetOverlay: View {

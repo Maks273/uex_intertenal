@@ -12,33 +12,37 @@ struct DepositSelectPaymentMethodView: View {
     @ObservedObject var viewModel: DepositCashViewModel
     
     var body: some View {
-        VStack(spacing: 16) {
-            SimpleSelectionListView(
-                title: "Choose payment method",
-                showsSearch: true,
-                searchText: $viewModel.paymentMethodSearchText,
-                selectedItem: $viewModel.selectedPaymentMethod,
-                items: viewModel.filteredPaymentMethods,
-                emptyTitleText: "No payment methods available",
-                emptySubTitleText: "Add a payment method to continue with your transaction.",
-                onClose: { router.pop() }
-            ) { item, isSelected in
-                PaymentMethodSelectionRowView(
-                    title: viewModel.paymentMethodTitle(for: item),
-                    detail: viewModel.paymentMethodDetail(for: item),
-                    isSelected: isSelected
-                )
+        ZStack(alignment: .top) {
+            Image(.backgraundBlur)
+                .resizable()
+                .ignoresSafeArea()
+            VStack(spacing: 16) {
+                SimpleSelectionListView(
+                    title: "Choose payment method",
+                    showsSearch: true,
+                    searchText: $viewModel.paymentMethodSearchText,
+                    selectedItem: $viewModel.selectedPaymentMethod,
+                    items: viewModel.filteredPaymentMethods,
+                    emptyTitleText: "No payment methods available",
+                    emptySubTitleText: "Add a payment method to continue with your transaction.",
+                    onClose: { router.pop() }
+                ) { item, isSelected in
+                    PaymentMethodSelectionRowView(
+                        title: viewModel.paymentMethodTitle(for: item),
+                        detail: viewModel.paymentMethodDetail(for: item),
+                        isSelected: isSelected
+                    )
+                }
+                
+                AddPaymentMethodButton(title: "+ Add payment method") {
+                    router.push(.withdrawalSettings(WithdrawalSettingsViewModel(api: viewModel.api)))
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 57)
             }
-            
-            Button {
-                router.push(.withdrawalSettings(WithdrawalSettingsViewModel(api: viewModel.api)))
-            } label: {
-                Text("+ Add payment method")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.secondary(fontSize: .body))
-            .padding(.horizontal, 20)
-            .padding(.bottom, 12)
+            .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
+            .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
+            .ignoresSafeArea(edges: .bottom)
         }
         .onAppear {
             Task {
@@ -57,4 +61,3 @@ struct DepositSelectPaymentMethodView_Previews: PreviewProvider {
             .environmentObject(Router())
     }
 }
-

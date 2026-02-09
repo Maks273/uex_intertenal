@@ -112,6 +112,8 @@ struct LoggedInView: View {
                         router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
                     case .exchange:
                         router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
+                    case .photoLibrary, .camera:
+                        break
                     }
                 }
             }

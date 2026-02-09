@@ -106,7 +106,7 @@ struct AccountView: View {
                                 }
 
                                 VStack(alignment: .leading, spacing: 12) {
-                                    AccountSectionHeaderView(title: "Other settings")
+                                    //AccountSectionHeaderView(title: "Other settings")
 
                                     AccountSettingsRow(title: "Language", value: accountViewModel.selectedLanguage) {}
 

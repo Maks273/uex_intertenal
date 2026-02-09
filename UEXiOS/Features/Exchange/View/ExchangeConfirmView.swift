@@ -26,6 +26,15 @@ struct ExchangeConfirmView: View {
                         showUexcBanner: $viewModel.showUexcBanner,
                         onConfirm: {
                             viewModel.nextStep()
+                        },
+                        onBuyUexc: {
+                            let buyViewModel = ExchangeViewModel(api: viewModel.api)
+                            buyViewModel.configurePreselectedCurrencies(
+                                fromCode: viewModel.selectedFromCurrency?.code ?? "USD",
+                                toCode: "UEXC"
+                            )
+                            buyViewModel.setFeeOtherCurrency(false)
+                            router.push(.exchangeCreate(buyViewModel))
                         }
                     )
                     

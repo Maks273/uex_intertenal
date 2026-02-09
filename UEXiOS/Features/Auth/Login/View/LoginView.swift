@@ -80,7 +80,7 @@ struct LoginView: View {
                     } label: {
                         HStack(spacing: 12) {
                             if viewModel.loadingState == .loading {
-                                TwoCircleSpinner()
+                                PrimaryButtonSpinner()
                             }
                             
                             Text("Login")
