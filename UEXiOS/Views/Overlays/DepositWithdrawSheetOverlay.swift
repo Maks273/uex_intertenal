@@ -11,6 +11,7 @@ enum DashboardActionSheetItem {
     case deposit
     case withdraw
     case photoSource
+    case kycFileSource
     
     var actions: [(title: String, icon: Image, route: DashboardActionRoute)] {
         switch self {
@@ -30,6 +31,18 @@ enum DashboardActionSheetItem {
                 ("Upload from gallery", Image(systemName: "photo.on.rectangle"), .photoLibrary),
                 ("Camera", Image(systemName: "camera"), .camera)
             ]
+        case .kycFileSource:
+            var items: [(String, Image, DashboardActionRoute)] = [
+                ("File manager", Image(systemName: "doc"), .fileManager),
+                ("Gallery", Image(systemName: "photo.on.rectangle"), .gallery)
+            ]
+#if targetEnvironment(simulator)
+            // Simulator often "supports" camera source type but fails to configure AVFoundation,
+            // causing the picker to dismiss immediately. Hide camera option there.
+#else
+            items.append(("Camera", Image(systemName: "camera"), .camera))
+#endif
+            return items
         }
     }
     
@@ -38,6 +51,7 @@ enum DashboardActionSheetItem {
         case .deposit: return "Deposit"
         case .withdraw: return "Withdraw"
         case .photoSource: return "Select Photo"
+        case .kycFileSource: return "Select upload method"
         }
     }
 }
@@ -50,6 +64,8 @@ enum DashboardActionRoute {
     case exchange
     case photoLibrary
     case camera
+    case fileManager
+    case gallery
 }
 
 struct DepositWithdrawSheetOverlay: View {

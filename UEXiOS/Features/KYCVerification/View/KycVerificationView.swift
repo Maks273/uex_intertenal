@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 struct KycVerificationView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: KycVerificationViewModel
+    @State private var activeActionSheet: DashboardActionSheetItem?
 
     init(viewModel: KycVerificationViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -76,14 +77,22 @@ struct KycVerificationView: View {
             await viewModel.refreshKycStatuses()
         }
         .onChange(of: viewModel.showFileSourcePicker) { _, newValue in
-            // Present the chosen source only after the full-screen picker is dismissed.
-            if newValue == false {
+            if newValue == true {
+                // Show KYC source picker as bottom sheet.
+                activeActionSheet = .kycFileSource
+            } else {
+                // Present the chosen source only after the picker is dismissed.
                 Task { @MainActor in
-                    // Give fullScreenCover dismissal animation a moment to finish.
-                    // Presenting another sheet too early can cause immediate dismiss / glitches.
+                    // Give overlay dismissal animation a moment to finish.
                     try? await Task.sleep(nanoseconds: 150_000_000)
                     viewModel.presentPendingFileSourceIfAny()
                 }
+            }
+        }
+        .onChange(of: activeActionSheet) { _, newValue in
+            // If user dismissed the sheet without selecting, keep VM state in sync.
+            if newValue == nil, viewModel.showFileSourcePicker == true {
+                viewModel.showFileSourcePicker = false
             }
         }
         .fullScreenCover(isPresented: $viewModel.showIdentityTypePicker) {
@@ -108,46 +117,6 @@ struct KycVerificationView: View {
                 },
                 onDismiss: { viewModel.showIdentityTypePicker = false },
                 title: "Select identity type",
-                headerTitle: "",
-                searchPlaceholder: "Search",
-                showsIcon: false,
-                showsHeaderTitle: false,
-                showsTopBarOnAppear: true,
-                showsTopBarOnDismiss: true
-            )
-        }
-        .fullScreenCover(isPresented: $viewModel.showFileSourcePicker) {
-            let sources: [KycFileSourceOption] = {
-#if targetEnvironment(simulator)
-                // Simulator often "supports" camera source type but fails to configure AVFoundation,
-                // causing the picker to dismiss immediately. Hide camera option there.
-                return KycFileSourceOption.allCases.filter { $0 != .camera }
-#else
-                return KycFileSourceOption.allCases
-#endif
-            }()
-            
-            let options: [ExchangeCurrency] = sources.enumerated().map { index, opt in
-                ExchangeCurrency(
-                    id: index + 1,
-                    code: opt.title,
-                    name: opt.title,
-                    symbol: "",
-                    logo: "",
-                    decimal: 0,
-                    balance: nil,
-                    balanceUsd: nil
-                )
-            }
-            CurrencyPickerPopoverView(
-                currencies: options,
-                selectedCurrency: nil,
-                onSelect: { selected in
-                    let chosen = sources.first(where: { $0.title == selected.code }) ?? .fileManager
-                    viewModel.chooseFileSource(chosen)
-                },
-                onDismiss: { viewModel.showFileSourcePicker = false },
-                title: "Select upload method",
                 headerTitle: "",
                 searchPlaceholder: "Search",
                 showsIcon: false,
@@ -196,6 +165,20 @@ struct KycVerificationView: View {
                 },
                 onCancel: { viewModel.showGalleryPicker = false }
             )
+        }
+        .overlay {
+            DepositWithdrawSheetOverlay(activeActionSheet: $activeActionSheet) { route in
+                switch route {
+                case .fileManager:
+                    viewModel.chooseFileSource(.fileManager)
+                case .gallery:
+                    viewModel.chooseFileSource(.gallery)
+                case .camera:
+                    viewModel.chooseFileSource(.camera)
+                default:
+                    break
+                }
+            }
         }
     }
 }
