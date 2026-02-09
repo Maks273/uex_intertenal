@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct UexSearchBar: View {
+    @Environment(\.hasKeyboardDoneToolbarHost) private var hasKeyboardDoneToolbarHost
+
     @Binding var searchText: String
     @FocusState private var isFocused: Bool
     
@@ -38,11 +40,13 @@ struct UexSearchBar: View {
         .background(.white.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    isFocused = false
-                    hideKeyboard()
+            if !hasKeyboardDoneToolbarHost {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        isFocused = false
+                        hideKeyboard()
+                    }
                 }
             }
         }

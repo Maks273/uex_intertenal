@@ -11,6 +11,7 @@ import UIKit
 struct SecurityVerificationView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var windowManager: WindowManager
+    @Environment(\.hasKeyboardDoneToolbarHost) private var hasKeyboardDoneToolbarHost
     @StateObject private var viewModel: SecurityVerificationViewModel
     @FocusState private var focusedField: Int?
     private let boxAmount: Int = 6
@@ -104,11 +105,13 @@ struct SecurityVerificationView: View {
             }
             .gradientBackground()
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        focusedField = nil
-                        hideKeyboard()
+                if !hasKeyboardDoneToolbarHost {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") {
+                            focusedField = nil
+                            hideKeyboard()
+                        }
                     }
                 }
             }

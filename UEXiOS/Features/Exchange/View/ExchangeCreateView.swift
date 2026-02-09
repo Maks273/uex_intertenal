@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ExchangeCreateView: View {
     @EnvironmentObject private var router: Router
+    @Environment(\.hasKeyboardDoneToolbarHost) private var hasKeyboardDoneToolbarHost
     @StateObject private var viewModel: ExchangeViewModel
     
     init(viewModel: ExchangeViewModel) {
@@ -16,6 +17,7 @@ struct ExchangeCreateView: View {
     }
     
     var body: some View {
+        let content =
         VStack(alignment: .center, spacing: 15) {
             headerView
             
@@ -41,20 +43,27 @@ struct ExchangeCreateView: View {
             await viewModel.loadCurrencies()
         }
         .toastable()
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    hideKeyboard()
-                }
-            }
-        }
         .background(
             Image(.background2Ic)
                 .resizable()
                 .ignoresSafeArea()
                 .scaledToFill()
         )
+
+        if hasKeyboardDoneToolbarHost {
+            content
+        } else {
+            content
+                .environment(\.hasKeyboardDoneToolbarHost, true)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") {
+                            hideKeyboard()
+                        }
+                    }
+                }
+        }
     }
     
     private var headerView: some View {
