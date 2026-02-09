@@ -2,7 +2,7 @@
 //  VisualEffectView.swift
 //  UEXiOS
 //
-//  Created by Vitya Mandryk on 21.01.2026.
+//  Created by Maks Paidych on 21.01.2026.
 //
 
 import SwiftUI

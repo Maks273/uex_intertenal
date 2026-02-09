@@ -56,10 +56,8 @@ import Combine
         pendingToken = nil
         do {
             let response = try await api.login(LoginRequest(email: email, password: password))
-            print("LoginViewModel: fetching /users for 2FA flag")
             let user = try? await api.fetchUserData(token: response.data.token)
             let is2faEnabled = user?.profile?.is2faEnabled
-            print("LoginViewModel: /users is_2fa_enabled = \(String(describing: is2faEnabled))")
             let requiresTwoFactor = is2faEnabled
                 ?? response.data.twoFactorRequired
                 ?? response.data.twoFactorEnabled
@@ -67,9 +65,15 @@ import Combine
             if requiresTwoFactor == true {
                 self.requiresTwoFactor = true
                 pendingToken = response.data.token
+                if let refresh = response.data.refreshToken, !refresh.isEmpty {
+                    KeychainManager.shared.setRefreshToken(refresh)
+                }
                 loadingState = .success
             } else {
                 KeychainManager.shared.setAccessToken(response.data.token)
+                if let refresh = response.data.refreshToken, !refresh.isEmpty {
+                    KeychainManager.shared.setRefreshToken(refresh)
+                }
                 loadingState = .success
             }
         } catch {

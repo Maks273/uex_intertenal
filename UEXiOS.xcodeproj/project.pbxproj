@@ -120,6 +120,7 @@
 		8377C5802ED8671C0020D547 /* SortFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5732ED8671C0020D547 /* SortFilter.swift */; };
 		8377C5812ED8671C0020D547 /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5792ED8671C0020D547 /* APIError.swift */; };
 		8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */; };
+		F00DBACF2F9B4A1B00F00DBA /* AuthRefreshModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */; };
 		8377C5832ED8671C0020D547 /* APIManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C57A2ED8671C0020D547 /* APIManager.swift */; };
 		8377C5842ED8671C0020D547 /* APIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5762ED8671C0020D547 /* APIManagerProtocol.swift */; };
 		8377C5852ED8671C0020D547 /* ErrorResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5782ED8671C0020D547 /* ErrorResponse.swift */; };
@@ -367,6 +368,7 @@
 		8377C56E2ED8671C0020D547 /* DataContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataContainer.swift; sourceTree = "<group>"; };
 		8377C56F2ED8671C0020D547 /* SuccessResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuccessResponse.swift; sourceTree = "<group>"; };
 		8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessTokenResponse.swift; sourceTree = "<group>"; };
+		F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRefreshModels.swift; sourceTree = "<group>"; };
 		8377C5712ED8671C0020D547 /* Pagination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pagination.swift; sourceTree = "<group>"; };
 		8377C5722ED8671C0020D547 /* PaginationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaginationContainer.swift; sourceTree = "<group>"; };
 		8377C5732ED8671C0020D547 /* SortFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortFilter.swift; sourceTree = "<group>"; };
@@ -862,6 +864,7 @@
 				603439892F1FBF050077C62E /* UexHoldsResponse.swift */,
 				6034398B2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift */,
 				8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */,
+				F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */,
 				A3C0DE5E2F3A000100C0DE5E /* AccountRequests.swift */,
 				A9F0C2A02F9B1A1B00ABCDEF /* UserResponse.swift */,
 				8377C5712ED8671C0020D547 /* Pagination.swift */,
@@ -1809,6 +1812,7 @@
 				A3C0DE012F3A000100C0DE01 /* AccountView.swift in Sources */,
 				8357DA952EDF484300EDF4C5 /* CreateExchangeOrderView.swift in Sources */,
 				8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */,
+				F00DBACF2F9B4A1B00F00DBA /* AuthRefreshModels.swift in Sources */,
 				A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */,
 				A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */,
 				A3C0DE0A2F3A000100C0DE0A /* AccountHeaderCardView.swift in Sources */,
