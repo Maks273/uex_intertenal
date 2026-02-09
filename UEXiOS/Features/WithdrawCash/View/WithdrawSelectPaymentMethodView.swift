@@ -28,8 +28,8 @@ struct WithdrawSelectPaymentMethodView: View {
                     searchText: $viewModel.paymentMethodSearchText,
                     selectedItem: $viewModel.selectedPaymentMethod,
                     items: filteredItems,
-                    emptyTitleText: "No payment methods available",
-                    emptySubTitleText: "Add a payment method to continue with your transaction.",
+                    emptyTitleText: viewModel.paymentMethodsEmptyTitleText,
+                    emptySubTitleText: viewModel.paymentMethodsEmptySubTitleText,
                     onClose: { router.pop() },
                     headerHorizontalPadding: 23,
                     headerVerticalPadding: 20
@@ -42,6 +42,7 @@ struct WithdrawSelectPaymentMethodView: View {
                 }
                 
                 AddPaymentMethodButton(title: "+ Add payment method") {
+                    viewModel.markPaymentMethodsNeedsRefreshOnAppear()
                     router.push(.withdrawalSettings(WithdrawalSettingsViewModel(api: viewModel.api)))
                 }
                 .padding(.horizontal, 20)
@@ -53,6 +54,12 @@ struct WithdrawSelectPaymentMethodView: View {
         }
         .onChange(of: viewModel.selectedPaymentMethod) { _, _ in
             router.pop()
+        }
+        .onAppear {
+            Task { await viewModel.refreshPaymentMethodsIfNeededOnAppear() }
+        }
+        .task {
+            await viewModel.ensurePaymentMethodsLoaded()
         }
         .navigationBarHidden(true)
     }

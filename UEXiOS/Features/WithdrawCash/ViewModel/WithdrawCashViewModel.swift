@@ -48,6 +48,7 @@ enum WithdrawActionContext {
     // Track previous selections to avoid resetting on initial setup.
     private var lastSelectedCurrencyId: Int?
     private var lastSelectedPaymentMethodId: Int?
+    private var needsPaymentMethodsRefreshOnAppear: Bool = false
     
     init(api: APIManagerProtocol) {
         self.api = api
@@ -208,6 +209,16 @@ enum WithdrawActionContext {
             ($0.bankName?.localizedCaseInsensitiveContains(searchText) ?? false)
         }
     }
+
+    var paymentMethodsEmptyTitleText: String {
+        loadingState == .loading ? "Loading..." : "No payment methods available"
+    }
+
+    var paymentMethodsEmptySubTitleText: String {
+        loadingState == .loading
+        ? "Please wait while we load your payment methods."
+        : "Add a payment method to continue with your transaction."
+    }
     
     func loadData() async {
         guard loadingState != .loading else { return }
@@ -333,6 +344,35 @@ enum WithdrawActionContext {
     func handleMissingAmount() {
         let message = amountAlertMessage ?? "Please enter an amount before continuing."
         ToastManager.shared.show(type: .warning, message: message)
+    }
+
+    /// Ensures withdrawal payment methods are loaded when opening selection screens.
+    /// This is intentionally lightweight (no forced reload) to avoid extra requests.
+    func ensurePaymentMethodsLoaded() async {
+        guard availablePaymentMethods.isEmpty else { return }
+        await loadData()
+    }
+
+    func markPaymentMethodsNeedsRefreshOnAppear() {
+        needsPaymentMethodsRefreshOnAppear = true
+    }
+
+    func refreshPaymentMethodsIfNeededOnAppear() async {
+        guard needsPaymentMethodsRefreshOnAppear else { return }
+        needsPaymentMethodsRefreshOnAppear = false
+        await refreshPaymentMethods()
+    }
+
+    /// Refreshes withdrawal settings list (used after adding/editing methods in Withdrawal Settings flow).
+    /// Does not touch global `loadingState` to avoid UI flicker in the main withdraw flow.
+    func refreshPaymentMethods() async {
+        do {
+            let settingsResponse = try await api.getWithdrawalSettings()
+            availablePaymentMethods = settingsResponse.data.map { mapSetting($0) }
+            applyPaymentMethodLogosIfNeeded()
+        } catch {
+            ToastManager.shared.show(type: .error, message: "Failed to refresh payment methods.")
+        }
     }
 
     func ensureCurrenciesLoaded() async {

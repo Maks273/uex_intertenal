@@ -298,13 +298,17 @@ struct LoggedInView: View {
         if !force, isFaceIdLocked == false { return }
         let context = LAContext()
         var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
+        // Prefer `.deviceOwnerAuthentication` to allow passcode fallback and avoid lockouts.
+        // If biometrics are unavailable, disable Face ID to prevent infinite re-locks.
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            accountFlowViewModel.setFaceIdEnabled(false)
+            ToastManager.shared.show(type: .error, message: "Face ID is not available on this device.")
             isFaceIdLocked = false
             return
         }
         
         isAuthenticatingFaceId = true
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Unlock with Face ID") { success, _ in
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock") { success, _ in
             DispatchQueue.main.async {
                 isAuthenticatingFaceId = false
                 if success {

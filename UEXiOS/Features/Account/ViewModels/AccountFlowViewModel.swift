@@ -9,6 +9,7 @@ import Foundation
 import Combine
 import UIKit
 import _PhotosUI_SwiftUI
+import LocalAuthentication
 
 @MainActor
 final class AccountFlowViewModel: ObservableObject {
@@ -17,6 +18,7 @@ final class AccountFlowViewModel: ObservableObject {
     @Published var showDisableTwoFactorConfirm = false
     @Published var showDisableFaceIdConfirm = false
     @Published var isFaceIdEnabled: Bool
+    @Published private(set) var isFaceIdEnabling: Bool = false
     @Published var showLogoutConfirm = false
     @Published var timeZone: String = TimeZone.current.identifier
     @Published private var avatarCacheBuster: String = "0"
@@ -159,10 +161,11 @@ final class AccountFlowViewModel: ObservableObject {
 
     func requestFaceIdToggleChange(_ value: Bool) {
         if value {
-            setFaceIdEnabled(true)
-        } else {
-            showDisableFaceIdConfirm = true
+            Task { await enableFaceIdIfPossible() }
+            return
         }
+        
+        showDisableFaceIdConfirm = true
     }
 
     func confirmDisableFaceId() {
@@ -172,6 +175,35 @@ final class AccountFlowViewModel: ObservableObject {
 
     func cancelDisableFaceId() {
         showDisableFaceIdConfirm = false
+    }
+
+    private func enableFaceIdIfPossible() async {
+        guard !isFaceIdEnabling else { return }
+        isFaceIdEnabling = true
+        defer { isFaceIdEnabling = false }
+        
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
+            ToastManager.shared.show(type: .error, message: "Face ID is not available on this device.")
+            setFaceIdEnabled(false)
+            return
+        }
+        
+        let reason = "Enable Face ID to protect your account"
+        let success = await withCheckedContinuation { cont in
+            context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { ok, _ in
+                cont.resume(returning: ok)
+            }
+        }
+        
+        if success {
+            setFaceIdEnabled(true)
+            ToastManager.shared.show(type: .success, message: "Face ID enabled.")
+        } else {
+            setFaceIdEnabled(false)
+            ToastManager.shared.show(type: .error, message: "Face ID setup was cancelled.")
+        }
     }
 
     func requestLogoutConfirmation() {
