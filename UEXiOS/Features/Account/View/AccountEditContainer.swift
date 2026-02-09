@@ -14,6 +14,10 @@ struct AccountEditContainer<Content: View>: View {
     let onCancel: () -> Void
     let onSave: () -> Void
     let content: Content
+    private let actionButtonHeight: CGFloat = 44
+    private let horizontalPadding: CGFloat = 24
+    private let topPadding: CGFloat = 16
+    private let spacingToActions: CGFloat = 40
 
     init(
         title: String,
@@ -32,13 +36,13 @@ struct AccountEditContainer<Content: View>: View {
     }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            Image(.background2Ic)
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
+        GeometryReader { geo in
+            ZStack(alignment: .top) {
+                Image(.background2Ic)
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
 
-            PaddedScrollView(ignoresSafeArea: false,verticalPadding: 0, horizontalPadding: 0) {
                 VStack(alignment: .leading, spacing: 20) {
                     Button(action: onBack) {
                         Image(.backSmallIc)
@@ -64,26 +68,27 @@ struct AccountEditContainer<Content: View>: View {
                     content
 
                     HStack(spacing: 12) {
-                        SecondaryActionButton(title: "Cancel",showsBorder: false) {
+                        SecondaryActionButton(title: "Cancel", showsBorder: false) {
                             onCancel()
                         }
-                        .frame(height: 44)
+                        .frame(height: actionButtonHeight)
 
                         PrimaryActionButton(title: "Save Changes") {
                             onSave()
                         }
-                        .frame(height: 44)
+                        .frame(height: actionButtonHeight)
                     }
-                    .padding(.top, 20)
+                    .padding(.top, spacingToActions)
 
-                    Spacer(minLength: 24)
+                    Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 16)
+                .padding(.horizontal, horizontalPadding)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
         .navigationBarHidden(true)
         .toastable()
+        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 }
 

@@ -37,12 +37,14 @@ struct PaddedScrollView<Content: View>: View {
     
     var body: some View {
         GeometryReader { geometry in
+            let fixedMinHeight: CGFloat? = isFixedHeight ? geometry.size.height : nil
+
             if let onRefresh {
                 ScrollView {
                     content
                         .padding(.horizontal, horizontalPadding)
                         .padding(.vertical, verticalPadding)
-                        .frame(maxWidth: .infinity, minHeight: isFixedHeight ? geometry.size.height : nil, alignment: .leading)
+                        .frame(maxWidth: .infinity, minHeight: fixedMinHeight, alignment: .topLeading)
                 }
                 .refreshable { await onRefresh() }
                 .ignoresSafeArea(ignoresSafeArea ? .all : [])
@@ -54,7 +56,7 @@ struct PaddedScrollView<Content: View>: View {
                     content
                         .padding(.horizontal, horizontalPadding)
                         .padding(.vertical, verticalPadding)
-                        .frame(maxWidth: .infinity, minHeight: isFixedHeight ? geometry.size.height : nil, alignment: .leading)
+                        .frame(maxWidth: .infinity, minHeight: fixedMinHeight, alignment: .topLeading)
                 }
                 .ignoresSafeArea(ignoresSafeArea ? .all : [])
                 .ignoresSafeArea(ignoresKeyboardSafeArea ? .keyboard : [], edges: .bottom)

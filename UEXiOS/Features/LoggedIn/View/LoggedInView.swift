@@ -242,6 +242,7 @@ struct LoggedInView: View {
         }
         .ignoresSafeArea(edges: .bottom)
         .toastable()
+        .focusCancellable()
         .task {
             await viewModel.prefetchHolds()
         }
