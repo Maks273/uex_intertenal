@@ -61,7 +61,9 @@ struct SignUpStep1View: View {
                             showFormatError: $viewModel.showEmailFormatError
                         )
                         
-                        CustomTextField(text: $viewModel.phoneNumber, placeholder: "Phone", isMandatory: false, keyboardType: .numberPad)
+                        CustomTextField(text: $viewModel.phoneNumber, placeholder: "Phone", isMandatory: false, keyboardType: .phonePad)
+                        
+                        CustomTextField(text: $viewModel.referralCode, placeholder: "Referral Code", isMandatory: false)
                     }
                     .padding(.bottom, 20)
                     
@@ -72,7 +74,7 @@ struct SignUpStep1View: View {
                     } label: {
                         HStack(spacing: 12) {
                             if viewModel.loadingState == .loading {
-                                TwoCircleSpinner()
+                                PrimaryButtonSpinner()
                             }
                             
                             Text("Next")

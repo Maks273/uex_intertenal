@@ -65,10 +65,6 @@ struct SignUpStep2View: View {
                                     .padding(.leading, 20)
                             }
                         }
-                        
-                        CustomTextField(text: $viewModel.referralCode, placeholder: "Referral Code", isMandatory: false)
-                        
-                        
                     }
                     .padding(.bottom, 20)
                     
@@ -116,7 +112,7 @@ struct SignUpStep2View: View {
                     } label: {
                         HStack(spacing: 12) {
                             if viewModel.loadingState == .loading {
-                                TwoCircleSpinner()
+                                PrimaryButtonSpinner()
                             }
                             
                             Text("Continue")

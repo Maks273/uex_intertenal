@@ -18,6 +18,18 @@ struct Toast: Identifiable, Equatable {
     let duration: Double
 }
 
+// MARK: - Toast Host Environment
+private struct HasToastHostKey: EnvironmentKey {
+    static let defaultValue: Bool = false
+}
+
+extension EnvironmentValues {
+    fileprivate var hasToastHost: Bool {
+        get { self[HasToastHostKey.self] }
+        set { self[HasToastHostKey.self] = newValue }
+    }
+}
+
 
 // MARK: - Toast View
 
@@ -153,24 +165,30 @@ struct BottomRoundedRectangle: Shape {
 
 struct ToastModifier: ViewModifier {
     @ObservedObject private var manager = ToastManager.shared
+    @Environment(\.hasToastHost) private var hasToastHost
     
     func body(content: Content) -> some View {
-        ZStack(alignment: .top) {
+        if hasToastHost {
             content
-            
-            if let toast = manager.toast {
-                ToastView(toast: toast) {
-                    withAnimation {
-                        manager.toast = nil
+        } else {
+            ZStack(alignment: .top) {
+                content
+                    .environment(\.hasToastHost, true)
+                
+                if let toast = manager.toast {
+                    ToastView(toast: toast) {
+                        withAnimation {
+                            manager.toast = nil
+                        }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(999)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .zIndex(999)
             }
+            .animation(.spring(response: 0.4, dampingFraction: 0.7), value: manager.toast)
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: manager.toast)
     }
 }
 

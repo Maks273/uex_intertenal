@@ -30,13 +30,15 @@ struct ExchangeConfirmExchangeView: View {
             if let fromCurrency = viewModel.selectedFromCurrency,
                let toCurrency = viewModel.selectedToCurrency,
                viewModel.exchangeRate != nil {
+                let options = feeOptions(toCurrency: toCurrency)
                 amountRow(title: "Exchanged Amount:", value: viewModel.exchangedAmountText)
                 amountRow(title: "Getting Amount:", value: viewModel.gettingAmountText)
                 
                 FeeDetailsSectionView(
                     exchangeRateText: viewModel.formattedExchangeRate,
-                    feeOptions: feeOptions(toCurrency: toCurrency), 
+                    feeOptions: options,
                     totalFeeText: viewModel.totalFeeText,
+                    isFeeOptionsEnabled: options.count > 1,
                     horizontalPadding: 10,
                     topPadding: 10
                 )
@@ -68,17 +70,16 @@ struct ExchangeConfirmExchangeView: View {
                         viewModel.nextStep()
                     }
                 } label: {
-                    if viewModel.loadingState == .loading {
-                        TwoCircleSpinner(size: 18, lineWidth: 2, bgColor: .white.opacity(0.2), highlightColor: .white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .buttonStyle(.primary)
-                    } else {
+                    HStack(spacing: 12) {
+                        if viewModel.loadingState == .loading {
+                            PrimaryButtonSpinner()
+                        }
+                        
                         Text("Confirm & Exchange")
                             .customFont(font: .robotoBold, size: .headline)
-                            .padding(.vertical, 8)
-                            .buttonStyle(.primary)
                     }
+                    .padding(.vertical, 8)
+                    .buttonStyle(.primary)
                 }
                 .disabled(viewModel.loadingState == .loading)
                 .padding(.top, 12)
@@ -114,6 +115,20 @@ struct ExchangeConfirmExchangeView: View {
     }
     
     private func feeOptions(toCurrency: ExchangeCurrency) -> [FeeOptionItem] {
+        let toCode = toCurrency.code
+        // When buying UEXC (toCode == "UEXC"), fee payment choice becomes meaningless (UEXC vs UEXC).
+        // Show a single option to avoid duplicate chips.
+        if let uexcCurrency = viewModel.uexcCurrency, uexcCurrency.code == toCode {
+            return [
+                FeeOptionItem(
+                    id: "uexc",
+                    title: uexcCurrency.code,
+                    isSelected: true,
+                    onSelect: { }
+                )
+            ]
+        }
+        
         var options: [FeeOptionItem] = []
         if let uexcCurrency = viewModel.uexcCurrency {
             options.append(
@@ -128,7 +143,7 @@ struct ExchangeConfirmExchangeView: View {
         options.append(
             FeeOptionItem(
                 id: "exchange",
-                title: toCurrency.code,
+                title: toCode,
                 isSelected: !viewModel.feeOtherCurrency,
                 onSelect: { viewModel.setFeeOtherCurrency(false) }
             )

@@ -45,6 +45,10 @@ enum WithdrawActionContext {
     private let balancesRepository: BalancesRepository
     private var cancellables = Set<AnyCancellable>()
     
+    // Track previous selections to avoid resetting on initial setup.
+    private var lastSelectedCurrencyId: Int?
+    private var lastSelectedPaymentMethodId: Int?
+    
     init(api: APIManagerProtocol) {
         self.api = api
         self.balancesRepository = BalancesRepository(api: api)
@@ -332,16 +336,49 @@ enum WithdrawActionContext {
     }
 
     func ensureCurrenciesLoaded() async {
-        guard availableCurrencies.isEmpty, let method = selectedPaymentMethod else { return }
-        await loadAllowedCurrencies(for: method)
+        // Allow currency selection even without payment method.
+        if let method = selectedPaymentMethod {
+            guard availableCurrencies.isEmpty else { return }
+            await loadAllowedCurrencies(for: method)
+            return
+        }
+        
+        guard availableCurrencies.isEmpty else { return }
+        
+        if !cachedCurrencies.isEmpty {
+            availableCurrencies = fiatCurrencies(from: cachedCurrencies)
+            if selectedCurrency == nil {
+                selectedCurrency = availableCurrencies.first
+            }
+            return
+        }
+        
+        do {
+            let response = try await api.getCurrencies()
+            availableCurrencies = fiatCurrencies(from: response.data)
+            if selectedCurrency == nil {
+                selectedCurrency = availableCurrencies.first
+            }
+        } catch {
+            ToastManager.shared.show(type: .error, message: "Failed to load currencies.")
+        }
     }
     
     private func setupBindings() {
         $selectedPaymentMethod
             .removeDuplicates(by: { $0?.id == $1?.id })
             .sink { [weak self] method in
-                guard let self, let method else { return }
+                guard let self else { return }
+                self.handleSelectedPaymentMethodChange(method)
+                guard let method else { return }
                 Task { await self.loadAllowedCurrencies(for: method) }
+            }
+            .store(in: &cancellables)
+
+        $selectedCurrency
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] currency in
+                self?.handleSelectedCurrencyChange(currency)
             }
             .store(in: &cancellables)
         
@@ -353,6 +390,29 @@ enum WithdrawActionContext {
             }
             .store(in: &cancellables)
     }
+
+    private func handleSelectedPaymentMethodChange(_ method: WithdrawalSettingItem?) {
+        defer { lastSelectedPaymentMethodId = method?.id }
+        guard let newId = method?.id else { return }
+        guard let lastId = lastSelectedPaymentMethodId, lastId != newId else { return }
+        
+        // Payment method change invalidates amount/limit state.
+        // Keep the selected currency if it is still allowed for the chosen method.
+        amountText = ""
+        selectedFeePayment = .usd
+        limitInfo = nil
+    }
+
+    private func handleSelectedCurrencyChange(_ currency: CurrencyDetail?) {
+        defer { lastSelectedCurrencyId = currency?.id }
+        guard let newId = currency?.id else { return }
+        guard let lastId = lastSelectedCurrencyId, lastId != newId else { return }
+        
+        // Currency change should reset amount + limit/fee state.
+        amountText = ""
+        selectedFeePayment = .usd
+        limitInfo = nil
+    }
     
     private func loadAllowedCurrencies(for method: WithdrawalSettingItem) async {
         do {
@@ -361,7 +421,10 @@ enum WithdrawActionContext {
             )
             let filtered = fiatCurrencies(from: response.data)
             availableCurrencies = filtered
-            if selectedCurrency == nil {
+            if let selected = selectedCurrency,
+               let match = availableCurrencies.first(where: { $0.id == selected.id }) {
+                selectedCurrency = match
+            } else {
                 selectedCurrency = availableCurrencies.first
             }
         } catch {
