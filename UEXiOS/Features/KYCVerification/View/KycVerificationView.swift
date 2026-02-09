@@ -70,6 +70,17 @@ struct KycVerificationView: View {
         .task {
             await viewModel.refreshKycStatuses()
         }
+        .onChange(of: viewModel.showFileSourcePicker) { _, newValue in
+            // Present the chosen source only after the full-screen picker is dismissed.
+            if newValue == false {
+                Task { @MainActor in
+                    // Give fullScreenCover dismissal animation a moment to finish.
+                    // Presenting another sheet too early can cause immediate dismiss / glitches.
+                    try? await Task.sleep(nanoseconds: 150_000_000)
+                    viewModel.presentPendingFileSourceIfAny()
+                }
+            }
+        }
         .fullScreenCover(isPresented: $viewModel.showIdentityTypePicker) {
             let options: [ExchangeCurrency] = KycIdentityTypeOption.allCases.enumerated().map { index, opt in
                 ExchangeCurrency(
@@ -101,7 +112,17 @@ struct KycVerificationView: View {
             )
         }
         .fullScreenCover(isPresented: $viewModel.showFileSourcePicker) {
-            let options: [ExchangeCurrency] = KycFileSourceOption.allCases.enumerated().map { index, opt in
+            let sources: [KycFileSourceOption] = {
+#if targetEnvironment(simulator)
+                // Simulator often "supports" camera source type but fails to configure AVFoundation,
+                // causing the picker to dismiss immediately. Hide camera option there.
+                return KycFileSourceOption.allCases.filter { $0 != .camera }
+#else
+                return KycFileSourceOption.allCases
+#endif
+            }()
+            
+            let options: [ExchangeCurrency] = sources.enumerated().map { index, opt in
                 ExchangeCurrency(
                     id: index + 1,
                     code: opt.title,
@@ -117,7 +138,7 @@ struct KycVerificationView: View {
                 currencies: options,
                 selectedCurrency: nil,
                 onSelect: { selected in
-                    let chosen = KycFileSourceOption.allCases.first(where: { $0.title == selected.code }) ?? .fileManager
+                    let chosen = sources.first(where: { $0.title == selected.code }) ?? .fileManager
                     viewModel.chooseFileSource(chosen)
                 },
                 onDismiss: { viewModel.showFileSourcePicker = false },
@@ -153,7 +174,7 @@ struct KycVerificationView: View {
                 onCancel: { viewModel.showDocumentPicker = false }
             )
         }
-        .sheet(isPresented: $viewModel.showCameraPicker) {
+        .fullScreenCover(isPresented: $viewModel.showCameraPicker) {
             CameraPickerSheet(
                 onPick: { file in
                     viewModel.setPickedFile(file)

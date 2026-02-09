@@ -7,6 +7,8 @@
 
 import Combine
 import Foundation
+import AVFoundation
+import UIKit
 
 enum KycDocKind {
     case identity
@@ -115,6 +117,8 @@ final class KycVerificationViewModel: ObservableObject {
     @Published var showCameraPicker: Bool = false
     @Published var showGalleryPicker: Bool = false
     @Published var showIdentityTypePicker: Bool = false
+    
+    private var pendingSourceToPresent: KycFileSourceOption?
 
     let rejectedReasons: [String]
 
@@ -163,16 +167,56 @@ final class KycVerificationViewModel: ObservableObject {
     }
 
     func chooseFileSource(_ source: KycFileSourceOption) {
+        pendingSourceToPresent = source
         showFileSourcePicker = false
-        DispatchQueue.main.async {
-            switch source {
-            case .fileManager:
-                self.showDocumentPicker = true
-            case .camera:
-                self.showCameraPicker = true
-            case .gallery:
-                self.showGalleryPicker = true
+    }
+
+    func presentPendingFileSourceIfAny() {
+        guard showFileSourcePicker == false, let source = pendingSourceToPresent else { return }
+        pendingSourceToPresent = nil
+        
+        switch source {
+        case .fileManager:
+            showDocumentPicker = true
+        case .gallery:
+            showGalleryPicker = true
+        case .camera:
+            presentCameraIfPossible()
+        }
+    }
+    
+    private func presentCameraIfPossible() {
+#if targetEnvironment(simulator)
+        ToastManager.shared.show(type: .error, message: "Camera is not supported in Simulator. Please use Gallery.")
+        return
+#endif
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+            ToastManager.shared.show(type: .error, message: "Camera is not available on this device.")
+            return
+        }
+        // Extra safety: some runtimes report camera available but fail to create a valid capture device/config.
+        guard AVCaptureDevice.default(for: .video) != nil else {
+            ToastManager.shared.show(type: .error, message: "Camera is not available on this device.")
+            return
+        }
+        
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            showCameraPicker = true
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                DispatchQueue.main.async {
+                    if granted {
+                        self.showCameraPicker = true
+                    } else {
+                        ToastManager.shared.show(type: .error, message: "Please allow Camera access in Settings.")
+                    }
+                }
             }
+        case .denied, .restricted:
+            ToastManager.shared.show(type: .error, message: "Please allow Camera access in Settings.")
+        @unknown default:
+            ToastManager.shared.show(type: .error, message: "Unable to access Camera.")
         }
     }
 

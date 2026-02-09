@@ -2,7 +2,7 @@
 //  PhotoLibraryPicker.swift
 //  UEXiOS
 //
-//  Created by Cursor on 2026-02-06.
+//  Created by Maks Paidych on 2026-02-06.
 //
 
 import SwiftUI

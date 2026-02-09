@@ -251,6 +251,7 @@
 		C0FFEE000000000000000301 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000201 /* DocumentPicker.swift */; };
 		C0FFEE000000000000000302 /* PhotoLibraryPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000202 /* PhotoLibraryPicker.swift */; };
 		C0FFEE000000000000000303 /* CameraPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000203 /* CameraPickerSheet.swift */; };
+		C0FFEE000000000000000304 /* KycCameraCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000204 /* KycCameraCaptureView.swift */; };
 		C0FFEE000000000000000502 /* KycAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000501 /* KycAPIManagerProtocol.swift */; };
 		C92BDAFEC5494318BE5C0374 /* FormFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA88E753040048959DFF6C48 /* FormFieldView.swift */; };
 /* End PBXBuildFile section */
@@ -500,6 +501,7 @@
 		C0FFEE000000000000000201 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000202 /* PhotoLibraryPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryPicker.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000203 /* CameraPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerSheet.swift; sourceTree = "<group>"; };
+		C0FFEE000000000000000204 /* KycCameraCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycCameraCaptureView.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000501 /* KycAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		CA88E753040048959DFF6C48 /* FormFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormFieldView.swift; sourceTree = "<group>"; };
 		DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
@@ -1598,6 +1600,7 @@
 			children = (
 				A3C0DE3A2F3A000100C0DE3A /* KycStatus.swift */,
 				C0FFEE000000000000000203 /* CameraPickerSheet.swift */,
+				C0FFEE000000000000000204 /* KycCameraCaptureView.swift */,
 				A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */,
 			);
 			path = Supporting;
@@ -1839,6 +1842,7 @@
 				C0FFEE000000000000000301 /* DocumentPicker.swift in Sources */,
 				C0FFEE000000000000000302 /* PhotoLibraryPicker.swift in Sources */,
 				C0FFEE000000000000000303 /* CameraPickerSheet.swift in Sources */,
+				C0FFEE000000000000000304 /* KycCameraCaptureView.swift in Sources */,
 				6036CEF62F34B51700F0F4C7 /* TwoFactorSetupViewModel.swift in Sources */,
 				A3C0DE5F2F3A000100C0DE5F /* AccountRequests.swift in Sources */,
 				6083BD5E2F100B8A0040F828 /* FilterDropdownView.swift in Sources */,
