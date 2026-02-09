@@ -13,6 +13,7 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
 //    case favorite = "Favorite"
     case crypto = "Crypto"
     case fiat = "Fiat"
+    case commodities = "Commodities"
     
     var id: String { rawValue }
 }
@@ -68,9 +69,19 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
 //        case .favorite:
 //            items = items.filter { favoriteCurrencyIds.contains($0.id) }
         case .crypto:
-            items = items.filter { ($0.currency.type ?? "").lowercased() != "fiat" }
+            items = items.filter { balance in
+                let type = (balance.currency.type ?? "").lowercased()
+                let isFiat = type == "fiat"
+                let isMetal = type == "metal" || (balance.currency.chainShortName ?? "").uppercased() == "METAL"
+                return !isFiat && !isMetal
+            }
         case .fiat:
             items = items.filter { ($0.currency.type ?? "").lowercased() == "fiat" }
+        case .commodities:
+            items = items.filter { balance in
+                let type = (balance.currency.type ?? "").lowercased()
+                return type == "metal" || (balance.currency.chainShortName ?? "").uppercased() == "METAL"
+            }
         }
         
         if !searchText.isEmpty {
