@@ -9,13 +9,16 @@ import SwiftUI
 
 struct KycTierPlaceholderView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(spacing: 0) {
+            Spacer(minLength: 100)
             Text("This section will be available soon.")
                 .customFont(font: .robotoRegular, size: .footnote)
                 .foregroundStyle(.secondaryText)
                 .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+            Spacer(minLength: 100)
         }
-        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

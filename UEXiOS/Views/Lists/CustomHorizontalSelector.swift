@@ -37,18 +37,19 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
                 Button {
                     onSelect(option)
                 } label: {
-                    VStack(alignment: .center, spacing: 8) {
-                        Text(title(option))
-                            .customFont(font: .robotoBold, size: .body)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .foregroundColor(selectedOption == option ? .primaryBlue : .tertiaryText)
-
-                        Rectangle()
-                            .frame(height: 1)
-                            .foregroundStyle(selectedOption == option ? .primaryBlue : .clear)
-                    }
-                    .frame(minWidth: usesScroll ? 100 : nil)
+                    Text(title(option))
+                        .customFont(font: .robotoBold, size: .body)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .foregroundColor(selectedOption == option ? .primaryBlue : .tertiaryText)
+                        .padding(.horizontal, 22)
+                        .padding(.bottom, 8)
+                        .overlay(alignment: .bottom) {
+                            Rectangle()
+                                .frame(height: 1)
+                                .foregroundStyle(selectedOption == option ? .primaryBlue : .clear)
+                        }
+                        .frame(minWidth: usesScroll ? 100 : nil)
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())

@@ -167,6 +167,24 @@ struct KycVerificationView: View {
             )
         }
         .overlay {
+            if viewModel.isUploadingKycDocument {
+                Color.black.opacity(0.5)
+                    .ignoresSafeArea()
+                VStack(spacing: 16) {
+                    TwoCircleSpinner(
+                        size: 48,
+                        lineWidth: 8,
+                        bgColor: Color.gray.opacity(0.3),
+                        highlightColor: Color.primaryBlue
+                    )
+                    Text("Uploading document...")
+                        .customFont(font: .robotoMedium, size: .body)
+                        .foregroundStyle(.white)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .allowsHitTesting(true)
+            }
+
             DepositWithdrawSheetOverlay(activeActionSheet: $activeActionSheet) { route in
                 switch route {
                 case .fileManager:
