@@ -402,6 +402,10 @@ enum WithdrawActionContext {
         } catch is CancellationError {
             // Ignore cancellation (e.g. user navigated away quickly).
             return
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            return
+        } catch let apiError as APIError where apiError.statusCode == 401 {
+            return
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to load currencies.")
         }
@@ -472,6 +476,12 @@ enum WithdrawActionContext {
             }
         } catch is CancellationError {
             // Ignore cancellation (e.g. selection changed quickly or view disappeared).
+            return
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            return
+        } catch let apiError as APIError where apiError.statusCode == 401 {
+            // If session is unauthenticated, app will force-logout.
+            // Don't show a misleading currencies toast.
             return
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to load currencies.")

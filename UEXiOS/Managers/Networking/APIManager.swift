@@ -966,6 +966,8 @@ final class APIManager: APIManagerProtocol {
             } catch is CancellationError {
                 // Task cancellation is expected during navigation; keep logs clean.
                 throw CancellationError()
+            } catch let urlError as URLError where urlError.code == .cancelled {
+                throw urlError
             } catch {
                 print("API Error: \(error.localizedDescription)")
                 throw error

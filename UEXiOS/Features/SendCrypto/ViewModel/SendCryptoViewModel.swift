@@ -184,6 +184,15 @@ struct SendCryptoAddress: Identifiable, Hashable {
             
             loadingState = .failure
             ToastManager.shared.show(type: .error, message: "Failed to load cryptocurrencies. Please try again.")
+        } catch is CancellationError {
+            loadingState = .idle
+            return
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            loadingState = .idle
+            return
+        } catch let apiError as APIError where apiError.statusCode == 401 {
+            loadingState = .idle
+            return
         } catch {
             loadingState = .failure
             ToastManager.shared.show(type: .error, message: "Failed to load cryptocurrencies. Please try again.")
