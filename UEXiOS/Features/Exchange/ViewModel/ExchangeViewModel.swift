@@ -308,22 +308,28 @@ enum FeeBannerState {
         } catch is CancellationError {
             loadingState = .idle
             if !retrying {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-                await loadCurrencies(retrying: true)
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    await self.loadCurrencies(retrying: true)
+                }
             }
             return
         } catch let urlError as URLError where urlError.code == .cancelled {
             loadingState = .idle
             if !retrying {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-                await loadCurrencies(retrying: true)
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    await self.loadCurrencies(retrying: true)
+                }
             }
             return
         } catch let apiError as APIError where apiError.statusCode == 401 {
             loadingState = .idle
             if !retrying {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-                await loadCurrencies(retrying: true)
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    await self.loadCurrencies(retrying: true)
+                }
             }
             return
         } catch {

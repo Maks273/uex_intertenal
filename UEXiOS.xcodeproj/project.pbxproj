@@ -168,6 +168,7 @@
 		83F913FA2ED4D227007BE6CB /* CustomFontModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913F92ED4D227007BE6CB /* CustomFontModifier.swift */; };
 		83F913FC2ED4D267007BE6CB /* ButtonStyling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913FB2ED4D267007BE6CB /* ButtonStyling.swift */; };
 		83F913FE2ED4D3D2007BE6CB /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F913FD2ED4D3D2007BE6CB /* SplashView.swift */; };
+		83F914002ED4D60007BE6CB /* FullScreenLoaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914012ED4D60007BE6CB /* FullScreenLoaderView.swift */; };
 		83F914072ED4D50B007BE6CB /* LaunchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914062ED4D50B007BE6CB /* LaunchView.swift */; };
 		83F9140E2ED4D9A9007BE6CB /* SignUpViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F9140D2ED4D9A9007BE6CB /* SignUpViewModel.swift */; };
 		83F914102ED4D9CF007BE6CB /* SignUpStep1View.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F9140F2ED4D9CF007BE6CB /* SignUpStep1View.swift */; };
@@ -420,6 +421,7 @@
 		83F913F92ED4D227007BE6CB /* CustomFontModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomFontModifier.swift; sourceTree = "<group>"; };
 		83F913FB2ED4D267007BE6CB /* ButtonStyling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonStyling.swift; sourceTree = "<group>"; };
 		83F913FD2ED4D3D2007BE6CB /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		83F914012ED4D60007BE6CB /* FullScreenLoaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullScreenLoaderView.swift; sourceTree = "<group>"; };
 		83F914062ED4D50B007BE6CB /* LaunchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchView.swift; sourceTree = "<group>"; };
 		83F9140D2ED4D9A9007BE6CB /* SignUpViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpViewModel.swift; sourceTree = "<group>"; };
 		83F9140F2ED4D9CF007BE6CB /* SignUpStep1View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpStep1View.swift; sourceTree = "<group>"; };
@@ -552,6 +554,7 @@
 				60F1A0252F30000500000005 /* KeyValueListView.swift */,
 				60F1A0232F30000400000004 /* KeyValueRowView.swift */,
 				6057CB3D2F1E9B0C0054C0B5 /* RoundIconButton.swift */,
+				83F914012ED4D60007BE6CB /* FullScreenLoaderView.swift */,
 				83F913FD2ED4D3D2007BE6CB /* SplashView.swift */,
 				60F1A0012F30000100000001 /* SuccessCompleteView.swift */,
 				603DC9752F1A90E40021F82D /* TotalBalanceHeaderView.swift */,
@@ -1758,6 +1761,7 @@
 				60CBEA272F0EB69F00F93CB6 /* NotificationItemView.swift in Sources */,
 				6057CB3E2F1E9B0C0054C0B5 /* RoundIconButton.swift in Sources */,
 				60CBEA112F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift in Sources */,
+				83F914002ED4D60007BE6CB /* FullScreenLoaderView.swift in Sources */,
 				83F913FE2ED4D3D2007BE6CB /* SplashView.swift in Sources */,
 				6061DA0C2F1521010016E335 /* ExchangeModels.swift in Sources */,
 				6083BD662F1126F10040F828 /* Balance.swift in Sources */,

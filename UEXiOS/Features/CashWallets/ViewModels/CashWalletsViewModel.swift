@@ -97,13 +97,20 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
         return items.sorted { $0.sort < $1.sort }
     }
     
-    func load() async {
+    func load(retrying: Bool = false) async {
         guard loadingState != .loading else { return }
         loadingState = .loading
 
         if let finalBalances = await repository.loadEnrichedBalances() {
             balances = finalBalances
             totalBalanceValue = sumBaseBalancesUsd(from: finalBalances)
+        } else if !retrying {
+            loadingState = .idle
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                await self.load(retrying: true)
+            }
+            return
         }
 
         if let holds = await repository.loadHolds() {
