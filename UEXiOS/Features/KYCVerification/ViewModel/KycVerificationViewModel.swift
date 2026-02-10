@@ -79,9 +79,9 @@ enum KycTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .identity:
-            return "Identity Verifications"
+            return "Identity\nVerifications"
         case .address:
-            return "Address Verifications"
+            return "Address\nVerifications"
         case .tier2:
             return "KYC Tier 2"
         }
@@ -117,7 +117,8 @@ final class KycVerificationViewModel: ObservableObject {
     @Published var showCameraPicker: Bool = false
     @Published var showGalleryPicker: Bool = false
     @Published var showIdentityTypePicker: Bool = false
-    
+    @Published private(set) var isUploadingKycDocument: Bool = false
+
     private var pendingSourceToPresent: KycFileSourceOption?
 
     let rejectedReasons: [String]
@@ -303,6 +304,8 @@ final class KycVerificationViewModel: ObservableObject {
             ToastManager.shared.show(type: .error, message: "Please add a document file.")
             return
         }
+        isUploadingKycDocument = true
+        defer { isUploadingKycDocument = false }
         do {
             let response = try await api.storeKycDocument(
                 KycDocumentStoreRequest(
@@ -326,6 +329,8 @@ final class KycVerificationViewModel: ObservableObject {
             ToastManager.shared.show(type: .error, message: "Please add a document file.")
             return
         }
+        isUploadingKycDocument = true
+        defer { isUploadingKycDocument = false }
         do {
             // Backend seems to require identity fields even for address verification.
             // We reuse already known identity data (if user has passed identity step).
