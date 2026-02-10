@@ -11,17 +11,20 @@ import SwiftUI
 struct AccountToggleRow: View {
     let title: String
     @Binding var isOn: Bool
+    var disabled: Bool = false
 
     var body: some View {
         HStack(spacing: 10) {
             Text(title)
                 .customFont(font: .robotoBold, size: .headline)
                 .foregroundStyle(.primaryText)
+                .opacity(disabled ? 0.6 : 1)
 
             Spacer()
 
             Toggle("", isOn: $isOn)
                 .toggleStyle(AccountSwitchToggleStyle())
+                .disabled(disabled)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 15)

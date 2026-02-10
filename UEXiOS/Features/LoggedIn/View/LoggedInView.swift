@@ -247,18 +247,13 @@ struct LoggedInView: View {
             await viewModel.prefetchHolds()
         }
         .onChange(of: scenePhase) { _, newValue in
-            // When the app becomes inactive (not always background), we still want to re-auth on return.
-            // But ignore scene changes while Face ID prompt is already active to avoid loops.
             if isAuthenticatingFaceId || isConfirmingDisableFaceId { return }
             switch newValue {
             case .background:
                 wasInBackground = true
-                // Hide app content in App Switcher snapshot.
                 isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
             case .inactive:
-                wasInBackground = true
-                // iOS takes the App Switcher snapshot around this moment.
-                isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
+                break
             case .active:
                 if wasInBackground {
                     wasInBackground = false
