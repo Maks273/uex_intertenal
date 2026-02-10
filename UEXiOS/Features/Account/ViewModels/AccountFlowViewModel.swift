@@ -94,9 +94,11 @@ final class AccountFlowViewModel: ObservableObject {
     // MARK: - Update Functions
 
     func updateName(firstName: String, lastName: String) {
-        user.firstName = firstName
-        user.lastName = lastName
-        user.fullName = "\(firstName) \(lastName)"
+        let normalizedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines).ensuringLeadingCapitalLetter()
+        let normalizedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines).ensuringLeadingCapitalLetter()
+        user.firstName = normalizedFirst
+        user.lastName = normalizedLast
+        user.fullName = "\(normalizedFirst) \(normalizedLast)"
     }
 
     func updatePhone(_ value: String) {
@@ -351,9 +353,16 @@ final class AccountFlowViewModel: ObservableObject {
             return false
         }
 
+        let firstNameToSend = (firstName ?? user.firstName ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .ensuringLeadingCapitalLetter()
+        let lastNameToSend = (lastName ?? user.lastName ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .ensuringLeadingCapitalLetter()
+
         var request = UpdatePersonalInformationRequest(
-            firstName: firstName ?? user.firstName ?? "",
-            lastName: lastName ?? user.lastName ?? "",
+            firstName: firstNameToSend,
+            lastName: lastNameToSend,
             phone: phoneToSend,
             countryId: resolvedCountryId,
             // Backend validation requires these keys to be present

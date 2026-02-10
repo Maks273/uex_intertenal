@@ -399,6 +399,9 @@ enum WithdrawActionContext {
             if selectedCurrency == nil {
                 selectedCurrency = availableCurrencies.first
             }
+        } catch is CancellationError {
+            // Ignore cancellation (e.g. user navigated away quickly).
+            return
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to load currencies.")
         }
@@ -467,6 +470,9 @@ enum WithdrawActionContext {
             } else {
                 selectedCurrency = availableCurrencies.first
             }
+        } catch is CancellationError {
+            // Ignore cancellation (e.g. selection changed quickly or view disappeared).
+            return
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to load currencies.")
         }

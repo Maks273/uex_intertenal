@@ -37,7 +37,30 @@ struct AmountInputFieldView: View {
                 text: $amountText,
                 placeholder: "Amount",
                 keyboardType: .decimalPad,
-                textInputAutocapitalization: nil
+                textInputAutocapitalization: nil,
+                autocorrectionDisabled: true,
+                inputTransform: { raw in
+                    // Keep amount input clean: remove whitespace/newlines and non-numeric chars.
+                    // Allow digits, grouping separator (,) and decimal separator (.).
+                    let noWhitespace = String(raw.filter { !$0.isWhitespace })
+                    let allowed = noWhitespace.filter { ch in
+                        ch.isNumber || ch == "." || ch == ","
+                    }
+                    var result = ""
+                    var hasDot = false
+                    for ch in allowed {
+                        if ch == "." {
+                            if hasDot { continue }
+                            hasDot = true
+                        }
+                        result.append(ch)
+                    }
+                    
+                    if result.hasPrefix(".") {
+                        result = "0" + result
+                    }
+                    return result
+                }
             ) {
                 Button {
                     onMax()

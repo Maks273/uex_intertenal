@@ -49,9 +49,23 @@ struct SignUpStep1View: View {
                     .padding(.bottom, 5)
                     
                     VStack(alignment: .leading, spacing: 25) {
-                        CustomTextField(text: $viewModel.firstName, placeholder: "First Name", isMandatory: true, showError: $viewModel.showFirstNameError)
+                        CustomTextField(
+                            text: $viewModel.firstName,
+                            placeholder: "First Name",
+                            isMandatory: true,
+                            textInputAutocapitalization: .words,
+                            showError: $viewModel.showFirstNameError,
+                            inputTransform: { $0.ensuringLeadingCapitalLetter() }
+                        )
                         
-                        CustomTextField(text: $viewModel.lastName, placeholder: "Last Name", isMandatory: true, showError: $viewModel.showLastNameError)
+                        CustomTextField(
+                            text: $viewModel.lastName,
+                            placeholder: "Last Name",
+                            isMandatory: true,
+                            textInputAutocapitalization: .words,
+                            showError: $viewModel.showLastNameError,
+                            inputTransform: { $0.ensuringLeadingCapitalLetter() }
+                        )
                         
                         CustomTextField(
                             text: $viewModel.email,
