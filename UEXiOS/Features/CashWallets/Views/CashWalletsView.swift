@@ -34,7 +34,12 @@ struct CashWalletsView: View {
                     
                     Group {
                         if viewModel.loadingState == .loading {
-                            TwoCircleSpinner()
+                            TwoCircleSpinner(
+                                size: 48,
+                                lineWidth: 8,
+                                bgColor: Color.gray.opacity(0.3),
+                                highlightColor: Color.blue
+                            )
                                 .padding(.top, 40)
                         } else if viewModel.filteredBalances.isEmpty {
                             Text("No currencies found")
@@ -42,8 +47,13 @@ struct CashWalletsView: View {
                                 .foregroundStyle(.tertiaryText)
                                 .padding(.top, 40)
                         } else {
-                            ForEach(Array(viewModel.filteredBalances.enumerated()), id: \.element.id) { _, balance in
+                            ForEach(viewModel.filteredBalances, id: \.id) { balance in
                                 walletRow(balance)
+                                    .opacity(viewModel.appearedWalletIds.contains(balance.id) ? 1.0 : 0.0)
+                                    .offset(y: viewModel.appearedWalletIds.contains(balance.id) ? 0.0 : 20.0)
+                                    .onAppear {
+                                        viewModel.recordWalletAppearance(balanceId: balance.id)
+                                    }
                             }
                         }
                     }
@@ -99,7 +109,7 @@ struct CashWalletsView: View {
                     viewModel.toggleBalanceVisibility()
                 },
                 onExpand: {
-                    withAnimation(.easeInOut) {
+                    withAnimation(Animation.easeInOut) {
                         viewModel.toggleExpandedChart()
                     }
                 },

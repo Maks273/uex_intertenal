@@ -59,7 +59,12 @@ struct BalanceSelectionListView: View {
                 }
                 .overlay(alignment: .center) {
                     if loadingState == .loading {
-                        TwoCircleSpinner()
+                        TwoCircleSpinner(
+                            size: 48,
+                            lineWidth: 8,
+                            bgColor: .gray.opacity(0.3),
+                            highlightColor: .blue
+                        )
                     }
                 }
             }
