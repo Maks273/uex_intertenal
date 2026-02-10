@@ -100,7 +100,7 @@ struct LoginView: View {
                     router.push(.securityVerification(SecurityVerificationViewModel(api: viewModel.api, pendingToken: pendingToken)))
                 } else {
                     router.popToRoot()
-                    windowManager.currentWindow = .main
+                    windowManager.currentWindow = .loading
                 }
             }
         }

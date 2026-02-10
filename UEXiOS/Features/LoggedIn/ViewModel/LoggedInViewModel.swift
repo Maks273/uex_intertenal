@@ -49,7 +49,7 @@ class LoggedInViewModel: ObservableObject {
         Task { await loadUserData() }
     }
 
-    func loadUserData() async {
+    func loadUserData(retrying: Bool = false) async {
         guard !isLoadingUserData else { return }
         isLoadingUserData = true
         defer { isLoadingUserData = false }
@@ -58,6 +58,33 @@ class LoggedInViewModel: ObservableObject {
             let response = try await api.getUser()
             let user = response.data
             self.accountFlowViewModel.user = user
+        } catch is CancellationError {
+            if !retrying {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    await self.loadUserData(retrying: true)
+                }
+            } else {
+                errorMessage = "Failed to load user data. Please try again."
+            }
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            if !retrying {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    await self.loadUserData(retrying: true)
+                }
+            } else {
+                errorMessage = "Failed to load user data. Please try again."
+            }
+        } catch let apiError as APIError where apiError.statusCode == 401 {
+            if !retrying {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    await self.loadUserData(retrying: true)
+                }
+            } else {
+                errorMessage = "Failed to load user data. Please try again."
+            }
         } catch {
             errorMessage = "Failed to load user data. Please try again."
             print("Error loading user data: \(error)")

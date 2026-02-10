@@ -50,10 +50,16 @@ import Combine
             .store(in: &cancellables)
     }
     
-    func loadHeaderData() async {
+    func loadHeaderData(retrying: Bool = false) async {
         if let finalBalances = await repository.loadEnrichedBalances() {
             let totalUsd = sumBaseBalancesUsd(from: finalBalances)
             totalBalanceValue = totalUsd
+        } else if !retrying {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                await self.loadHeaderData(retrying: true)
+            }
+            return
         }
 
         if let holds = await repository.loadHolds() {

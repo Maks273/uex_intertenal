@@ -9,5 +9,6 @@ import Foundation
 
 enum Window {
     case launch
+    case loading
     case main
 }

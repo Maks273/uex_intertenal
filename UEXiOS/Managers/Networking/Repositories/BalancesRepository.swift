@@ -16,18 +16,18 @@ struct BalancesRepository {
         self.cacheManager = cacheManager
     }
     
-    func loadEnrichedBalances() async -> [Balance]? {
+    func loadEnrichedBalances(retrying: Bool = false) async -> [Balance]? {
         var enrichedBalances: [Balance]? = nil
-        
+
         if await cacheManager.hasValidCache {
             enrichedBalances = await cacheManager.getCachedBalances()
         }
-        
+
         do {
             async let balancesResponse = api.getBalances()
             async let currenciesResponse = api.getCurrencies()
             let (balancesResult, currenciesResult) = try await (balancesResponse, currenciesResponse)
-            
+
             let freshBalances = buildEnrichedBalances(
                 balances: balancesResult.data,
                 currencies: currenciesResult.data
@@ -35,18 +35,33 @@ struct BalancesRepository {
             await cacheManager.cacheBalances(freshBalances)
             await cacheManager.cacheCurrencies(currenciesResult.data)
             enrichedBalances = freshBalances
+        } catch is CancellationError {
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                return await loadEnrichedBalances(retrying: true)
+            }
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                return await loadEnrichedBalances(retrying: true)
+            }
+        } catch let apiError as APIError where apiError.statusCode == 401 {
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                return await loadEnrichedBalances(retrying: true)
+            }
         } catch {
             // Keep cached balances if available
         }
-        
+
         return enrichedBalances
     }
     
-    func loadHolds(forceRefresh: Bool = false) async -> (holds: [UexHoldItem], totalAmount: Decimal?, totalAmountUsd: Decimal?)? {
+    func loadHolds(forceRefresh: Bool = false, retrying: Bool = false) async -> (holds: [UexHoldItem], totalAmount: Decimal?, totalAmountUsd: Decimal?)? {
         if !forceRefresh, await cacheManager.hasValidHoldsCache() {
             return await cacheManager.getCachedHolds()
         }
-        
+
         do {
             let holdsResult = try await api.getUexHolds()
             let holds = holdsResult.data.holds ?? []
@@ -58,6 +73,24 @@ struct BalancesRepository {
                 totalAmountUsd: totalAmountUsd
             )
             return (holds, totalAmount, totalAmountUsd)
+        } catch is CancellationError {
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                return await loadHolds(forceRefresh: forceRefresh, retrying: true)
+            }
+            return await cacheManager.getCachedHolds()
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                return await loadHolds(forceRefresh: forceRefresh, retrying: true)
+            }
+            return await cacheManager.getCachedHolds()
+        } catch let apiError as APIError where apiError.statusCode == 401 {
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                return await loadHolds(forceRefresh: forceRefresh, retrying: true)
+            }
+            return await cacheManager.getCachedHolds()
         } catch {
             return await cacheManager.getCachedHolds()
         }

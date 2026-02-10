@@ -22,6 +22,8 @@ struct UEXiOSApp: App {
                     switch windowManager.currentWindow {
                     case .launch:
                         LaunchView(api: apiManager)
+                    case .loading:
+                        FullScreenLoaderView()
                     case .main:
                         LoggedInView(viewModel: LoggedInViewModel(api: apiManager, windowManager: windowManager))
                     }
