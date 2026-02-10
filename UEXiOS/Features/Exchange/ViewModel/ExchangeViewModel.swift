@@ -243,7 +243,8 @@ enum FeeBannerState {
     }
     
     // MARK: - API Methods
-    func loadCurrencies() async {
+    /// If `retrying` is true, we do not retry again on 401/cancellation (avoids infinite loop).
+    func loadCurrencies(retrying: Bool = false) async {
         guard loadingState != .loading else { return }
         loadingState = .loading
         
@@ -305,9 +306,25 @@ enum FeeBannerState {
             
             loadingState = .success
         } catch is CancellationError {
-            // SwiftUI may cancel `.task` during navigation / first render.
-            // Do not surface cancellation as a user-visible failure.
             loadingState = .idle
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                await loadCurrencies(retrying: true)
+            }
+            return
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            loadingState = .idle
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                await loadCurrencies(retrying: true)
+            }
+            return
+        } catch let apiError as APIError where apiError.statusCode == 401 {
+            loadingState = .idle
+            if !retrying {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                await loadCurrencies(retrying: true)
+            }
             return
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to load currencies. Please try again.")

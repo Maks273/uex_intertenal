@@ -60,3 +60,12 @@ struct PrimaryButtonSpinner: View {
         )
     }
 }
+
+#Preview {
+    TwoCircleSpinner(
+        size: 48,
+        lineWidth: 8,
+        bgColor: .gray.opacity(0.3),
+        highlightColor: .blue
+    )
+}

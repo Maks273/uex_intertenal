@@ -16,11 +16,16 @@ struct EditAvatarView: View {
 
     @State private var activeActionSheet: DashboardActionSheetItem?
     @State private var pendingPickerRoute: DashboardActionRoute?
-    @State private var showImagePicker = false
-    @State private var pickerSource: UIImagePickerController.SourceType = .photoLibrary
+    @State private var activePicker: PickerPresentation?
     @State private var selectedUIImage: UIImage?
     @State private var selectedImageURL: URL?
     @State private var showRemoveConfirm = false
+    @State private var isUploadingAvatar = false
+    
+    private struct PickerPresentation: Identifiable, Equatable {
+        let id = UUID()
+        let sourceType: UIImagePickerController.SourceType
+    }
 
     private var avatarURL: URL? {
         guard let urlString = viewModel.profilePictureUrl else { return nil }
@@ -105,13 +110,15 @@ struct EditAvatarView: View {
             .padding(.top, 16)
         }
         .navigationBarHidden(true)
-        .sheet(isPresented: $showImagePicker) {
-            ImagePicker(image: $selectedUIImage, imageURL: $selectedImageURL, sourceType: pickerSource)
+        .sheet(item: $activePicker) { picker in
+            ImagePicker(image: $selectedUIImage, imageURL: $selectedImageURL, sourceType: picker.sourceType)
                 .onDisappear {
                     guard let image = selectedUIImage else { return }
                     Task {
+                        await MainActor.run { isUploadingAvatar = true }
                         await uploadSelectedImage(image, originalURL: selectedImageURL)
                         await MainActor.run {
+                            isUploadingAvatar = false
                             selectedUIImage = nil
                             selectedImageURL = nil
                         }
@@ -127,6 +134,24 @@ struct EditAvatarView: View {
             }
         }
         .overlay {
+            if isUploadingAvatar {
+                Color.black.opacity(0.5)
+                    .ignoresSafeArea()
+                VStack(spacing: 16) {
+                    TwoCircleSpinner(
+                        size: 48,
+                        lineWidth: 8,
+                        bgColor: .gray.opacity(0.3),
+                        highlightColor: .blue
+                    )
+                    Text("Uploading photo...")
+                        .customFont(font: .robotoMedium, size: .body)
+                        .foregroundStyle(.white)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .allowsHitTesting(true)
+            }
+
             DepositWithdrawSheetOverlay(activeActionSheet: $activeActionSheet) { route in
                 // Avoid presenting a new sheet while this one is animating out.
                 pendingPickerRoute = route
@@ -161,16 +186,14 @@ struct EditAvatarView: View {
         switch route {
         case .photoLibrary:
             guard await ensurePhotoLibraryAccess() else { return }
-            pickerSource = .photoLibrary
-            showImagePicker = true
+            activePicker = PickerPresentation(sourceType: .photoLibrary)
         case .camera:
             guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
                 ToastManager.shared.show(type: .error, message: "Camera is not available on this device.")
                 return
             }
             guard await ensureCameraAccess() else { return }
-            pickerSource = .camera
-            showImagePicker = true
+            activePicker = PickerPresentation(sourceType: .camera)
         default:
             break
         }
@@ -215,7 +238,8 @@ struct EditAvatarView: View {
     }
 
     private func uploadSelectedImage(_ image: UIImage, originalURL: URL?) async {
-        guard let data = image.resized(to: 1024)?.jpegData(compressionQuality: 0.8) else { return }
+        // Smaller max dimension and slightly lower quality = smaller file = faster upload; still fine for avatar.
+        guard let data = image.resized(to: 800)?.jpegData(compressionQuality: 0.75) else { return }
         do {
             let baseName = originalURL?.deletingPathExtension().lastPathComponent.trimmingCharacters(in: .whitespacesAndNewlines)
             let safeBase = (baseName?.isEmpty == false) ? baseName! : "photo-\(Int(Date().timeIntervalSince1970))"

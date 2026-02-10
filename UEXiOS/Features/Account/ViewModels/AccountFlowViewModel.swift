@@ -243,7 +243,12 @@ final class AccountFlowViewModel: ObservableObject {
                 let fileName = safeBase + ".jpg"
 
                 let response = try await api.uploadProfileImage(data, fileName: fileName, mimeType: "image/jpeg")
-                // Always refresh user and set avatar from `/users`.
+                if let uploadData = response.data, uploadData.picture != nil || uploadData.pictureThumb != nil {
+                    user.picture = uploadData.picture
+                    user.pictureThumb = uploadData.pictureThumb
+                    bumpAvatarCacheBuster()
+                    return response.message
+                }
                 let refreshed = try await api.getUser()
                 self.user = refreshed.data
                 bumpAvatarCacheBuster()
@@ -257,7 +262,12 @@ final class AccountFlowViewModel: ObservableObject {
     
     func uploadProfileImage(data: Data, fileName: String) async throws -> String {
         let response = try await api.uploadProfileImage(data, fileName: fileName, mimeType: "image/jpeg")
-        // Always refresh user and set avatar from `/users`.
+        if let uploadData = response.data, uploadData.picture != nil || uploadData.pictureThumb != nil {
+            user.picture = uploadData.picture
+            user.pictureThumb = uploadData.pictureThumb
+            bumpAvatarCacheBuster()
+            return response.message
+        }
         let refreshed = try await api.getUser()
         self.user = refreshed.data
         bumpAvatarCacheBuster()

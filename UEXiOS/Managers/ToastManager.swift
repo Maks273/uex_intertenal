@@ -15,18 +15,18 @@ final class ToastManager: ObservableObject {
     
     @Published var toast: Toast?
     
+    /// Show one toast at a time. If a toast is already visible, this call is ignored until it is dismissed.
     func show(
         type: ToastType,
         message: String,
         duration: Double = 3
     ) {
-        let toast = Toast(type: type, message: message, duration: duration)
-        self.toast = toast
-        
+        guard toast == nil else { return }
+        let newToast = Toast(type: type, message: message, duration: duration)
+        self.toast = newToast
         ToastHaptic.trigger(for: type)
-        
         DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
-            if self.toast == toast {
+            if self.toast == newToast {
                 withAnimation {
                     self.toast = nil
                 }
