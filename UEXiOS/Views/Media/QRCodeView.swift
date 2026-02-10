@@ -23,7 +23,12 @@ struct QRCodeView: View {
                     .background(Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
             } else {
-                TwoCircleSpinner(size: 40, lineWidth: 4)
+                TwoCircleSpinner(
+                    size: 48,
+                    lineWidth: 8,
+                    bgColor: .gray.opacity(0.3),
+                    highlightColor: .blue
+                )
             }
         }
         .task {

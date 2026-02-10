@@ -40,7 +40,12 @@ struct TwoFactorQRCodeView: View {
                                 QRCodeView(address: qrText)
                                     .frame(width: 200, height: 200)
                             } else {
-                                TwoCircleSpinner(size: 40, lineWidth: 4)
+                                TwoCircleSpinner(
+                                    size: 48,
+                                    lineWidth: 8,
+                                    bgColor: .gray.opacity(0.3),
+                                    highlightColor: .blue
+                                )
                                     .frame(width: 200, height: 200)
                             }
 

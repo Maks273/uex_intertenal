@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import SwiftUI
 
 enum CashWalletsFilter: String, CaseIterable, Identifiable {
     case all = "All"
@@ -35,6 +36,7 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
     @Published var showFundsOnHold: Bool = false
     @Published var showExpandedChart: Bool = false
     @Published private(set) var holdAmountByCurrencyId: [Int: Decimal] = [:]
+    @Published private(set) var appearedWalletIds: Set<Int> = []
     
     let api: APIManagerProtocol
     private let repository: BalancesRepository
@@ -115,6 +117,20 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
         updateDisplayTexts()
         await loadBalanceHistory(interval: selectedHistoryInterval)
         loadingState = .success
+        appearedWalletIds = []
+    }
+
+    /// Call when a wallet row appears on screen; schedules staggered animation from ViewModel.
+    func recordWalletAppearance(balanceId: Int) {
+        guard !appearedWalletIds.contains(balanceId) else { return }
+        let index = filteredBalances.firstIndex(where: { $0.id == balanceId }) ?? 0
+        let delay = min(Double(index) * 0.03, 0.25)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self else { return }
+            withAnimation(Animation.easeOut(duration: 0.35)) {
+                self.appearedWalletIds.insert(balanceId)
+            }
+        }
     }
     
     func toggleBalanceVisibility() {

@@ -70,7 +70,12 @@ struct TransactionsView: View {
             
             ScrollView {
                 if viewModel.isRefreshing {
-                    TwoCircleSpinner(size: 24, lineWidth: 3, bgColor: .white.opacity(0.15), highlightColor: .white)
+                    TwoCircleSpinner(
+                        size: 48,
+                        lineWidth: 8,
+                        bgColor: Color.gray.opacity(0.3),
+                        highlightColor: Color.blue
+                    )
                         .frame(height: 60)
                 }
                 
@@ -96,7 +101,12 @@ struct TransactionsView: View {
                         }
                         
                         if viewModel.isLoadingNextPage {
-                            TwoCircleSpinner(size: 24, lineWidth: 3, bgColor: .white.opacity(0.15), highlightColor: .white)
+                            TwoCircleSpinner(
+                                size: 48,
+                                lineWidth: 8,
+                                bgColor: Color.gray.opacity(0.3),
+                                highlightColor: Color.blue
+                            )
                                 .frame(height: 60)
                         }
                     }
@@ -107,9 +117,18 @@ struct TransactionsView: View {
             .refreshable {
                 await viewModel.refreshTransactions()
             }
-            .overlay(alignment: .center) {
+            .overlay {
                 if viewModel.loadingState == .loading && viewModel.transactions.isEmpty && !viewModel.isRefreshing {
-                    TwoCircleSpinner(size: 40, lineWidth: 4, bgColor: .white.opacity(0.15), highlightColor: .white)
+                    Color.clear
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .overlay {
+                            TwoCircleSpinner(
+                                size: 48,
+                                lineWidth: 8,
+                                bgColor: Color.gray.opacity(0.3),
+                                highlightColor: Color.blue
+                            )
+                        }
                 }
             }
             .task {

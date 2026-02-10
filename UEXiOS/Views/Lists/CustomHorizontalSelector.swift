@@ -29,33 +29,47 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
         self.onSelect = onSelect
     }
     
+    private var usesScroll: Bool { options.count > 3 }
+
+    private var optionButtons: some View {
+        HStack(spacing: 16) {
+            ForEach(options, id: \.self) { option in
+                Button {
+                    onSelect(option)
+                } label: {
+                    VStack(alignment: .center, spacing: 8) {
+                        Text(title(option))
+                            .customFont(font: .robotoBold, size: .body)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .foregroundColor(selectedOption == option ? .primaryBlue : .tertiaryText)
+
+                        Rectangle()
+                            .frame(height: 1)
+                            .foregroundStyle(selectedOption == option ? .primaryBlue : .clear)
+                    }
+                    .frame(minWidth: usesScroll ? 100 : nil)
+                }
+                .buttonStyle(.plain)
+                .contentShape(Rectangle())
+            }
+        }
+    }
+
     var body: some View {
         ZStack(alignment: .bottom) {
             Rectangle()
                 .frame(height: 1)
                 .foregroundStyle(Color.white.opacity(0.08))
                 .padding(.horizontal, baseLineHorizontalInset)
-            
-            HStack(spacing: 16) {
-                ForEach(options, id: \.self) { option in
-                    Button {
-                        onSelect(option)
-                    } label: {
-                        VStack(alignment: .center, spacing: 8) {
-                            Text(title(option))
-                                .customFont(font: .robotoBold, size: .body)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .foregroundColor(selectedOption == option ? .primaryBlue : .tertiaryText)
-                            
-                            Rectangle()
-                                .frame(height: 1)
-                                .foregroundStyle(selectedOption == option ? .primaryBlue : .clear)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .contentShape(Rectangle())
+
+            if options.count > 3 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    optionButtons
+                        .fixedSize(horizontal: true, vertical: false)
                 }
+            } else {
+                optionButtons
             }
         }
     }
