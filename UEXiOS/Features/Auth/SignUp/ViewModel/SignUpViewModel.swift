@@ -38,6 +38,10 @@ import Combine
 
     func validateStep1() -> Bool {
         var hasError = false
+
+        // Normalize name inputs once to ensure consistent rule across the app.
+        firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines).ensuringLeadingCapitalLetter()
+        lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines).ensuringLeadingCapitalLetter()
         
         if firstName.isEmpty {
             showFirstNameError = true
@@ -46,6 +50,10 @@ import Combine
                 type: .error,
                 message: "First name is required"
             )
+        } else if !firstName.startsWithCapitalLetter {
+            showFirstNameError = true
+            hasError = true
+            ToastManager.shared.show(type: .error, message: "First name must start with a capital letter")
         }
         
         if lastName.isEmpty {
@@ -55,6 +63,10 @@ import Combine
                 type: .error,
                 message: "Last name is required"
             )
+        } else if !lastName.startsWithCapitalLetter {
+            showLastNameError = true
+            hasError = true
+            ToastManager.shared.show(type: .error, message: "Last name must start with a capital letter")
         }
         
         if email.isEmpty {
@@ -126,6 +138,10 @@ import Combine
     func register() async -> Bool {
         loadingState = .loading
         
+        // Ensure we always send normalized names to backend.
+        firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines).ensuringLeadingCapitalLetter()
+        lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines).ensuringLeadingCapitalLetter()
+
         let cleanedPhone = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
         let phoneValue = cleanedPhone.isEmpty ? nil : cleanedPhone
         let cleanedReferral = referralCode.trimmingCharacters(in: .whitespacesAndNewlines)

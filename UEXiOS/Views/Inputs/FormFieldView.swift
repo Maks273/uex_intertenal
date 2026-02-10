@@ -16,6 +16,7 @@ struct FormFieldView<Trailing: View>: View {
     var keyboardType: UIKeyboardType = .default
     var textInputAutocapitalization: TextInputAutocapitalization? = .never
     var autocorrectionDisabled: Bool = true
+    var inputTransform: ((String) -> String)? = nil
     var font: FontName = .robotoRegular
     var fontSize: FontSize = .headline
     var fieldHeight: CGFloat?
@@ -37,6 +38,7 @@ struct FormFieldView<Trailing: View>: View {
         keyboardType: UIKeyboardType = .default,
         textInputAutocapitalization: TextInputAutocapitalization? = .never,
         autocorrectionDisabled: Bool = true,
+        inputTransform: ((String) -> String)? = nil,
         font: FontName = .robotoRegular,
         fontSize: FontSize = .headline,
         fieldHeight: CGFloat? = nil,
@@ -54,6 +56,7 @@ struct FormFieldView<Trailing: View>: View {
         self.keyboardType = keyboardType
         self.textInputAutocapitalization = textInputAutocapitalization
         self.autocorrectionDisabled = autocorrectionDisabled
+        self.inputTransform = inputTransform
         self.font = font
         self.fontSize = fontSize
         self.fieldHeight = fieldHeight
@@ -117,6 +120,13 @@ struct FormFieldView<Trailing: View>: View {
                             hideKeyboard()
                         }
                         .onChange(of: text) { oldValue, newValue in
+                            if let inputTransform {
+                                let transformed = inputTransform(newValue)
+                                if transformed != newValue {
+                                    text = transformed
+                                    return
+                                }
+                            }
                             if !newValue.isEmpty && showError {
                                 showError = false
                             }

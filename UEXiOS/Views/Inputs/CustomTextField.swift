@@ -18,26 +18,44 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
     var placeholder: String
     var isMandatory: Bool
     var keyboardType: UIKeyboardType = .default
+    var textInputAutocapitalization: TextInputAutocapitalization? = .never
     var cornerRadius: CGFloat = 15
     var borderColor: Color = .white.opacity(0.1)
     var secureField: Bool = false
     var isEmailField: Bool = false
     var onFocusChange: ((Bool) -> Void)?
+    var inputTransform: ((String) -> String)? = nil
     @Binding var showFormatError: Bool
     private let focusBorderColor: Color = .primaryGreen
     private let errorBorderColor: Color = .primaryRed
     
-    init(text: Binding<String>, placeholder: String, isMandatory: Bool, keyboardType: UIKeyboardType = .default, cornerRadius: CGFloat = 15, borderColor: Color = .white.opacity(0.1), secureField: Bool = false, showError: Binding<Bool> = .constant(false), isEmailField: Bool = false, showFormatError: Binding<Bool> = .constant(false), onFocusChange: ((Bool) -> Void)? = nil) {
+    init(
+        text: Binding<String>,
+        placeholder: String,
+        isMandatory: Bool,
+        keyboardType: UIKeyboardType = .default,
+        textInputAutocapitalization: TextInputAutocapitalization? = .never,
+        cornerRadius: CGFloat = 15,
+        borderColor: Color = .white.opacity(0.1),
+        secureField: Bool = false,
+        showError: Binding<Bool> = .constant(false),
+        isEmailField: Bool = false,
+        showFormatError: Binding<Bool> = .constant(false),
+        inputTransform: ((String) -> String)? = nil,
+        onFocusChange: ((Bool) -> Void)? = nil
+    ) {
         self._text = text
         self.placeholder = placeholder
         self.isMandatory = isMandatory
         self.keyboardType = keyboardType
+        self.textInputAutocapitalization = textInputAutocapitalization
         self.cornerRadius = cornerRadius
         self.borderColor = borderColor
         self.secureField = secureField
         self._showError = showError
         self.isEmailField = isEmailField
         self._showFormatError = showFormatError
+        self.inputTransform = inputTransform
         self.onFocusChange = onFocusChange
     }
     
@@ -62,7 +80,15 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
                     if secureField {
                         SecuredTextFieldView(text: $text, parent: self, placeholder: placeholder, isMandatory: isMandatory)
                             .focused($isFocused)
+                            .applyTextInputAutocapitalization(textInputAutocapitalization)
                             .onChange(of: text) { oldValue, newValue in
+                                if let inputTransform {
+                                    let transformed = inputTransform(newValue)
+                                    if transformed != newValue {
+                                        text = transformed
+                                        return
+                                    }
+                                }
                                 if !newValue.isEmpty && showError {
                                     showError = false
                                 }
@@ -95,9 +121,16 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
                                 }
                                 .customFont(font: .robotoRegular, size: .headline)
                             }
-                            .textInputAutocapitalization(.never)
+                            .applyTextInputAutocapitalization(textInputAutocapitalization)
                             .focused($isFocused)
                             .onChange(of: text) { oldValue, newValue in
+                                if let inputTransform {
+                                    let transformed = inputTransform(newValue)
+                                    if transformed != newValue {
+                                        text = transformed
+                                        return
+                                    }
+                                }
                                 if !newValue.isEmpty && showError {
                                     showError = false
                                 }
@@ -173,5 +206,16 @@ struct CustomTextField: View, SecuredTextFieldParentProtocol {
     private func performToggleSecure() {
         guard let toggleSecure = self.toggleSecure else { return }
         toggleSecure(isSecure)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func applyTextInputAutocapitalization(_ value: TextInputAutocapitalization?) -> some View {
+        if let value {
+            self.textInputAutocapitalization(value)
+        } else {
+            self
+        }
     }
 }

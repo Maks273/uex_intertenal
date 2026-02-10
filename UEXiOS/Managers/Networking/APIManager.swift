@@ -963,6 +963,9 @@ final class APIManager: APIManagerProtocol {
                 }
                 let result = try jsonDecoder.decode(Result.self, from: data)
                 return result
+            } catch is CancellationError {
+                // Task cancellation is expected during navigation; keep logs clean.
+                throw CancellationError()
             } catch {
                 print("API Error: \(error.localizedDescription)")
                 throw error
@@ -984,7 +987,6 @@ final class APIManager: APIManagerProtocol {
         urlRequest.httpMethod = httpMethod.rawValue
         if includeToken, let token = KeychainManager.shared.getAccessToken() {
             urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            debugPrint(token)
         }
         return urlRequest
     }

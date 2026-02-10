@@ -47,7 +47,7 @@ struct TwoFactorSettingsView: View {
                             ) {
                                 viewModel.isMethodSheetPresented = true
                             }
-
+                            /*
                             Button {
                                 viewModel.requireTransactions.toggle()
                             } label: {
@@ -59,6 +59,7 @@ struct TwoFactorSettingsView: View {
                                 }
                             }
                             .buttonStyle(.plain)
+                             */
 
                             HStack(spacing: 12) {
                                 SecondaryActionButton(title: "Cancel", showsBorder: false) {

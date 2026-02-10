@@ -107,7 +107,7 @@ struct AccountView: View {
 
                                 VStack(alignment: .leading, spacing: 12) {
                                     //AccountSectionHeaderView(title: "Other settings")
-
+                                    /*
                                     AccountSettingsRow(title: "Language", value: accountViewModel.selectedLanguage) {}
 
                                     HStack(spacing: 10) {
@@ -130,7 +130,7 @@ struct AccountView: View {
                                     .padding(.vertical, 14)
                                     .background(Color.white.opacity(0.08))
                                     .clipShape(RoundedRectangle(cornerRadius: 16))
-
+                                    */
                                     AccountSettingsRow(title: "Log out", value: nil) {
                                         accountViewModel.requestLogoutConfirmation()
                                     }

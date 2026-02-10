@@ -8,6 +8,33 @@
 import Foundation
 
 extension String {
+    /// Trims only leading whitespace/newlines (keeps trailing while typing).
+    func trimmingLeadingWhitespaceAndNewlines() -> String {
+        // `isWhitespace` includes spaces, tabs, and newlines.
+        guard let idx = firstIndex(where: { !$0.isWhitespace }) else { return "" }
+        return String(self[idx...])
+    }
+    
+    /// Ensures the first non-whitespace character is uppercased.
+    /// Example: "maks" -> "Maks", " o'neill" -> "O'neill"
+    func ensuringLeadingCapitalLetter() -> String {
+        let trimmedLeading = trimmingLeadingWhitespaceAndNewlines()
+        guard let first = trimmedLeading.first else { return trimmedLeading }
+        let upperFirst = String(first).uppercased()
+        // Avoid work if already uppercased.
+        guard upperFirst != String(first) else { return trimmedLeading }
+        return upperFirst + trimmedLeading.dropFirst()
+    }
+    
+    /// True if the first non-whitespace character is an uppercase letter.
+    var startsWithCapitalLetter: Bool {
+        let trimmedLeading = trimmingLeadingWhitespaceAndNewlines()
+        guard let first = trimmedLeading.first else { return false }
+        let s = String(first)
+        // Require a letter and it must be uppercase.
+        return s.rangeOfCharacter(from: .letters) != nil && s == s.uppercased()
+    }
+    
     func isValidEmail() -> Bool {
         let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
         let emailPredicate = NSPredicate(format:"SELF MATCHES %@", emailRegex)

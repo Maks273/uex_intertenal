@@ -304,6 +304,11 @@ enum FeeBannerState {
             }
             
             loadingState = .success
+        } catch is CancellationError {
+            // SwiftUI may cancel `.task` during navigation / first render.
+            // Do not surface cancellation as a user-visible failure.
+            loadingState = .idle
+            return
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to load currencies. Please try again.")
             loadingState = .failure

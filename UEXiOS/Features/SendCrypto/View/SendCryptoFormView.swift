@@ -77,8 +77,14 @@ struct SendCryptoFormView: View {
             FormFieldView(
                 text: $viewModel.recipientText,
                 placeholder: "Recipient Wallet or Email",
-                keyboardType: .emailAddress,
-                textInputAutocapitalization: .never
+                keyboardType: .asciiCapable,
+                textInputAutocapitalization: .never,
+                autocorrectionDisabled: true,
+                inputTransform: { raw in
+                    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let noWhitespace = String(trimmed.filter { !$0.isWhitespace })
+                    return noWhitespace
+                }
             ) {
                 Button {
                     router.push(.sendCryptoSelectAddress(viewModel))
