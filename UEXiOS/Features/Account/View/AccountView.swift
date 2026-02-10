@@ -99,9 +99,10 @@ struct AccountView: View {
                                     AccountToggleRow(
                                         title: "Face ID enabled",
                                         isOn: Binding(
-                                            get: { accountViewModel.isFaceIdEnabled },
+                                            get: { accountViewModel.isFaceIdEnabled || accountViewModel.isFaceIdEnabling },
                                             set: { accountViewModel.requestFaceIdToggleChange($0) }
-                                        )
+                                        ),
+                                        disabled: accountViewModel.isFaceIdEnabling
                                     )
                                 }
 
