@@ -11,9 +11,10 @@ import SwiftUI
 struct AccountStatusPillView: View {
     let title: String
     let isActive: Bool
+    var onTap: (() -> Void)? = nil
 
     var body: some View {
-        HStack(spacing: 5) {
+        let content = HStack(spacing: 5) {
             if isActive {
                 Spacer()
             }
@@ -25,15 +26,32 @@ struct AccountStatusPillView: View {
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryText)
 
-                Spacer()
+            Spacer()
+
+            if onTap != nil {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primaryText.opacity(0.7))
+            }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7.5)
         .background(Color.white.opacity(0.08))
         .clipShape(Capsule())
         .overlay {
-            RoundedRectangle(cornerRadius: 16)
+            Capsule()
                 .stroke(Color.white.opacity(0.1), lineWidth: 1)
+        }
+
+        if let onTap {
+            Button(action: onTap) {
+                content
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        } else {
+            content
         }
     }
 }

@@ -62,6 +62,7 @@ enum AppRoute: Hashable {
     case accountTwoFactorQRCode(TwoFactorSetupViewModel)
     case accountTwoFactorVerifyCode(TwoFactorVerificationViewModel)
     case accountKycVerification(KycVerificationViewModel)
+    case accountKycAddressForm(AccountFlowViewModel)
     case accountEditAvatar(AccountFlowViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
@@ -173,6 +174,8 @@ enum AppRoute: Hashable {
         case let (.accountTwoFactorQRCode(vm1), .accountTwoFactorQRCode(vm2)):
             return vm1 === vm2
         case let (.accountKycVerification(vm1), .accountKycVerification(vm2)):
+            return vm1 === vm2
+        case let (.accountKycAddressForm(vm1), .accountKycAddressForm(vm2)):
             return vm1 === vm2
         case let (.accountEditAvatar(vm1), .accountEditAvatar(vm2)):
             return vm1 === vm2
@@ -345,6 +348,9 @@ enum AppRoute: Hashable {
             hasher.combine(ObjectIdentifier(vm))
         case let .accountKycVerification(vm):
             hasher.combine("accountKycVerification")
+            hasher.combine(ObjectIdentifier(vm))
+        case let .accountKycAddressForm(vm):
+            hasher.combine("accountKycAddressForm")
             hasher.combine(ObjectIdentifier(vm))
         case let .accountEditAvatar(vm):
             hasher.combine("accountEditAvatar")

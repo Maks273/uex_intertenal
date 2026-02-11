@@ -47,6 +47,7 @@
 		6080F03F2F2CC48400E2A605 /* ChangeNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F03E2F2CC48400E2A605 /* ChangeNameView.swift */; };
 		6080F0412F2CC49A00E2A605 /* ChangePhoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0402F2CC49A00E2A605 /* ChangePhoneView.swift */; };
 		6080F0432F2CC4A000E2A605 /* ChangeTimeZoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0422F2CC4A000E2A605 /* ChangeTimeZoneView.swift */; };
+		6080F0502F2CC70000E2A605 /* KycAddressFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0522F2CC70000E2A605 /* KycAddressFormView.swift */; };
 		6080F0452F2CC6D200E2A605 /* AccountStatusPillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0442F2CC6D200E2A605 /* AccountStatusPillView.swift */; };
 		6080F0472F2CC6D800E2A605 /* AccountSectionHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0462F2CC6D800E2A605 /* AccountSectionHeaderView.swift */; };
 		6080F0492F2CC6E200E2A605 /* AccountSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0482F2CC6E200E2A605 /* AccountSettingsRow.swift */; };
@@ -303,6 +304,7 @@
 		6080F03E2F2CC48400E2A605 /* ChangeNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeNameView.swift; sourceTree = "<group>"; };
 		6080F0402F2CC49A00E2A605 /* ChangePhoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePhoneView.swift; sourceTree = "<group>"; };
 		6080F0422F2CC4A000E2A605 /* ChangeTimeZoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeTimeZoneView.swift; sourceTree = "<group>"; };
+		6080F0522F2CC70000E2A605 /* KycAddressFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycAddressFormView.swift; sourceTree = "<group>"; };
 		6080F0442F2CC6D200E2A605 /* AccountStatusPillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStatusPillView.swift; sourceTree = "<group>"; };
 		6080F0462F2CC6D800E2A605 /* AccountSectionHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSectionHeaderView.swift; sourceTree = "<group>"; };
 		6080F0482F2CC6E200E2A605 /* AccountSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsRow.swift; sourceTree = "<group>"; };
@@ -667,6 +669,7 @@
 				6080F0402F2CC49A00E2A605 /* ChangePhoneView.swift */,
 				6080F03E2F2CC48400E2A605 /* ChangeNameView.swift */,
 				6080F03C2F2CC43D00E2A605 /* ChangeCityView.swift */,
+				6080F0522F2CC70000E2A605 /* KycAddressFormView.swift */,
 				6080F03A2F2CBDB900E2A605 /* AddressLineEditView.swift */,
 				6080F0382F2CBC6B00E2A605 /* ChangeStateView.swift */,
 				6080F0362F2CBA7F00E2A605 /* ChangeCountryView.swift */,
@@ -1799,6 +1802,7 @@
 				83F914162ED4DC51007BE6CB /* SecuredTextFieldView.swift in Sources */,
 				83F914102ED4D9CF007BE6CB /* SignUpStep1View.swift in Sources */,
 				6080F03D2F2CC43D00E2A605 /* ChangeCityView.swift in Sources */,
+				6080F0502F2CC70000E2A605 /* KycAddressFormView.swift in Sources */,
 				83F913E72ED4CFCA007BE6CB /* LoadingState.swift in Sources */,
 				83F914072ED4D50B007BE6CB /* LaunchView.swift in Sources */,
 				6080F04B2F2CC6E700E2A605 /* AccountToggleRow.swift in Sources */,

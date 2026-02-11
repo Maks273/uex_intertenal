@@ -48,15 +48,36 @@ struct AccountView: View {
                                 )
 
 
-                                HStack(spacing: 10) {
+                                VStack(spacing: 10) {
+                                    
                                     AccountStatusPillView(
-                                        title: accountViewModel.kycStatus == .verified ? "KYC Verified" : "KYC Not Passed",
-                                        isActive: accountViewModel.kycStatus == .verified
+                                        title: accountViewModel.isKycTier1Passed ? "KYC Tier 1 Passed" : "KYC Tier 1 Not Passed",
+                                        isActive: accountViewModel.isKycTier1Passed,
+                                        onTap: {
+                                            if accountViewModel.user.profile?.isExistAddress == false {
+                                                router.push(.accountKycAddressForm(accountViewModel))
+                                            } else {
+                                                router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api)))
+                                            }
+                                        }
                                     )
+                                    AccountStatusPillView(
+                                        title: accountViewModel.isKycTier2Passed ? "KYC Tier 2 Passed" : "KYC Tier 2 Not Passed",
+                                        isActive: accountViewModel.isKycTier2Passed,
+                                        onTap: {
+                                            if accountViewModel.user.profile?.isExistAddress == false {
+                                                router.push(.accountKycAddressForm(accountViewModel))
+                                            } else {
+                                                router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api)))
+                                            }
+                                        }
+                                    )
+                                    
                                     AccountStatusPillView(
                                         title: "2FA",
                                         isActive: accountViewModel.user.profile?.is2faEnabled ?? false
                                     )
+                                    
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
