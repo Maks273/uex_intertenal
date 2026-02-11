@@ -97,7 +97,7 @@ enum KycVerificationState {
 
 @MainActor
 final class KycVerificationViewModel: ObservableObject {
-    private let api: APIManagerProtocol
+    let api: APIManagerProtocol
 
     @Published var selectedTab: KycTab
     @Published var identityState: KycVerificationState

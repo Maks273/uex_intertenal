@@ -1,5 +1,5 @@
 {
-  "originHash" : "3f2d07eb5b13e3876982008c3fc6c6d723b6df8c2fdfec20382bee7d28626957",
+  "originHash" : "1c239e4e4fee8927df9ba3325149052a014ff67f804d41cb32e356087fa59d9d",
   "pins" : [
     {
       "identity" : "cocoalumberjack",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "a9ed4b6f9bdedce7d77046f43adfb8ce1fd54114",
         "version" : "3.9.0"
+      }
+    },
+    {
+      "identity" : "idensicmobilesdk-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SumSubstance/IdensicMobileSDK-iOS.git",
+      "state" : {
+        "revision" : "9551b08467dcef6d4126bb9f982c6db0b92136d4",
+        "version" : "1.41.0"
       }
     },
     {

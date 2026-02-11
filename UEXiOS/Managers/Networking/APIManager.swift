@@ -659,6 +659,20 @@ final class APIManager: APIManagerProtocol {
         throw lastError ?? APIError.badResponse(statusCode: 500, data: nil)
     }
 
+    func getSumSubAccessToken() async throws -> DataContainer<SumSubAccessTokenResponse> {
+        let endpoint = baseUrl + "sumsub/access-token"
+        return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<SumSubAccessTokenResponse>.self)
+    }
+
+    func getSumSubLimitedVolume() async throws -> SumSubLimitedVolumeResponse {
+        let endpoint = baseUrl + "sumsub/get-limited-volume"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: SumSubLimitedVolumeResponse.self)
+    }
+
+    func getSumSubRejectedStatus() async throws -> SumSubRejectedStatusResponse {
+        let endpoint = baseUrl + "sumsub/rejected-status"
+        return try await createRequest(url: endpoint, httpMethod: .POST, resultType: SumSubRejectedStatusResponse.self)
+    }
 
     // MARK: - Notifications
     

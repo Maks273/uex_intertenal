@@ -200,7 +200,26 @@ class MockApiManager: APIManagerProtocol {
         _ = file
         return DataContainer(data: SuccessResponse(message: "Your file successfully uploaded"), status: true)
     }
-    
+
+    func getSumSubAccessToken() async throws -> DataContainer<SumSubAccessTokenResponse> {
+        DataContainer(data: SumSubAccessTokenResponse(token: "mock-sumsub-token-for-testing"), status: true)
+    }
+
+    func getSumSubLimitedVolume() async throws -> SumSubLimitedVolumeResponse {
+        SumSubLimitedVolumeResponse(minVolume: 10_000_000)
+    }
+
+    func getSumSubRejectedStatus() async throws -> SumSubRejectedStatusResponse {
+        SumSubRejectedStatusResponse(
+            status: nil,
+            reviewStatus: nil,
+            reviewAnswer: nil,
+            moderationComment: nil,
+            rejectLabels: nil,
+            currentStatus: nil
+        )
+    }
+
     func getLatestNotifications() async throws -> DataContainer<[NotificationModel]> {
         return DataContainer(
             data: [

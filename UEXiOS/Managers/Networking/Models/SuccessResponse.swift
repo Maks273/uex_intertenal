@@ -170,3 +170,74 @@ struct KycDocumentResponse: Decodable, Identifiable {
         status = decodeFirst(String.self, ["status"])
     }
 }
+
+// MARK: - SumSub (KYC Tier 2)
+
+struct SumSubAccessTokenResponse: Decodable {
+    let token: String
+
+    enum CodingKeys: String, CodingKey {
+        case token
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        token = try c.decode(String.self, forKey: .token)
+    }
+
+    init(token: String) {
+        self.token = token
+    }
+}
+
+/// GET /api/sumsub/get-limited-volume — volume threshold for Sumsub verification.
+struct SumSubLimitedVolumeResponse: Decodable {
+    let minVolume: Int
+
+    enum CodingKeys: String, CodingKey {
+        case minVolume = "min_volume"
+    }
+}
+
+/// POST /api/sumsub/rejected-status — verification status and rejection reasons.
+struct SumSubRejectedStatusResponse: Decodable {
+    let status: Bool?
+    let reviewStatus: String?
+    let reviewAnswer: String?
+    let moderationComment: String?
+    let rejectLabels: [String]?
+    let currentStatus: String?
+
+    init(status: Bool? = nil, reviewStatus: String? = nil, reviewAnswer: String? = nil, moderationComment: String? = nil, rejectLabels: [String]? = nil, currentStatus: String? = nil) {
+        self.status = status
+        self.reviewStatus = reviewStatus
+        self.reviewAnswer = reviewAnswer
+        self.moderationComment = moderationComment
+        self.rejectLabels = rejectLabels
+        self.currentStatus = currentStatus
+    }
+
+    private struct AnyKey: CodingKey {
+        var stringValue: String
+        var intValue: Int? { nil }
+        init(_ s: String) { stringValue = s }
+        init?(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        func str(_ keys: [String]) -> String? {
+            keys.compactMap { try? c.decodeIfPresent(String.self, forKey: AnyKey($0)) }.first
+        }
+        func arr(_ keys: [String]) -> [String]? {
+            keys.compactMap { try? c.decodeIfPresent([String].self, forKey: AnyKey($0)) }.first
+        }
+        status = try c.decodeIfPresent(Bool.self, forKey: AnyKey("status"))
+        reviewStatus = str(["review_status", "reviewStatus"])
+        reviewAnswer = str(["review_answer", "reviewAnswer"])
+        moderationComment = str(["moderation_comment", "moderationComment"])
+        rejectLabels = arr(["reject_labels", "rejectLabels"])
+        currentStatus = str(["current_status", "currentStatus"])
+    }
+}

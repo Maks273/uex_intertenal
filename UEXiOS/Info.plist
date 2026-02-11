@@ -8,6 +8,10 @@
 	<string>Use the camera to capture documents for verification.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select documents from your photo library for verification.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Time to record a video for verification.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Please provide your location to complete verification.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Roboto-Bold.ttf</string>

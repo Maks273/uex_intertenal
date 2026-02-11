@@ -68,7 +68,7 @@ struct AccountView: View {
                                             if accountViewModel.user.profile?.isExistAddress == false {
                                                 router.push(.accountKycAddressForm(accountViewModel))
                                             } else {
-                                                router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api)))
+                                                router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api, selectedTab: .tier2)))
                                             }
                                         }
                                     )
