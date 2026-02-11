@@ -9,6 +9,7 @@ import SwiftUI
 
 @main
 struct UEXiOSApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var isSplashActive = false
     @StateObject private var windowManager = WindowManager()
     @StateObject private var themeManager = ThemeManager()

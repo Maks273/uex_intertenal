@@ -121,6 +121,9 @@
 		8377C5812ED8671C0020D547 /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5792ED8671C0020D547 /* APIError.swift */; };
 		8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */; };
 		F00DBACF2F9B4A1B00F00DBA /* AuthRefreshModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */; };
+		D3V1C3T02F9B4A1B00F00D01 /* DeviceTokenModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3V1C3T02F9B4A1B00F00D02 /* DeviceTokenModels.swift */; };
+		PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */; };
+		APPD2ED4D3EA007BE6CB0201 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */; };
 		8377C5832ED8671C0020D547 /* APIManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C57A2ED8671C0020D547 /* APIManager.swift */; };
 		8377C5842ED8671C0020D547 /* APIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5762ED8671C0020D547 /* APIManagerProtocol.swift */; };
 		8377C5852ED8671C0020D547 /* ErrorResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5782ED8671C0020D547 /* ErrorResponse.swift */; };
@@ -367,6 +370,9 @@
 		8377C5692ED866730020D547 /* KeychainItemAccessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainItemAccessibility.swift; sourceTree = "<group>"; };
 		8377C56A2ED866730020D547 /* KeychainWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainWrapper.swift; sourceTree = "<group>"; };
 		8377C56E2ED8671C0020D547 /* DataContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataContainer.swift; sourceTree = "<group>"; };
+		D3V1C3T02F9B4A1B00F00D02 /* DeviceTokenModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTokenModels.swift; sourceTree = "<group>"; };
+		PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
+		APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8377C56F2ED8671C0020D547 /* SuccessResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuccessResponse.swift; sourceTree = "<group>"; };
 		8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessTokenResponse.swift; sourceTree = "<group>"; };
 		F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRefreshModels.swift; sourceTree = "<group>"; };
@@ -875,6 +881,7 @@
 				8377C5732ED8671C0020D547 /* SortFilter.swift */,
 				60CBEA2C2F0FD1B500F93CB6 /* TransactionMetadata.swift */,
 				60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */,
+				D3V1C3T02F9B4A1B00F00D02 /* DeviceTokenModels.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -1200,6 +1207,8 @@
 		83F913FF2ED4D3EA007BE6CB /* Managers */ = {
 			isa = PBXGroup;
 			children = (
+				APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */,
+				PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */,
 				6093210E2F30E884009110E5 /* ToastManager.swift */,
 				60126B052F0EAADD00549457 /* ThemeManager.swift */,
 				8377C5882ED8682B0020D547 /* AppEnvironment.swift */,
@@ -1817,6 +1826,9 @@
 				8357DA952EDF484300EDF4C5 /* CreateExchangeOrderView.swift in Sources */,
 				8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */,
 				F00DBACF2F9B4A1B00F00DBA /* AuthRefreshModels.swift in Sources */,
+				D3V1C3T02F9B4A1B00F00D01 /* DeviceTokenModels.swift in Sources */,
+				PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */,
+				APPD2ED4D3EA007BE6CB0201 /* AppDelegate.swift in Sources */,
 				A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */,
 				A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */,
 				A3C0DE0A2F3A000100C0DE0A /* AccountHeaderCardView.swift in Sources */,
