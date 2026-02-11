@@ -26,6 +26,11 @@ final class APIManager: APIManagerProtocol {
     private let timeInterval = 15.0
     private let jsonDecoder = JSONDecoder()
     private let jsonEncoder = JSONEncoder()
+    private let camelCaseEncoder: JSONEncoder = {
+        let enc = JSONEncoder()
+        enc.keyEncodingStrategy = .useDefaultKeys
+        return enc
+    }()
     private var session: URLSession
     private let maxRetries = 3
     private let refreshCoordinator = RefreshCoordinator()
@@ -96,7 +101,8 @@ final class APIManager: APIManagerProtocol {
             httpMethod: .POST,
             requestBody: request,
             resultType: RegistrationResponse.self,
-            includeToken: false
+            includeToken: false,
+            bodyEncoder: camelCaseEncoder
         )
     }
 
@@ -899,7 +905,8 @@ final class APIManager: APIManagerProtocol {
         resultType: Result.Type,
         skipRetry: Bool = false,
         logErrors: Bool = true,
-        includeToken: Bool = true
+        includeToken: Bool = true,
+        bodyEncoder: JSONEncoder? = nil
     ) async throws -> Result {
         var currentRetry = 0
         while currentRetry < maxRetries {
@@ -912,8 +919,9 @@ final class APIManager: APIManagerProtocol {
                 let (data, response): (Data, URLResponse)
                 if requestBody as? [String: String] != ["": ""] {
                     var postData: Data
+                    let encoder = bodyEncoder ?? jsonEncoder
                     do {
-                        postData = try jsonEncoder.encode(requestBody)
+                        postData = try encoder.encode(requestBody)
                         postData.printJson()
                     } catch {
                         print("API Error: Encoding error for POST \(url)")
