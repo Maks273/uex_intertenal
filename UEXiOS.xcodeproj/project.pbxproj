@@ -40,6 +40,9 @@
 		6061DA102F1526F80016E335 /* CurrencyPickerPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6061DA0F2F1526F80016E335 /* CurrencyPickerPopoverView.swift */; };
 		606D44682F20E71500CA21B2 /* CashWalletsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606D44672F20E71500CA21B2 /* CashWalletsView.swift */; };
 		606D446A2F20E71700CA21B2 /* CashWalletsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606D44692F20E71700CA21B2 /* CashWalletsViewModel.swift */; };
+		607F34BF2F3CD75500D85F65 /* IdensicMobileSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 607F34BE2F3CD75500D85F65 /* IdensicMobileSDK */; };
+		607F34C12F3CD75500D85F65 /* SumSubLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607F34C02F3CD75500D85F65 /* SumSubLauncher.swift */; };
+		607F34C52F3CD75500D85F65 /* KycTier2SumSubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607F34C42F3CD75500D85F65 /* KycTier2SumSubView.swift */; };
 		6080F0372F2CBA7F00E2A605 /* ChangeCountryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0362F2CBA7F00E2A605 /* ChangeCountryView.swift */; };
 		6080F0392F2CBC6B00E2A605 /* ChangeStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0382F2CBC6B00E2A605 /* ChangeStateView.swift */; };
 		6080F03B2F2CBDB900E2A605 /* AddressLineEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F03A2F2CBDB900E2A605 /* AddressLineEditView.swift */; };
@@ -47,13 +50,13 @@
 		6080F03F2F2CC48400E2A605 /* ChangeNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F03E2F2CC48400E2A605 /* ChangeNameView.swift */; };
 		6080F0412F2CC49A00E2A605 /* ChangePhoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0402F2CC49A00E2A605 /* ChangePhoneView.swift */; };
 		6080F0432F2CC4A000E2A605 /* ChangeTimeZoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0422F2CC4A000E2A605 /* ChangeTimeZoneView.swift */; };
-		6080F0502F2CC70000E2A605 /* KycAddressFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0522F2CC70000E2A605 /* KycAddressFormView.swift */; };
 		6080F0452F2CC6D200E2A605 /* AccountStatusPillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0442F2CC6D200E2A605 /* AccountStatusPillView.swift */; };
 		6080F0472F2CC6D800E2A605 /* AccountSectionHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0462F2CC6D800E2A605 /* AccountSectionHeaderView.swift */; };
 		6080F0492F2CC6E200E2A605 /* AccountSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0482F2CC6E200E2A605 /* AccountSettingsRow.swift */; };
 		6080F04B2F2CC6E700E2A605 /* AccountToggleRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F04A2F2CC6E700E2A605 /* AccountToggleRow.swift */; };
 		6080F04D2F2CC6EE00E2A605 /* AccountSwitchToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F04C2F2CC6EE00E2A605 /* AccountSwitchToggleStyle.swift */; };
 		6080F04F2F2CC6F400E2A605 /* AccountInfoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F04E2F2CC6F400E2A605 /* AccountInfoRow.swift */; };
+		6080F0502F2CC70000E2A605 /* KycAddressFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0522F2CC70000E2A605 /* KycAddressFormView.swift */; };
 		6083BD5E2F100B8A0040F828 /* FilterDropdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD5D2F100B8A0040F828 /* FilterDropdownView.swift */; };
 		6083BD602F104C990040F828 /* DateRangePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD5F2F104C990040F828 /* DateRangePickerView.swift */; };
 		6083BD662F1126F10040F828 /* Balance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6083BD642F1126F10040F828 /* Balance.swift */; };
@@ -121,10 +124,6 @@
 		8377C5802ED8671C0020D547 /* SortFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5732ED8671C0020D547 /* SortFilter.swift */; };
 		8377C5812ED8671C0020D547 /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5792ED8671C0020D547 /* APIError.swift */; };
 		8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */; };
-		F00DBACF2F9B4A1B00F00DBA /* AuthRefreshModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */; };
-		D3V1C3T02F9B4A1B00F00D01 /* DeviceTokenModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3V1C3T02F9B4A1B00F00D02 /* DeviceTokenModels.swift */; };
-		PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */; };
-		APPD2ED4D3EA007BE6CB0201 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */; };
 		8377C5832ED8671C0020D547 /* APIManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C57A2ED8671C0020D547 /* APIManager.swift */; };
 		8377C5842ED8671C0020D547 /* APIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5762ED8671C0020D547 /* APIManagerProtocol.swift */; };
 		8377C5852ED8671C0020D547 /* ErrorResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5782ED8671C0020D547 /* ErrorResponse.swift */; };
@@ -254,12 +253,16 @@
 		A3C0DE632F3A000100C0DE63 /* AccountChooseCountryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE622F3A000100C0DE62 /* AccountChooseCountryViewModel.swift */; };
 		A76E263B1F384B0293A69FB4 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */; };
 		A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9F0C2A02F9B1A1B00ABCDEF /* UserResponse.swift */; };
+		APPD2ED4D3EA007BE6CB0201 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */; };
 		C0FFEE000000000000000301 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000201 /* DocumentPicker.swift */; };
 		C0FFEE000000000000000302 /* PhotoLibraryPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000202 /* PhotoLibraryPicker.swift */; };
 		C0FFEE000000000000000303 /* CameraPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000203 /* CameraPickerSheet.swift */; };
 		C0FFEE000000000000000304 /* KycCameraCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000204 /* KycCameraCaptureView.swift */; };
 		C0FFEE000000000000000502 /* KycAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000501 /* KycAPIManagerProtocol.swift */; };
 		C92BDAFEC5494318BE5C0374 /* FormFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA88E753040048959DFF6C48 /* FormFieldView.swift */; };
+		D3V1C3T02F9B4A1B00F00D01 /* DeviceTokenModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3V1C3T02F9B4A1B00F00D02 /* DeviceTokenModels.swift */; };
+		F00DBACF2F9B4A1B00F00DBA /* AuthRefreshModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */; };
+		PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -304,13 +307,13 @@
 		6080F03E2F2CC48400E2A605 /* ChangeNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeNameView.swift; sourceTree = "<group>"; };
 		6080F0402F2CC49A00E2A605 /* ChangePhoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePhoneView.swift; sourceTree = "<group>"; };
 		6080F0422F2CC4A000E2A605 /* ChangeTimeZoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeTimeZoneView.swift; sourceTree = "<group>"; };
-		6080F0522F2CC70000E2A605 /* KycAddressFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycAddressFormView.swift; sourceTree = "<group>"; };
 		6080F0442F2CC6D200E2A605 /* AccountStatusPillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStatusPillView.swift; sourceTree = "<group>"; };
 		6080F0462F2CC6D800E2A605 /* AccountSectionHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSectionHeaderView.swift; sourceTree = "<group>"; };
 		6080F0482F2CC6E200E2A605 /* AccountSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsRow.swift; sourceTree = "<group>"; };
 		6080F04A2F2CC6E700E2A605 /* AccountToggleRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountToggleRow.swift; sourceTree = "<group>"; };
 		6080F04C2F2CC6EE00E2A605 /* AccountSwitchToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSwitchToggleStyle.swift; sourceTree = "<group>"; };
 		6080F04E2F2CC6F400E2A605 /* AccountInfoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountInfoRow.swift; sourceTree = "<group>"; };
+		6080F0522F2CC70000E2A605 /* KycAddressFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycAddressFormView.swift; sourceTree = "<group>"; };
 		6083BD5D2F100B8A0040F828 /* FilterDropdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterDropdownView.swift; sourceTree = "<group>"; };
 		6083BD5F2F104C990040F828 /* DateRangePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRangePickerView.swift; sourceTree = "<group>"; };
 		6083BD642F1126F10040F828 /* Balance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Balance.swift; sourceTree = "<group>"; };
@@ -372,12 +375,8 @@
 		8377C5692ED866730020D547 /* KeychainItemAccessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainItemAccessibility.swift; sourceTree = "<group>"; };
 		8377C56A2ED866730020D547 /* KeychainWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainWrapper.swift; sourceTree = "<group>"; };
 		8377C56E2ED8671C0020D547 /* DataContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataContainer.swift; sourceTree = "<group>"; };
-		D3V1C3T02F9B4A1B00F00D02 /* DeviceTokenModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTokenModels.swift; sourceTree = "<group>"; };
-		PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
-		APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8377C56F2ED8671C0020D547 /* SuccessResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuccessResponse.swift; sourceTree = "<group>"; };
 		8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessTokenResponse.swift; sourceTree = "<group>"; };
-		F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRefreshModels.swift; sourceTree = "<group>"; };
 		8377C5712ED8671C0020D547 /* Pagination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pagination.swift; sourceTree = "<group>"; };
 		8377C5722ED8671C0020D547 /* PaginationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaginationContainer.swift; sourceTree = "<group>"; };
 		8377C5732ED8671C0020D547 /* SortFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortFilter.swift; sourceTree = "<group>"; };
@@ -503,6 +502,8 @@
 		A3C0DE442F3A000100C0DE44 /* KycFilePickerRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycFilePickerRow.swift; sourceTree = "<group>"; };
 		A3C0DE452F3A000100C0DE45 /* KycRequirementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycRequirementsView.swift; sourceTree = "<group>"; };
 		A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycTierPlaceholderView.swift; sourceTree = "<group>"; };
+		607F34C02F3CD75500D85F65 /* SumSubLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SumSubLauncher.swift; sourceTree = "<group>"; };
+		607F34C42F3CD75500D85F65 /* KycTier2SumSubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycTier2SumSubView.swift; sourceTree = "<group>"; };
 		A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycDocumentFileRow.swift; sourceTree = "<group>"; };
 		A3C0DE5A2F3A000100C0DE5A /* AccountAvatarCircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAvatarCircleView.swift; sourceTree = "<group>"; };
 		A3C0DE5C2F3A000100C0DE5C /* EditAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditAvatarView.swift; sourceTree = "<group>"; };
@@ -510,13 +511,17 @@
 		A3C0DE602F3A000100C0DE60 /* AccountChooseCountryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountChooseCountryView.swift; sourceTree = "<group>"; };
 		A3C0DE622F3A000100C0DE62 /* AccountChooseCountryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountChooseCountryViewModel.swift; sourceTree = "<group>"; };
 		A9F0C2A02F9B1A1B00ABCDEF /* UserResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserResponse.swift; sourceTree = "<group>"; };
+		APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000201 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000202 /* PhotoLibraryPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryPicker.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000203 /* CameraPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerSheet.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000204 /* KycCameraCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycCameraCaptureView.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000501 /* KycAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		CA88E753040048959DFF6C48 /* FormFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormFieldView.swift; sourceTree = "<group>"; };
+		D3V1C3T02F9B4A1B00F00D02 /* DeviceTokenModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTokenModels.swift; sourceTree = "<group>"; };
 		DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRefreshModels.swift; sourceTree = "<group>"; };
+		PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -525,6 +530,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				83E255432F2134D6006BF209 /* SVGKitSwift in Frameworks */,
+				607F34BF2F3CD75500D85F65 /* IdensicMobileSDK in Frameworks */,
 				83E255412F2134D6006BF209 /* SVGKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -592,14 +598,24 @@
 			children = (
 				603405462F2D0C7100179AFF /* ViewModel */,
 				603405452F2D0C6800179AFF /* View */,
+				607F34C22F3CD75500D85F65 /* SumSub */,
 			);
 			path = KYCVerification;
+			sourceTree = "<group>";
+		};
+		607F34C22F3CD75500D85F65 /* SumSub */ = {
+			isa = PBXGroup;
+			children = (
+				607F34C02F3CD75500D85F65 /* SumSubLauncher.swift */,
+			);
+			path = SumSub;
 			sourceTree = "<group>";
 		};
 		603405452F2D0C6800179AFF /* View */ = {
 			isa = PBXGroup;
 			children = (
 				A3C0DE2A2F3A000100C0DE2A /* KycVerificationView.swift */,
+				607F34C42F3CD75500D85F65 /* KycTier2SumSubView.swift */,
 				A3C0DE482F3A000100C0DE48 /* Components */,
 				A3C0DE492F3A000100C0DE49 /* Sections */,
 				A3C0DE4A2F3A000100C0DE4A /* Forms */,
@@ -1667,6 +1683,7 @@
 			packageProductDependencies = (
 				83E255402F2134D6006BF209 /* SVGKit */,
 				83E255422F2134D6006BF209 /* SVGKitSwift */,
+				607F34BE2F3CD75500D85F65 /* IdensicMobileSDK */,
 			);
 			productName = UEXiOS;
 			productReference = 83F913BE2ED4CAAF007BE6CB /* UEXiOS.app */;
@@ -1698,6 +1715,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				83E2553F2F2134D6006BF209 /* XCRemoteSwiftPackageReference "SVGKit" */,
+				607F34BD2F3CD75500D85F65 /* XCRemoteSwiftPackageReference "IdensicMobileSDK-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 83F913BF2ED4CAAF007BE6CB /* Products */;
@@ -1849,6 +1867,8 @@
 				A3C0DE272F3A000100C0DE27 /* AccountSecurityViews.swift in Sources */,
 				A3C0DE292F3A000100C0DE29 /* KycVerificationViewModel.swift in Sources */,
 				A3C0DE2B2F3A000100C0DE2B /* KycVerificationView.swift in Sources */,
+				607F34C12F3CD75500D85F65 /* SumSubLauncher.swift in Sources */,
+				607F34C52F3CD75500D85F65 /* KycTier2SumSubView.swift in Sources */,
 				A3C0DE2C2F3A000100C0DE2C /* KycStatus.swift in Sources */,
 				A3C0DE2E2F3A000100C0DE2E /* IdentityVerificationSection.swift in Sources */,
 				A3C0DE2F2F3A000100C0DE2F /* AddressVerificationSection.swift in Sources */,
@@ -2206,6 +2226,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		607F34BD2F3CD75500D85F65 /* XCRemoteSwiftPackageReference "IdensicMobileSDK-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SumSubstance/IdensicMobileSDK-iOS.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.41.0;
+			};
+		};
 		83E2553F2F2134D6006BF209 /* XCRemoteSwiftPackageReference "SVGKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SVGKit/SVGKit";
@@ -2217,6 +2245,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		607F34BE2F3CD75500D85F65 /* IdensicMobileSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 607F34BD2F3CD75500D85F65 /* XCRemoteSwiftPackageReference "IdensicMobileSDK-iOS" */;
+			productName = IdensicMobileSDK;
+		};
 		83E255402F2134D6006BF209 /* SVGKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 83E2553F2F2134D6006BF209 /* XCRemoteSwiftPackageReference "SVGKit" */;

@@ -59,7 +59,7 @@ struct KycVerificationView: View {
                             case .address:
                                 AddressVerificationSection(viewModel: viewModel)
                             case .tier2:
-                                KycTierPlaceholderView()
+                                KycTier2SumSubView(api: viewModel.api)
                             }
                         }
                         .zIndex(0)
