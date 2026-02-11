@@ -75,6 +75,16 @@ struct RegistrationRequest: Encodable {
     let phone: String?
     let type: String
     let code: String?
+    
+    enum CodingKeys: String, CodingKey {
+        case firstName = "first_name"
+        case lastName = "last_name"
+        case email, password
+        case passwordConfirmation = "password_confirmation"
+        case defaultCountry, carrierCode
+        case formattedPhone = "formattedPhone"
+        case phone,type,code
+    }
 }
 
 struct RegistrationEmailCheckRequest: Encodable {
