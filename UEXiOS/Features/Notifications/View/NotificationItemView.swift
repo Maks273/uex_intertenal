@@ -56,17 +56,17 @@ struct NotificationItemView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignSystem.Spacing.m) {
             // Date and unread indicator
             HStack(spacing: 6) {
                 Text(notification.createdAt ?? "")
-                    .customFont(font: .robotoRegular, size: .footnote)
+                    .customFont(font: .robotoRegular, size: .body)
                     .foregroundStyle(.secondaryText)
                 
                 if notification.isRead == false || notification.isRead == nil {
                     Circle()
                         .fill(Color.primaryBlue)
-                        .frame(width: 6, height: 6)
+                        .frame(width: 10, height: 10)
                 }
                 
                 Spacer()
@@ -83,19 +83,19 @@ struct NotificationItemView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let ip = details.ip {
                         Text("IP: \(ip)")
-                            .customFont(font: .robotoRegular, size: .body)
+                            .customFont(font: .robotoRegular, size: .headline)
                             .foregroundStyle(.white)
                     }
                     
                     if let device = details.device {
                         Text("Device: \(device)")
-                            .customFont(font: .robotoRegular, size: .body)
+                            .customFont(font: .robotoRegular, size: .headline)
                             .foregroundStyle(.white)
                     }
                     
                     if let location = details.location {
                         Text("Location: \(location)")
-                            .customFont(font: .robotoRegular, size: .body)
+                            .customFont(font: .robotoRegular, size: .headline)
                             .foregroundStyle(.white)
                     }
                 }
@@ -120,20 +120,29 @@ struct NotificationItemView: View {
                     // TODO: Handle link navigation
                 } label: {
                     Text(linkTitle)
-                        .customFont(font: .robotoRegular, size: .body)
+                        .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(.white.opacity(0.1))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .padding(.vertical, DesignSystem.Spacing.sm)
+                        .background(Color.white.opacity(DesignSystem.Opacity.soft))
+                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.s))
                 }
             }
+            
+            if let isRead = notification.isRead, isRead {
+                Rectangle()
+                    .fill(Color.white.opacity(DesignSystem.Opacity.soft))
+                    .frame(height: 1)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, DesignSystem.Spacing.m)
+                    .padding(.horizontal, -DesignSystem.Spacing.lg)
+            }
         }
-        .padding(15)
+        .padding(DesignSystem.Spacing.lg)
         .background(
-            notification.isRead == true 
-                ? Color.white.opacity(0.05) 
-                : Color.white.opacity(0.08)
+            notification.isRead == true
+                ? Color.clear
+                : Color.white.opacity(DesignSystem.Opacity.soft)
         )
     }
 }
