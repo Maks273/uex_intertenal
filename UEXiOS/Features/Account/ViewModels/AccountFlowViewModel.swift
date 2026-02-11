@@ -83,12 +83,24 @@ final class AccountFlowViewModel: ObservableObject {
     }
 
     var kycStatus: KYCStatus {
-        if user.isAddressVerified == true,
-           user.isIdentityVerified == true,
-           user.isSubVerified == true {
+        if isKycTier1Passed, isKycTier2Passed {
             return .verified
         }
         return .notPassed
+    }
+
+    /// Tier 1: address OR identity verified (from user.verification or top-level user)
+    var isKycTier1Passed: Bool {
+        let v = user.verification
+        let address = v?.isAddressVerified ?? user.isAddressVerified ?? false
+        let identity = v?.isIdentityVerified ?? user.isIdentityVerified ?? false
+        return address || identity
+    }
+
+    /// Tier 2: sub verified (from user.verification or top-level user)
+    var isKycTier2Passed: Bool {
+        let v = user.verification
+        return v?.isSubVerified ?? user.isSubVerified ?? false
     }
 
     // MARK: - Update Functions

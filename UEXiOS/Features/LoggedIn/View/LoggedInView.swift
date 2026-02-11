@@ -33,7 +33,7 @@ struct LoggedInView: View {
             Image(.backgraundIc)
                 .resizable()
                 .ignoresSafeArea()
-            
+
             VStack(alignment: .leading, spacing: 0) {
                 if viewModel.selectedTab == .home {
                     HStack(alignment: .center, spacing: 5) {
