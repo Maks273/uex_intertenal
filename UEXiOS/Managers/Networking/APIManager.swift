@@ -58,6 +58,7 @@ final class APIManager: APIManagerProtocol {
             httpMethod: .POST,
             requestBody: model,
             resultType: DataContainer<LoginResponse>.self,
+            skipRetry: true,
             includeToken: false
         )
     }
@@ -80,6 +81,29 @@ final class APIManager: APIManagerProtocol {
     func logout() async throws -> NoContent {
         let endpoint = baseUrl + "authentication/logout"
         return try await createRequest(url: endpoint, httpMethod: .POST, resultType: NoContent.self, skipRetry: true)
+    }
+
+    func registerDeviceToken(_ deviceToken: String) async throws -> NoContent {
+        let endpoint = baseUrl + "device-tokens/register"
+        let request = DeviceTokenRegisterRequest(device_token: deviceToken, platform: "ios")
+        return try await createRequest(
+            url: endpoint,
+            httpMethod: .POST,
+            requestBody: request,
+            resultType: NoContent.self
+        )
+    }
+
+    func removeDeviceToken(_ deviceToken: String) async throws -> NoContent {
+        let endpoint = baseUrl + "device-tokens/remove"
+        let request = DeviceTokenRemoveRequest(device_token: deviceToken)
+        return try await createRequest(
+            url: endpoint,
+            httpMethod: .POST,
+            requestBody: request,
+            resultType: NoContent.self,
+            skipRetry: true
+        )
     }
 
     func checkRegistrationEmail(_ email: String) async throws -> DataContainer<SuccessResponse> {
@@ -1027,11 +1051,12 @@ final class APIManager: APIManagerProtocol {
     }
     
     private func deleteDeviceToken() async {
-//        if let userId = SessionManager.shared.currentUser?.id, let deviceToken = UserDefaultsManager.deviceToken {
-//            do {
-//                _ = try await deleteDeviceToken(DeviceTokenRequest(user: userId, token: deviceToken))
-//            } catch { }
-//        }
+        guard let token = PushNotificationManager.shared.deviceTokenString else { return }
+        do {
+            _ = try await removeDeviceToken(token)
+        } catch {
+            print("API: Failed to remove device token: \(error.localizedDescription)")
+        }
     }
 }
 

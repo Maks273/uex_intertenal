@@ -39,6 +39,14 @@ class MockApiManager: APIManagerProtocol {
         return NoContent()
     }
 
+    func registerDeviceToken(_ deviceToken: String) async throws -> NoContent {
+        return NoContent()
+    }
+
+    func removeDeviceToken(_ deviceToken: String) async throws -> NoContent {
+        return NoContent()
+    }
+
     func checkRegistrationEmail(_ email: String) async throws -> DataContainer<SuccessResponse> {
         return DataContainer(data: SuccessResponse(message: "Email is available"), status: true)
     }

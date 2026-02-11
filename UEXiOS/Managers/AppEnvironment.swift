@@ -5,6 +5,13 @@
 //  Created by Maks Paidych on 27.11.2025.
 //
 
+import Foundation
+
+enum BundleID {
+    static var current: String {
+        Bundle.main.bundleIdentifier ?? "com.quanta.tech.systems.llc.uex.app"
+    }
+}
 
 enum AppEnvironment {
     case DEBUG
@@ -12,7 +19,6 @@ enum AppEnvironment {
 }
 
 struct Constants {
-    
     static var environment: AppEnvironment {
         #if DEBUG
         return .DEBUG
@@ -20,5 +26,4 @@ struct Constants {
         return .APPSTORE
         #endif
     }
-    
 }

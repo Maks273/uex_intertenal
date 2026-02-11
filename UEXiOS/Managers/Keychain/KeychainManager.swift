@@ -12,25 +12,40 @@ import UIKit
 class KeychainManager {
     static let shared = KeychainManager()
     
-    private let ACCESS_TOKEN_KEY = "com.quanta.tech.systems.llc.uex.UEXiOS.token"
-    private let REFRESH_TOKEN_KEY = "com.quanta.tech.systems.llc.uex.UEXiOS.refresh.token"
+    /// UserDefaults key that ties keychain to current app install. Cleared on app delete; keychain may persist.
+    private let keychainBoundToInstallKey = "uex.keychainBoundToInstall"
+    
+    private var accessTokenKey: String { "\(BundleID.current).token" }
+    private var refreshTokenKey: String { "\(BundleID.current).refresh.token" }
     
     private init() {}
     
     func setAccessToken(_ value: String) {
-        KeychainWrapper.standard.set(value, forKey: ACCESS_TOKEN_KEY, withAccessibility: .afterFirstUnlockThisDeviceOnly)
+        KeychainWrapper.standard.set(value, forKey: accessTokenKey, withAccessibility: .afterFirstUnlockThisDeviceOnly)
+        UserDefaults.standard.set(true, forKey: keychainBoundToInstallKey)
     }
     
     func getAccessToken() -> String? {
-        return KeychainWrapper.standard.string(forKey: ACCESS_TOKEN_KEY)
+        let token = KeychainWrapper.standard.string(forKey: accessTokenKey)
+        if token != nil && UserDefaults.standard.object(forKey: keychainBoundToInstallKey) == nil {
+            performLogout()
+            return nil
+        }
+        return token
     }
     
     func setRefreshToken(_ value: String) {
-        KeychainWrapper.standard.set(value, forKey: REFRESH_TOKEN_KEY, withAccessibility: .afterFirstUnlockThisDeviceOnly)
+        KeychainWrapper.standard.set(value, forKey: refreshTokenKey, withAccessibility: .afterFirstUnlockThisDeviceOnly)
+        UserDefaults.standard.set(true, forKey: keychainBoundToInstallKey)
     }
     
     func getRefreshToken() -> String? {
-        return KeychainWrapper.standard.string(forKey: REFRESH_TOKEN_KEY)
+        let token = KeychainWrapper.standard.string(forKey: refreshTokenKey)
+        if token != nil && UserDefaults.standard.object(forKey: keychainBoundToInstallKey) == nil {
+            performLogout()
+            return nil
+        }
+        return token
     }
     
     func logout() {
@@ -42,9 +57,7 @@ class KeychainManager {
         _ = KeychainWrapper.standard.removeAllKeys()
         
         // Clear UserDefaults (if any user data is stored there)
-        if let bundleID = Bundle.main.bundleIdentifier {
-            UserDefaults.standard.removePersistentDomain(forName: bundleID)
-        }
+        UserDefaults.standard.removePersistentDomain(forName: BundleID.current)
         
         // Clear notification badge count
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()

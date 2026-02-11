@@ -96,6 +96,7 @@ class LoggedInViewModel: ObservableObject {
         isLoggingOut = true
         defer { isLoggingOut = false }
 
+        await PushNotificationManager.shared.removeFromBackend(api: api)
         do {
             _ = try await api.logout()
             KeychainManager.shared.logout()

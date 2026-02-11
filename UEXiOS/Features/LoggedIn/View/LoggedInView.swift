@@ -7,6 +7,7 @@
 
 import SwiftUI
 import LocalAuthentication
+import UserNotifications
 
 struct LoggedInView: View {
     @EnvironmentObject private var themeManager: ThemeManager
@@ -20,6 +21,7 @@ struct LoggedInView: View {
     @State private var isAuthenticatingFaceId = false
     @State private var isFaceIdLocked = false
     @State private var isConfirmingDisableFaceId = false
+    @State private var showNotificationPermissionAlert = false
     
     init(viewModel: LoggedInViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -255,6 +257,7 @@ struct LoggedInView: View {
             case .inactive:
                 break
             case .active:
+                PushNotificationManager.shared.clearBadge()
                 if wasInBackground {
                     wasInBackground = false
                     isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
@@ -262,6 +265,40 @@ struct LoggedInView: View {
                 }
             default:
                 break
+            }
+        }
+        .onAppear {
+            Task {
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                let center = UNUserNotificationCenter.current()
+                let settings = await center.notificationSettings()
+                await MainActor.run {
+                    switch settings.authorizationStatus {
+                    case .notDetermined:
+                        showNotificationPermissionAlert = true
+                    case .authorized, .provisional:
+                        UIApplication.shared.registerForRemoteNotifications()
+                        Task { await PushNotificationManager.shared.registerWithBackend(api: viewModel.api) }
+                    default:
+                        break
+                    }
+                }
+            }
+        }
+        .alert("Notifications", isPresented: $showNotificationPermissionAlert) {
+            Button("Allow") {
+                Task {
+                    _ = await PushNotificationManager.shared.requestPermissionIfNeeded()
+                    await PushNotificationManager.shared.registerWithBackend(api: viewModel.api)
+                }
+            }
+            Button("Not now", role: .cancel) { }
+        } message: {
+            Text("Allow notifications to receive important updates about your account.")
+        }
+        .onReceive(NotificationCenter.default.publisher(for: PushNotificationManager.deviceTokenDidUpdateNotification)) { _ in
+            Task {
+                await PushNotificationManager.shared.registerWithBackend(api: viewModel.api)
             }
         }
     }
