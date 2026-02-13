@@ -134,6 +134,12 @@ struct AccountView: View {
                                     .background(Color.white.opacity(0.08))
                                     .clipShape(RoundedRectangle(cornerRadius: 16))
                                     */
+                                    #if DEBUG
+                                    AccountSettingsRow(title: "Test Crash (Crashlytics)", value: nil) {
+                                        CrashlyticsHelper.triggerTestCrash()
+                                    }
+                                    .padding(.vertical, 15)
+                                    #endif
                                     AccountSettingsRow(title: "Log out", value: nil) {
                                         accountViewModel.requestLogoutConfirmation()
                                     }
