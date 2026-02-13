@@ -223,6 +223,8 @@
 		A10000000000000000000020 /* PaymentMethodListCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* PaymentMethodListCardView.swift */; };
 		A10000000000000000000021 /* SecondaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* SecondaryActionButton.swift */; };
 		A3C0DE012F3A000100C0DE01 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE022F3A000100C0DE02 /* AccountView.swift */; };
+		A3C0DE512F3A000100C0DE51 /* CompleteAccountSetupSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE502F3A000100C0DE50 /* CompleteAccountSetupSheetView.swift */; };
+		A3C0DE532F3A000100C0DE53 /* CompleteAccountSetupCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE522F3A000100C0DE52 /* CompleteAccountSetupCardView.swift */; };
 		A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE072F3A000100C0DE07 /* AccountFlowViewModel.swift */; };
 		A3C0DE0A2F3A000100C0DE0A /* AccountHeaderCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */; };
 		A3C0DE0C2F3A000100C0DE0C /* AccountInformationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE0B2F3A000100C0DE0B /* AccountInformationView.swift */; };
@@ -484,6 +486,8 @@
 		A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountHeaderCardView.swift; sourceTree = "<group>"; };
 		A3C0DE0B2F3A000100C0DE0B /* AccountInformationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountInformationView.swift; sourceTree = "<group>"; };
 		A3C0DE0D2F3A000100C0DE0D /* AccountEditContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountEditContainer.swift; sourceTree = "<group>"; };
+		A3C0DE502F3A000100C0DE50 /* CompleteAccountSetupSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompleteAccountSetupSheetView.swift; sourceTree = "<group>"; };
+		A3C0DE522F3A000100C0DE52 /* CompleteAccountSetupCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompleteAccountSetupCardView.swift; sourceTree = "<group>"; };
 		A3C0DE202F3A000100C0DE20 /* AccountSecurityViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSecurityViewModels.swift; sourceTree = "<group>"; };
 		A3C0DE222F3A000100C0DE22 /* ChangeEmailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeEmailView.swift; sourceTree = "<group>"; };
 		A3C0DE242F3A000100C0DE24 /* ChangePasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePasswordView.swift; sourceTree = "<group>"; };
@@ -1557,6 +1561,7 @@
 				60E2AC812F339A2D00FBF6C7 /* TwoFactorVerification */,
 				6080F0352F2CBA7300E2A605 /* EditViews */,
 				A3C0DE022F3A000100C0DE02 /* AccountView.swift */,
+				A3C0DE502F3A000100C0DE50 /* CompleteAccountSetupSheetView.swift */,
 				A3C0DE0B2F3A000100C0DE0B /* AccountInformationView.swift */,
 				A3C0DE0D2F3A000100C0DE0D /* AccountEditContainer.swift */,
 			);
@@ -1585,6 +1590,7 @@
 				6080F0462F2CC6D800E2A605 /* AccountSectionHeaderView.swift */,
 				6080F0442F2CC6D200E2A605 /* AccountStatusPillView.swift */,
 				A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */,
+				A3C0DE522F3A000100C0DE52 /* CompleteAccountSetupCardView.swift */,
 				A3C0DE5A2F3A000100C0DE5A /* AccountAvatarCircleView.swift */,
 			);
 			path = Components;
@@ -1845,6 +1851,8 @@
 				8357DA872EDF046800EDF4C5 /* TransactionDetailsViewModel.swift in Sources */,
 				838FBD592EDE26D0000C7EAF /* LoggedInView.swift in Sources */,
 				A3C0DE012F3A000100C0DE01 /* AccountView.swift in Sources */,
+				A3C0DE512F3A000100C0DE51 /* CompleteAccountSetupSheetView.swift in Sources */,
+				A3C0DE532F3A000100C0DE53 /* CompleteAccountSetupCardView.swift in Sources */,
 				8357DA952EDF484300EDF4C5 /* CreateExchangeOrderView.swift in Sources */,
 				8377C5822ED8671C0020D547 /* AccessTokenResponse.swift in Sources */,
 				F00DBACF2F9B4A1B00F00DBA /* AuthRefreshModels.swift in Sources */,

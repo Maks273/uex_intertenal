@@ -12,6 +12,15 @@ struct AccountView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @ObservedObject private var loggedInViewModel: LoggedInViewModel
     @ObservedObject private var accountViewModel: AccountFlowViewModel
+    @State private var showCompleteAccountSetupSheet = false
+
+    private var accountSetupCompletedCount: Int {
+        var n = 0
+        if accountViewModel.isKycTier1Passed { n += 1 }
+        if accountViewModel.isKycTier2Passed { n += 1 }
+        if accountViewModel.user.profile?.is2faEnabled == true { n += 1 }
+        return n
+    }
 
     init(viewModel: LoggedInViewModel) {
         self.loggedInViewModel = viewModel
@@ -48,38 +57,10 @@ struct AccountView: View {
                                 )
 
 
-                                VStack(spacing: 10) {
-                                    
-                                    AccountStatusPillView(
-                                        title: accountViewModel.isKycTier1Passed ? "KYC Tier 1 Passed" : "KYC Tier 1 Not Passed",
-                                        isActive: accountViewModel.isKycTier1Passed,
-                                        onTap: {
-                                            if accountViewModel.user.profile?.isExistAddress == false {
-                                                router.push(.accountKycAddressForm(accountViewModel))
-                                            } else {
-                                                router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api)))
-                                            }
-                                        }
-                                    )
-                                    AccountStatusPillView(
-                                        title: accountViewModel.isKycTier2Passed ? "KYC Tier 2 Passed" : "KYC Tier 2 Not Passed",
-                                        isActive: accountViewModel.isKycTier2Passed,
-                                        onTap: {
-                                            if accountViewModel.user.profile?.isExistAddress == false {
-                                                router.push(.accountKycAddressForm(accountViewModel))
-                                            } else {
-                                                router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api, selectedTab: .tier2)))
-                                            }
-                                        }
-                                    )
-                                    
-                                    AccountStatusPillView(
-                                        title: "2FA",
-                                        isActive: accountViewModel.user.profile?.is2faEnabled ?? false
-                                    )
-                                    
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                                CompleteAccountSetupCardView(
+                                    completedCount: accountSetupCompletedCount,
+                                    onTap: { showCompleteAccountSetupSheet = true }
+                                )
 
                                 VStack(alignment: .leading, spacing: 12) {
                                     AccountSectionHeaderView(title: "Security")
@@ -168,6 +149,10 @@ struct AccountView: View {
                 .toastable()
             }
             .navigationBarHidden(true)
+            .fullScreenCover(isPresented: $showCompleteAccountSetupSheet) {
+                CompleteAccountSetupSheetView(accountViewModel: accountViewModel, api: loggedInViewModel.api)
+                    .environmentObject(router)
+            }
         }
 }
 
