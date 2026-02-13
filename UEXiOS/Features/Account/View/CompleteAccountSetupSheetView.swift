@@ -131,15 +131,17 @@ struct CompleteAccountSetupSheetView: View {
             
             VStack(spacing: 0) {
                 setupRow(
-                    title: "Verify your identity",
+                    title: "Identity Verification",
                     tag: accountViewModel.isKycTier1Passed ? nil : "Required",
                     subtitle1: "KYC Tier 1 •",
-                    subtitle2: accountViewModel.isKycTier1Passed ?  "Veridied" : "Not verified",
+                    subtitle2: accountViewModel.isKycTier1Passed ? "Verified" : "Not verified",
                     isCompleted: accountViewModel.isKycTier1Passed,
                     onTap: {
                         dismiss()
                         if accountViewModel.user.profile?.isExistAddress == false {
                             router.push(.accountKycAddressForm(accountViewModel))
+                        } else if accountViewModel.isKycTier1Passed {
+                            router.push(.accountKycVerification(KycVerificationViewModel(api: api, selectedTab: .address)))
                         } else {
                             router.push(.accountKycVerification(KycVerificationViewModel(api: api)))
                         }
@@ -149,7 +151,7 @@ struct CompleteAccountSetupSheetView: View {
                 
                 listDivider
                 setupRow(
-                    title: "Verify your address",
+                    title: "Enhanced Verification",
                     tag: accountViewModel.isKycTier2Passed ? nil : "Optional",
                     subtitle1: "KYC Tier 2 •",
                     subtitle2: accountViewModel.isKycTier2Passed ? "Verified" : "Not verified",
@@ -206,6 +208,7 @@ struct CompleteAccountSetupSheetView: View {
             }
 
             PrimaryActionButton(title: "Done", verticalPaddingsForText: 2) {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 dismiss()
             }
             .padding(.horizontal, Layout.screenPaddingH)

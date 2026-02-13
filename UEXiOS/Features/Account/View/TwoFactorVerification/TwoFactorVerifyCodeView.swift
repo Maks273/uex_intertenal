@@ -91,6 +91,9 @@ struct TwoFactorVerifyCodeView: View {
                                     Task {
                                         let ok = await viewModel.submit()
                                         if ok {
+                                            await MainActor.run {
+                                                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                                            }
                                             router.pop(count: viewModel.popCountOnSuccess)
                                         }
                                     }

@@ -41,6 +41,8 @@
 		606D44682F20E71500CA21B2 /* CashWalletsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606D44672F20E71500CA21B2 /* CashWalletsView.swift */; };
 		606D446A2F20E71700CA21B2 /* CashWalletsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606D44692F20E71700CA21B2 /* CashWalletsViewModel.swift */; };
 		607F34BF2F3CD75500D85F65 /* IdensicMobileSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 607F34BE2F3CD75500D85F65 /* IdensicMobileSDK */; };
+			F1R3B4C42F3F000100F1R3B4 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = F1R3B4C22F3F000100F1R3B4 /* FirebaseCore */; };
+			F1R3B4C52F3F000100F1R3B4 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = F1R3B4C32F3F000100F1R3B4 /* FirebaseCrashlytics */; };
 		607F34C12F3CD75500D85F65 /* SumSubLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607F34C02F3CD75500D85F65 /* SumSubLauncher.swift */; };
 		607F34C52F3CD75500D85F65 /* KycTier2SumSubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607F34C42F3CD75500D85F65 /* KycTier2SumSubView.swift */; };
 		6080F0372F2CBA7F00E2A605 /* ChangeCountryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080F0362F2CBA7F00E2A605 /* ChangeCountryView.swift */; };
@@ -72,6 +74,7 @@
 		60B2D3E4F5A60718293A4B5E /* ExchangeCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */; };
 		60B2D3E4F5A60718293A4B5F /* ExchangeConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */; };
 		60B2D3E4F5A60718293A4B62 /* ExchangeCompleteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */; };
+		60B7A1402F3F329E001AB951 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 60B7A13F2F3F329E001AB951 /* GoogleService-Info.plist */; };
 		60C1CF0E2F21120B00C42A2A /* NumberFormatter+Cache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60C1CF0D2F21120B00C42A2A /* NumberFormatter+Cache.swift */; };
 		60CBEA112F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA102F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift */; };
 		60CBEA1E2F0EB2D700F93CB6 /* NotificationsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA1D2F0EB2D700F93CB6 /* NotificationsViewModel.swift */; };
@@ -223,8 +226,6 @@
 		A10000000000000000000020 /* PaymentMethodListCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* PaymentMethodListCardView.swift */; };
 		A10000000000000000000021 /* SecondaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* SecondaryActionButton.swift */; };
 		A3C0DE012F3A000100C0DE01 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE022F3A000100C0DE02 /* AccountView.swift */; };
-		A3C0DE512F3A000100C0DE51 /* CompleteAccountSetupSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE502F3A000100C0DE50 /* CompleteAccountSetupSheetView.swift */; };
-		A3C0DE532F3A000100C0DE53 /* CompleteAccountSetupCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE522F3A000100C0DE52 /* CompleteAccountSetupCardView.swift */; };
 		A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE072F3A000100C0DE07 /* AccountFlowViewModel.swift */; };
 		A3C0DE0A2F3A000100C0DE0A /* AccountHeaderCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */; };
 		A3C0DE0C2F3A000100C0DE0C /* AccountInformationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE0B2F3A000100C0DE0B /* AccountInformationView.swift */; };
@@ -248,6 +249,8 @@
 		A3C0DE372F3A000100C0DE37 /* KycRequirementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE452F3A000100C0DE45 /* KycRequirementsView.swift */; };
 		A3C0DE392F3A000100C0DE39 /* KycTierPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */; };
 		A3C0DE4E2F3A000100C0DE4E /* KycDocumentFileRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */; };
+		A3C0DE512F3A000100C0DE51 /* CompleteAccountSetupSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE502F3A000100C0DE50 /* CompleteAccountSetupSheetView.swift */; };
+		A3C0DE532F3A000100C0DE53 /* CompleteAccountSetupCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE522F3A000100C0DE52 /* CompleteAccountSetupCardView.swift */; };
 		A3C0DE5B2F3A000100C0DE5B /* AccountAvatarCircleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE5A2F3A000100C0DE5A /* AccountAvatarCircleView.swift */; };
 		A3C0DE5D2F3A000100C0DE5D /* EditAvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE5C2F3A000100C0DE5C /* EditAvatarView.swift */; };
 		A3C0DE5F2F3A000100C0DE5F /* AccountRequests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE5E2F3A000100C0DE5E /* AccountRequests.swift */; };
@@ -265,6 +268,7 @@
 		D3V1C3T02F9B4A1B00F00D01 /* DeviceTokenModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3V1C3T02F9B4A1B00F00D02 /* DeviceTokenModels.swift */; };
 		F00DBACF2F9B4A1B00F00DBA /* AuthRefreshModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */; };
 		PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */; };
+		CRASHLYTICS012F3F000100F1R3B4 /* CrashlyticsHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = CRASHLYTICS022F3F000100F1R3B4 /* CrashlyticsHelper.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -302,6 +306,8 @@
 		6061DA0F2F1526F80016E335 /* CurrencyPickerPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyPickerPopoverView.swift; sourceTree = "<group>"; };
 		606D44672F20E71500CA21B2 /* CashWalletsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CashWalletsView.swift; sourceTree = "<group>"; };
 		606D44692F20E71700CA21B2 /* CashWalletsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CashWalletsViewModel.swift; sourceTree = "<group>"; };
+		607F34C02F3CD75500D85F65 /* SumSubLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SumSubLauncher.swift; sourceTree = "<group>"; };
+		607F34C42F3CD75500D85F65 /* KycTier2SumSubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycTier2SumSubView.swift; sourceTree = "<group>"; };
 		6080F0362F2CBA7F00E2A605 /* ChangeCountryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeCountryView.swift; sourceTree = "<group>"; };
 		6080F0382F2CBC6B00E2A605 /* ChangeStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeStateView.swift; sourceTree = "<group>"; };
 		6080F03A2F2CBDB900E2A605 /* AddressLineEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressLineEditView.swift; sourceTree = "<group>"; };
@@ -331,6 +337,7 @@
 		60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCreateView.swift; sourceTree = "<group>"; };
 		60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeConfirmView.swift; sourceTree = "<group>"; };
 		60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCompleteScreen.swift; sourceTree = "<group>"; };
+		60B7A13F2F3F329E001AB951 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		60C1CF0D2F21120B00C42A2A /* NumberFormatter+Cache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NumberFormatter+Cache.swift"; sourceTree = "<group>"; };
 		60CBEA102F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomThemeToggleStyle.swift; sourceTree = "<group>"; };
 		60CBEA1D2F0EB2D700F93CB6 /* NotificationsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsViewModel.swift; sourceTree = "<group>"; };
@@ -486,8 +493,6 @@
 		A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountHeaderCardView.swift; sourceTree = "<group>"; };
 		A3C0DE0B2F3A000100C0DE0B /* AccountInformationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountInformationView.swift; sourceTree = "<group>"; };
 		A3C0DE0D2F3A000100C0DE0D /* AccountEditContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountEditContainer.swift; sourceTree = "<group>"; };
-		A3C0DE502F3A000100C0DE50 /* CompleteAccountSetupSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompleteAccountSetupSheetView.swift; sourceTree = "<group>"; };
-		A3C0DE522F3A000100C0DE52 /* CompleteAccountSetupCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompleteAccountSetupCardView.swift; sourceTree = "<group>"; };
 		A3C0DE202F3A000100C0DE20 /* AccountSecurityViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSecurityViewModels.swift; sourceTree = "<group>"; };
 		A3C0DE222F3A000100C0DE22 /* ChangeEmailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeEmailView.swift; sourceTree = "<group>"; };
 		A3C0DE242F3A000100C0DE24 /* ChangePasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePasswordView.swift; sourceTree = "<group>"; };
@@ -506,9 +511,9 @@
 		A3C0DE442F3A000100C0DE44 /* KycFilePickerRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycFilePickerRow.swift; sourceTree = "<group>"; };
 		A3C0DE452F3A000100C0DE45 /* KycRequirementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycRequirementsView.swift; sourceTree = "<group>"; };
 		A3C0DE472F3A000100C0DE47 /* KycTierPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycTierPlaceholderView.swift; sourceTree = "<group>"; };
-		607F34C02F3CD75500D85F65 /* SumSubLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SumSubLauncher.swift; sourceTree = "<group>"; };
-		607F34C42F3CD75500D85F65 /* KycTier2SumSubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycTier2SumSubView.swift; sourceTree = "<group>"; };
 		A3C0DE4F2F3A000100C0DE4F /* KycDocumentFileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KycDocumentFileRow.swift; sourceTree = "<group>"; };
+		A3C0DE502F3A000100C0DE50 /* CompleteAccountSetupSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompleteAccountSetupSheetView.swift; sourceTree = "<group>"; };
+		A3C0DE522F3A000100C0DE52 /* CompleteAccountSetupCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompleteAccountSetupCardView.swift; sourceTree = "<group>"; };
 		A3C0DE5A2F3A000100C0DE5A /* AccountAvatarCircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAvatarCircleView.swift; sourceTree = "<group>"; };
 		A3C0DE5C2F3A000100C0DE5C /* EditAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditAvatarView.swift; sourceTree = "<group>"; };
 		A3C0DE5E2F3A000100C0DE5E /* AccountRequests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountRequests.swift; sourceTree = "<group>"; };
@@ -526,6 +531,7 @@
 		DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRefreshModels.swift; sourceTree = "<group>"; };
 		PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
+		CRASHLYTICS022F3F000100F1R3B4 /* CrashlyticsHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashlyticsHelper.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -536,6 +542,8 @@
 				83E255432F2134D6006BF209 /* SVGKitSwift in Frameworks */,
 				607F34BF2F3CD75500D85F65 /* IdensicMobileSDK in Frameworks */,
 				83E255412F2134D6006BF209 /* SVGKit in Frameworks */,
+				F1R3B4C42F3F000100F1R3B4 /* FirebaseCore in Frameworks */,
+				F1R3B4C52F3F000100F1R3B4 /* FirebaseCrashlytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -607,14 +615,6 @@
 			path = KYCVerification;
 			sourceTree = "<group>";
 		};
-		607F34C22F3CD75500D85F65 /* SumSub */ = {
-			isa = PBXGroup;
-			children = (
-				607F34C02F3CD75500D85F65 /* SumSubLauncher.swift */,
-			);
-			path = SumSub;
-			sourceTree = "<group>";
-		};
 		603405452F2D0C6800179AFF /* View */ = {
 			isa = PBXGroup;
 			children = (
@@ -676,6 +676,14 @@
 				606D44692F20E71700CA21B2 /* CashWalletsViewModel.swift */,
 			);
 			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		607F34C22F3CD75500D85F65 /* SumSub */ = {
+			isa = PBXGroup;
+			children = (
+				607F34C02F3CD75500D85F65 /* SumSubLauncher.swift */,
+			);
+			path = SumSub;
 			sourceTree = "<group>";
 		};
 		6080F0352F2CBA7300E2A605 /* EditViews */ = {
@@ -1120,6 +1128,7 @@
 				83F913FF2ED4D3EA007BE6CB /* Managers */,
 				83F913F62ED4D170007BE6CB /* ViewModifiers */,
 				83F913F52ED4D041007BE6CB /* Info.plist */,
+				60B7A13F2F3F329E001AB951 /* GoogleService-Info.plist */,
 				83F913EB2ED4D015007BE6CB /* Resources */,
 				83F913E02ED4CFA9007BE6CB /* Enums */,
 				83F913D52ED4CEC9007BE6CB /* Extensions */,
@@ -1231,6 +1240,7 @@
 			isa = PBXGroup;
 			children = (
 				APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */,
+				CRASHLYTICS022F3F000100F1R3B4 /* CrashlyticsHelper.swift */,
 				PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */,
 				6093210E2F30E884009110E5 /* ToastManager.swift */,
 				60126B052F0EAADD00549457 /* ThemeManager.swift */,
@@ -1680,6 +1690,7 @@
 				83F913BA2ED4CAAE007BE6CB /* Sources */,
 				83F913BB2ED4CAAE007BE6CB /* Frameworks */,
 				83F913BC2ED4CAAE007BE6CB /* Resources */,
+				F1R3B4C62F3F000100F1R3B4 /* Run Script Crashlytics */,
 			);
 			buildRules = (
 			);
@@ -1690,6 +1701,8 @@
 				83E255402F2134D6006BF209 /* SVGKit */,
 				83E255422F2134D6006BF209 /* SVGKitSwift */,
 				607F34BE2F3CD75500D85F65 /* IdensicMobileSDK */,
+				F1R3B4C22F3F000100F1R3B4 /* FirebaseCore */,
+				F1R3B4C32F3F000100F1R3B4 /* FirebaseCrashlytics */,
 			);
 			productName = UEXiOS;
 			productReference = 83F913BE2ED4CAAF007BE6CB /* UEXiOS.app */;
@@ -1722,6 +1735,7 @@
 			packageReferences = (
 				83E2553F2F2134D6006BF209 /* XCRemoteSwiftPackageReference "SVGKit" */,
 				607F34BD2F3CD75500D85F65 /* XCRemoteSwiftPackageReference "IdensicMobileSDK-iOS" */,
+				F1R3B4C12F3F000100F1R3B4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 83F913BF2ED4CAAF007BE6CB /* Products */;
@@ -1743,10 +1757,35 @@
 				83F913F32ED4D029007BE6CB /* Roboto-Regular.ttf in Resources */,
 				83F913F42ED4D029007BE6CB /* Roboto-SemiBold.ttf in Resources */,
 				83F913D22ED4CAC9007BE6CB /* Assets.xcassets in Resources */,
+				60B7A1402F3F329E001AB951 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F1R3B4C62F3F000100F1R3B4 /* Run Script Crashlytics */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+				"${SRCROOT}/UEXiOS/GoogleService-Info.plist",
+			);
+			name = "Run Script Crashlytics";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "GSP=\"${SRCROOT}/UEXiOS/GoogleService-Info.plist\"\nif [ ! -f \"\$GSP\" ]; then GSP=\"${SRCROOT}/GoogleService-Info.plist\"; fi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\" -gsp \"\$GSP\" -p ios \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		83F913BA2ED4CAAE007BE6CB /* Sources */ = {
@@ -1859,6 +1898,7 @@
 				D3V1C3T02F9B4A1B00F00D01 /* DeviceTokenModels.swift in Sources */,
 				PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */,
 				APPD2ED4D3EA007BE6CB0201 /* AppDelegate.swift in Sources */,
+				CRASHLYTICS012F3F000100F1R3B4 /* CrashlyticsHelper.swift in Sources */,
 				A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */,
 				A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */,
 				A3C0DE0A2F3A000100C0DE0A /* AccountHeaderCardView.swift in Sources */,
@@ -2250,6 +2290,14 @@
 				minimumVersion = 3.0.0;
 			};
 		};
+		F1R3B4C12F3F000100F1R3B4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = "11.0.0";
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -2267,6 +2315,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 83E2553F2F2134D6006BF209 /* XCRemoteSwiftPackageReference "SVGKit" */;
 			productName = SVGKitSwift;
+		};
+		F1R3B4C22F3F000100F1R3B4 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F1R3B4C12F3F000100F1R3B4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		F1R3B4C32F3F000100F1R3B4 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F1R3B4C12F3F000100F1R3B4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
