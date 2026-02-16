@@ -14,14 +14,9 @@ final class APIManager: APIManagerProtocol {
     private var baseUrl: String {
         return Constants.environment == .DEBUG ? "https://api.stage-copr-qtech.site/api/" : "https://api.uex.us/api/"
     }
-    private var webBaseUrl: String {
-        return Constants.environment == .DEBUG ? "https://stage-copr-qtech.site" : "https://uex.us"
-    }
-    private var webApiUrl: String {
-        return webBaseUrl + "/api/"
-    }
-    private var webApiV2Url: String {
-        return webBaseUrl + "/api/v2/"
+    /// Registration and 2FA transaction endpoints live on the web host (not api.*).
+    private var baseUrlWeb: String {
+        return Constants.environment == .DEBUG ? "https://stage-copr-qtech.site/api/" : "https://uex.us/api/"
     }
     private let timeInterval = 15.0
     private let jsonDecoder = JSONDecoder()
@@ -107,7 +102,7 @@ final class APIManager: APIManagerProtocol {
     }
 
     func checkRegistrationEmail(_ email: String) async throws -> DataContainer<SuccessResponse> {
-        let endpoint = webApiV2Url + "registration"
+        let endpoint = baseUrlWeb + "v2/registration"
         let request = RegistrationEmailCheckRequest(email: email)
         return try await createRequest(
             url: endpoint,
@@ -119,7 +114,7 @@ final class APIManager: APIManagerProtocol {
     }
 
     func register(_ request: RegistrationRequest) async throws -> RegistrationResponse {
-        let endpoint = webApiV2Url + "registration"
+        let endpoint = baseUrlWeb + "v2/registration"
         return try await createRequest(
             url: endpoint,
             httpMethod: .POST,
@@ -262,7 +257,7 @@ final class APIManager: APIManagerProtocol {
     }
 
     func toggleTwoFactorTransactions(_ request: TwoFactorTransactionRequest) async throws -> DataContainer<SuccessResponse> {
-        let endpoint = webApiUrl + "2fa/transaction"
+        let endpoint = baseUrlWeb + "2fa/transaction"
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<SuccessResponse>.self)
     }
 
@@ -1035,6 +1030,7 @@ final class APIManager: APIManagerProtocol {
         urlRequest.httpMethod = httpMethod.rawValue
         if includeToken, let token = KeychainManager.shared.getAccessToken() {
             urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            print("APIManager: \(token)")
         }
         return urlRequest
     }
