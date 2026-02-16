@@ -10,7 +10,11 @@ struct SendCryptoWebView: View {
     @EnvironmentObject var router: Router
 
     var body: some View {
-        AuthWebView(title: "Send Crypto", path: path)
+        AuthWebView(
+            title: "Send Crypto",
+            path: path,
+            additionalQueryItems: [URLQueryItem(name: "allowed_features", value: "send_crypto")]
+        )
     }
 }
 
