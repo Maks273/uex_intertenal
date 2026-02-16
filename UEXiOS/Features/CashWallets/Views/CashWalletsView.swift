@@ -139,7 +139,7 @@ struct CashWalletsView: View {
             Spacer()
             
             walletActionButton(title: "Deposit", icon: Image(.arrowLeftdownWhiteIc)) {
-                router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api)))
+                router.push(.depositWebView)
             }
             
             Spacer()

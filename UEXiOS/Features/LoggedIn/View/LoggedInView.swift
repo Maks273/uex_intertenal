@@ -104,7 +104,7 @@ struct LoggedInView: View {
                 DepositWithdrawSheetOverlay(activeActionSheet: $activeActionSheet) { screen in
                     switch screen {
                     case .depositCash:
-                        router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api)))
+                        router.push(.depositWebView)
                     case .withdrawCash:
                         router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api)))
                     case .sendCrypto:

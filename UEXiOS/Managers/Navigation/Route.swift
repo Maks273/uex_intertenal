@@ -37,6 +37,7 @@ enum AppRoute: Hashable {
     case withdrawCashComplete(WithdrawCashViewModel)
     case withdrawCashSelectCurrency(WithdrawCashViewModel)
     case withdrawCashSelectPaymentMethod(WithdrawCashViewModel)
+    case depositWebView
     case depositCashStart(DepositCashViewModel)
     case depositCashConfirm(DepositCashViewModel)
     case depositCashComplete(DepositCashViewModel)
@@ -125,6 +126,8 @@ enum AppRoute: Hashable {
             return vm1 === vm2
         case let (.withdrawCashSelectPaymentMethod(vm1), .withdrawCashSelectPaymentMethod(vm2)):
             return vm1 === vm2
+        case (.depositWebView, .depositWebView):
+            return true
         case let (.depositCashStart(vm1), .depositCashStart(vm2)):
             return vm1 === vm2
         case let (.depositCashConfirm(vm1), .depositCashConfirm(vm2)):
@@ -274,6 +277,8 @@ enum AppRoute: Hashable {
         case let .withdrawCashSelectPaymentMethod(vm):
             hasher.combine("withdrawCashSelectPaymentMethod")
             hasher.combine(ObjectIdentifier(vm))
+        case .depositWebView:
+            hasher.combine("depositWebView")
         case let .depositCashStart(vm):
             hasher.combine("depositCashStart")
             hasher.combine(ObjectIdentifier(vm))
