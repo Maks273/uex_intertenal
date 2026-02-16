@@ -56,7 +56,6 @@ struct AccountView: View {
                                     }
                                 )
 
-
                                 CompleteAccountSetupCardView(
                                     completedCount: accountSetupCompletedCount,
                                     onTap: { showCompleteAccountSetupSheet = true }
@@ -109,41 +108,16 @@ struct AccountView: View {
                                 }
 
                                 VStack(alignment: .leading, spacing: 12) {
-                                    //AccountSectionHeaderView(title: "Other settings")
-                                    /*
-                                    AccountSettingsRow(title: "Language", value: accountViewModel.selectedLanguage) {}
-
-                                    HStack(spacing: 10) {
-                                        Text("Interface theme")
-                                            .customFont(font: .robotoBold, size: .headline)
-                                            .foregroundStyle(.primaryText)
-                                        Spacer()
-                                        HStack(spacing: 10) {
-                                            Text(themeManager.colorScheme == .dark ? "Dark" : "Light")
-                                                .customFont(font: .robotoRegular, size: .body)
-                                                .foregroundStyle(.primaryText)
-                                            Toggle("", isOn: Binding(
-                                                get: { themeManager.colorScheme == .dark },
-                                                set: { _ in themeManager.toggle() }
-                                            ))
-                                            .toggleStyle(CustomThemeToggleStyle())
-                                        }
-                                    }
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 14)
-                                    .background(Color.white.opacity(0.08))
-                                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                                    */
-                                    #if DEBUG
-                                    AccountSettingsRow(title: "Test Crash (Crashlytics)", value: nil) {
-                                        CrashlyticsHelper.triggerTestCrash()
-                                    }
-                                    .padding(.vertical, 15)
-                                    #endif
                                     AccountSettingsRow(title: "Log out", value: nil) {
                                         accountViewModel.requestLogoutConfirmation()
                                     }
+                                    .contentShape(Rectangle())
                                     .padding(.vertical, 15)
+                                    .highPriorityGesture(
+                                        TapGesture().onEnded { _ in
+                                            accountViewModel.requestLogoutConfirmation()
+                                        }
+                                    )
                                 }
                                 .padding(.bottom, bottomInset)
                             }

@@ -54,6 +54,7 @@ struct AccountSettingsRow: View {
                 RoundedRectangle(cornerRadius: 16)
                     .stroke(Color.primaryGreenBorder, lineWidth: 1)
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
