@@ -201,7 +201,8 @@ import UIKit
                     balanceUsd: "0.00000000",
                     sort: 100, // Default sort value
                     currency: balanceCurrency,
-                    address: nil
+                    address: nil,
+                    hash: nil
                 )
                 networks.append(balance)
             }
@@ -352,7 +353,8 @@ extension ReceiveCryptoViewModel {
             balanceUsd: "0.00000000",
             sort: 1,
             currency: currency,
-            address: "addr1qy2pw6rgzxn4uyp6tzlz3c7480359fpcnm7fkus98lsvdlaqw4p5zjtfndqg"
+            address: "addr1qy2pw6rgzxn4uyp6tzlz3c7480359fpcnm7fkus98lsvdlaqw4p5zjtfndqg",
+            hash: nil
         )
         
         viewModel.availableCryptos = [network]

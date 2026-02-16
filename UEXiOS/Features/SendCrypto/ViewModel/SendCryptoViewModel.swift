@@ -52,7 +52,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
         }
     }
     
-    private let api: APIManagerProtocol
+    let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
     private var allBalances: [Balance] = []
     private var cancellables = Set<AnyCancellable>()

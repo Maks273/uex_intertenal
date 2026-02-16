@@ -14,6 +14,8 @@ struct BalanceResponse: Codable {
     let balanceUsd: String // balance_usd from API (auto-converted)
     let sort: Int
     let address: String? // Wallet address if exists
+    /// Two path segments for send-crypto web view (e.g. "seg1/seg2"), optional for fiat/non-send balances.
+    let hash: String?
 }
 
 struct Balance: Identifiable {
@@ -23,6 +25,14 @@ struct Balance: Identifiable {
     let sort: Int
     let currency: BalanceCurrency
     let address: String? // Wallet address if exists
+    /// Two path segments for send-crypto web view (e.g. "seg1/seg2"), optional for fiat/non-send balances.
+    let hash: String?
+
+    /// Path for Send Crypto WebView. Nil if hash is missing or empty.
+    var sendCryptoWebPath: String? {
+        guard let hash = hash, !hash.isEmpty else { return nil }
+        return "token/send/tatumio/\(hash)"
+    }
 }
 
 struct BalanceCurrency: Codable {

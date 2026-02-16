@@ -129,7 +129,8 @@ struct BalancesRepository {
                 balanceUsd: balanceResponse.balanceUsd,
                 sort: balanceResponse.sort,
                 currency: enrichedCurrency,
-                address: balanceResponse.address
+                address: balanceResponse.address,
+                hash: balanceResponse.hash
             )
             enriched.append(enrichedBalance)
         }

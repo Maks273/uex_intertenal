@@ -143,6 +143,8 @@ final class Router: ObservableObject {
             WithdrawSelectPaymentMethodView(viewModel: withdrawCashViewModel)
         case .depositWebView:
             DepositWebView()
+        case .sendCryptoWebView(let path):
+            SendCryptoWebView(path: path)
         case .depositCashStart(let depositCashViewModel):
             DepositCashView(viewModel: depositCashViewModel)
         case .depositCashConfirm(let depositCashViewModel):

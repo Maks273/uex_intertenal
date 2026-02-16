@@ -209,6 +209,8 @@
 		A1000000000000000000000F /* DepositSelectCurrencyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* DepositSelectCurrencyView.swift */; };
 		A10000000000000000000010 /* DepositSelectPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* DepositSelectPaymentMethodView.swift */; };
 		A10000000000000000000022 /* DepositWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* DepositWebView.swift */; };
+		A10000000000000000000023 /* AuthWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* AuthWebView.swift */; };
+		60F1A0142F30000100000002 /* SendCryptoWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A0152F30000100000002 /* SendCryptoWebView.swift */; };
 		A10000000000000000000011 /* WithdrawalSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* WithdrawalSettingsViewModel.swift */; };
 		A10000000000000000000012 /* WithdrawalSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* WithdrawalSettingsView.swift */; };
 		A10000000000000000000013 /* AddPaymentMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* AddPaymentMethodView.swift */; };
@@ -473,6 +475,8 @@
 		A2000000000000000000000F /* DepositSelectCurrencyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositSelectCurrencyView.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* DepositSelectPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositSelectPaymentMethodView.swift; sourceTree = "<group>"; };
 		A20000000000000000000022 /* DepositWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositWebView.swift; sourceTree = "<group>"; };
+		A20000000000000000000023 /* AuthWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthWebView.swift; sourceTree = "<group>"; };
+		60F1A0152F30000100000002 /* SendCryptoWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoWebView.swift; sourceTree = "<group>"; };
 		A20000000000000000000011 /* WithdrawalSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalSettingsViewModel.swift; sourceTree = "<group>"; };
 		A20000000000000000000012 /* WithdrawalSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalSettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* AddPaymentMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPaymentMethodView.swift; sourceTree = "<group>"; };
@@ -806,6 +810,7 @@
 				60F1A00B2F30000100000001 /* SendCryptoConfirmView.swift */,
 				60F1A00D2F30000100000001 /* SendCryptoCompleteScreen.swift */,
 				60F1A00F2F30000100000001 /* SendCryptoSelectAddressView.swift */,
+				60F1A0152F30000100000002 /* SendCryptoWebView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -1152,8 +1157,17 @@
 				8AEBA751EDCB4E92BEC85E09 /* Navigation */,
 				E3F6631D075447A38E5F997F /* Overlays */,
 				235F74D20AAC429E9AD1FF92 /* Utilities */,
+				A30000000000000000000023 /* Web */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000023 /* Web */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000023 /* AuthWebView.swift */,
+			);
+			path = Web;
 			sourceTree = "<group>";
 		};
 		83F913D42ED4CEC4007BE6CB /* Features */ = {
@@ -1825,6 +1839,8 @@
 				A1000000000000000000000F /* DepositSelectCurrencyView.swift in Sources */,
 				A10000000000000000000010 /* DepositSelectPaymentMethodView.swift in Sources */,
 				A10000000000000000000022 /* DepositWebView.swift in Sources */,
+				A10000000000000000000023 /* AuthWebView.swift in Sources */,
+				60F1A0142F30000100000002 /* SendCryptoWebView.swift in Sources */,
 				A10000000000000000000011 /* WithdrawalSettingsViewModel.swift in Sources */,
 				60E2AC832F339A4200FBF6C7 /* TwoFactorQRCodeView.swift in Sources */,
 				A10000000000000000000012 /* WithdrawalSettingsView.swift in Sources */,
