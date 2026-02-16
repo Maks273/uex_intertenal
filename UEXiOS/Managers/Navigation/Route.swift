@@ -38,6 +38,7 @@ enum AppRoute: Hashable {
     case withdrawCashSelectCurrency(WithdrawCashViewModel)
     case withdrawCashSelectPaymentMethod(WithdrawCashViewModel)
     case depositWebView
+    case sendCryptoWebView(path: String)
     case depositCashStart(DepositCashViewModel)
     case depositCashConfirm(DepositCashViewModel)
     case depositCashComplete(DepositCashViewModel)
@@ -128,6 +129,8 @@ enum AppRoute: Hashable {
             return vm1 === vm2
         case (.depositWebView, .depositWebView):
             return true
+        case let (.sendCryptoWebView(p1), .sendCryptoWebView(p2)):
+            return p1 == p2
         case let (.depositCashStart(vm1), .depositCashStart(vm2)):
             return vm1 === vm2
         case let (.depositCashConfirm(vm1), .depositCashConfirm(vm2)):
@@ -279,6 +282,9 @@ enum AppRoute: Hashable {
             hasher.combine(ObjectIdentifier(vm))
         case .depositWebView:
             hasher.combine("depositWebView")
+        case let .sendCryptoWebView(path):
+            hasher.combine("sendCryptoWebView")
+            hasher.combine(path)
         case let .depositCashStart(vm):
             hasher.combine("depositCashStart")
             hasher.combine(ObjectIdentifier(vm))

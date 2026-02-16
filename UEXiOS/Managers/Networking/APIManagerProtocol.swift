@@ -9,9 +9,9 @@ import Foundation
 
 /// Main API Manager Protocol that combines all API protocols
 protocol APIManagerProtocol: AnyObject, Sendable,
-                              AuthAPIManagerProtocol, 
-                              NotificationsAPIManagerProtocol, 
-                              TransactionsAPIManagerProtocol, 
+                              AuthAPIManagerProtocol,
+                              NotificationsAPIManagerProtocol,
+                              TransactionsAPIManagerProtocol,
                               BalancesAPIManagerProtocol,
                               ExchangeAPIManagerProtocol,
                               FeedbackAPIManagerProtocol,

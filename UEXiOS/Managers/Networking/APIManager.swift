@@ -920,7 +920,7 @@ final class APIManager: APIManagerProtocol {
         let endpoint = baseUrl + "feedback/add"
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<FeedbackResponse>.self)
     }
-    
+
     // MARK: - Private methods
     
     private func validate(_ url: String) throws -> URL {

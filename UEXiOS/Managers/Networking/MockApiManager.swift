@@ -545,7 +545,8 @@ class MockApiManager: APIManagerProtocol {
                     balance: "12000.00000000",
                     balanceUsd: "12000.00000000",
                     sort: 1,
-                    address: nil
+                    address: nil,
+                    hash: nil
                 ),
                 BalanceResponse(
                     id: 31928,
@@ -553,7 +554,8 @@ class MockApiManager: APIManagerProtocol {
                     balance: "0.57500000",
                     balanceUsd: "11540.00000000",
                     sort: 2,
-                    address: nil
+                    address: nil,
+                    hash: nil
                 )
             ],
             status: true
