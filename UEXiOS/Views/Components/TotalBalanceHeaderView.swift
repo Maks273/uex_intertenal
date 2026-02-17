@@ -14,6 +14,7 @@ struct TotalBalanceHeaderView<ChartContent: View>: View {
     let onHoldText: String
     let chartContent: ChartContent
     let isExpanded: Bool
+    let isBalanceHidden: Bool
     let onToggleBalance: () -> Void
     let onExpand: () -> Void
     let onHoldTap: () -> Void
@@ -30,7 +31,7 @@ struct TotalBalanceHeaderView<ChartContent: View>: View {
                     Button {
                         onToggleBalance()
                     } label: {
-                        Image(.eyeClosedIc)
+                        Image(isBalanceHidden ? .eyeIc : .eyeClosedIc)
                     }
                     .buttonStyle(PlainButtonStyle())
                     

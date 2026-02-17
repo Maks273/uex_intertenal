@@ -191,6 +191,7 @@
 		83F914342ED4EF95007BE6CB /* SecurityVerificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914332ED4EF95007BE6CB /* SecurityVerificationViewModel.swift */; };
 		83F914362ED4EFE3007BE6CB /* SecurityVerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914352ED4EFE3007BE6CB /* SecurityVerificationView.swift */; };
 		83F914382ED4F0CD007BE6CB /* VerficationTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */; };
+		83F9143A2ED4F0CD007BE6CB /* DecimalPadTextFieldWithDone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F914392ED4F0CD007BE6CB /* DecimalPadTextFieldWithDone.swift */; };
 		9A8B7C6D1234567890ABCDEF /* ConfirmationBottomSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8B7C6C1234567890ABCDEF /* ConfirmationBottomSheet.swift */; };
 		A10000000000000000000001 /* PaymentMethodModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* PaymentMethodModels.swift */; };
 		A10000000000000000000002 /* PaymentMethodCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* PaymentMethodCardView.swift */; };
@@ -457,6 +458,7 @@
 		83F914332ED4EF95007BE6CB /* SecurityVerificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityVerificationViewModel.swift; sourceTree = "<group>"; };
 		83F914352ED4EFE3007BE6CB /* SecurityVerificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityVerificationView.swift; sourceTree = "<group>"; };
 		83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerficationTextField.swift; sourceTree = "<group>"; };
+		83F914392ED4F0CD007BE6CB /* DecimalPadTextFieldWithDone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecimalPadTextFieldWithDone.swift; sourceTree = "<group>"; };
 		9A8B7C6C1234567890ABCDEF /* ConfirmationBottomSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmationBottomSheet.swift; sourceTree = "<group>"; };
 		A20000000000000000000001 /* PaymentMethodModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodModels.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* PaymentMethodCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodCardView.swift; sourceTree = "<group>"; };
@@ -1455,6 +1457,7 @@
 				83F914132ED4DC51007BE6CB /* SecuredTextFieldView.swift */,
 				83E255322F1EF628006BF209 /* UexSearchBar.swift */,
 				83F914372ED4F0CD007BE6CB /* VerficationTextField.swift */,
+				83F914392ED4F0CD007BE6CB /* DecimalPadTextFieldWithDone.swift */,
 			);
 			path = Inputs;
 			sourceTree = "<group>";
@@ -2020,6 +2023,7 @@
 				60F1A0062F30000100000001 /* SendCryptoSelectCryptoView.swift in Sources */,
 				60CBEA1E2F0EB2D700F93CB6 /* NotificationsViewModel.swift in Sources */,
 				83F914382ED4F0CD007BE6CB /* VerficationTextField.swift in Sources */,
+				83F9143A2ED4F0CD007BE6CB /* DecimalPadTextFieldWithDone.swift in Sources */,
 				83F914362ED4EFE3007BE6CB /* SecurityVerificationView.swift in Sources */,
 				60CBEA2F2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift in Sources */,
 				6080F0492F2CC6E200E2A605 /* AccountSettingsRow.swift in Sources */,
