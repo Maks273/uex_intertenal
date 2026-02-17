@@ -10,9 +10,11 @@ import SwiftUI
 struct CashWalletsView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: CashWalletsViewModel
+    @ObservedObject private var accountFlowViewModel: AccountFlowViewModel
     
-    init(viewModel: CashWalletsViewModel) {
+    init(viewModel: CashWalletsViewModel, accountFlowViewModel: AccountFlowViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        self.accountFlowViewModel = accountFlowViewModel
     }
     
     var body: some View {
@@ -140,12 +142,20 @@ struct CashWalletsView: View {
             Spacer()
             
             walletActionButton(title: "Deposit", icon: Image(.arrowLeftdownWhiteIc)) {
+                if !accountFlowViewModel.isKycTier1Passed {
+                    ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+                    return
+                }
                 router.push(.depositWebView)
             }
             
             Spacer()
             
             walletActionButton(title: "Withdraw", icon: Image(.withdrawDashboardIc)) {
+                if !accountFlowViewModel.isKycTier1Passed {
+                    ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+                    return
+                }
                 router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api)))
             }
             
@@ -262,5 +272,27 @@ struct CashWalletsView: View {
 }
 
 #Preview {
-    CashWalletsView(viewModel: CashWalletsViewModel(api: MockApiManager()))
+    let emptyUser = UserResponse(
+        id: nil,
+        email: nil,
+        firstName: nil,
+        lastName: nil,
+        fullName: nil,
+        phone: nil,
+        isAddressVerified: false,
+        isIdentityVerified: false,
+        isSubVerified: false,
+        profile: UserProfile(),
+        verification: nil,
+        picture: nil,
+        pictureThumb: nil,
+        type: nil,
+        applicantId: nil,
+        totalVolumes: nil,
+        nameMismatchAttempts: nil
+    )
+    return CashWalletsView(
+        viewModel: CashWalletsViewModel(api: MockApiManager()),
+        accountFlowViewModel: AccountFlowViewModel(user: emptyUser, api: MockApiManager())
+    )
 }

@@ -81,8 +81,11 @@ struct LoggedInView: View {
                         )
                         .padding(.top, 15)
                     case .wallets:
-                        CashWalletsView(viewModel: CashWalletsViewModel(api: viewModel.api))
-                            .padding(.top, 15)
+                        CashWalletsView(
+                            viewModel: CashWalletsViewModel(api: viewModel.api),
+                            accountFlowViewModel: accountFlowViewModel
+                        )
+                        .padding(.top, 15)
                     case .transactions:
                         TransactionsView(viewModel: TransactionsViewModel(api: viewModel.api))
                             .padding(.top, 15)
@@ -103,12 +106,22 @@ struct LoggedInView: View {
                 
                 DepositWithdrawSheetOverlay(activeActionSheet: $activeActionSheet) { screen in
                     switch screen {
-                    case .depositCash:
-                        router.push(.depositWebView)
+                    case .depositCash, .sendCrypto:
+                        if !accountFlowViewModel.isKycTier1Passed {
+                            ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+                            return
+                        }
+                        if screen == .depositCash {
+                            router.push(.depositWebView)
+                        } else {
+                            router.push(.sendCryptoSelectCrypto(SendCryptoViewModel(api: viewModel.api)))
+                        }
                     case .withdrawCash:
+                        if !accountFlowViewModel.isKycTier1Passed {
+                            ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+                            return
+                        }
                         router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api)))
-                    case .sendCrypto:
-                        router.push(.sendCryptoSelectCrypto(SendCryptoViewModel(api: viewModel.api)))
                     case .receiveCrypto:
                         router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
                     case .exchange:
