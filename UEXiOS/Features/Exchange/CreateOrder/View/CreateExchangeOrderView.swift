@@ -137,6 +137,7 @@ struct CreateExchangeOrderView: View {
         .padding(.trailing, 10)
     }
     
+    @ViewBuilder
     private func currencyInputField(
         currency: ExchangeCurrency?,
         amount: Binding<String>,
@@ -152,15 +153,27 @@ struct CreateExchangeOrderView: View {
             
             Spacer()
             
-            TextField("", text: amount)
+            if hasKeyboardDoneToolbarHost {
+                DecimalPadTextFieldWithDone(
+                    text: amount,
+                    placeholder: "0",
+                    onDone: { isFocused.wrappedValue = false },
+                    onAmountChange: onAmountChange,
+                    previousAmount: $previousAmount
+                )
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .lineLimit(1)
-                .multilineTextAlignment(.trailing)
-                .keyboardType(.decimalPad)
-                .foregroundStyle(.primaryText)
-                .focused(isFocused)
-                .toolbar {
-                    if !hasKeyboardDoneToolbarHost {
+                .onAppear {
+                    previousAmount = amount.wrappedValue
+                }
+            } else {
+                TextField("", text: amount)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .lineLimit(1)
+                    .multilineTextAlignment(.trailing)
+                    .keyboardType(.decimalPad)
+                    .foregroundStyle(.primaryText)
+                    .focused(isFocused)
+                    .toolbar {
                         ToolbarItem(placement: .keyboard) {
                             HStack {
                                 Spacer()
@@ -170,24 +183,25 @@ struct CreateExchangeOrderView: View {
                             }
                         }
                     }
-                }
-                .placeholder(when: amount.wrappedValue.isEmpty) {
-                    Text("0")
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .foregroundStyle(.primaryText)
-                }
-                .onChange(of: amount.wrappedValue) { newValue in
-                    onAmountChange(previousAmount, newValue)
-                    previousAmount = newValue
-                }
-                .onAppear {
-                    previousAmount = amount.wrappedValue
-                }
+                    .placeholder(when: amount.wrappedValue.isEmpty) {
+                        Text("0")
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .foregroundStyle(.primaryText)
+                    }
+                    .onChange(of: amount.wrappedValue) { newValue in
+                        onAmountChange(previousAmount, newValue)
+                        previousAmount = newValue
+                    }
+                    .onAppear {
+                        previousAmount = amount.wrappedValue
+                    }
+            }
         }
         .customFont(font: .robotoBold, size: .headline)
         .padding(.vertical, 10)
         .padding(.leading, 10)
         .padding(.trailing, 25)
+        .frame(height: 55)
         .overlay(inputFieldBorder)
     }
     

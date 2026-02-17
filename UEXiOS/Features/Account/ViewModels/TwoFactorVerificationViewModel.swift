@@ -56,6 +56,25 @@ final class TwoFactorVerificationViewModel: ObservableObject {
         isFirstResponders = isFirstResponders.indices.map { $0 == index }
     }
 
+    func setCode(at index: Int, value: String) {
+        guard index >= 0 && index < codes.count else { return }
+        var newCodes = codes
+        newCodes[index] = value
+        codes = newCodes
+    }
+
+    func setCodes(_ newCodes: [String]) {
+        var c = codes
+        for (i, value) in newCodes.prefix(codes.count).enumerated() {
+            c[i] = value
+        }
+        codes = c
+    }
+
+    func hideKeyboard() {
+        isFirstResponders = Array(repeating: false, count: isFirstResponders.count)
+    }
+
     func submit() async -> Bool {
         guard !isSaving else { return false }
         errorMessage = nil

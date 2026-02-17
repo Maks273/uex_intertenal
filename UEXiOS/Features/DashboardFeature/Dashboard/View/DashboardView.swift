@@ -34,6 +34,7 @@ struct DashboardView: View {
                         }
                     }
                 )
+                .environment(\.hasKeyboardDoneToolbarHost, true)
                 
                 Spacer()
             }
@@ -64,6 +65,7 @@ struct DashboardView: View {
                 chartContent: BalanceLineChartView(points: viewModel.balanceHistory)
                     .frame(width: 74, height: 37),
                 isExpanded: viewModel.showExpandedChart,
+                isBalanceHidden: viewModel.isBalanceHidden,
                 onToggleBalance: {
                     viewModel.toggleBalanceVisibility()
                 },
