@@ -14,23 +14,27 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
     let onSelect: (Option) -> Void
     let baseLineHorizontalInset: CGFloat
     let title: (Option) -> String
-    
+    /// When true, scroll is never used; all options stay on one line (may truncate if many).
+    let disableScroll: Bool
+
     init(
         options: [Option],
         selectedOption: Option,
         baseLineHorizontalInset: CGFloat = 0,
+        disableScroll: Bool = false,
         title: @escaping (Option) -> String,
         onSelect: @escaping (Option) -> Void
     ) {
         self.options = options
         self.selectedOption = selectedOption
         self.baseLineHorizontalInset = baseLineHorizontalInset
+        self.disableScroll = disableScroll
         self.title = title
         self.onSelect = onSelect
     }
-    
+
     /// Use horizontal scroll when 3+ options so each tab fits on one line without truncation.
-    private var usesScroll: Bool { options.count >= 3 }
+    private var usesScroll: Bool { options.count >= 3 && !disableScroll }
 
     private var optionButtons: some View {
         HStack(spacing: 16) {

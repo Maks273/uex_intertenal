@@ -66,6 +66,7 @@ enum AppRoute: Hashable {
     case accountKycVerification(KycVerificationViewModel)
     case accountKycAddressForm(AccountFlowViewModel)
     case accountEditAvatar(AccountFlowViewModel)
+    case cryptoWalletDetail(CryptoWalletDetailViewModel)
 
     static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
         switch (lhs, rhs) {
@@ -184,6 +185,8 @@ enum AppRoute: Hashable {
         case let (.accountKycAddressForm(vm1), .accountKycAddressForm(vm2)):
             return vm1 === vm2
         case let (.accountEditAvatar(vm1), .accountEditAvatar(vm2)):
+            return vm1 === vm2
+        case let (.cryptoWalletDetail(vm1), .cryptoWalletDetail(vm2)):
             return vm1 === vm2
         default:
             return false
@@ -365,6 +368,9 @@ enum AppRoute: Hashable {
             hasher.combine(ObjectIdentifier(vm))
         case let .accountEditAvatar(vm):
             hasher.combine("accountEditAvatar")
+            hasher.combine(ObjectIdentifier(vm))
+        case let .cryptoWalletDetail(vm):
+            hasher.combine("cryptoWalletDetail")
             hasher.combine(ObjectIdentifier(vm))
         }
     }

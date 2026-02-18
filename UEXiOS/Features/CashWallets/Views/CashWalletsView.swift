@@ -56,6 +56,9 @@ struct CashWalletsView: View {
                                     .onAppear {
                                         viewModel.recordWalletAppearance(balanceId: balance.id)
                                     }
+                                    .onTapGesture {
+                                        router.push(.cryptoWalletDetail(CryptoWalletDetailViewModel(balance: balance, api: viewModel.api)))
+                                    }
                             }
                         }
                     }

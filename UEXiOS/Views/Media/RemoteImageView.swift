@@ -41,10 +41,12 @@ struct RemoteImageView: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
             } else if loader.isLoading {
-                // Show loader while loading
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    .scaleEffect(0.8)
+                TwoCircleSpinner(
+                    size: 18,
+                    lineWidth: 3,
+                    bgColor: Color.white.opacity(0.2),
+                    highlightColor: Color.primaryBlue
+                )
             } else {
                 // Default placeholder - show a visible circle with border
                 ZStack {

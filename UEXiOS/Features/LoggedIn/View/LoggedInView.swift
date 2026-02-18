@@ -366,9 +366,3 @@ struct LoggedInView: View {
             || accountFlowViewModel.showLogoutConfirm
     }
 }
-
-#Preview {
-    LoggedInView(viewModel: LoggedInViewModel(api: MockApiManager(), windowManager: WindowManager()))
-        .environmentObject(WindowManager())
-        .environmentObject(ThemeManager())
-}
