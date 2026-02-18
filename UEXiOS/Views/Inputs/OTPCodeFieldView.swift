@@ -15,6 +15,8 @@ private let otpCodeLength = 6
 struct OTPCodeFieldView: View {
     @Binding var code: String
     var allowsAlphanumeric: Bool = false
+    /// When false, keyboard toolbar (Paste / Done) is not added. Use when overlay is shown so only one toolbar appears.
+    var addKeyboardToolbar: Bool = true
     var onDone: (() -> Void)?
 
     @FocusState private var isFocused: Bool
@@ -30,19 +32,21 @@ struct OTPCodeFieldView: View {
             }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Button("Paste") {
-                    if let pb = UIPasteboard.general.string, !pb.isEmpty {
-                        code = filterOTPCode(pb, alphanumeric: allowsAlphanumeric, maxLength: otpCodeLength)
+            if addKeyboardToolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Button("Paste") {
+                        if let pb = UIPasteboard.general.string, !pb.isEmpty {
+                            code = filterOTPCode(pb, alphanumeric: allowsAlphanumeric, maxLength: otpCodeLength)
+                        }
                     }
+                    .foregroundStyle(.primaryLightBlue)
+                    Spacer()
+                    Button("Done") {
+                        isFocused = false
+                        onDone?()
+                    }
+                    .foregroundStyle(.primaryLightBlue)
                 }
-                .foregroundStyle(.primaryLightBlue)
-                Spacer()
-                Button("Done") {
-                    isFocused = false
-                    onDone?()
-                }
-                .foregroundStyle(.primaryLightBlue)
             }
         }
     }

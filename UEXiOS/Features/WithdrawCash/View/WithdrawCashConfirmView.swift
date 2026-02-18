@@ -12,6 +12,7 @@ private let codeLength = 6
 struct WithdrawCashConfirmView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: WithdrawCashViewModel
+    @State private var showTwoFactorOverlay = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -57,9 +58,7 @@ struct WithdrawCashConfirmView: View {
                             verificationSection(geometry: geometry)
 
                             Button {
-                                Task {
-                                    await viewModel.confirmWithdrawal()
-                                }
+                                showTwoFactorOverlay = true
                             } label: {
                                 HStack(spacing: 12) {
                                     if viewModel.isSubmitting {
@@ -78,6 +77,18 @@ struct WithdrawCashConfirmView: View {
                 .frame(height: geometry.size.height, alignment: .top)
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
+            .overlay {
+                if showTwoFactorOverlay {
+                    TwoFactorWithdrawOverlay(
+                        onCancel: { showTwoFactorOverlay = false },
+                        onVerifyAndConfirm: { twoFactorCode in
+                            showTwoFactorOverlay = false
+                            viewModel.setOneTimePasswordForWithdrawal(twoFactorCode)
+                            Task { await viewModel.confirmWithdrawal() }
+                        }
+                    )
+                }
+            }
         }
         .navigationBarHidden(true)
         .toastable()
@@ -103,6 +114,7 @@ struct WithdrawCashConfirmView: View {
                     }
                 ),
                 allowsAlphanumeric: true,
+                addKeyboardToolbar: !showTwoFactorOverlay,
                 onDone: { }
             )
             resendRow
@@ -142,3 +154,4 @@ struct WithdrawCashConfirmView: View {
         }
     }
 }
+

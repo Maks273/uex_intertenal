@@ -92,7 +92,7 @@ struct CashWalletsView: View {
         HStack {
             Spacer()
             
-            Text("Cash wallets")
+            Text("Cash Wallets")
                 .customFont(font: .robotoBold, size: .title2)
                 .foregroundStyle(.primaryText)
             
