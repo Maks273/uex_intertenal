@@ -13,7 +13,6 @@ struct SecurityVerificationView: View {
     @EnvironmentObject private var windowManager: WindowManager
     @Environment(\.hasKeyboardDoneToolbarHost) private var hasKeyboardDoneToolbarHost
     @StateObject private var viewModel: SecurityVerificationViewModel
-    @FocusState private var focusedField: Int?
     private let boxAmount: Int = 6
     
     init(viewModel: SecurityVerificationViewModel) {
@@ -21,8 +20,7 @@ struct SecurityVerificationView: View {
     }
     
     var body: some View {
-        GeometryReader { geometry in
-            VStack(alignment: .leading, spacing: 30) {
+        VStack(alignment: .leading, spacing: 30) {
                 Button {
                     viewModel.cancelVerification()
                 } label: {
@@ -50,40 +48,26 @@ struct SecurityVerificationView: View {
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
                         
-                        HStack(spacing: 12) {
-                            ForEach(0..<6, id: \.self) { index in
-                                TextField("", text: $viewModel.codes[index])
-                                    .keyboardType(.numberPad)
-                                    .multilineTextAlignment(.center)
-                                    .font(.custom("Roboto-Bold", size: 16))
-                                    .foregroundColor(.primaryText)
-                                    .frame(width: max(0, CGFloat(geometry.size.width / 6) - 19), height: max(0, CGFloat(geometry.size.width / 6) - 19))
-                                    .background(Color.white.opacity(0.05))
-                                    .cornerRadius(12)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .stroke(focusedField == index ? Color.primaryGreen : Color.white.opacity(0.1), lineWidth: 1)
-                                    )
-                                    .focused($focusedField, equals: index)
-                                    .onChange(of: viewModel.codes[index]) { oldValue, newValue in
-                                        if newValue.count > 1 {
-                                            viewModel.codes[index] = String(newValue.prefix(1))
-                                        }
-                                        
-                                        if !newValue.isEmpty && index < 5 {
-                                            focusedField = index + 1
-                                        }
-                                        
-                                        if newValue.isEmpty && index > 0 {
-                                            focusedField = index - 1
-                                        }
-                                        
-                                        if viewModel.code.count == 6 {
-                                            Task {
-                                                await viewModel.verifyCode()
-                                            }
-                                        }
-                                    }
+                        OTPCodeFieldView(
+                            code: Binding(
+                                get: { viewModel.code },
+                                set: { newValue in
+                                    let filtered = filterOTPCode(newValue, alphanumeric: false, maxLength: boxAmount)
+                                    viewModel.setCode(filtered)
+                                }
+                            ),
+                            allowsAlphanumeric: false,
+                            onDone: {
+                                if !hasKeyboardDoneToolbarHost {
+                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                                }
+                            }
+                        )
+                        .onChange(of: viewModel.code) { _, newValue in
+                            if newValue.count == 6 {
+                                Task {
+                                    await viewModel.verifyCode()
+                                }
                             }
                         }
                         
@@ -100,22 +84,10 @@ struct SecurityVerificationView: View {
                             .buttonStyle(.primary, isDisabled: viewModel.code.count != boxAmount)
                         }
                         .disabled(viewModel.code.count != boxAmount)
-                    }
-                }
-            }
-            .gradientBackground()
-            .toolbar {
-                if !hasKeyboardDoneToolbarHost {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button("Done") {
-                            focusedField = nil
-                            hideKeyboard()
-                        }
-                    }
                 }
             }
         }
+        .gradientBackground()
         .onChange(of: viewModel.shouldNavigateToSignIn) { _, newValue in
             if newValue {
                 router.popToRoot()
