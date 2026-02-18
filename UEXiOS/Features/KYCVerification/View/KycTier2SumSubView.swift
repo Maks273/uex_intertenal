@@ -9,6 +9,7 @@ import SwiftUI
 
 struct KycTier2SumSubView: View {
     let api: APIManagerProtocol
+    var isVerified: Bool = false
     @State private var isLaunching = false
     @State private var rejectedStatus: SumSubRejectedStatusResponse?
     @State private var rejectedStatusLoading = false
@@ -23,6 +24,25 @@ struct KycTier2SumSubView: View {
     }
 
     var body: some View {
+        Group {
+            if isVerified {
+                VStack(spacing: 24) {
+                    Spacer(minLength: 40)
+                    KycStatusCard(status: .verified)
+                        .padding(.horizontal, 24)
+                    Spacer(minLength: 100)
+                }
+            } else {
+                tier2Content
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear {
+            if !isVerified { loadRejectedStatus() }
+        }
+    }
+
+    private var tier2Content: some View {
         VStack(spacing: 24) {
             Spacer(minLength: 40)
 
@@ -59,10 +79,6 @@ struct KycTier2SumSubView: View {
             }
 
             Spacer(minLength: 100)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear {
-            loadRejectedStatus()
         }
     }
 

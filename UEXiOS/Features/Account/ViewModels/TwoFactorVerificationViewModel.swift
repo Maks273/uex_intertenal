@@ -65,8 +65,12 @@ final class TwoFactorVerificationViewModel: ObservableObject {
 
     func setCodes(_ newCodes: [String]) {
         var c = codes
-        for (i, value) in newCodes.prefix(codes.count).enumerated() {
+        let prefix = Array(newCodes.prefix(codes.count))
+        for (i, value) in prefix.enumerated() {
             c[i] = value
+        }
+        for i in prefix.count..<c.count {
+            c[i] = ""
         }
         codes = c
     }

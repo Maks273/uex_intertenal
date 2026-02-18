@@ -29,7 +29,8 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
         self.onSelect = onSelect
     }
     
-    private var usesScroll: Bool { options.count > 3 }
+    /// Use horizontal scroll when 3+ options so each tab fits on one line without truncation.
+    private var usesScroll: Bool { options.count >= 3 }
 
     private var optionButtons: some View {
         HStack(spacing: 16) {
@@ -40,14 +41,14 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
                     Text(title(option))
                         .customFont(font: .robotoBold, size: .body)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
+                        .lineLimit(1)
                         .foregroundColor(selectedOption == option ? .primaryBlue : .tertiaryText)
                         .padding(.horizontal, 22)
                         .padding(.bottom, 8)
                         .overlay(alignment: .bottom) {
                             Rectangle()
                                 .frame(height: 1)
-                                .foregroundStyle(selectedOption == option ? .primaryBlue : .clear)
+                                .foregroundStyle(selectedOption == option ? Color.primaryBlue : .clear)
                         }
                         .frame(minWidth: usesScroll ? 100 : nil)
                 }
@@ -64,7 +65,7 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
                 .foregroundStyle(Color.white.opacity(0.08))
                 .padding(.horizontal, baseLineHorizontalInset)
 
-            if options.count > 3 {
+            if usesScroll {
                 ScrollView(.horizontal, showsIndicators: false) {
                     optionButtons
                         .fixedSize(horizontal: true, vertical: false)

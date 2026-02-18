@@ -112,7 +112,64 @@ struct CreateFiatWithdrawalRequest: Codable {
     let withdrawalsSettingId: Int
     let amount: String
     let oneTimePassword: String
+    let code: String
     let feeOtherCurrency: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case currencyId = "currency_id"
+        case withdrawalsSettingId = "withdrawals_setting_id"
+        case amount
+        case oneTimePassword = "one_time_password"
+        case code
+        case feeOtherCurrency = "fee_other_currency"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(currencyId, forKey: .currencyId)
+        try c.encode(withdrawalsSettingId, forKey: .withdrawalsSettingId)
+        try c.encode(amount, forKey: .amount)
+        try c.encode(oneTimePassword, forKey: .oneTimePassword)
+        try c.encode(code, forKey: .code)
+        try c.encode(feeOtherCurrency, forKey: .feeOtherCurrency)
+    }
+
+    init(currencyId: Int, withdrawalsSettingId: Int, amount: String, oneTimePassword: String, code: String, feeOtherCurrency: Bool) {
+        self.currencyId = currencyId
+        self.withdrawalsSettingId = withdrawalsSettingId
+        self.amount = amount
+        self.oneTimePassword = oneTimePassword
+        self.code = code
+        self.feeOtherCurrency = feeOtherCurrency
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        currencyId = try c.decode(Int.self, forKey: .currencyId)
+        withdrawalsSettingId = try c.decode(Int.self, forKey: .withdrawalsSettingId)
+        amount = try c.decode(String.self, forKey: .amount)
+        oneTimePassword = try c.decode(String.self, forKey: .oneTimePassword)
+        code = try c.decodeIfPresent(String.self, forKey: .code) ?? oneTimePassword
+        feeOtherCurrency = try c.decode(Bool.self, forKey: .feeOtherCurrency)
+    }
+}
+
+struct SendEmailCodeRequest: Codable {
+    let type: String
+    let withdrawalsSettingId: Int
+    let address: String
+
+    enum CodingKeys: String, CodingKey {
+        case type
+        case withdrawalsSettingId = "withdrawals_setting_id"
+        case address
+    }
+}
+
+struct SendEmailCodeResponse: Codable {
+    let isSent: Bool?
+    let isCodeRequired: Bool?
+    let message: String?
 }
 
 struct FiatWithdrawalCreateResponse: Codable {

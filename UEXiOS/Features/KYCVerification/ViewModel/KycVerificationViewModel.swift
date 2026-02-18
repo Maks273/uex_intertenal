@@ -79,9 +79,9 @@ enum KycTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .identity:
-            return "Identity\nVerifications"
+            return "Identity Verifications"
         case .address:
-            return "Address\nVerifications"
+            return "Address Verifications"
         case .tier2:
             return "KYC Tier 2"
         }
@@ -98,6 +98,7 @@ enum KycVerificationState {
 @MainActor
 final class KycVerificationViewModel: ObservableObject {
     let api: APIManagerProtocol
+    let isTier2Verified: Bool
 
     @Published var selectedTab: KycTab
     @Published var identityState: KycVerificationState
@@ -125,6 +126,7 @@ final class KycVerificationViewModel: ObservableObject {
 
     init(
         api: APIManagerProtocol,
+        isTier2Verified: Bool = false,
         selectedTab: KycTab = .identity,
         identityState: KycVerificationState = .form,
         addressState: KycVerificationState = .form,
@@ -141,6 +143,7 @@ final class KycVerificationViewModel: ObservableObject {
         ]
     ) {
         self.api = api
+        self.isTier2Verified = isTier2Verified
         self.selectedTab = selectedTab
         self.identityState = identityState
         self.addressState = addressState

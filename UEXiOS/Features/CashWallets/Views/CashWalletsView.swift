@@ -156,7 +156,7 @@ struct CashWalletsView: View {
                         ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
                         return
                     }
-                    router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api)))
+                    router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api, userEmail: accountFlowViewModel.user.email)))
                 }
             }
             HStack(spacing: 12) {

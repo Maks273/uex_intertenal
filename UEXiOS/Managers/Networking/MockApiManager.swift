@@ -504,7 +504,14 @@ class MockApiManager: APIManagerProtocol {
             status: true
         )
     }
-    
+
+    func sendWithdrawalEmailCode(withdrawalsSettingId: Int, address: String) async throws -> DataContainer<SendEmailCodeResponse> {
+        return DataContainer(
+            data: SendEmailCodeResponse(isSent: true, isCodeRequired: true, message: "Email code sent successfully"),
+            status: true
+        )
+    }
+
     func getTransactionsMetadata() async throws -> DataContainer<TransactionMetadata> {
         let metadata = TransactionMetadata(
             statuses: [
