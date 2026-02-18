@@ -30,8 +30,10 @@ import Combine
     
     let api: APIManagerProtocol
     
-    init(api: APIManagerProtocol) {
+    init(api: APIManagerProtocol, prefilledEmail: String? = nil, prefilledPassword: String? = nil) {
         self.api = api
+        self.email = prefilledEmail ?? ""
+        self.password = prefilledPassword ?? ""
     }
     
     func login() async {
