@@ -9,5 +9,6 @@ import Foundation
 
 protocol HoldsAPIManagerProtocol {
     func getUexHolds() async throws -> UexHoldsResponse
+    func getUexHolds(currencyId: Int) async throws -> UexHoldsResponse
 }
 

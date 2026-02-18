@@ -626,6 +626,17 @@ class MockApiManager: APIManagerProtocol {
             )
         )
     }
+
+    func getUexHolds(currencyId: Int) async throws -> UexHoldsResponse {
+        let allResponse = try await getUexHolds()
+        let filtered = (allResponse.data.holds ?? []).filter { item in
+            item.currencies?.contains { $0.currencyId?.value == currencyId } == true
+        }
+        return UexHoldsResponse(
+            status: true,
+            data: UexHoldsData(holds: filtered)
+        )
+    }
     
     func getCurrencies() async throws -> DataContainer<[CurrencyDetail]> {
         return DataContainer(
@@ -734,6 +745,29 @@ class MockApiManager: APIManagerProtocol {
         return DataContainer(
             data: WalletResponse(currencyId: currencyId, address: "0xabc123...", userId: nil),
             status: true
+        )
+    }
+
+    func getCurrencyChangeByInterval(currencyId: Int, interval: String) async throws -> CurrencyChangeByIntervalResponse {
+        let data = CurrencyChangeByIntervalData(
+            currency: currencyId,
+            interval: interval,
+            nowPrice: "1.05",
+            priceByInterval: "1.00",
+            changePercent: "5.00"
+        )
+        return CurrencyChangeByIntervalResponse(data: data)
+    }
+
+    func getCoinmarketcapInfo(currencyId: Int) async throws -> CoinmarketcapInfoResponse {
+        return CoinmarketcapInfoResponse(
+            data: CoinmarketcapInfoData(
+                marketCap: "$183.66B",
+                circulatingSupply: "183.74B USDT",
+                totalSupply: "187.95B USDT",
+                contractSecurity: "No significant risks found",
+                honeypotRisk: "No significant risks found"
+            )
         )
     }
     

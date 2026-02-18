@@ -81,16 +81,24 @@ struct TransactionsView: View {
                 
                 LazyVStack(spacing: 12) {
                     if viewModel.transactions.isEmpty && viewModel.loadingState == .success && !viewModel.isRefreshing {
-                        NoTransactionsView
-                            .padding(.vertical, 58)
+                        EmptyStateView(
+                            icon: Image(.exchangeIc),
+                            title: "Your transactions will appear here",
+                            subtitle: "All your transactions will be displayed on this page as soon as you start making transactions",
+                            iconStyle: .accentRoundedBackground
+                        )
+                        .padding(.vertical, 58)
                     } else if viewModel.loadingState == .loading && viewModel.transactions.isEmpty && !viewModel.isRefreshing {
                         Color.clear
                             .frame(height: 120)
                     } else {
                         ForEach(Array(viewModel.transactions.enumerated()), id: \.element.id) { index, transaction in
-                            TransactionItemView(transaction: transaction, viewModel: viewModel) { tr in
-                                viewModel.selectTransaction(tr)
-                            }
+                            TransactionItemView(
+                                transaction: transaction,
+                                iconSVG: viewModel.getTransactionTypeSVG(for: transaction.transactionType),
+                                amountText: viewModel.transactionAmountText(transaction),
+                                onTap: { viewModel.selectTransaction(transaction) }
+                            )
                             .onAppear {
                                 if index == viewModel.transactions.count - 3 {
                                     Task {
@@ -234,86 +242,6 @@ struct TransactionsView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
-    }
-    
-    var NoTransactionsView: some View {
-        VStack(alignment: .center, spacing: 10) {
-            Image(.exchangeIc)
-                .renderingMode(.template)
-                .foregroundStyle(.primaryBlue)
-                .padding(.all, 8)
-                .background(Color(hex: "#00408A").opacity(0.15))
-                .clipShape(RoundedRectangle(cornerRadius: 15))
-                .padding(.bottom, 5)
-            
-            Text("Your transactions will appear here")
-                .customFont(font: .robotoBold, size: .headline)
-                .foregroundColor(.primaryText)
-            
-            Text("All your transactions will be displayed on this page as soon as you start making transactions")
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundColor(.primaryText)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.horizontal, 30)
-    }
-    
-    func TransactionItemView(transaction: Transaction, viewModel: TransactionsViewModel, onDetailsTap: @escaping (_ transaction: Transaction) -> Void) -> some View {
-        Button {
-            onDetailsTap(transaction)
-        } label: {
-            HStack(alignment: .center, spacing: 12) {
-                if let svg = viewModel.getTransactionTypeSVG(for: transaction.transactionType) {
-                        SVGView(svgString: svg)
-                            .frame(width: 34, height: 34)
-                            .foregroundStyle(Color.white)
-                            .tint(Color.white)
-                    } else {
-                        Circle()
-                            .fill(Color.white.opacity(0.08))
-                            .frame(width: 34, height: 34)
-                    }
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(transaction.currency.code)
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
-                    
-                    Text(transaction.formattedDate)
-                        .customFont(font: .robotoRegular, size: .footnote)
-                        .foregroundStyle(.tertiaryText)
-                }
-                
-                Spacer()
-                
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(viewModel.transactionAmountText(transaction))
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                    
-                    Text(transaction.status.capitalized)
-                        .customFont(font: .robotoRegular, size: .footnote)
-                        .foregroundStyle(transaction.statusColor)
-                }
-                
-                Image(.arrowForwardIc)
-                    .renderingMode(.template)
-                    .foregroundStyle(.primaryText)
-                    .padding(.leading, 6)
-            }
-            .padding(.horizontal, 15)
-            .padding(.vertical, 15)
-            .background(.white.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 15)
-                    .inset(by: 0.5)
-                    .stroke(.primaryGreen.opacity(0.1), lineWidth: 1)
-            }
-        }
-        .buttonStyle(PlainButtonStyle())
     }
     
 }

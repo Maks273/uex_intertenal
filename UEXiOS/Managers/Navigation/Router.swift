@@ -199,6 +199,8 @@ final class Router: ObservableObject {
             KycAddressFormView(viewModel: accountViewModel)
         case .accountEditAvatar(let accountViewModel):
             EditAvatarView(viewModel: accountViewModel)
+        case .cryptoWalletDetail(let viewModel):
+            CryptoWalletDetailView(viewModel: viewModel)
         }
     }
     

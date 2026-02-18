@@ -898,6 +898,23 @@ final class APIManager: APIManagerProtocol {
         return try await createRequest(url: endpoint, httpMethod: .GET, resultType: UexHoldsResponse.self)
     }
 
+    func getUexHolds(currencyId: Int) async throws -> UexHoldsResponse {
+        let endpoint = baseUrl + "holds?currency_id=\(currencyId)"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: UexHoldsResponse.self)
+    }
+
+    func getCurrencyChangeByInterval(currencyId: Int, interval: String) async throws -> CurrencyChangeByIntervalResponse {
+        let endpoint = baseUrl + "courses/currency-change-by-interval"
+        let request = CurrencyChangeByIntervalRequest(currencyId: currencyId, interval: interval)
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: CurrencyChangeByIntervalResponse.self)
+    }
+
+    func getCoinmarketcapInfo(currencyId: Int) async throws -> CoinmarketcapInfoResponse {
+        let endpoint = baseUrl + "external/coinmarketcap/info-by-currency"
+        let request = CoinmarketcapInfoRequest(currencyId: currencyId)
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: CoinmarketcapInfoResponse.self)
+    }
+
     // MARK: - Exchange
     
     func getExchangeCurrencies() async throws -> DataContainer<[ExchangeCurrency]> {
