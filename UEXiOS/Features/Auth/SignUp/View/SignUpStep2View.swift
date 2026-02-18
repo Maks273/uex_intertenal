@@ -106,7 +106,7 @@ struct SignUpStep2View: View {
                                 if success {
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                                         router.popToRoot()
-                                        router.push(.login(LoginViewModel(api: viewModel.api), false))
+                                        router.push(.login(LoginViewModel(api: viewModel.api, prefilledEmail: viewModel.email, prefilledPassword: viewModel.password), false))
                                     }
                                 }
                             }
@@ -127,7 +127,15 @@ struct SignUpStep2View: View {
         }
         .gradientBackground()
         .focusCancellable()
-        .toastable()        
+        .toastable()
+        .onChange(of: viewModel.loadingState) { _, newValue in
+            if newValue == .failure, let message = viewModel.lastRegistrationErrorMessage {
+                viewModel.lastRegistrationErrorMessage = nil
+                DispatchQueue.main.async {
+                    ToastManager.shared.show(type: .error, message: message)
+                }
+            }
+        }
     }
 }
 

@@ -25,6 +25,7 @@ import Combine
     @Published var showConfirmPasswordMismatchError = false
     @Published var isTermsAccepted = false
     @Published private(set) var loadingState: LoadingState = .idle
+    @Published var lastRegistrationErrorMessage: String?
     
     private var _errorMessage: String?
     private var _successMessage: String?
@@ -136,6 +137,7 @@ import Combine
     }
 
     func register() async -> Bool {
+        lastRegistrationErrorMessage = nil
         loadingState = .loading
         
         // Ensure we always send normalized names to backend.
@@ -182,7 +184,6 @@ import Combine
 
     private func handle(error: Error) {
         let message: String
-        
         if let apiError = error as? APIError {
             message = apiError.errorMessage
         } else {
@@ -190,34 +191,16 @@ import Combine
                 "An error occurred. Please try again." :
                 error.localizedDescription
         }
-        
-        ToastManager.shared.show(type: .error, message: message)
+        lastRegistrationErrorMessage = message
         loadingState = .failure
     }
 
     private func handleRegistrationSpecialCases(_ error: Error) -> Bool {
         if let urlError = error as? URLError, urlError.code == .timedOut {
-            let message = "Request timed out. If you received a confirmation email, please sign in."
-            
-            ToastManager.shared.show(type: .warning, message: message)
-            
+            lastRegistrationErrorMessage = "Request timed out. If you received a confirmation email, please sign in."
             loadingState = .failure
             return true
         }
-        
-        if let apiError = error as? APIError,
-           case let .badResponse(statusCode, _) = apiError,
-           statusCode == 422,
-           apiError.errorMessage.contains("Email has already been taken") {
-            
-            let message = "Email already registered. Please sign in."
-            
-            ToastManager.shared.show(type: .error, message: message)
-            
-            loadingState = .failure
-            return true
-        }
-        
         return false
     }
 }
