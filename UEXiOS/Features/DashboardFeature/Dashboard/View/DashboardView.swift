@@ -110,7 +110,7 @@ struct DashboardView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 28)
+        .padding(.horizontal, 20)
         .padding(.bottom, TabBarView.height + 10)
     }
     

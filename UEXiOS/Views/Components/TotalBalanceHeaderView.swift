@@ -50,7 +50,7 @@ struct TotalBalanceHeaderView<ChartContent: View>: View {
                 
                 HStack {
                     Text(amountText)
-                        .customFont(font: .robotoBold, size: .title2)
+                        .customFont(font: .robotoBold, size: .titleXL)
                         .foregroundStyle(.primaryText)
                     Spacer()
                     
