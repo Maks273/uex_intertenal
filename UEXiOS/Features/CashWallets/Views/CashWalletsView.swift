@@ -137,42 +137,102 @@ struct CashWalletsView: View {
         .frame(height: viewModel.showExpandedChart ? nil : 115, alignment: .topLeading)
     }
     
+    private static let actionButtonBlue = Color(hex: "2563EB")
+    private static let actionButtonGray = Color.white.opacity(0.2)
+    private static let actionButtonCornerRadius: CGFloat = 16
+    
     private var actionButtons: some View {
-        HStack(spacing: 0) {
-            Spacer()
-            
-            walletActionButton(title: "Deposit", icon: Image(.arrowLeftdownWhiteIc)) {
-                if !accountFlowViewModel.isKycTier1Passed {
-                    ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
-                    return
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                primaryActionButton(title: "Deposit Cash", icon: Image(.arrowLeftdownWhiteIc)) {
+                    if !accountFlowViewModel.isKycTier1Passed {
+                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+                        return
+                    }
+                    router.push(.depositWebView)
                 }
-                router.push(.depositWebView)
-            }
-            
-            Spacer()
-            
-            walletActionButton(title: "Withdraw", icon: Image(.withdrawDashboardIc)) {
-                if !accountFlowViewModel.isKycTier1Passed {
-                    ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
-                    return
+                secondaryActionButton(title: "Withdraw Cash", icon: Image(.withdrawDashboardIc)) {
+                    if !accountFlowViewModel.isKycTier1Passed {
+                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+                        return
+                    }
+                    router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api)))
                 }
-                router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api)))
             }
-            
-            Spacer()
-            walletActionButton(title: "Receive", icon: Image(.depositDashboardIc)) {
-                router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
+            HStack(spacing: 12) {
+                tertiaryActionButton(title: "Send Crypto", icon: Image(.sendCryptoIc)) {
+                    if !accountFlowViewModel.isKycTier1Passed {
+                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+                        return
+                    }
+                    router.push(.sendCryptoSelectCrypto(SendCryptoViewModel(api: viewModel.api)))
+                }
+                tertiaryActionButton(title: "Receive Crypto", icon: Image(.receiveCryptoIc)) {
+                    router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
+                }
+                tertiaryActionButton(title: "Exchange", icon: Image(.exchangeIc)) {
+                    router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
+                }
             }
-            
-            Spacer()
-            
-            walletActionButton(title: "Exchange", icon: Image(.exchangeArrowsIc)) {
-                router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
-            }
-            
-            Spacer()
         }
         .padding(.vertical, 10)
+    }
+    
+    private func primaryActionButton(title: String, icon: Image, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                icon.renderingMode(.template).foregroundStyle(.white)
+                Text(title)
+                    .customFont(font: .robotoBold, size: .footnote)
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(Self.actionButtonBlue)
+            .clipShape(RoundedRectangle(cornerRadius: Self.actionButtonCornerRadius))
+        }
+    }
+    
+    private func secondaryActionButton(title: String, icon: Image, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                icon
+                    .renderingMode(.template)
+                    .foregroundStyle(.white)
+                Text(title)
+                    .customFont(font: .robotoBold, size: .body)
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(Self.actionButtonGray)
+            .clipShape(RoundedRectangle(cornerRadius: Self.actionButtonCornerRadius))
+            .overlay(
+                RoundedRectangle(cornerRadius: Self.actionButtonCornerRadius)
+                    .stroke(Self.actionButtonBlue, lineWidth: 1)
+            )
+        }
+    }
+    
+    private func tertiaryActionButton(title: String, icon: Image, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 5) {
+                icon
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundStyle(.white)
+                    .frame(width: 25, height: 25)
+                
+                Text(title)
+                    .customFont(font: .robotoBold, size: .footnote)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(.white.opacity(0.1))
+            .clipShape(RoundedRectangle(cornerRadius: Self.actionButtonCornerRadius))
+        }
     }
     
     private var filterSelector: some View {
@@ -186,29 +246,6 @@ struct CashWalletsView: View {
             }
         )
         .padding(.top, 4)
-    }
-    
-    private func walletActionButton(title: String, icon: Image, action: @escaping () -> Void) -> some View {
-        Button {
-            action()
-        } label: {
-            VStack(spacing: 8) {
-                ZStack {
-                    Circle()
-                        .fill(Color.white.opacity(0.12))
-                        .frame(width: 45, height: 45)
-                    
-                    icon
-                        .renderingMode(.template)
-                        .foregroundStyle(.primaryText)
-                        .padding(10)
-                }
-                
-                Text(title)
-                    .customFont(font: .robotoRegular, size: .body)
-                    .foregroundStyle(.primaryText)
-            }
-        }
     }
     
     private func walletRow(_ balance: Balance) -> some View {

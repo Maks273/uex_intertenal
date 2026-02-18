@@ -37,7 +37,7 @@ enum Tab: CaseIterable, Identifiable {
 }
 
 struct TabBarView: View {
-    static let height: CGFloat = 85
+    static let height: CGFloat = 95
     
     @Binding var selectedTab: Tab
     
