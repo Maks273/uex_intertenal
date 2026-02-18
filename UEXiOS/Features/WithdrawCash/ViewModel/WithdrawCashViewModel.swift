@@ -40,6 +40,16 @@ enum WithdrawActionContext {
     @Published private(set) var didSubmitWithdrawal: Bool = false
     @Published var paymentMethodSearchText: String = ""
     @Published var currencySearchText: String = ""
+
+    /// Email where the 6-character verification code is sent (for confirm screen copy).
+    let verificationEmail: String?
+    /// Six single-character strings for the verification code input (digits and letters, e.g. DED30C).
+    @Published var verificationCodes: [String] = Array(repeating: "", count: 6)
+    @Published var verificationFirstResponders: [Bool] = [true, false, false, false, false, false]
+    @Published var resendCooldownRemaining: Int = 0
+    @Published private(set) var isSendingEmailCode: Bool = false
+    private let resendCooldownSeconds = 60
+    private var resendCooldownTask: Task<Void, Never>?
     
     let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
@@ -50,10 +60,69 @@ enum WithdrawActionContext {
     private var lastSelectedPaymentMethodId: Int?
     private var needsPaymentMethodsRefreshOnAppear: Bool = false
     
-    init(api: APIManagerProtocol) {
+    init(api: APIManagerProtocol, userEmail: String? = nil) {
         self.api = api
         self.balancesRepository = BalancesRepository(api: api)
+        self.verificationEmail = userEmail
         setupBindings()
+    }
+
+    var verificationCode: String {
+        verificationCodes.joined()
+    }
+
+    func setVerificationCode(at index: Int, value: String) {
+        guard index >= 0, index < verificationCodes.count else { return }
+        verificationCodes[index] = value
+    }
+
+    func setVerificationCodes(_ newCodes: [String]) {
+        let digits = Array(newCodes.prefix(verificationCodes.count))
+        for (i, value) in digits.enumerated() {
+            verificationCodes[i] = value
+        }
+        for i in digits.count..<verificationCodes.count {
+            verificationCodes[i] = ""
+        }
+    }
+
+    func changeVerificationFirstResponder(_ index: Int) {
+        guard index >= 0, index < verificationFirstResponders.count else { return }
+        verificationFirstResponders = verificationFirstResponders.indices.map { $0 == index }
+    }
+
+    func hideVerificationKeyboard() {
+        verificationFirstResponders = Array(repeating: false, count: verificationFirstResponders.count)
+    }
+
+    func requestEmailCode() async {
+        guard resendCooldownRemaining == 0 else { return }
+        guard let settingId = selectedPaymentMethod?.id else {
+            ToastManager.shared.show(type: .error, message: "Please select a payment method.")
+            return
+        }
+        isSendingEmailCode = true
+        defer { isSendingEmailCode = false }
+        do {
+            _ = try await api.sendWithdrawalEmailCode(withdrawalsSettingId: settingId, address: "")
+            startResendCooldown()
+        } catch {
+            ToastManager.shared.show(type: .error, message: "Failed to send verification code.")
+        }
+    }
+
+    private func startResendCooldown() {
+        resendCooldownTask?.cancel()
+        resendCooldownRemaining = resendCooldownSeconds
+        resendCooldownTask = Task { [weak self] in
+            guard let self else { return }
+            while self.resendCooldownRemaining > 0, !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                await MainActor.run {
+                    if self.resendCooldownRemaining > 0 { self.resendCooldownRemaining -= 1 }
+                }
+            }
+        }
     }
     
     var selectedCurrencyCode: String {
@@ -284,16 +353,23 @@ enum WithdrawActionContext {
             ToastManager.shared.show(type: .error, message: "Maximum withdrawal amount is \(formattedMax) \(selectedCurrencyCode).")
             return false
         }
+
+        guard verificationCode.count == 6 else {
+            ToastManager.shared.show(type: .error, message: "Please enter the 6-character verification code.")
+            return false
+        }
         
         isSubmitting = true
         defer { isSubmitting = false }
         
         do {
+            let otp = verificationCode
             let request = CreateFiatWithdrawalRequest(
                 currencyId: currency.id,
                 withdrawalsSettingId: paymentMethod.id,
                 amount: amount,
-                oneTimePassword: "999999",
+                oneTimePassword: otp,
+                code: otp,
                 feeOtherCurrency: selectedFeePayment == .uexc
             )
             

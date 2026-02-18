@@ -19,5 +19,6 @@ protocol WithdrawalAPIManagerProtocol {
     func getAllowedWithdrawalCurrencies(_ request: AllowWithdrawalCurrenciesRequest) async throws -> DataContainer<[CurrencyDetail]>
     func checkFiatWithdrawalLimit(_ request: CheckFiatWithdrawalLimitRequest) async throws -> DataContainer<FiatWithdrawalLimitResponse>
     func createFiatWithdrawal(_ request: CreateFiatWithdrawalRequest) async throws -> DataContainer<FiatWithdrawalCreateResponse>
+    func sendWithdrawalEmailCode(withdrawalsSettingId: Int, address: String) async throws -> DataContainer<SendEmailCodeResponse>
 }
 

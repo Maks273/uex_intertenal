@@ -141,9 +141,9 @@ struct CompleteAccountSetupSheetView: View {
                         if accountViewModel.user.profile?.isExistAddress == false {
                             router.push(.accountKycAddressForm(accountViewModel))
                         } else if accountViewModel.isKycTier1Passed {
-                            router.push(.accountKycVerification(KycVerificationViewModel(api: api, selectedTab: .address)))
+                            router.push(.accountKycVerification(KycVerificationViewModel(api: api, isTier2Verified: accountViewModel.isKycTier2Passed, selectedTab: .address)))
                         } else {
-                            router.push(.accountKycVerification(KycVerificationViewModel(api: api)))
+                            router.push(.accountKycVerification(KycVerificationViewModel(api: api, isTier2Verified: accountViewModel.isKycTier2Passed)))
                         }
                     }
                 )
@@ -161,7 +161,7 @@ struct CompleteAccountSetupSheetView: View {
                         if accountViewModel.user.profile?.isExistAddress == false {
                             router.push(.accountKycAddressForm(accountViewModel))
                         } else {
-                            router.push(.accountKycVerification(KycVerificationViewModel(api: api, selectedTab: .tier2)))
+                            router.push(.accountKycVerification(KycVerificationViewModel(api: api, isTier2Verified: accountViewModel.isKycTier2Passed, selectedTab: .tier2)))
                         }
                     }
                 )
