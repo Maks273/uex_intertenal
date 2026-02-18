@@ -40,6 +40,16 @@ import Combine
         codes.joined()
     }
     
+    /// Updates `codes` from a single string (e.g. from OTPCodeFieldView paste or typing).
+    func setCode(_ string: String) {
+        let filtered = String(string.filter { $0.isNumber }.prefix(6))
+        codes = (0..<6).map { i in
+            guard i < filtered.count else { return "" }
+            let idx = filtered.index(filtered.startIndex, offsetBy: i)
+            return String(filtered[idx])
+        }
+    }
+    
     func changeFirstResponder(_ idx: Int) {
         for i in 0..<isFirstResponders.count {
             isFirstResponders[i] = (i == idx)
