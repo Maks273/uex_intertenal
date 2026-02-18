@@ -50,6 +50,9 @@ enum WithdrawActionContext {
     @Published private(set) var isSendingEmailCode: Bool = false
     private let resendCooldownSeconds = 60
     private var resendCooldownTask: Task<Void, Never>?
+
+    /// 6-digit code from Google Authenticator; set in 2FA step before calling submitWithdrawal.
+    var oneTimePasswordForWithdrawal: String = ""
     
     let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
@@ -358,18 +361,23 @@ enum WithdrawActionContext {
             ToastManager.shared.show(type: .error, message: "Please enter the 6-character verification code.")
             return false
         }
+
+        guard oneTimePasswordForWithdrawal.count == 6 else {
+            ToastManager.shared.show(type: .error, message: "Please enter the 6-digit code from Google Authenticator.")
+            return false
+        }
         
         isSubmitting = true
         defer { isSubmitting = false }
         
         do {
-            let otp = verificationCode
+            let emailCode = verificationCode
             let request = CreateFiatWithdrawalRequest(
                 currencyId: currency.id,
                 withdrawalsSettingId: paymentMethod.id,
                 amount: amount,
-                oneTimePassword: otp,
-                code: otp,
+                oneTimePassword: oneTimePasswordForWithdrawal,
+                code: emailCode,
                 feeOtherCurrency: selectedFeePayment == .uexc
             )
             
@@ -399,6 +407,11 @@ enum WithdrawActionContext {
 
     func resetSubmissionState() {
         didSubmitWithdrawal = false
+        oneTimePasswordForWithdrawal = ""
+    }
+
+    func setOneTimePasswordForWithdrawal(_ code: String) {
+        oneTimePasswordForWithdrawal = code
     }
 
     func resetForNewWithdrawal() {
