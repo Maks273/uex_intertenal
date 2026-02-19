@@ -217,19 +217,19 @@ private struct ExchangeConfirmExchangePreviewWrapper: View {
             viewModel.fromAmount = "1"
             viewModel.feeOtherCurrency = true
             viewModel.showUexcBanner = true
-            viewModel.setExchangeRateForPreview(ExchangeRateResponse(
-                rate: "0.00001081",
-                rateWithoutCommission: nil,
-                convert: "0.00011891",
-                convertWithoutCommission: nil,
-                commission: "0.00000023",
-                rateUsd: "89282.87080221",
-                dogLimit: 10000,
-                fees: [
-                    ExchangeFee(id: 1, code: "UEXC", amount: "0.9"),
-                    ExchangeFee(id: 2, code: "USD", amount: "0.1")
-                ]
-            ))
+//            viewModel.setExchangeRateForPreview(ExchangeRateResponse(
+//                rate: "0.00001081",
+//                rateWithoutCommission: nil,
+//                convert: "0.00011891",
+//                convertWithoutCommission: nil,
+//                commission: "0.00000023",
+//                rateUsd: "89282.87080221",
+//                dogLimit: 10000,
+//                fees: [
+//                    ExchangeFee(id: 1, code: "UEXC", amount: "0.9"),
+//                    ExchangeFee(id: 2, code: "USD", amount: "0.1")
+//                ]
+//            ))
         }
     }
 }
