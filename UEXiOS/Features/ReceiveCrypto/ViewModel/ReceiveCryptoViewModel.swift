@@ -66,7 +66,7 @@ import UIKit
         }
     }
     
-    init(api: APIManagerProtocol) {
+    init(api: APIManagerProtocol, preselectedBalance: Balance? = nil) {
         self.api = api
         self.balancesRepository = BalancesRepository(api: api)
         
@@ -87,6 +87,11 @@ import UIKit
                 self.handleSelectedNetwork(network)
             }
             .store(in: &cancellables)
+
+        if let balance = preselectedBalance {
+            selectedCrypto = balance
+            currentStep = 2
+        }
     }
 
     deinit {

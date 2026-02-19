@@ -162,7 +162,7 @@ struct CashWalletsView: View {
                     router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api, userEmail: accountFlowViewModel.user.email)))
                 }
             }
-            HStack(spacing: 12) {
+            HStack(spacing: 5) {
                 tertiaryActionButton(title: "Send Crypto", icon: Image(.sendCryptoIc)) {
                     if !accountFlowViewModel.isKycTier1Passed {
                         ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
@@ -173,6 +173,11 @@ struct CashWalletsView: View {
                 tertiaryActionButton(title: "Receive Crypto", icon: Image(.receiveCryptoIc)) {
                     router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
                 }
+                
+                tertiaryActionButton(title: "Buy", icon: Image(.cartIc)) {
+                    //TODO: need to implement navigation to buiyng
+                }
+                
                 tertiaryActionButton(title: "Exchange", icon: Image(.exchangeIc)) {
                     router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
                 }
@@ -230,9 +235,12 @@ struct CashWalletsView: View {
                     .customFont(font: .robotoBold, size: .footnote)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
+            .frame(height: 57)
             .padding(.vertical, 10)
+            .padding(.horizontal, 8)
             .background(.white.opacity(0.1))
             .clipShape(RoundedRectangle(cornerRadius: Self.actionButtonCornerRadius))
         }

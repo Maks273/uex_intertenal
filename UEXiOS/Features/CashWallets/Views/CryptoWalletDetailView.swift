@@ -194,13 +194,13 @@ struct CryptoWalletDetailView: View {
                 switch viewModel.walletDetailType {
                 case .crypto:
                     cryptoDetailBarButton(title: "Send", icon: Image(.sendCryptoIc), isHighlighted: false) {
-                        router.push(.sendCryptoSelectCrypto(SendCryptoViewModel(api: viewModel.api)))
+                        router.push(.sendCryptoSelectNetwork(SendCryptoViewModel(api: viewModel.api, preselectedBalance: viewModel.balance)))
                     }
                     cryptoDetailBarButton(title: "Receive", icon: Image(.receiveCryptoIc), isHighlighted: false) {
-                        router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))
+                        router.push(.receiveCryptoStep2(ReceiveCryptoViewModel(api: viewModel.api, preselectedBalance: viewModel.balance)))
                     }
                     cryptoDetailBarButton(title: "Exchange", icon: Image(.exchangeIc), isHighlighted: false) {
-                        router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
+                        router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api, preselectedFromCurrencyCode: viewModel.currencyCode)))
                     }
                     cryptoDetailBarButton(title: "Buy", icon: Image(.cartIc), isHighlighted: true) {
                         ToastManager.shared.show(type: .info, message: "Buy is coming soon.")
@@ -210,20 +210,20 @@ struct CryptoWalletDetailView: View {
                     }
                 case .fiat:
                     cryptoDetailBarButton(title: "Deposit Cash", icon: Image(.arrowLeftdownWhiteIc), isHighlighted: true) {
-                        router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api)))
+                        router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api, preselectedCurrencyCode: viewModel.currencyCode)))
                     }
                     cryptoDetailBarButton(title: "Withdraw Cash", icon: Image(.withdrawDashboardIc), isHighlighted: false) {
-                        router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api, userEmail: nil)))
+                        router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api, userEmail: nil, preselectedCurrencyCode: viewModel.currencyCode)))
                     }
                     cryptoDetailBarButton(title: "Exchange", icon: Image(.exchangeIc), isHighlighted: false) {
-                        router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
+                        router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api, preselectedFromCurrencyCode: viewModel.currencyCode)))
                     }
                 case .commodities:
                     cryptoDetailBarButton(title: "Order delivery", icon: Image(systemName: "shippingbox.fill"), isHighlighted: false) {
                         ToastManager.shared.show(type: .info, message: "Order delivery is coming soon.")
                     }
-                    cryptoDetailBarButton(title: "Exchange", icon: Image(.exchangeIc), isHighlighted: false) {
-                        router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api)))
+                    cryptoDetailBarButton(title: "Exchange", icon: Image(.exchangeIc), isHighlighted: true) {
+                        router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api, preselectedFromCurrencyCode: viewModel.currencyCode)))
                     }
                 }
             }
@@ -347,49 +347,60 @@ struct CryptoWalletDetailView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 40)
             } else if let info = viewModel.aboutInfo {
-                if info.marketCap != nil || info.circulatingSupply != nil || info.totalSupply != nil {
-                    Text("Stats")
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.tertiaryText)
-                    VStack(alignment: .leading, spacing: 0) {
-                        if let marketCap = info.marketCap {
-                            aboutRow("Market cap", marketCap)
+                let hasStats = info.marketCap != nil || info.circulatingSupply != nil || info.totalSupply != nil
+                let hasSecurity = info.contractSecurity != nil
+                let hasHoneypot = info.honeypotRisk != nil
+                if hasStats || hasSecurity || hasHoneypot {
+                    if hasStats {
+                        Text("Stats")
+                            .customFont(font: .robotoBold, size: .body)
+                            .foregroundStyle(.tertiaryText)
+                        VStack(alignment: .leading, spacing: 0) {
+                            if let marketCap = info.marketCap {
+                                aboutRow("Market cap", marketCap)
+                            }
+                            if let circ = info.circulatingSupply {
+                                aboutRow("Circulating Supply", circ)
+                            }
+                            if let total = info.totalSupply {
+                                aboutRow("Total Supply", total)
+                            }
                         }
-                        if let circ = info.circulatingSupply {
-                            aboutRow("Circulating Supply", circ)
-                        }
-                        if let total = info.totalSupply {
-                            aboutRow("Total Supply", total)
+                        .padding(15)
+                        .background(Color.white.opacity(0.08))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color.primaryGreenBorder, lineWidth: 1)
                         }
                     }
-                    .padding(15)
-                    .background(Color.white.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.primaryGreenBorder, lineWidth: 1)
+                    if hasSecurity, let security = info.contractSecurity {
+                        Text("Contract security")
+                            .customFont(font: .robotoBold, size: .body)
+                            .foregroundStyle(.tertiaryText)
+                        aboutCheckCard(value: security)
                     }
-                }
-                if let security = info.contractSecurity {
-                    Text("Contract security")
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.tertiaryText)
-                    aboutCheckCard(value: security)
-                }
-                if let honeypot = info.honeypotRisk {
-                    Text("Honeypot risk")
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.tertiaryText)
-                    aboutCheckCard(value: honeypot)
+                    if hasHoneypot, let honeypot = info.honeypotRisk {
+                        Text("Honeypot risk")
+                            .customFont(font: .robotoBold, size: .body)
+                            .foregroundStyle(.tertiaryText)
+                        aboutCheckCard(value: honeypot)
+                    }
+                } else {
+                    aboutEmptyState
                 }
             } else {
-                Text("No information available")
-                    .customFont(font: .robotoRegular, size: .body)
-                    .foregroundStyle(.tertiaryText)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 40)
+                aboutEmptyState
             }
         }
+    }
+
+    private var aboutEmptyState: some View {
+        Text("No information available")
+            .customFont(font: .robotoRegular, size: .body)
+            .foregroundStyle(.tertiaryText)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 40)
     }
 
     private var commoditiesAboutContent: some View {
@@ -397,12 +408,22 @@ struct CryptoWalletDetailView: View {
             Text("Asset overview")
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.tertiaryText)
-            Text("\(viewModel.currencyName) (\(viewModel.currencyCode))")
-                .customFont(font: .robotoBold, size: .body)
-                .foregroundStyle(.primaryText)
-            Text("Is a globally traded precious metal and a traditional store of value. Prices reflect the international spot market.")
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.primaryText)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(viewModel.currencyName) (\(viewModel.currencyCode))")
+                    .customFont(font: .robotoBold, size: .body)
+                    .foregroundStyle(.primaryText)
+                Text("Is a globally traded precious metal and a traditional store of value. Prices reflect the international spot market.")
+                    .customFont(font: .robotoRegular, size: .body)
+                    .foregroundStyle(.primaryText)
+            }
+            .padding(15)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.primaryGreenBorder, lineWidth: 1)
+            }
 
             Text("Stats")
                 .customFont(font: .robotoBold, size: .body)

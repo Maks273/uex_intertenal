@@ -222,8 +222,10 @@ enum FeeBannerState {
     }
 
     // MARK: - Initialization
-    init(api: APIManagerProtocol) {
+    /// - Parameter preselectedFromCurrencyCode: Currency code (e.g. "USD", "USDT", "XAU") to preselect as "from" when opening Exchange from wallet detail. Applied after currencies are loaded.
+    init(api: APIManagerProtocol, preselectedFromCurrencyCode: String? = nil) {
         self.api = api
+        self.pendingFromCode = preselectedFromCurrencyCode
         
         $selectedFromCurrency
             .removeDuplicates(by: { $0?.id == $1?.id })

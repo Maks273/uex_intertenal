@@ -62,11 +62,14 @@ enum WithdrawActionContext {
     private var lastSelectedCurrencyId: Int?
     private var lastSelectedPaymentMethodId: Int?
     private var needsPaymentMethodsRefreshOnAppear: Bool = false
+    /// When opening from wallet detail, pass the wallet's currency code to preselect after currencies load.
+    private var pendingPreselectedCurrencyCode: String?
     
-    init(api: APIManagerProtocol, userEmail: String? = nil) {
+    init(api: APIManagerProtocol, userEmail: String? = nil, preselectedCurrencyCode: String? = nil) {
         self.api = api
         self.balancesRepository = BalancesRepository(api: api)
         self.verificationEmail = userEmail
+        self.pendingPreselectedCurrencyCode = preselectedCurrencyCode
         setupBindings()
     }
 
@@ -317,6 +320,9 @@ enum WithdrawActionContext {
         balances = await balancesTask ?? []
         cachedCurrencies = await balancesRepository.cacheManager.getCachedCurrencies() ?? []
         applyPaymentMethodLogosIfNeeded()
+        if pendingPreselectedCurrencyCode != nil {
+            await ensureCurrenciesLoaded()
+        }
     }
     
     func setMaxAmount() {
@@ -476,18 +482,14 @@ enum WithdrawActionContext {
         
         if !cachedCurrencies.isEmpty {
             availableCurrencies = fiatCurrencies(from: cachedCurrencies)
-            if selectedCurrency == nil {
-                selectedCurrency = availableCurrencies.first
-            }
+            applyPreselectedCurrencyIfNeeded()
             return
         }
         
         do {
             let response = try await api.getCurrencies()
             availableCurrencies = fiatCurrencies(from: response.data)
-            if selectedCurrency == nil {
-                selectedCurrency = availableCurrencies.first
-            }
+            applyPreselectedCurrencyIfNeeded()
         } catch is CancellationError {
             // Ignore cancellation (e.g. user navigated away quickly).
             return
@@ -497,6 +499,19 @@ enum WithdrawActionContext {
             return
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to load currencies.")
+        }
+    }
+
+    private func applyPreselectedCurrencyIfNeeded() {
+        if let code = pendingPreselectedCurrencyCode {
+            pendingPreselectedCurrencyCode = nil
+            if let match = availableCurrencies.first(where: { $0.code.uppercased() == code.uppercased() }) {
+                selectedCurrency = match
+                return
+            }
+        }
+        if selectedCurrency == nil {
+            selectedCurrency = availableCurrencies.first
         }
     }
     
@@ -561,7 +576,7 @@ enum WithdrawActionContext {
                let match = availableCurrencies.first(where: { $0.id == selected.id }) {
                 selectedCurrency = match
             } else {
-                selectedCurrency = availableCurrencies.first
+                applyPreselectedCurrencyIfNeeded()
             }
         } catch is CancellationError {
             // Ignore cancellation (e.g. selection changed quickly or view disappeared).
