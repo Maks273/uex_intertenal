@@ -108,18 +108,10 @@ struct AccountView: View {
                                 }
 
                                 VStack(alignment: .leading, spacing: 12) {
-                                    AccountSettingsRow(title: "Log out", value: nil) {
-                                        accountViewModel.requestLogoutConfirmation()
-                                    }
-                                    .contentShape(Rectangle())
-                                    .padding(.vertical, 15)
-                                    .highPriorityGesture(
-                                        TapGesture().onEnded { _ in
-                                            accountViewModel.requestLogoutConfirmation()
-                                        }
-                                    )
+                                    logOutRow
                                 }
                                 .padding(.bottom, bottomInset)
+                                .padding(.top, 10)
                             }
                         }
                         .padding(.top, 10)
@@ -134,6 +126,27 @@ struct AccountView: View {
                     .environmentObject(router)
             }
         }
+
+    private var logOutRow: some View {
+        HStack(spacing: 10) {
+            Text("Log out")
+                .customFont(font: .robotoBold, size: .headline)
+                .foregroundStyle(.primaryText)
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 20)
+        .background(Color.white.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.primaryGreenBorder, lineWidth: 1)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            accountViewModel.requestLogoutConfirmation()
+        }
+    }
 }
 
 #Preview {

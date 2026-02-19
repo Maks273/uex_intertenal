@@ -19,6 +19,7 @@ final class TwoFactorVerificationViewModel: ObservableObject {
     private let api: APIManagerProtocol
     private let accountViewModel: AccountFlowViewModel
     private let purpose: Purpose
+    let canDismiss: Bool
     @Published var codes: [String]
     @Published var isFirstResponders: [Bool]
     @Published var rememberDevice: Bool
@@ -29,11 +30,13 @@ final class TwoFactorVerificationViewModel: ObservableObject {
         api: APIManagerProtocol = APIManager(),
         accountViewModel: AccountFlowViewModel,
         purpose: Purpose,
+        canDismiss: Bool = true,
         codeLength: Int = 6
     ) {
         self.api = api
         self.accountViewModel = accountViewModel
         self.purpose = purpose
+        self.canDismiss = canDismiss
         self.codes = Array(repeating: "", count: codeLength)
         self.isFirstResponders = Array(repeating: false, count: codeLength)
         self.rememberDevice = false
