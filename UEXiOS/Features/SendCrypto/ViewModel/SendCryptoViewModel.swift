@@ -57,7 +57,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
     private var allBalances: [Balance] = []
     private var cancellables = Set<AnyCancellable>()
     
-    init(api: APIManagerProtocol) {
+    init(api: APIManagerProtocol, preselectedBalance: Balance? = nil) {
         self.api = api
         self.balancesRepository = BalancesRepository(api: api)
         
@@ -89,6 +89,10 @@ struct SendCryptoAddress: Identifiable, Hashable {
                 self.recipientText = address.address
             }
             .store(in: &cancellables)
+
+        if let balance = preselectedBalance {
+            selectedCrypto = balance
+        }
     }
     
     var filteredCryptos: [Balance] {

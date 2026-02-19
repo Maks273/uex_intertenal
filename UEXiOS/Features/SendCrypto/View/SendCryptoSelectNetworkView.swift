@@ -45,6 +45,9 @@ struct SendCryptoSelectNetworkView: View {
             }
             router.push(.sendCryptoWebView(path: path))
         }
+        .task {
+            await viewModel.load()
+        }
         .toastable()
     }
 }

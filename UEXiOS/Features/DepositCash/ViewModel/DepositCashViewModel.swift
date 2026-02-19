@@ -30,8 +30,12 @@ import Combine
 
     let api: APIManagerProtocol
 
-    init(api: APIManagerProtocol) {
+    init(api: APIManagerProtocol, preselectedCurrencyCode: String? = nil) {
         self.api = api
+        if let code = preselectedCurrencyCode?.uppercased(),
+           let match = availableCurrencies.first(where: { $0.code.uppercased() == code }) {
+            selectedCurrency = match
+        }
     }
 
     var selectedCurrencyCode: String {
