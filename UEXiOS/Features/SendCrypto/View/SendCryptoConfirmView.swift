@@ -20,6 +20,7 @@ struct SendCryptoConfirmView: View {
             UexNavigationView(title: "Confirm Your Transfer") {
                 router.pop()
             }
+            .padding(.horizontal, 23)
             
             PaddedScrollView(verticalPadding: 0, horizontalPadding: 23) {
                 VStack(alignment: .leading, spacing: 16) {

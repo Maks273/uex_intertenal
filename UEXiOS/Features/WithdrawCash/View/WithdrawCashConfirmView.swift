@@ -26,6 +26,7 @@ struct WithdrawCashConfirmView: View {
                     UexNavigationView(title: "Confirm Your Withdraw") {
                         router.pop()
                     }
+                    .padding(.horizontal, 23)
 
                     PaddedScrollView(verticalPadding: 0, horizontalPadding: DesignSystem.Spacing.xxl) {
                         VStack(spacing: 18) {

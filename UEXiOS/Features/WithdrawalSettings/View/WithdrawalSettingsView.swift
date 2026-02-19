@@ -21,10 +21,10 @@ struct WithdrawalSettingsView: View {
                     .ignoresSafeArea()
                 
                 VStack(spacing: 20) {
-                    UexNavigationView(title: "Withdrawal Setting") {
+                    UexNavigationView(title: "Withdrawal Settings") {
                         router.pop()
                     }
-                    
+                    .padding(.horizontal, 23)
                     Text("All the options you have or can create to withdraw from your wallet")
                         .customFont(font: .robotoRegular, size: .body)
                         .padding(.horizontal, 23)

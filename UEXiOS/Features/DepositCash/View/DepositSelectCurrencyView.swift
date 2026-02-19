@@ -23,7 +23,7 @@ struct DepositSelectCurrencyView: View {
                 router.pop()
             },
             onDismiss: { router.pop() },
-            title: "Select currency",
+            title: "Select Currency",
             searchPlaceholder: "Search",
             showsIcon: false,
             showsHeaderTitle: false

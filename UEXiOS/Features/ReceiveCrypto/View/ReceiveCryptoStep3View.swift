@@ -17,11 +17,12 @@ struct ReceiveCryptoStep3View: View {
     
     var body: some View {
         VStack(alignment: .center, spacing: 16) {
-            UexNavigationView(title: "Receive crypto") {
+            UexNavigationView(title: "Receive Crypto") {
                 viewModel.previousStep()
                 viewModel.selectedNetwork = nil
                 router.pop()
             }
+            .padding(.horizontal, 23)
             
             PaddedScrollView(verticalPadding: 0, horizontalPadding: 23) {
                 VStack(alignment: .center, spacing: 20) {

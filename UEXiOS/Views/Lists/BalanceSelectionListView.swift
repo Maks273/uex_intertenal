@@ -26,6 +26,7 @@ struct BalanceSelectionListView: View {
             UexNavigationView(title: title) {
                 onBack()
             }
+            .padding(.horizontal, 23)
             
             UexSearchBar(searchText: $searchText)
                 .padding(.horizontal, 23)

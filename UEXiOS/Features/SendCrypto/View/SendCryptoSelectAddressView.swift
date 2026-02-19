@@ -22,9 +22,11 @@ struct SendCryptoSelectAddressView: View {
                 .ignoresSafeArea()
             
             VStack(alignment: .center, spacing: 16) {
-                UexNavigationView(title: "Select address") {
+                UexNavigationView(title: "Select Address") {
                     router.pop()
                 }
+                .padding(.horizontal, 23)
+                .padding(.top, 20)
                 
                 PaddedScrollView(verticalPadding: 0, horizontalPadding: 23) {
                     VStack(alignment: .leading, spacing: 16) {

@@ -36,6 +36,7 @@ struct WithdrawCashView: View {
             UexNavigationView(title: "Withdraw Cash") {
                 router.pop()
             }
+            .padding(.horizontal, 23)
             
             PaddedScrollView(
                 ignoresSafeArea: false,

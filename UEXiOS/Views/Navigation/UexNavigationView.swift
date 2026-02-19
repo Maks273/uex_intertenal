@@ -36,6 +36,6 @@ struct UexNavigationView: View {
             Color.clear
                 .frame(width: 36, height: 36)
         }
-        .padding(.horizontal, 23)
+        //.padding(.horizontal, 23)
     }
 }
