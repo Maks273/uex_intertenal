@@ -17,7 +17,7 @@ struct SendCryptoSelectCryptoView: View {
     
     var body: some View {
         BalanceSelectionListView(
-            title: "Select crypto",
+            title: "Select Crypto",
             emptyText: "No cryptocurrencies available",
             loadingState: viewModel.loadingState,
             onBack: {

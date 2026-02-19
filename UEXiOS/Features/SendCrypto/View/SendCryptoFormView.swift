@@ -20,6 +20,7 @@ struct SendCryptoFormView: View {
             UexNavigationView(title: "Send Crypto") {
                 router.pop()
             }
+            .padding(.horizontal, 23)
             
             PaddedScrollView(verticalPadding: 0, horizontalPadding: 23) {
                 VStack(alignment: .leading, spacing: 20) {

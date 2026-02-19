@@ -20,9 +20,10 @@ struct WithdrawCashCompleteView: View {
                     .ignoresSafeArea()
                 
                 VStack(spacing: 16) {
-                    UexNavigationView(title: "Withdraw complete") {
+                    UexNavigationView(title: "Withdraw Complete") {
                         router.popToRoot()
                     }
+                    .padding(.horizontal, 23)
                     
                     PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                         SuccessCompleteView(

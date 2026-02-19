@@ -36,6 +36,7 @@ struct TwoFactorVerifyCodeView: View {
                         UexNavigationView(title: "") {
                             dismissKeyboardAndPop()
                         }
+                        .padding(.horizontal, 23)
                     } else {
                         HStack {
                             Color.clear.frame(width: 36, height: 36)

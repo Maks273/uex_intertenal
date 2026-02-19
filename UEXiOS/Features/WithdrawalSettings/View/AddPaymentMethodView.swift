@@ -23,6 +23,7 @@ struct AddPaymentMethodView: View {
                     UexNavigationView(title: "Add Payment Method") {
                         router.pop()
                     }
+                    .padding(.horizontal, 23)
                     
                     PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                         VStack(spacing: 25) {

@@ -17,7 +17,7 @@ struct SendCryptoSelectNetworkView: View {
     
     var body: some View {
         BalanceSelectionListView(
-            title: "Select network",
+            title: "Select Network",
             emptyText: "No networks available",
             loadingState: viewModel.loadingState,
             onBack: {

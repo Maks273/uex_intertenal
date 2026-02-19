@@ -63,25 +63,9 @@ struct ExchangeConfirmView: View {
     }
     
     private var headerView: some View {
-        HStack(spacing: 12) {
-            RoundIconButton(
-                image: Image(.backSmallIc),
-                imageSize: CGSize(width: 6, height: 16),
-            ) {
-                viewModel.previousStep()
-                router.pop()
-            }
-            
-            Spacer()
-            
-            Text(viewModel.title)
-                .customFont(font: .robotoBold, size: .title2)
-                .foregroundStyle(.primaryText)
-            
-            Spacer()
-            
-            Color.clear
-                .frame(width: 40, height: 40)
+        UexNavigationView(title: viewModel.title) {
+            viewModel.previousStep()
+            router.pop()
         }
     }
 }

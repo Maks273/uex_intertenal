@@ -30,6 +30,7 @@ struct TwoFactorQRCodeView: View {
                         UexNavigationView(title: "") {
                             router.pop()
                         }
+                        .padding(.horizontal, 23)
                     } else {
                         HStack {
                             Color.clear

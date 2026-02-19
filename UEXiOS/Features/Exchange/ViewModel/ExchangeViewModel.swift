@@ -67,7 +67,7 @@ enum FeeBannerState {
         switch currentStep {
         case 1: return "Exchange"
         case 2: return "Confirm Exchange"
-        case 3: return "Exchange complete"
+        case 3: return "Exchange Complete"
         default: return ""
         }
     }

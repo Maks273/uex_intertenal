@@ -28,6 +28,7 @@ struct DepositCashView: View {
             UexNavigationView(title: "Deposit Cash") {
                 router.pop()
             }
+            .padding(.horizontal, 23)
             
             PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                 VStack(spacing: 18) {

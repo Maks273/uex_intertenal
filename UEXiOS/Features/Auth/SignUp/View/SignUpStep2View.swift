@@ -20,6 +20,7 @@ struct SignUpStep2View: View {
             UexNavigationView(title: "") {
                 router.pop()
             }
+            .padding(.horizontal, 23)
             
             PaddedScrollView(ignoresSafeArea: false, verticalPadding: 0) {
                 VStack(alignment: .leading, spacing: 30) {
