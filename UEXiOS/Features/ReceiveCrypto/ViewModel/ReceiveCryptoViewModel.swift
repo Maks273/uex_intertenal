@@ -108,8 +108,12 @@ import UIKit
                 throw NSError(domain: "ReceiveCryptoViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to load data"])
             }
             
-            // Prefer base currencies; fallback to any non-fiat if base flags are missing.
-            let nonFiatBalances = enrichedBalances.filter { $0.currency.type != "fiat" }
+            // Prefer base currencies; fallback to any non-fiat if base flags are missing. Exclude fiat and metals/commodities (Receive is for crypto only).
+            let cryptoOnlyTypes = ["metal", "commodities"]
+            let nonFiatBalances = enrichedBalances.filter { balance in
+                let t = (balance.currency.type ?? "").lowercased()
+                return t != "fiat" && !cryptoOnlyTypes.contains(t)
+            }
             let baseBalances = nonFiatBalances.filter { $0.currency.isBase == true }
             let sourceBalances = baseBalances.isEmpty ? nonFiatBalances : baseBalances
             

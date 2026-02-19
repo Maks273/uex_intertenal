@@ -26,8 +26,23 @@ struct TwoFactorQRCodeView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 16) {
-                    UexNavigationView(title: "") {
-                        router.pop()
+                    if viewModel.canDismiss {
+                        UexNavigationView(title: "") {
+                            router.pop()
+                        }
+                    } else {
+                        HStack {
+                            Color.clear
+                                .frame(width: 36, height: 36)
+                            Spacer()
+                            Text("")
+                                .customFont(font: .robotoBold, size: .title2)
+                                .foregroundStyle(.primaryText)
+                            Spacer()
+                            Color.clear
+                                .frame(width: 36, height: 36)
+                        }
+                        .padding(.horizontal, 23)
                     }
 
                     PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
@@ -111,12 +126,14 @@ struct TwoFactorQRCodeView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
 
                             HStack(spacing: 12) {
-                                SecondaryActionButton(title: "Back", showsBorder: false) {
-                                    router.pop()
+                                if viewModel.canDismiss {
+                                    SecondaryActionButton(title: "Back", showsBorder: false) {
+                                        router.pop()
+                                    }
+                                    .frame(height: 44)
                                 }
-                                .frame(height: 44)
 
-                                Spacer(minLength: 100)
+                                Spacer(minLength: viewModel.canDismiss ? 100 : 0)
                                 
                                 PrimaryActionButton(title: "Next", systemImageName: "chevron.right") {
                                     router.push(
@@ -124,7 +141,8 @@ struct TwoFactorQRCodeView: View {
                                             TwoFactorVerificationViewModel(
                                                 api: APIManager(),
                                                 accountViewModel: viewModel.accountViewModel,
-                                                purpose: .enable
+                                                purpose: .enable,
+                                                canDismiss: viewModel.canDismiss
                                             )
                                         )
                                     )

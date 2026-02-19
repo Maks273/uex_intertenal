@@ -13,15 +13,17 @@ import Foundation
 final class TwoFactorSetupViewModel: ObservableObject {
     private let api: APIManagerProtocol
     let accountViewModel: AccountFlowViewModel
+    let canDismiss: Bool
 
     @Published private(set) var secret: String?
     @Published private(set) var qrText: String?
     @Published private(set) var isLoading: Bool = false
     @Published var errorMessage: String?
 
-    init(api: APIManagerProtocol = APIManager(), accountViewModel: AccountFlowViewModel) {
+    init(api: APIManagerProtocol = APIManager(), accountViewModel: AccountFlowViewModel, canDismiss: Bool = true) {
         self.api = api
         self.accountViewModel = accountViewModel
+        self.canDismiss = canDismiss
     }
 
     func loadSecret() async {
