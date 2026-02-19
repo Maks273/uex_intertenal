@@ -27,3 +27,19 @@ struct Constants {
         #endif
     }
 }
+
+/// Single source for API and web base URLs. Use instead of duplicating environment checks.
+enum EnvironmentConfig {
+    static var apiBaseURL: String {
+        Constants.environment == .DEBUG ? "https://api.stage-copr-qtech.site" : "https://api.uex.us"
+    }
+    static var apiBaseURLWithPath: String {
+        apiBaseURL + "/api/"
+    }
+    static var webBaseURL: String {
+        Constants.environment == .DEBUG ? "https://stage-copr-qtech.site" : "https://uex.us"
+    }
+    static var webBaseURLWithPath: String {
+        webBaseURL + "/api/"
+    }
+}

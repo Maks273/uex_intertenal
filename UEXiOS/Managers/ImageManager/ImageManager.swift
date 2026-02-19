@@ -30,9 +30,7 @@ class ImageManager {
         cache.totalCostLimit = 50 * 1024 * 1024
         
         // Base URL for API
-        baseApiUrl = Constants.environment == .DEBUG 
-            ? "https://api.stage-copr-qtech.site" 
-            : "https://api.uex.us"
+        baseApiUrl = EnvironmentConfig.apiBaseURL
     }
     
     func imageUrl(for logoName: String?) -> URL? {

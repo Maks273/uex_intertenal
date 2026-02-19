@@ -14,10 +14,7 @@ import UIKit
     @Published private(set) var loadingState: LoadingState = .idle
     
     var pdfWebURL: URL? {
-        let baseWebUrl = Constants.environment == .DEBUG
-            ? "https://stage-copr-qtech.site"
-            : "https://uex.us"
-        return URL(string: "\(baseWebUrl)/v2/transactions/\(transaction.id)/pdf")
+        URL(string: "\(EnvironmentConfig.webBaseURL)/v2/transactions/\(transaction.id)/pdf")
     }
     
     private let api: APIManagerProtocol
@@ -121,7 +118,7 @@ import UIKit
                 ToastManager.shared.show(type: .error, message: "Failed to download PDF: \(apiError.errorMessage)")
             }
         } else {
-            ToastManager.shared.show(type: .error, message: "Failed to download PDF: \(error.localizedDescription)")
+            ToastManager.shared.show(type: .error, message: "Failed to download PDF: \(APIError.userFacingMessage(from: error))")
         }
     }
     

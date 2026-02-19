@@ -76,6 +76,7 @@ final class Router: ObservableObject {
 //        }
     }
     
+    /// Builds the view for each route. Keep in sync with AppRoute cases (exhaustive switch).
     @ViewBuilder
     func view(for route: AppRoute) -> some View {
         switch route {

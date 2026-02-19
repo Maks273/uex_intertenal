@@ -51,10 +51,7 @@ final class AccountFlowViewModel: ObservableObject {
             return nil
         }
         
-        let apiBaseUrl = Constants.environment == .DEBUG
-            ? "https://api.stage-copr-qtech.site"
-            : "https://api.uex.us"
-
+        let apiBaseUrl = EnvironmentConfig.apiBaseURL
         if picturePath.hasPrefix("http") {
             return appendCacheBuster(to: picturePath)
         }
@@ -238,8 +235,7 @@ final class AccountFlowViewModel: ObservableObject {
             return try await api.getCountries().data
         } catch {
             await MainActor.run {
-                let apiMessage = (error as? APIError)?.errorMessage
-                ToastManager.shared.show(type: .error, message: apiMessage ?? error.localizedDescription)
+                ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
             }
             return []
         }
@@ -467,8 +463,7 @@ final class AccountFlowViewModel: ObservableObject {
             }
         } catch {
             await MainActor.run {
-                let apiMessage = (error as? APIError)?.errorMessage
-                ToastManager.shared.show(type: .error, message: apiMessage ?? error.localizedDescription)
+                ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
             }
             return false
         }

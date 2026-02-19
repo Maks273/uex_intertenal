@@ -8,11 +8,7 @@ import SwiftUI
 import WebKit
 
 enum AuthWebConstants {
-    static var webBaseUrl: String {
-        Constants.environment == .DEBUG
-            ? "https://stage-copr-qtech.site"
-            : "https://uex.us"
-    }
+    static var webBaseUrl: String { EnvironmentConfig.webBaseURL }
 }
 
 struct AuthWebView: View {

@@ -487,18 +487,11 @@ enum WithdrawActionContext {
         }
         
         do {
-            let response = try await api.getCurrencies()
+            let response = try await AsyncRetryHelper.withRetryOnce { try await api.getCurrencies() }
             availableCurrencies = fiatCurrencies(from: response.data)
             applyPreselectedCurrencyIfNeeded()
-        } catch is CancellationError {
-            // Ignore cancellation (e.g. user navigated away quickly).
-            return
-        } catch let urlError as URLError where urlError.code == .cancelled {
-            return
-        } catch let apiError as APIError where apiError.statusCode == 401 {
-            return
         } catch {
-            ToastManager.shared.show(type: .error, message: "Failed to load currencies.")
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
         }
     }
 
@@ -567,9 +560,11 @@ enum WithdrawActionContext {
     
     private func loadAllowedCurrencies(for method: WithdrawalSettingItem) async {
         do {
-            let response = try await api.getAllowedWithdrawalCurrencies(
-                AllowWithdrawalCurrenciesRequest(paymentMethodId: method.paymentMethodId)
-            )
+            let response = try await AsyncRetryHelper.withRetryOnce {
+                try await api.getAllowedWithdrawalCurrencies(
+                    AllowWithdrawalCurrenciesRequest(paymentMethodId: method.paymentMethodId)
+                )
+            }
             let filtered = fiatCurrencies(from: response.data)
             availableCurrencies = filtered
             if let selected = selectedCurrency,
@@ -578,17 +573,8 @@ enum WithdrawActionContext {
             } else {
                 applyPreselectedCurrencyIfNeeded()
             }
-        } catch is CancellationError {
-            // Ignore cancellation (e.g. selection changed quickly or view disappeared).
-            return
-        } catch let urlError as URLError where urlError.code == .cancelled {
-            return
-        } catch let apiError as APIError where apiError.statusCode == 401 {
-            // If session is unauthenticated, app will force-logout.
-            // Don't show a misleading currencies toast.
-            return
         } catch {
-            ToastManager.shared.show(type: .error, message: "Failed to load currencies.")
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
         }
     }
     

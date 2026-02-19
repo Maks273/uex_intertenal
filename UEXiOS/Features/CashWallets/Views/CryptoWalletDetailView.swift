@@ -333,9 +333,9 @@ struct CryptoWalletDetailView: View {
     @ViewBuilder
     private var aboutContent: some View {
         switch viewModel.walletDetailType {
-        case .commodities:
+        case .commodities, .crypto:
             commoditiesAboutContent
-        case .crypto, .fiat:
+        case .fiat:
             cryptoAboutContent
         }
     }

@@ -87,11 +87,13 @@ struct DateRangePickerView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 8) {
                         ForEach(daysInMonth, id: \.self) { date in
                             if let date = date {
+                                let isFrom = selectedDateFrom.map { calendar.isDate(date, inSameDayAs: $0) } ?? false
+                                let isTo = selectedDateTo.map { calendar.isDate(date, inSameDayAs: $0) } ?? false
                                 DayView(
                                     date: date,
                                     isCurrentMonth: calendar.isDate(date, equalTo: currentMonth, toGranularity: .month),
-                                    isSelectedFrom: selectedDateFrom != nil && calendar.isDate(date, inSameDayAs: selectedDateFrom!),
-                                    isSelectedTo: selectedDateTo != nil && calendar.isDate(date, inSameDayAs: selectedDateTo!),
+                                    isSelectedFrom: isFrom,
+                                    isSelectedTo: isTo,
                                     isInRange: isDateInRange(date)
                                 ) {
                                     handleDateSelection(date)
@@ -120,7 +122,7 @@ struct DateRangePickerView: View {
                         
                         Button {
                             dateFrom = selectedDateFrom
-                            dateTo = selectedDateTo != nil ? calendarEndOfDay(selectedDateTo!) : nil
+                            dateTo = selectedDateTo.map { calendarEndOfDay($0) }
                             onApply()
                             isPresented = false
                         } label: {
@@ -132,8 +134,8 @@ struct DateRangePickerView: View {
                                 .background(.primaryBlue)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                         }
-                        .disabled(selectedDateFrom == nil || selectedDateTo == nil || selectedDateTo! < selectedDateFrom!)
-                        .opacity((selectedDateFrom == nil || selectedDateTo == nil || selectedDateTo! < selectedDateFrom!) ? 0.5 : 1.0)
+                        .disabled(!isApplyEnabled)
+                        .opacity(isApplyEnabled ? 1.0 : 0.5)
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)
@@ -158,6 +160,11 @@ struct DateRangePickerView: View {
         }
     }
     
+    private var isApplyEnabled: Bool {
+        guard let from = selectedDateFrom, let to = selectedDateTo else { return false }
+        return to >= from
+    }
+
     private var daysInMonth: [Date?] {
         guard let monthInterval = calendar.dateInterval(of: .month, for: currentMonth),
               let firstDayOfMonth = calendar.dateInterval(of: .month, for: currentMonth)?.start else {
@@ -189,20 +196,16 @@ struct DateRangePickerView: View {
     
     private func handleDateSelection(_ date: Date) {
         if selectedDateFrom == nil {
-            // First selection - set as "from" date
             selectedDateFrom = date
             selectedDateTo = nil
-        } else if selectedDateTo == nil {
-            // Second selection - set as "to" date
-            if date < selectedDateFrom! {
-                // If selected date is before "from", swap them
+        } else if let from = selectedDateFrom, selectedDateTo == nil {
+            if date < from {
                 selectedDateTo = selectedDateFrom
                 selectedDateFrom = date
             } else {
                 selectedDateTo = date
             }
         } else {
-            // Reset and start new selection
             selectedDateFrom = date
             selectedDateTo = nil
         }
