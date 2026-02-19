@@ -245,20 +245,17 @@ enum FeeBannerState {
     }
     
     // MARK: - API Methods
-    /// If `retrying` is true, we do not retry again on 401/cancellation (avoids infinite loop).
     func loadCurrencies(retrying: Bool = false) async {
         guard loadingState != .loading else { return }
         loadingState = .loading
-        
+
         do {
-            // Load currencies and balances in parallel
-            async let currenciesResponse = api.getExchangeCurrencies()
-            async let balancesResponse = api.getBalances()
-            
-            let (currencies, balances) = try await (currenciesResponse, balancesResponse)
-            
+            let (currencies, balances) = try await AsyncRetryHelper.withRetryOnce {
+                async let c = api.getExchangeCurrencies()
+                async let b = api.getBalances()
+                return try await (c, b)
+            }
             let balanceMap = Dictionary(uniqueKeysWithValues: balances.data.map { ($0.currencyId, $0) })
-            
             availableCurrencies = currencies.data.map { currency in
                 if let balance = balanceMap[currency.id] {
                     return ExchangeCurrency(
@@ -275,68 +272,34 @@ enum FeeBannerState {
                     return currency
                 }
             }
-            
             #if DEBUG
             for currency in availableCurrencies.prefix(5) {
                 print("Currency: \(currency.code), Balance: \(currency.balance ?? "nil"), BalanceUSD: \(currency.balanceUsd ?? "nil")")
             }
             #endif
-            
             if let fromCurrency = selectedFromCurrency,
                let updatedFrom = availableCurrencies.first(where: { $0.id == fromCurrency.id }) {
                 selectedFromCurrency = updatedFrom
             }
-            
             if let toCurrency = selectedToCurrency,
                let updatedTo = availableCurrencies.first(where: { $0.id == toCurrency.id }) {
                 selectedToCurrency = updatedTo
             }
-            
             applyPendingSelections()
-
             if selectedFromCurrency == nil {
                 if let usd = availableCurrencies.first(where: { $0.code == "USD" }) {
                     selectedFromCurrency = usd
                 }
             }
-            
             if selectedToCurrency == nil {
                 if let btc = availableCurrencies.first(where: { $0.code == "BTC" }) {
                     selectedToCurrency = btc
                 }
             }
-            
             loadingState = .success
-        } catch is CancellationError {
-            loadingState = .idle
-            if !retrying {
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 600_000_000)
-                    await self.loadCurrencies(retrying: true)
-                }
-            }
-            return
-        } catch let urlError as URLError where urlError.code == .cancelled {
-            loadingState = .idle
-            if !retrying {
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 600_000_000)
-                    await self.loadCurrencies(retrying: true)
-                }
-            }
-            return
-        } catch let apiError as APIError where apiError.statusCode == 401 {
-            loadingState = .idle
-            if !retrying {
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 600_000_000)
-                    await self.loadCurrencies(retrying: true)
-                }
-            }
-            return
         } catch {
-            ToastManager.shared.show(type: .error, message: "Failed to load currencies. Please try again.")
             loadingState = .failure
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
         }
     }
     
@@ -668,9 +631,7 @@ enum FeeBannerState {
     }
     
     var pdfWebURL: URL? {
-        let baseWebUrl = Constants.environment == .DEBUG
-            ? "https://stage-copr-qtech.site"
-            : "https://uex.us"
+        let baseWebUrl = EnvironmentConfig.webBaseURL
         if let rawUrl = exchangeResult?.pdfUrl?.trimmingCharacters(in: .whitespacesAndNewlines),
            !rawUrl.isEmpty {
             let sanitized = rawUrl.replacingOccurrences(of: " ", with: "%20")

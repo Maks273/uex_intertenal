@@ -13,6 +13,7 @@ struct LoggedInView: View {
     @EnvironmentObject private var windowManager: WindowManager
     @EnvironmentObject private var router: Router
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.toast) private var toast
     @StateObject private var viewModel: LoggedInViewModel
     @ObservedObject private var accountFlowViewModel: AccountFlowViewModel
     @State private var activeActionSheet: DashboardActionSheetItem?
@@ -50,7 +51,7 @@ struct LoggedInView: View {
         }
         .onChange(of: viewModel.faceIdErrorMessage) { _, message in
             if let message {
-                ToastManager.shared.show(type: .error, message: message)
+                toast.show(type: .error, message: message)
                 viewModel.clearFaceIdError()
             }
         }

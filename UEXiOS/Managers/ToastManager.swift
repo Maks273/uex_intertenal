@@ -34,3 +34,9 @@ final class ToastManager: ObservableObject {
         }
     }
 }
+
+extension ToastManager: ToastShowing {
+    func show(type: ToastType, message: String) {
+        show(type: type, message: message, duration: 3)
+    }
+}

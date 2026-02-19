@@ -123,3 +123,15 @@ enum APIError: Error {
         return (errorResponse?.title ?? "") + "\n" + (errorResponse?.messages.joined(separator: "\n") ?? "")
     }
 }
+
+// MARK: - User-facing message (single place for UI)
+extension APIError {
+    /// Returns a user-facing string for any error. Use when showing toasts/alerts.
+    static func userFacingMessage(from error: Error) -> String {
+        if let apiError = error as? APIError {
+            return apiError.errorMessage
+        }
+        let text = error.localizedDescription
+        return text.isEmpty ? "Something went wrong. Please try again." : text
+    }
+}

@@ -4,6 +4,8 @@
 //
 //  Created by Maks Paidych on 17.10.2025.
 //
+//  When adding a new case: (1) add it here, (2) add matching branch in Router.view(for:),
+//  (3) add equality and hash(into:) for the new case in the manual implementations below.
 
 import Foundation
 

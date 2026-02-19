@@ -11,13 +11,8 @@ struct NoContent: Decodable { }
 
 
 final class APIManager: APIManagerProtocol {
-    private var baseUrl: String {
-        return Constants.environment == .DEBUG ? "https://api.stage-copr-qtech.site/api/" : "https://api.uex.us/api/"
-    }
-    /// Registration and 2FA transaction endpoints live on the web host (not api.*).
-    private var baseUrlWeb: String {
-        return Constants.environment == .DEBUG ? "https://stage-copr-qtech.site/api/" : "https://uex.us/api/"
-    }
+    private var baseUrl: String { EnvironmentConfig.apiBaseURLWithPath }
+    private var baseUrlWeb: String { EnvironmentConfig.webBaseURLWithPath }
     private let timeInterval = 15.0
     private let jsonDecoder = JSONDecoder()
     private let jsonEncoder = JSONEncoder()
@@ -362,6 +357,11 @@ final class APIManager: APIManagerProtocol {
     }
 
 
+    private func utf8Data(_ string: String) throws -> Data {
+        guard let data = string.data(using: .utf8) else { throw APIError.cannotEncode }
+        return data
+    }
+
     private func createMultipartBody(
         data: Data,
         boundary: String,
@@ -371,14 +371,12 @@ final class APIManager: APIManagerProtocol {
     ) throws -> Data {
         var body = Data()
         let lineBreak = "\r\n"
-        
-        body.append("--\(boundary)\(lineBreak)".data(using: .utf8)!)
-        body.append("Content-Disposition: form-data; name=\"\(fieldName)\"; filename=\"\(fileName)\"\(lineBreak)".data(using: .utf8)!)
-        body.append("Content-Type: \(mimeType)\(lineBreak + lineBreak)".data(using: .utf8)!)
+        body.append(try utf8Data("--\(boundary)\(lineBreak)"))
+        body.append(try utf8Data("Content-Disposition: form-data; name=\"\(fieldName)\"; filename=\"\(fileName)\"\(lineBreak)"))
+        body.append(try utf8Data("Content-Type: \(mimeType)\(lineBreak + lineBreak)"))
         body.append(data)
-        body.append(lineBreak.data(using: .utf8)!)
-        body.append("--\(boundary)--\(lineBreak)".data(using: .utf8)!)
-        
+        body.append(try utf8Data(lineBreak))
+        body.append(try utf8Data("--\(boundary)--\(lineBreak)"))
         return body
     }
 
@@ -390,20 +388,17 @@ final class APIManager: APIManagerProtocol {
     ) throws -> Data {
         var body = Data()
         let lineBreak = "\r\n"
-
         for (key, value) in fields {
-            body.append("--\(boundary)\(lineBreak)".data(using: .utf8)!)
-            body.append("Content-Disposition: form-data; name=\"\(key)\"\(lineBreak + lineBreak)".data(using: .utf8)!)
-            body.append("\(value)\(lineBreak)".data(using: .utf8)!)
+            body.append(try utf8Data("--\(boundary)\(lineBreak)"))
+            body.append(try utf8Data("Content-Disposition: form-data; name=\"\(key)\"\(lineBreak + lineBreak)"))
+            body.append(try utf8Data("\(value)\(lineBreak)"))
         }
-
-        body.append("--\(boundary)\(lineBreak)".data(using: .utf8)!)
-        body.append("Content-Disposition: form-data; name=\"\(fileFieldName)\"; filename=\"\(file.fileName)\"\(lineBreak)".data(using: .utf8)!)
-        body.append("Content-Type: \(file.mimeType)\(lineBreak + lineBreak)".data(using: .utf8)!)
+        body.append(try utf8Data("--\(boundary)\(lineBreak)"))
+        body.append(try utf8Data("Content-Disposition: form-data; name=\"\(fileFieldName)\"; filename=\"\(file.fileName)\"\(lineBreak)"))
+        body.append(try utf8Data("Content-Type: \(file.mimeType)\(lineBreak + lineBreak)"))
         body.append(file.data)
-        body.append(lineBreak.data(using: .utf8)!)
-        body.append("--\(boundary)--\(lineBreak)".data(using: .utf8)!)
-
+        body.append(try utf8Data(lineBreak))
+        body.append(try utf8Data("--\(boundary)--\(lineBreak)"))
         return body
     }
 
@@ -722,20 +717,10 @@ final class APIManager: APIManagerProtocol {
     }
     
     func downloadTransactionPDF(id: Int) async throws -> Data {
-        // Use the correct endpoint format: /v2/transactions/{id}/pdf
-        // Note: PDF endpoint uses stage-copr-qtech.site (not api.stage-copr-qtech.site)
-        let baseWebUrl = Constants.environment == .DEBUG 
-            ? "https://stage-copr-qtech.site" 
-            : "https://uex.us"
-        
-        let baseApiUrl = Constants.environment == .DEBUG 
-            ? "https://api.stage-copr-qtech.site" 
-            : "https://api.uex.us"
-        
-        // Try v2 endpoint first (as shown in web URL - uses web URL, not API URL)
+        // Try v2 endpoint first (web host), then API host
         let endpoints = [
-            "\(baseWebUrl)/v2/transactions/\(id)/pdf",
-            "\(baseApiUrl)/v2/transactions/\(id)/pdf",
+            "\(EnvironmentConfig.webBaseURL)/v2/transactions/\(id)/pdf",
+            "\(EnvironmentConfig.apiBaseURL)/v2/transactions/\(id)/pdf",
             baseUrl + "transactions/by-id/\(id)/pdf",
             baseUrl + "transactions/\(id)/pdf"
         ]
@@ -1023,6 +1008,9 @@ final class APIManager: APIManagerProtocol {
                     data.printJson()
                 }
                 if response.getStatusCode() == 204 {
+                    guard Result.self == NoContent.self else {
+                        throw APIError.cannotDecode
+                    }
                     return NoContent() as! Result
                 }
                 let result = try jsonDecoder.decode(Result.self, from: data)

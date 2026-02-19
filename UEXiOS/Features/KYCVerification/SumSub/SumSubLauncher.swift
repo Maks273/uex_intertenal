@@ -33,8 +33,7 @@ final class SumSubLauncher {
             }
             initialToken = token
         } catch {
-            let message = (error as? APIError)?.errorMessage ?? error.localizedDescription
-            ToastManager.shared.show(type: .error, message: message)
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
             return
         }
 
@@ -50,8 +49,7 @@ final class SumSubLauncher {
                     let token = response.data.token
                     onComplete(token.isEmpty == false ? token : nil)
                 } catch {
-                    let message = (error as? APIError)?.errorMessage ?? error.localizedDescription
-                    ToastManager.shared.show(type: .error, message: message)
+                    ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
                     onComplete(nil)
                 }
             }
