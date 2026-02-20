@@ -45,11 +45,22 @@ struct CurrencyChangePoint: Decodable {
 
     var value: Decimal { Decimal(string: price) ?? 0 }
     var date: Date? {
+        let trimmed = time.trimmingCharacters(in: .whitespacesAndNewlines)
         let formatter = DateFormatter()
         formatter.timeZone = TimeZone(identifier: "UTC")
-        formatter.dateFormat = "yyyy-MM-dd HH:mm"
-        if let d = formatter.date(from: time) { return d }
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: time)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        let formats = [
+            "yyyy-MM-dd HH:mm",
+            "yyyy-MM-dd",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+            "yyyy-MM-dd'T'HH:mm:ssZ",
+            "yyyy-MM-dd'T'HH:mm:ss"
+        ]
+        for format in formats {
+            formatter.dateFormat = format
+            if let d = formatter.date(from: trimmed) { return d }
+        }
+        if let d = ISO8601DateFormatter().date(from: trimmed) { return d }
+        return nil
     }
 }
