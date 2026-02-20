@@ -18,7 +18,7 @@ final class BuyCryptoViewModel: ObservableObject {
     @Published var receiveCryptoCode: String = "USDT"
 
     // MARK: - Rate (mock)
-    @Published var rateText: String = "1 USD = 0.997 USDT"
+    @Published var rateText: String = "Rate: 1 USD = 0.997 USDT"
     @Published var rateUpdatedText: String = "Updated 9s ago"
 
     // MARK: - Payment method
@@ -107,6 +107,11 @@ final class BuyCryptoViewModel: ObservableObject {
     }
 
     func closePaymentMethodSheet() {
+        showPaymentMethodSheet = false
+    }
+
+    /// Called when user taps "Deposit funds" in the payment method sheet (zero balance). Close sheet; caller can navigate to deposit.
+    func depositFundsTapped() {
         showPaymentMethodSheet = false
     }
 

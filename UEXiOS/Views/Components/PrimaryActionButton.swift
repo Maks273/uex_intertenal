@@ -18,7 +18,7 @@ struct PrimaryActionButton: View {
         Button {
             action()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 15) {
                 Text(title)
                     .customFont(font: .robotoBold, size: .headline)
 

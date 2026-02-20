@@ -7,24 +7,30 @@
 
 import SwiftUI
 
-struct AmountInputFieldView: View {
+struct AmountInputFieldView<TrailingContent: View>: View {
     @Binding var amountText: String
     let title: String?
-    let currencyCode: String
+    let currencyCode: String?
+    let fieldHeight: CGFloat?
     let onMax: () -> Void
-    
+    @ViewBuilder let trailingContent: () -> TrailingContent
+
     init(
         amountText: Binding<String>,
         title: String? = nil,
-        currencyCode: String,
-        onMax: @escaping () -> Void
+        currencyCode: String? = nil,
+        fieldHeight: CGFloat? = nil,
+        onMax: @escaping () -> Void,
+        @ViewBuilder trailingContent: @escaping () -> TrailingContent
     ) {
         self._amountText = amountText
         self.title = title
         self.currencyCode = currencyCode
+        self.fieldHeight = fieldHeight
         self.onMax = onMax
+        self.trailingContent = trailingContent
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
@@ -32,7 +38,7 @@ struct AmountInputFieldView: View {
                     .customFont(font: .robotoRegular, size: .headline)
                     .foregroundStyle(.secondaryText)
             }
-            
+
             FormFieldView(
                 text: $amountText,
                 placeholder: "Amount",
@@ -40,8 +46,6 @@ struct AmountInputFieldView: View {
                 textInputAutocapitalization: nil,
                 autocorrectionDisabled: true,
                 inputTransform: { raw in
-                    // Keep amount input clean: remove whitespace/newlines and non-numeric chars.
-                    // Allow digits, grouping separator (,) and decimal separator (.).
                     let noWhitespace = String(raw.filter { !$0.isWhitespace })
                     let allowed = noWhitespace.filter { ch in
                         ch.isNumber || ch == "." || ch == ","
@@ -55,12 +59,12 @@ struct AmountInputFieldView: View {
                         }
                         result.append(ch)
                     }
-                    
                     if result.hasPrefix(".") {
                         result = "0" + result
                     }
                     return result
-                }
+                },
+                fieldHeight: fieldHeight
             ) {
                 Button {
                     onMax()
@@ -77,15 +81,55 @@ struct AmountInputFieldView: View {
                                 .stroke(Color.white.opacity(0.08), lineWidth: 1)
                         )
                 }
-                
-                if !currencyCode.isEmpty {
-                    Text(currencyCode)
+
+                if let code = currencyCode, !code.isEmpty {
+                    Text(code)
                         .customFont(font: .robotoRegular, size: .headline)
                         .foregroundStyle(.primaryText)
                 }
+
+                trailingContent()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
+extension AmountInputFieldView where TrailingContent == EmptyView {
+    init(
+        amountText: Binding<String>,
+        title: String? = nil,
+        currencyCode: String? = nil,
+        fieldHeight: CGFloat? = nil,
+        onMax: @escaping () -> Void
+    ) {
+        self.init(amountText: amountText, title: title, currencyCode: currencyCode, fieldHeight: fieldHeight, onMax: onMax, trailingContent: { EmptyView() })
+    }
+
+    /// Overload so call sites passing a non-optional String (e.g. currencyCode: viewModel.selectedCurrencyCode) resolve and link correctly.
+    init(
+        amountText: Binding<String>,
+        title: String? = nil,
+        currencyCode: String,
+        fieldHeight: CGFloat? = nil,
+        onMax: @escaping () -> Void
+    ) {
+        self.init(amountText: amountText, title: title, currencyCode: currencyCode as String?, fieldHeight: fieldHeight, onMax: onMax, trailingContent: { EmptyView() })
+    }
+}
+
+#Preview("Amount input") {
+    struct PreviewWrapper: View {
+        @State private var amountText = "100.50"
+        var body: some View {
+            AmountInputFieldView(
+                amountText: $amountText,
+                title: "Amount",
+                currencyCode: "",
+                onMax: { amountText = "5000" }
+            )
+            .padding()
+        }
+    }
+    return PreviewWrapper()
+}
