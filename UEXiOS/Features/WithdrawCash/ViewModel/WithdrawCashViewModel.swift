@@ -170,10 +170,75 @@ enum WithdrawActionContext {
         return withdrawalLimitsDay?.residue ?? "0"
     }
     
-    var feeText: String {
-        guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else {
-            return "-"
+    /// Fee options from API (e.g. UEXC, USD); used to build chips like Confirm Exchange.
+    var feeOptions: [FeeOptionItem] {
+        guard let list = limitInfo?.feeOtherCurrency, !list.isEmpty else {
+            return [
+                FeeOptionItem(id: "uexc", title: FeePaymentOption.uexc.rawValue, isSelected: selectedFeePayment == .uexc, onSelect: { [weak self] in self?.selectedFeePayment = .uexc }),
+                FeeOptionItem(id: "fiat", title: FeePaymentOption.usd.rawValue, isSelected: selectedFeePayment == .usd, onSelect: { [weak self] in self?.selectedFeePayment = .usd })
+            ]
         }
+        return list.map { item in
+            let isUexc = item.code.uppercased() == "UEXC"
+            return FeeOptionItem(
+                id: "\(item.id)",
+                title: item.code,
+                isSelected: (isUexc && selectedFeePayment == .uexc) || (!isUexc && selectedFeePayment == .usd),
+                onSelect: { [weak self] in
+                    self?.selectedFeePayment = isUexc ? .uexc : .usd
+                }
+            )
+        }
+    }
+
+    struct FeeDisplay {
+        let code: String
+        let formattedAmount: String
+    }
+
+    var feeDisplayItems: [FeeDisplay] {
+        (limitInfo?.feeOtherCurrency ?? []).map { item in
+            FeeDisplay(
+                code: item.code,
+                formattedAmount: item.amount.formattedDecimal()
+            )
+        }
+    }
+
+    var totalFeeText: String {
+        let items = feeDisplayItems
+        guard !items.isEmpty else {
+            guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return "-" }
+            return "\(selectedCurrencyCode) \(feeValue.formattedDecimalCompact())"
+        }
+        return items.map { "\($0.formattedAmount) \($0.code)" }.joined(separator: ", ")
+    }
+
+    /// Fee payment chips are clickable whenever we have limit info (user chose method, currency and amount).
+    var isFeeOptionsEnabled: Bool {
+        limitInfo != nil
+    }
+
+    var feeBannerState: FeeBannerState {
+        if selectedFeePayment == .usd {
+            return .savings
+        }
+        let items = feeDisplayItems
+        let hasUexc = items.contains { $0.code.uppercased() == "UEXC" }
+        let hasOther = items.contains { $0.code.uppercased() != "UEXC" }
+        if hasUexc && hasOther { return .partialUexc }
+        if hasUexc { return .none }
+        return .needUexc
+    }
+
+    var feeText: String {
+        if let list = limitInfo?.feeOtherCurrency, !list.isEmpty {
+            let isUexc = selectedFeePayment == .uexc
+            if let item = list.first(where: { isUexc ? $0.code.uppercased() == "UEXC" : $0.code.uppercased() != "UEXC" }) {
+                return "\(item.code) \(item.amount.formattedDecimal())"
+            }
+        }
+        guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return "-" }
         let sanitized = feeValue.replacingOccurrences(of: ",", with: "")
         let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) ?? 0
         guard decimal != 0 else { return "-" }
@@ -724,6 +789,12 @@ enum WithdrawActionContext {
     }
 
     private var feeDecimal: Decimal? {
+        if let list = limitInfo?.feeOtherCurrency, !list.isEmpty {
+            let isUexc = selectedFeePayment == .uexc
+            if let item = list.first(where: { isUexc ? $0.code.uppercased() == "UEXC" : $0.code.uppercased() != "UEXC" }) {
+                return parseDecimal(item.amount)
+            }
+        }
         guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return nil }
         return parseDecimal(feeValue)
     }

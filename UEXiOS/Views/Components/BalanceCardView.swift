@@ -33,12 +33,15 @@ struct BalanceCardView: View {
                     Text(currencyName)
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
-                    Text("\(balanceFormatted) \(currencyCode)")
+                    Text(currencyCode)
                         .customFont(font: .robotoRegular, size: .body)
                         .foregroundStyle(.primaryText)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
+                    Text(balanceFormatted)
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
                     Text(balanceUsdFormatted)
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
