@@ -23,7 +23,7 @@ struct Constants {
         #if DEBUG
         return .DEBUG
         #else
-        return .APPSTORE
+        return .DEBUG // TODO: change later
         #endif
     }
 }
