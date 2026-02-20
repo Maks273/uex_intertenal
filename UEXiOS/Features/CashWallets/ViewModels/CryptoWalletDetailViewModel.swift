@@ -135,12 +135,21 @@ final class CryptoWalletDetailViewModel: ObservableObject {
             }
             changeIsPositive = !pctTrimmed.hasPrefix("-") && pctTrimmed != "0" && pctTrimmed != "0.00"
             if let points = data.points, !points.isEmpty {
-                chartPoints = points
+                let mapped = points
                     .compactMap { pt -> BalanceChartPoint? in
                         guard let date = pt.date else { return nil }
                         return BalanceChartPoint(date: date, value: pt.value)
                     }
                     .sorted { $0.date < $1.date }
+                if mapped.isEmpty {
+                    let startDate = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+                    chartPoints = [
+                        BalanceChartPoint(date: startDate, value: startPrice),
+                        BalanceChartPoint(date: Date(), value: nowPrice)
+                    ].sorted { $0.date < $1.date }
+                } else {
+                    chartPoints = mapped
+                }
             } else {
                 let startDate = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
                 chartPoints = [
