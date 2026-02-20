@@ -181,7 +181,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
             if let balances = await balancesRepository.loadEnrichedBalances() {
                 allBalances = balances
                 availableCryptos = uniqueCryptos(from: balances)
-                availableNetworks = balances.filter { $0.currency.type != "fiat" }
+                availableNetworks = balances.filter { !isMetal($0) && $0.currency.type != "fiat" }
                 loadingState = .success
                 return
             }
@@ -240,8 +240,15 @@ struct SendCryptoAddress: Identifiable, Hashable {
         ToastManager.shared.show(type: .success, message: "Address copied to clipboard")
     }
     
+    private func isMetal(_ balance: Balance) -> Bool {
+        let type = (balance.currency.type ?? "").lowercased()
+        if type == "metal" || type == "commodities" { return true }
+        if (balance.currency.chainShortName ?? "").uppercased() == "METAL" { return true }
+        return false
+    }
+
     private func uniqueCryptos(from balances: [Balance]) -> [Balance] {
-        let nonFiatBalances = balances.filter { $0.currency.type != "fiat" }
+        let nonFiatBalances = balances.filter { !isMetal($0) && $0.currency.type != "fiat" }
         let baseBalances = nonFiatBalances.filter { $0.currency.isBase == true }
         let sourceBalances = baseBalances.isEmpty ? nonFiatBalances : baseBalances
         var seenCurrencyIds = Set<Int>()

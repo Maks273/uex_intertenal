@@ -29,13 +29,37 @@ import Combine
     @Published private(set) var availableCountries: [CountryResponse] = []
 
     let api: APIManagerProtocol
+    private let preselectedCurrencyCode: String?
 
     init(api: APIManagerProtocol, preselectedCurrencyCode: String? = nil) {
         self.api = api
+        self.preselectedCurrencyCode = preselectedCurrencyCode
         if let code = preselectedCurrencyCode?.uppercased(),
            let match = availableCurrencies.first(where: { $0.code.uppercased() == code }) {
             selectedCurrency = match
         }
+    }
+
+    /// Loads currencies from API (fiat + crypto), excluding metals/commodities. Keeps default list on failure.
+    func loadCurrencies() async {
+        do {
+            let response = try await api.getCurrencies()
+            let filtered = response.data.filter { !isMetal($0) }
+            availableCurrencies = filtered.map { CurrencyOption(id: UUID(), code: $0.code, name: $0.name) }
+            if let code = preselectedCurrencyCode?.uppercased(),
+               let match = availableCurrencies.first(where: { $0.code.uppercased() == code }) {
+                selectedCurrency = match
+            }
+        } catch {
+            // Keep default fiat list on failure
+        }
+    }
+
+    private func isMetal(_ currency: CurrencyDetail) -> Bool {
+        let type = currency.type?.lowercased() ?? ""
+        if type == "metal" || type == "commodities" { return true }
+        if currency.chain?.shortName.uppercased() == "METAL" { return true }
+        return false
     }
 
     var selectedCurrencyCode: String {

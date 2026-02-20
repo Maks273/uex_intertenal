@@ -21,6 +21,7 @@ struct DepositCashView: View {
             content
         }
         .navigationBarHidden(true)
+        .task { await viewModel.loadCurrencies() }
     }
     
     private var content: some View {
