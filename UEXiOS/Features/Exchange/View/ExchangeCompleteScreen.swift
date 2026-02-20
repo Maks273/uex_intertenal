@@ -23,10 +23,12 @@ struct ExchangeCompleteScreen: View {
                 VStack(alignment: .center, spacing: 10) {
                     ExchangeCompleteView(
                         viewModel: viewModel,
-                        onExchangeAgain: {
-                            viewModel.exchangeAgain()
-                            router.pop(count: 2)
-                        }
+                        onExchangeAgain: viewModel.purchaseCompleteDisplay != nil
+                            ? { router.popToRoot() }
+                            : {
+                                viewModel.exchangeAgain()
+                                router.pop(count: 2)
+                            }
                     )
                     
                     Spacer()
@@ -68,8 +70,12 @@ struct ExchangeCompleteScreen: View {
     
     private var headerView: some View {
         UexNavigationView(title: viewModel.title) {
-            viewModel.exchangeAgain()
-            router.pop(count: 2)
+            if viewModel.purchaseCompleteDisplay != nil {
+                router.popToRoot()
+            } else {
+                viewModel.exchangeAgain()
+                router.pop(count: 2)
+            }
         }
     }
 }

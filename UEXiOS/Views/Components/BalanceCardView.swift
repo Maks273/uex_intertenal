@@ -34,8 +34,8 @@ struct BalanceCardView: View {
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
                     Text("\(balanceFormatted) \(currencyCode)")
-                        .customFont(font: .robotoRegular, size: .footnote)
-                        .foregroundStyle(.tertiaryText)
+                        .customFont(font: .robotoRegular, size: .body)
+                        .foregroundStyle(.primaryText)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {

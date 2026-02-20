@@ -203,7 +203,9 @@ struct CryptoWalletDetailView: View {
                         router.push(.exchangeCreate(ExchangeViewModel(api: viewModel.api, preselectedFromCurrencyCode: viewModel.currencyCode)))
                     }
                     cryptoDetailBarButton(title: "Buy", icon: Image(.cartIc), isHighlighted: true) {
-                        ToastManager.shared.show(type: .info, message: "Buy is coming soon.")
+                        let buyVm = BuyCryptoViewModel()
+                        buyVm.api = viewModel.api
+                        router.push(.buyCrypto(buyVm))
                     }
                     cryptoDetailBarButton(title: "Sell", icon: Image(.bankIc), isHighlighted: false) {
                         ToastManager.shared.show(type: .info, message: "Sell is coming soon.")
@@ -350,47 +352,39 @@ struct CryptoWalletDetailView: View {
                     .padding(.vertical, 40)
             } else if let info = viewModel.aboutInfo {
                 let hasStats = info.marketCap != nil || info.circulatingSupply != nil || info.totalSupply != nil
-                let hasSecurity = info.contractSecurity != nil
-                let hasHoneypot = info.honeypotRisk != nil
-                if hasStats || hasSecurity || hasHoneypot {
-                    if hasStats {
-                        Text("Stats")
-                            .customFont(font: .robotoBold, size: .body)
-                            .foregroundStyle(.tertiaryText)
-                        VStack(alignment: .leading, spacing: 0) {
-                            if let marketCap = info.marketCap {
-                                aboutRow("Market cap", marketCap)
-                            }
-                            if let circ = info.circulatingSupply {
-                                aboutRow("Circulating Supply", circ)
-                            }
-                            if let total = info.totalSupply {
-                                aboutRow("Total Supply", total)
-                            }
+                let securityText = info.contractSecurity ?? "No significant risks found"
+                let honeypotText = info.honeypotRisk ?? "No significant risks found"
+                if hasStats {
+                    Text("Stats")
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.tertiaryText)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let marketCap = info.marketCap {
+                            aboutRow("Market cap", marketCap)
                         }
-                        .padding(15)
-                        .background(Color.white.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.primaryGreenBorder, lineWidth: 1)
+                        if let circ = info.circulatingSupply {
+                            aboutRow("Circulating Supply", circ)
+                        }
+                        if let total = info.totalSupply {
+                            aboutRow("Total Supply", total)
                         }
                     }
-                    if hasSecurity, let security = info.contractSecurity {
-                        Text("Contract security")
-                            .customFont(font: .robotoBold, size: .body)
-                            .foregroundStyle(.tertiaryText)
-                        aboutCheckCard(value: security)
+                    .padding(15)
+                    .background(Color.white.opacity(0.08))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.primaryGreenBorder, lineWidth: 1)
                     }
-                    if hasHoneypot, let honeypot = info.honeypotRisk {
-                        Text("Honeypot risk")
-                            .customFont(font: .robotoBold, size: .body)
-                            .foregroundStyle(.tertiaryText)
-                        aboutCheckCard(value: honeypot)
-                    }
-                } else {
-                    aboutEmptyState
                 }
+                Text("Contract security")
+                    .customFont(font: .robotoBold, size: .body)
+                    .foregroundStyle(.tertiaryText)
+                aboutCheckCard(value: securityText)
+                Text("Honeypot risk")
+                    .customFont(font: .robotoBold, size: .body)
+                    .foregroundStyle(.tertiaryText)
+                aboutCheckCard(value: honeypotText)
             } else {
                 aboutEmptyState
             }

@@ -749,12 +749,16 @@ class MockApiManager: APIManagerProtocol {
     }
 
     func getCurrencyChangeByInterval(currencyId: Int, interval: String) async throws -> CurrencyChangeByIntervalResponse {
+        let points = (0..<7).map { day in
+            CurrencyChangePoint(price: String(format: "%.2f", 1.0 + Double(day) * 0.01), time: "2026-02-\(14 + day)")
+        }
         let data = CurrencyChangeByIntervalData(
             currency: currencyId,
             interval: interval,
             nowPrice: "1.05",
             priceByInterval: "1.00",
-            changePercent: "5.00"
+            changePercent: "5.00",
+            points: points
         )
         return CurrencyChangeByIntervalResponse(data: data)
     }
