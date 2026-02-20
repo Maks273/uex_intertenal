@@ -10,7 +10,8 @@ import SwiftUI
 struct WithdrawCashView: View {
     @EnvironmentObject var router: Router
     @StateObject var viewModel: WithdrawCashViewModel
-    
+    @State private var showUexcBanner = true
+
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
@@ -75,20 +76,12 @@ struct WithdrawCashView: View {
                         
                         FeeDetailsSectionView(
                             exchangeRateText: nil,
-                            feeOptions: feeOptions,
-                            totalFeeText: viewModel.feeText,
-                            isFeeOptionsEnabled: false
+                            feeOptions: viewModel.feeOptions,
+                            totalFeeText: viewModel.totalFeeText,
+                            isFeeOptionsEnabled: viewModel.isFeeOptionsEnabled
                         )
                         
-                        if viewModel.shouldShowFeeBanner {
-                            FeeBannerView(
-                                text: "Pay fees in UEXC and save on exchange costs.",
-                                imageURL: viewModel.uexcLogoUrl,
-                                currencyCode: "UEXC",
-                                showsClose: true,
-                                showsBuyButton: false
-                            )
-                        }
+                        withdrawFeeBannerView
                         
                         if let bannerText = viewModel.limitBannerText {
                             VStack(spacing: 10) {
@@ -131,22 +124,50 @@ struct WithdrawCashView: View {
         }
         .padding(.top, -20)
     }
-    
-    private var feeOptions: [FeeOptionItem] {
-        [
-            FeeOptionItem(
-                id: "uexc",
-                title: FeePaymentOption.uexc.rawValue,
-                isSelected: viewModel.selectedFeePayment == .uexc,
-                onSelect: { viewModel.selectedFeePayment = .uexc }
-            ),
-            FeeOptionItem(
-                id: "fiat",
-                title: FeePaymentOption.usd.rawValue,
-                isSelected: viewModel.selectedFeePayment == .usd,
-                onSelect: { viewModel.selectedFeePayment = .usd }
+
+    @ViewBuilder
+    private var withdrawFeeBannerView: some View {
+        switch viewModel.feeBannerState {
+        case .none:
+            EmptyView()
+        case .savings:
+            if showUexcBanner {
+                FeeBannerView(
+                    text: "Pay fees in UEXC and save on exchange costs.",
+                    imageURL: viewModel.uexcLogoUrl,
+                    currencyCode: "UEXC",
+                    showsClose: true,
+                    showsBuyButton: false,
+                    onClose: { showUexcBanner = false }
+                )
+            }
+        case .needUexc:
+            FeeBannerView(
+                text: "You need UEXC to pay the fee.",
+                imageURL: viewModel.uexcLogoUrl,
+                currencyCode: "UEXC",
+                showsClose: false,
+                showsBuyButton: true,
+                onBuy: {
+                    let buyVm = BuyCryptoViewModel()
+                    buyVm.api = viewModel.api
+                    router.push(.buyCrypto(buyVm))
+                }
             )
-        ]
+        case .partialUexc:
+            FeeBannerView(
+                text: "UEXC covers part of the fee.",
+                imageURL: viewModel.uexcLogoUrl,
+                currencyCode: "UEXC",
+                showsClose: false,
+                showsBuyButton: true,
+                onBuy: {
+                    let buyVm = BuyCryptoViewModel()
+                    buyVm.api = viewModel.api
+                    router.push(.buyCrypto(buyVm))
+                }
+            )
+        }
     }
 }
 
