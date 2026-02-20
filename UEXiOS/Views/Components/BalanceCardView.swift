@@ -42,11 +42,13 @@ struct BalanceCardView: View {
                     Text(balanceUsdFormatted)
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
+                    /*
                     if !changePercentText.isEmpty {
                         Text(changePercentText)
                             .customFont(font: .robotoRegular, size: .footnote)
                             .foregroundStyle(changeIsPositive ? Color.primaryGreen : Color.primaryRed)
                     }
+                     */
                 }
             }
             .padding(16)

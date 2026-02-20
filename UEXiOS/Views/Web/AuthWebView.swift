@@ -57,6 +57,7 @@ struct AuthWebView: View {
                     router.pop()
                 }
                 .padding(.top, 35)
+                .padding(.horizontal, 23)
 
                 if let request = request {
                     AuthWebViewContent(request: request)
