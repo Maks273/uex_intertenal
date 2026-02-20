@@ -21,6 +21,8 @@ final class ToastManager: ObservableObject {
         message: String,
         duration: Double = 3
     ) {
+        let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.lowercased() == "cancelled" { return }
         guard toast == nil else { return }
         let newToast = Toast(type: type, message: message, duration: duration)
         self.toast = newToast
