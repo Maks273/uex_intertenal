@@ -49,7 +49,9 @@ enum WithdrawActionContext {
     @Published var resendCooldownRemaining: Int = 0
     @Published private(set) var isSendingEmailCode: Bool = false
     private let resendCooldownSeconds = 60
-    private var resendCooldownTask: Task<Void, Never>?
+    /// Cooldown end time so the timer stays correct when the app returns from background.
+    private var resendCooldownEndDate: Date?
+    private var resendCooldownTimer: Timer?
 
     /// 6-digit code from Google Authenticator; set in 2FA step before calling submitWithdrawal.
     var oneTimePasswordForWithdrawal: String = ""
@@ -118,16 +120,29 @@ enum WithdrawActionContext {
     }
 
     private func startResendCooldown() {
-        resendCooldownTask?.cancel()
+        resendCooldownTimer?.invalidate()
+        resendCooldownEndDate = Date().addingTimeInterval(TimeInterval(resendCooldownSeconds))
         resendCooldownRemaining = resendCooldownSeconds
-        resendCooldownTask = Task { [weak self] in
-            guard let self else { return }
-            while self.resendCooldownRemaining > 0, !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
-                await MainActor.run {
-                    if self.resendCooldownRemaining > 0 { self.resendCooldownRemaining -= 1 }
-                }
-            }
+        let timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            self?.tickResendCooldown()
+        }
+        resendCooldownTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    /// Call when the confirm view appears so the countdown is correct after returning from background.
+    func refreshResendCooldownIfNeeded() {
+        tickResendCooldown()
+    }
+
+    private func tickResendCooldown() {
+        guard let end = resendCooldownEndDate else { return }
+        let remaining = max(0, Int(end.timeIntervalSince(Date())))
+        resendCooldownRemaining = remaining
+        if remaining == 0 {
+            resendCooldownTimer?.invalidate()
+            resendCooldownTimer = nil
+            resendCooldownEndDate = nil
         }
     }
     

@@ -11,6 +11,7 @@ private let codeLength = 6
 
 struct WithdrawCashConfirmView: View {
     @EnvironmentObject var router: Router
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var viewModel: WithdrawCashViewModel
     @State private var showTwoFactorOverlay = false
 
@@ -94,7 +95,13 @@ struct WithdrawCashConfirmView: View {
         .navigationBarHidden(true)
         .toastable()
         .onAppear {
+            viewModel.refreshResendCooldownIfNeeded()
             Task { await viewModel.requestEmailCode() }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                viewModel.refreshResendCooldownIfNeeded()
+            }
         }
         .onChange(of: viewModel.didSubmitWithdrawal) { _, didSubmit in
             guard didSubmit else { return }
