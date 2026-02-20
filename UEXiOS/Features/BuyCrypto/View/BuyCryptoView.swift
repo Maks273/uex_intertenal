@@ -9,6 +9,9 @@ struct BuyCryptoView: View {
     @EnvironmentObject private var router: Router
     @ObservedObject var viewModel: BuyCryptoViewModel
 
+    private static let youPayRowHeight: CGFloat = 60
+    private static let currencySelectorWidth: CGFloat = 110
+
     var body: some View {
         VStack(alignment: .center, spacing: 15) {
             UexNavigationView(title: "Buy Crypto") {
@@ -43,87 +46,69 @@ struct BuyCryptoView: View {
     private var youPaySection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("You pay")
-                .customFont(font: .robotoRegular, size: .headline)
-                .foregroundStyle(.secondaryText)
-
-            HStack(spacing: 10) {
-                TextField("0", text: $viewModel.payAmount)
-                    .keyboardType(.decimalPad)
-                    .customFont(font: .robotoBold, size: .title3)
-                    .foregroundStyle(.primaryText)
-                    .padding(.vertical, 14)
-                    .padding(.leading, 20)
-                    .background(Color.white.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-
-                Button("Max") {
-                    viewModel.tapMax()
-                }
                 .customFont(font: .robotoBold, size: .body)
-                .foregroundStyle(.primaryBlue)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .background(Color.white.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(.primaryText)
+                .padding(.leading, 20)
 
-                Button {
-                    // Currency picker (UI-only: keep USD)
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(viewModel.payCurrency)
-                            .customFont(font: .robotoBold, size: .body)
-                            .foregroundStyle(.primaryText)
-                        Image(.dropdownDownArrowIc)
-                            .renderingMode(.template)
-                            .foregroundStyle(.primaryText)
+            HStack(alignment: .center, spacing: 5) {
+                AmountInputFieldView(
+                    amountText: $viewModel.payAmount,
+                    title: nil,
+                    currencyCode: nil,
+                    fieldHeight: Self.youPayRowHeight,
+                    onMax: { viewModel.tapMax() }
+                )
+                .frame(maxWidth: .infinity)
+
+                SelectionFieldView(
+                    title: nil,
+                    value: viewModel.payCurrency,
+                    placeholder: "USD",
+                    variant: .large,
+                    fieldHeight: Self.youPayRowHeight,
+                    valuePaddingHorizontal: 20,
+                    onTap: {
+                        // Currency picker (UI-only: keep USD)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 14)
-                    .background(Color.white.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
+                )
+                .frame(width: Self.currencySelectorWidth)
             }
-
-            Text(viewModel.minMaxHintText)
-                .customFont(font: .robotoRegular, size: .caption1)
-                .foregroundStyle(.tertiaryText)
         }
     }
 
     private var youReceiveSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("You receive")
-                .customFont(font: .robotoRegular, size: .headline)
-                .foregroundStyle(.secondaryText)
+                .customFont(font: .robotoBold, size: .body)
+                .foregroundStyle(.primaryText)
+                .padding(.leading, 20)
 
-            HStack(spacing: 10) {
-                Text("\(viewModel.receiveAmount) \(viewModel.receiveCryptoCode)")
-                    .customFont(font: .robotoBold, size: .title3)
+            HStack(alignment: .center, spacing: 5) {
+                Text(viewModel.youReceiveSummaryText)
+                    .customFont(font: .robotoBold, size: .headline)
                     .foregroundStyle(.primaryText)
-                    .padding(.vertical, 14)
-                    .padding(.leading, 20)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .padding(.leading, 20)
+                    .padding(.trailing, 15)
+                    .frame(height: Self.youPayRowHeight, alignment: .center)
+                    .background(Color.white.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 15))
 
-                Button {
-                    // Crypto picker (UI-only: keep USDT)
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(viewModel.receiveCryptoCode)
-                            .customFont(font: .robotoBold, size: .body)
-                            .foregroundStyle(.primaryText)
-                        Image(.dropdownDownArrowIc)
-                            .renderingMode(.template)
-                            .foregroundStyle(.primaryText)
+                SelectionFieldView(
+                    title: nil,
+                    value: viewModel.receiveCryptoCode,
+                    placeholder: "0",
+                    variant: .large,
+                    fieldHeight: Self.youPayRowHeight,
+                    valuePaddingHorizontal: 20,
+                    onTap: {
+                        // Crypto picker (UI-only: keep USDT)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 14)
-                    .background(Color.white.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
+                )
+                .frame(width: Self.currencySelectorWidth)
             }
         }
+        .padding(.top, 22)
     }
 
     private var rateSection: some View {
@@ -132,9 +117,11 @@ struct BuyCryptoView: View {
                 .customFont(font: .robotoRegular, size: .body)
                 .foregroundStyle(.primaryText)
             Text(viewModel.rateUpdatedText)
-                .customFont(font: .robotoRegular, size: .caption1)
+                .customFont(font: .robotoRegular, size: .footnote)
                 .foregroundStyle(.tertiaryText)
         }
+        .padding(.horizontal, 10)
+        .padding(.top, -13)
     }
 
     private var paymentMethodField: some View {
@@ -146,91 +133,74 @@ struct BuyCryptoView: View {
         ) {
             viewModel.openPaymentMethodSheet()
         }
+        .padding(.top, 5)
     }
 
     private var transactionSummarySection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            KeyValueRowView(title: "You pay", value: viewModel.youPaySummaryText, showsDivider: true)
-            HStack(spacing: 16) {
-                Text("Fee payment")
-                    .customFont(font: .robotoBold, size: .headline)
-                    .foregroundStyle(.primaryText)
-                Spacer()
-                CustomHorizontalSelector(
-                    options: BuyCryptoFeePaymentOption.allCases,
-                    selectedOption: viewModel.feePaymentOption,
-                    disableScroll: true,
-                    title: { $0.rawValue },
-                    onSelect: { viewModel.toggleFeePayment(to: $0) }
-                )
-            }
-            .padding(.vertical, 12)
+        KeyValueListView(
+            padding: 15,
+            cornerRadius: 12,
+            backgroundColor: Color.white.opacity(0.08),
+            borderColor: .primaryGreenBorder,
+            borderWidth: 1
+        ) {
+            KeyValueRowView(title: "You pay",
+                            value: viewModel.youPaySummaryText,
+                            fontSize: .body,
+                            showsDivider: true)
 
-            KeyValueRowView(title: "Total Fee", value: viewModel.totalFeeText, showsDivider: true)
+            FeeDetailsSectionView(
+                exchangeRateText: nil,
+                feeOptions: buyCryptoFeeOptions,
+                totalFeeText: viewModel.totalFeeText,
+                isFeeOptionsEnabled: true
+            )
+
             if viewModel.showFeeInfoBanner {
-                feeInfoBanner
+                FeeBannerView(
+                    text: "Pay fees in UEXC and save on exchange costs.",
+                    imageURL: nil,
+                    currencyCode: "UEXC",
+                    showsClose: true,
+                    showsBuyButton: false,
+                    onClose: { viewModel.dismissFeeInfoBanner() }
+                )
+                .padding(.vertical, 8)
+                .padding(.horizontal, -8)
             }
+
             KeyValueRowView(
-                title: "Total charged",
+                title: "Total",
                 value: viewModel.totalChargedText,
                 titleFont: .robotoBold,
                 valueFont: .robotoBold,
+                fontSize: .body,
+                titleColor: .primaryLightBlue,
+                valueColor: .primaryLightBlue,
                 showsDivider: false,
                 isHighlighted: true
             )
+            .padding(.horizontal, -8)
         }
-        .padding(15)
-        .background(Color.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.primaryGreenBorder, lineWidth: 1)
-        }
+        .padding(.horizontal, -8)
     }
 
-    private var feeInfoBanner: some View {
-        HStack(spacing: 12) {
-            Circle()
-                .fill(Color.primaryBlue.opacity(0.3))
-                .frame(width: 32, height: 32)
-                .overlay {
-                    Text("C")
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryBlue)
-                }
-            Text("Pay fees in UEXC and save on exchange costs.")
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.primaryText)
-            Spacer()
-            Button {
-                viewModel.dismissFeeInfoBanner()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.tertiaryText)
-            }
+    private var buyCryptoFeeOptions: [FeeOptionItem] {
+        BuyCryptoFeePaymentOption.allCases.map { option in
+            FeeOptionItem(
+                id: option.rawValue,
+                title: option.rawValue,
+                isSelected: viewModel.feePaymentOption == option,
+                onSelect: { viewModel.toggleFeePayment(to: option) }
+            )
         }
-        .padding(12)
-        .background(Color.primaryBlue.opacity(0.15))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .padding(.vertical, 8)
     }
 
     private var reviewOrderButton: some View {
-        Button {
+        PrimaryActionButton(title: "Review order", systemImageName: "chevron.right") {
             viewModel.reviewOrder()
             router.push(.buyCryptoConfirm(viewModel))
-        } label: {
-            HStack(spacing: 8) {
-                Text("Review order")
-                    .customFont(font: .robotoBold, size: .headline)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
         }
-        .buttonStyle(.primary)
     }
 }
 

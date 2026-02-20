@@ -155,7 +155,7 @@ enum SelectionFieldVariant {
 }
 
 struct SelectionFieldView: View {
-    let title: String
+    let title: String?
     let value: String
     let placeholder: String
     let variant: SelectionFieldVariant
@@ -169,7 +169,7 @@ struct SelectionFieldView: View {
     let valuePaddingHorizontal: CGFloat?
     
     init(
-        title: String,
+        title: String? = nil,
         value: String,
         placeholder: String,
         variant: SelectionFieldVariant = .form,
@@ -196,7 +196,7 @@ struct SelectionFieldView: View {
     }
 
     init(
-        title: String,
+        title: String? = nil,
         value: String,
         placeholder: String,
         variant: SelectionFieldVariant = .form,
@@ -224,7 +224,7 @@ struct SelectionFieldView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if variant.showsTitle {
+            if variant.showsTitle, let title, !title.isEmpty {
                 Text(title)
                     .customFont(font: variant.titleFont, size: variant.fontSize)
                     .foregroundStyle(variant.titleColor)
