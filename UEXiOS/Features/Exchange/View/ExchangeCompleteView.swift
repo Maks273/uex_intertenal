@@ -18,6 +18,55 @@ struct ExchangeCompleteView: View {
     }
     
     var body: some View {
+        if let purchase = viewModel.purchaseCompleteDisplay {
+            purchaseCompleteContent(purchase: purchase)
+        } else {
+            exchangeCompleteContent
+        }
+    }
+
+    private func purchaseCompleteContent(purchase: PurchaseCompleteDisplay) -> some View {
+        SuccessCompleteView(
+            title: "SUCCESS!",
+            message: "Your crypto has been successfully purchased.",
+            primaryInfo: {
+                KeyValueListView(padding: 14, cornerRadius: 10) {
+                    KeyValueRowView(title: "You received", value: purchase.youReceivedText, valueColor: .primaryGreen, showsDivider: true)
+                    KeyValueRowView(title: "Total charged", value: purchase.totalChargedText, showsDivider: false)
+                }
+                .frame(maxWidth: .infinity)
+            },
+            secondaryInfo: { EmptyView() },
+            leftButton: {
+                Button {
+                    viewModel.openExchangePDF()
+                } label: {
+                    Text("PDF")
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryBlue)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 35)
+                                .stroke(.primaryBlue, lineWidth: 1)
+                        )
+                }
+            },
+            rightButton: {
+                Button {
+                    onExchangeAgain?()
+                } label: {
+                    Text("View Wallet")
+                        .customFont(font: .robotoBold, size: .headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                }
+                .buttonStyle(.primary)
+            }
+        )
+    }
+
+    private var exchangeCompleteContent: some View {
         SuccessCompleteView(
             title: "SUCCESS!",
             message: "Currency exchange has been completed successfully",

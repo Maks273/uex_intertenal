@@ -81,6 +81,11 @@
 		60B2D3E4F5A60718293A4B5F /* ExchangeConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */; };
 		60B2D3E4F5A60718293A4B62 /* ExchangeCompleteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */; };
 		60B7A1402F3F329E001AB951 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 60B7A13F2F3F329E001AB951 /* GoogleService-Info.plist */; };
+		60BC00102F1A00010054C0B5 /* BuyCryptoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BC00012F1A00010054C0B5 /* BuyCryptoModels.swift */; };
+		60BC00112F1A00010054C0B5 /* BuyCryptoViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BC00022F1A00010054C0B5 /* BuyCryptoViewModel.swift */; };
+		60BC00122F1A00010054C0B5 /* BuyCryptoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BC00032F1A00010054C0B5 /* BuyCryptoView.swift */; };
+		60BC00132F1A00010054C0B5 /* BuyCryptoChoosePaymentMethodSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BC00042F1A00010054C0B5 /* BuyCryptoChoosePaymentMethodSheetView.swift */; };
+		60BC00142F1A00010054C0B5 /* ConfirmPurchaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BC00052F1A00010054C0B5 /* ConfirmPurchaseView.swift */; };
 		60C1CF0E2F21120B00C42A2A /* NumberFormatter+Cache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60C1CF0D2F21120B00C42A2A /* NumberFormatter+Cache.swift */; };
 		60CBEA112F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA102F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift */; };
 		60CBEA1E2F0EB2D700F93CB6 /* NotificationsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA1D2F0EB2D700F93CB6 /* NotificationsViewModel.swift */; };
@@ -361,6 +366,11 @@
 		60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeConfirmView.swift; sourceTree = "<group>"; };
 		60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCompleteScreen.swift; sourceTree = "<group>"; };
 		60B7A13F2F3F329E001AB951 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		60BC00012F1A00010054C0B5 /* BuyCryptoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyCryptoModels.swift; sourceTree = "<group>"; };
+		60BC00022F1A00010054C0B5 /* BuyCryptoViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyCryptoViewModel.swift; sourceTree = "<group>"; };
+		60BC00032F1A00010054C0B5 /* BuyCryptoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyCryptoView.swift; sourceTree = "<group>"; };
+		60BC00042F1A00010054C0B5 /* BuyCryptoChoosePaymentMethodSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyCryptoChoosePaymentMethodSheetView.swift; sourceTree = "<group>"; };
+		60BC00052F1A00010054C0B5 /* ConfirmPurchaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmPurchaseView.swift; sourceTree = "<group>"; };
 		60C1CF0D2F21120B00C42A2A /* NumberFormatter+Cache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NumberFormatter+Cache.swift"; sourceTree = "<group>"; };
 		60CBEA102F0EAC5100F93CB6 /* CustomThemeToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomThemeToggleStyle.swift; sourceTree = "<group>"; };
 		60CBEA1D2F0EB2D700F93CB6 /* NotificationsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsViewModel.swift; sourceTree = "<group>"; };
@@ -1214,6 +1224,7 @@
 			children = (
 				603405422F2D0C4E00179AFF /* KYCVerification */,
 				A30000000000000000000001 /* Payments */,
+				A3000000000000000000000D /* BuyCrypto */,
 				A30000000000000000000006 /* DepositCash */,
 				A30000000000000000000003 /* WithdrawCash */,
 				A30000000000000000000009 /* WithdrawalSettings */,
@@ -1614,6 +1625,42 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		A3000000000000000000000D /* BuyCrypto */ = {
+			isa = PBXGroup;
+			children = (
+				A30000000000000000000010 /* Models */,
+				A3000000000000000000000F /* ViewModel */,
+				A3000000000000000000000E /* View */,
+			);
+			path = BuyCrypto;
+			sourceTree = "<group>";
+		};
+		A3000000000000000000000E /* View */ = {
+			isa = PBXGroup;
+			children = (
+				60BC00032F1A00010054C0B5 /* BuyCryptoView.swift */,
+				60BC00042F1A00010054C0B5 /* BuyCryptoChoosePaymentMethodSheetView.swift */,
+				60BC00052F1A00010054C0B5 /* ConfirmPurchaseView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		A3000000000000000000000F /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				60BC00022F1A00010054C0B5 /* BuyCryptoViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000010 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				60BC00012F1A00010054C0B5 /* BuyCryptoModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
 		A30000000000000000000023 /* Web */ = {
 			isa = PBXGroup;
 			children = (
@@ -1892,6 +1939,11 @@
 				A1000000000000000000000E /* DepositCashCompleteView.swift in Sources */,
 				A1000000000000000000000F /* DepositSelectCurrencyView.swift in Sources */,
 				A10000000000000000000010 /* DepositSelectPaymentMethodView.swift in Sources */,
+				60BC00102F1A00010054C0B5 /* BuyCryptoModels.swift in Sources */,
+				60BC00112F1A00010054C0B5 /* BuyCryptoViewModel.swift in Sources */,
+				60BC00122F1A00010054C0B5 /* BuyCryptoView.swift in Sources */,
+				60BC00132F1A00010054C0B5 /* BuyCryptoChoosePaymentMethodSheetView.swift in Sources */,
+				60BC00142F1A00010054C0B5 /* ConfirmPurchaseView.swift in Sources */,
 				A10000000000000000000022 /* DepositWebView.swift in Sources */,
 				A10000000000000000000023 /* AuthWebView.swift in Sources */,
 				60F1A0142F30000100000002 /* SendCryptoWebView.swift in Sources */,
@@ -2261,7 +2313,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = A38G875ZH5;
+				DEVELOPMENT_TEAM = N38KM23RA6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = UEXiOS/Info.plist;
@@ -2306,7 +2358,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = A38G875ZH5;
+				DEVELOPMENT_TEAM = N38KM23RA6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = UEXiOS/Info.plist;

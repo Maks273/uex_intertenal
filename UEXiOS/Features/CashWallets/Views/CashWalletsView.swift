@@ -175,7 +175,9 @@ struct CashWalletsView: View {
                 }
                 
                 tertiaryActionButton(title: "Buy", icon: Image(.cartIc)) {
-                    //TODO: need to implement navigation to buiyng
+                    let buyVm = BuyCryptoViewModel()
+                    buyVm.api = viewModel.api
+                    router.push(.buyCrypto(buyVm))
                 }
                 
                 tertiaryActionButton(title: "Exchange", icon: Image(.exchangeIc)) {

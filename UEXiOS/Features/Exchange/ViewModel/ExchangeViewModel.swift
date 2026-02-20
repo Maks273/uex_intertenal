@@ -16,6 +16,11 @@ enum FeeBannerState {
     case partialUexc
 }
 
+struct PurchaseCompleteDisplay {
+    let youReceivedText: String
+    let totalChargedText: String
+}
+
 @MainActor class ExchangeViewModel: ObservableObject {
     // MARK: - Properties
     @Published var fromAmount: String = ""
@@ -35,6 +40,7 @@ enum FeeBannerState {
     @Published var showRatingOverlay: Bool = false
     @Published var rating: Int = 0
     @Published var ratingNote: String = ""
+    @Published var purchaseCompleteDisplay: PurchaseCompleteDisplay?
     private var resolvedPdfTransactionId: Int?
     private var pendingFromCode: String?
     private var pendingToCode: String?
@@ -67,11 +73,11 @@ enum FeeBannerState {
         switch currentStep {
         case 1: return "Exchange"
         case 2: return "Confirm Exchange"
-        case 3: return "Exchange Complete"
+        case 3: return purchaseCompleteDisplay != nil ? "Purchase Complete" : "Exchange Complete"
         default: return ""
         }
     }
-    
+
     let maxSteps: Int = 3
     let api: APIManagerProtocol
     
@@ -604,12 +610,19 @@ enum FeeBannerState {
         }
     }
     
+    /// Configure for Buy Crypto "Purchase Complete" screen (reuse of Exchange complete UI).
+    func configureAsPurchaseComplete(youReceived: String, totalCharged: String) {
+        currentStep = 3
+        purchaseCompleteDisplay = PurchaseCompleteDisplay(youReceivedText: youReceived, totalChargedText: totalCharged)
+    }
+
     func exchangeAgain() {
         currentStep = 1
         fromAmount = ""
         toAmount = ""
         exchangeRate = nil
         exchangeResult = nil
+        purchaseCompleteDisplay = nil
         feeOtherCurrency = false
         hasSubmittedFeedback = false
         resetRating()

@@ -120,11 +120,10 @@ final class CryptoWalletDetailViewModel: ObservableObject {
                 applyFallbackPriceAndChart()
                 return
             }
-            // API returns summary (now_price, price_by_interval, change_percent), not points. Use them for price/change.
             let nowPrice = data.nowPriceDecimal
             let startPrice = data.priceByIntervalDecimal
             let changePercent = data.changePercent ?? "0.00"
-            priceText = "$" + (NSDecimalNumber(decimal: nowPrice).stringValue)
+            priceText = "$" + (NSDecimalNumber(decimal: startPrice).stringValue)
             let pctTrimmed = changePercent.trimmingCharacters(in: .whitespaces)
             let suffix = pctTrimmed.contains("%") ? "" : "%"
             if pctTrimmed.hasPrefix("-") {
@@ -135,12 +134,20 @@ final class CryptoWalletDetailViewModel: ObservableObject {
                 changePercentText = "+" + pctTrimmed + suffix
             }
             changeIsPositive = !pctTrimmed.hasPrefix("-") && pctTrimmed != "0" && pctTrimmed != "0.00"
-            // Build minimal two-point chart so the line is visible (start → end).
-            let startDate = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
-            chartPoints = [
-                BalanceChartPoint(date: startDate, value: startPrice),
-                BalanceChartPoint(date: Date(), value: nowPrice)
-            ].sorted { $0.date < $1.date }
+            if let points = data.points, !points.isEmpty {
+                chartPoints = points
+                    .compactMap { pt -> BalanceChartPoint? in
+                        guard let date = pt.date else { return nil }
+                        return BalanceChartPoint(date: date, value: pt.value)
+                    }
+                    .sorted { $0.date < $1.date }
+            } else {
+                let startDate = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+                chartPoints = [
+                    BalanceChartPoint(date: startDate, value: startPrice),
+                    BalanceChartPoint(date: Date(), value: nowPrice)
+                ].sorted { $0.date < $1.date }
+            }
         } catch {
             applyFallbackPriceAndChart()
         }
