@@ -111,6 +111,7 @@
 		60F1A0082F30000100000001 /* SendCryptoSelectNetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A0072F30000100000001 /* SendCryptoSelectNetworkView.swift */; };
 		60F1A00A2F30000100000001 /* SendCryptoFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A0092F30000100000001 /* SendCryptoFormView.swift */; };
 		60F1A00C2F30000100000001 /* SendCryptoConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A00B2F30000100000001 /* SendCryptoConfirmView.swift */; };
+		60F1A0302F30000400000001 /* SendCryptoVerificationScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A02F2F30000400000001 /* SendCryptoVerificationScreen.swift */; };
 		60F1A00E2F30000100000001 /* SendCryptoCompleteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A00D2F30000100000001 /* SendCryptoCompleteScreen.swift */; };
 		60F1A0102F30000100000001 /* SendCryptoSelectAddressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A00F2F30000100000001 /* SendCryptoSelectAddressView.swift */; };
 		60F1A0142F30000100000002 /* SendCryptoWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A0152F30000100000002 /* SendCryptoWebView.swift */; };
@@ -119,6 +120,7 @@
 		60F1A0242F30000400000004 /* KeyValueRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A0232F30000400000004 /* KeyValueRowView.swift */; };
 		60F1A0262F30000500000005 /* KeyValueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A0252F30000500000005 /* KeyValueListView.swift */; };
 		60F1A02E2F30000B0000000B /* SheetHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A02D2F30000B0000000B /* SheetHeaderView.swift */; };
+		60F1A0302F30000C0000000C /* CryptoWithdrawalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A02F2F30000C0000000C /* CryptoWithdrawalModels.swift */; };
 		60F1A0282F30000600000006 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A0272F30000600000006 /* EmptyStateView.swift */; };
 		70E2B03A2F30000700000007 /* TransactionItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E2B0392F30000700000007 /* TransactionItemView.swift */; };
 		70E2B03C2F30000800000008 /* BalanceCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E2B03B2F30000800000008 /* BalanceCardView.swift */; };
@@ -318,6 +320,7 @@
 		603439A42F20D4E50077C62E /* DayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayView.swift; sourceTree = "<group>"; };
 		603439A62F20D5360077C62E /* VisualEffectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectView.swift; sourceTree = "<group>"; };
 		603439B12F2040010077C62E /* CurrencyChangeResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyChangeResponse.swift; sourceTree = "<group>"; };
+		60F1A02F2F30000C0000000C /* CryptoWithdrawalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoWithdrawalModels.swift; sourceTree = "<group>"; };
 		603439B32F2040020077C62E /* CoinmarketcapInfoResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinmarketcapInfoResponse.swift; sourceTree = "<group>"; };
 		6036CEF52F34B51700F0F4C7 /* TwoFactorSetupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorSetupViewModel.swift; sourceTree = "<group>"; };
 		603DC9732F1A8F7C0021F82D /* CustomHorizontalSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomHorizontalSelector.swift; sourceTree = "<group>"; };
@@ -397,6 +400,7 @@
 		60F1A0072F30000100000001 /* SendCryptoSelectNetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoSelectNetworkView.swift; sourceTree = "<group>"; };
 		60F1A0092F30000100000001 /* SendCryptoFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoFormView.swift; sourceTree = "<group>"; };
 		60F1A00B2F30000100000001 /* SendCryptoConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoConfirmView.swift; sourceTree = "<group>"; };
+		60F1A02F2F30000400000001 /* SendCryptoVerificationScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoVerificationScreen.swift; sourceTree = "<group>"; };
 		60F1A00D2F30000100000001 /* SendCryptoCompleteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoCompleteScreen.swift; sourceTree = "<group>"; };
 		60F1A00F2F30000100000001 /* SendCryptoSelectAddressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoSelectAddressView.swift; sourceTree = "<group>"; };
 		60F1A0152F30000100000002 /* SendCryptoWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoWebView.swift; sourceTree = "<group>"; };
@@ -866,6 +870,7 @@
 				60F1A0072F30000100000001 /* SendCryptoSelectNetworkView.swift */,
 				60F1A0092F30000100000001 /* SendCryptoFormView.swift */,
 				60F1A00B2F30000100000001 /* SendCryptoConfirmView.swift */,
+				60F1A02F2F30000400000001 /* SendCryptoVerificationScreen.swift */,
 				60F1A00D2F30000100000001 /* SendCryptoCompleteScreen.swift */,
 				60F1A00F2F30000100000001 /* SendCryptoSelectAddressView.swift */,
 				60F1A0152F30000100000002 /* SendCryptoWebView.swift */,
@@ -969,6 +974,7 @@
 				603439892F1FBF050077C62E /* UexHoldsResponse.swift */,
 				6034398B2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift */,
 				603439B12F2040010077C62E /* CurrencyChangeResponse.swift */,
+				60F1A02F2F30000C0000000C /* CryptoWithdrawalModels.swift */,
 				603439B32F2040020077C62E /* CoinmarketcapInfoResponse.swift */,
 				8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */,
 				F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */,
@@ -2143,6 +2149,7 @@
 				603439B42F2040020077C62E /* CoinmarketcapInfoResponse.swift in Sources */,
 				8377C56C2ED866730020D547 /* KeychainItemAccessibility.swift in Sources */,
 				60F1A00C2F30000100000001 /* SendCryptoConfirmView.swift in Sources */,
+				60F1A0302F30000400000001 /* SendCryptoVerificationScreen.swift in Sources */,
 				6034398F2F1FCDB80077C62E /* BalanceHistoryModels.swift in Sources */,
 				8377C5942ED88E9B0020D547 /* FocusCancellable.swift in Sources */,
 				8377C56D2ED866730020D547 /* KeychainWrapper.swift in Sources */,
@@ -2162,6 +2169,7 @@
 				6080F0452F2CC6D200E2A605 /* AccountStatusPillView.swift in Sources */,
 				60F1A0262F30000500000005 /* KeyValueListView.swift in Sources */,
 				60F1A02E2F30000B0000000B /* SheetHeaderView.swift in Sources */,
+				60F1A0302F30000C0000000C /* CryptoWithdrawalModels.swift in Sources */,
 				603439A72F20D5360077C62E /* VisualEffectView.swift in Sources */,
 				8377C58D2ED8696C0020D547 /* URLResponse+Extension.swift in Sources */,
 				6080F0412F2CC49A00E2A605 /* ChangePhoneView.swift in Sources */,

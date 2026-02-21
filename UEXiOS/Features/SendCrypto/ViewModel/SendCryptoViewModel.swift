@@ -38,9 +38,21 @@ struct SendCryptoAddress: Identifiable, Hashable {
     
     @Published var recipientText: String = ""
     @Published var amountText: String = ""
+    @Published var destinationTagText: String = ""
     @Published var savedAddresses: [SendCryptoAddress] = []
     @Published var selectedAddress: SendCryptoAddress?
-    
+
+    @Published private(set) var availableBalance: Decimal?
+    @Published private(set) var checkLimitResult: CheckCryptoWithdrawalLimitData?
+    @Published private(set) var isCheckingLimit: Bool = false
+    @Published private(set) var isCreating: Bool = false
+    @Published var selectedFeeCurrencyId: Int?
+
+    /// 6-character verification code from email (for POST create: "code").
+    @Published var verificationCodes: [String] = Array(repeating: "", count: 6)
+    /// 6-digit code from Google Authenticator (for POST create: "one_time_password").
+    var oneTimePasswordForWithdrawal: String = ""
+
     @Published var pdfErrorMessage: String? {
         didSet {
             if let pdfErrorMessage = pdfErrorMessage, !pdfErrorMessage.isEmpty {
@@ -57,7 +69,11 @@ struct SendCryptoAddress: Identifiable, Hashable {
     private var allBalances: [Balance] = []
     private var cancellables = Set<AnyCancellable>()
     
+    /// Number of router pops from Complete screen to reach the start of Send Crypto flow.
+    let sendCryptoFlowPopCountToStart: Int
+    
     init(api: APIManagerProtocol, preselectedBalance: Balance? = nil) {
+        self.sendCryptoFlowPopCountToStart = preselectedBalance != nil ? 3 : 4
         self.api = api
         self.balancesRepository = BalancesRepository(api: api)
         
@@ -94,7 +110,42 @@ struct SendCryptoAddress: Identifiable, Hashable {
             selectedCrypto = balance
         }
     }
-    
+
+    var verificationCode: String {
+        verificationCodes.joined()
+    }
+
+    func setVerificationCodes(_ newCodes: [String]) {
+        let digits = Array(newCodes.prefix(verificationCodes.count))
+        for (i, value) in digits.enumerated() {
+            verificationCodes[i] = value
+        }
+        for i in digits.count..<verificationCodes.count {
+            verificationCodes[i] = ""
+        }
+    }
+
+    func setOneTimePasswordForWithdrawal(_ code: String) {
+        oneTimePasswordForWithdrawal = code
+    }
+
+    /// Use in Previews to show fee payment and balance without calling API.
+    convenience init(
+        api: APIManagerProtocol,
+        preselectedBalance: Balance? = nil,
+        previewCheckLimit: CheckCryptoWithdrawalLimitData? = nil,
+        previewAvailableBalance: Decimal? = nil
+    ) {
+        self.init(api: api, preselectedBalance: preselectedBalance)
+        checkLimitResult = previewCheckLimit
+        availableBalance = previewAvailableBalance
+        if let first = previewCheckLimit?.feeOtherCurrency?.first {
+            selectedFeeCurrencyId = first.id
+        } else if previewCheckLimit != nil {
+            selectedFeeCurrencyId = -1
+        }
+    }
+
     var filteredCryptos: [Balance] {
         if searchText.isEmpty {
             return availableCryptos
@@ -146,31 +197,163 @@ struct SendCryptoAddress: Identifiable, Hashable {
         }
         return selectedCrypto?.currency.code ?? ""
     }
-    
+
+    var selectedCurrencyId: Int? {
+        selectedNetwork?.currency.id
+    }
+
+    /// When true, destination_tag field must be shown and required.
+    var hasDestinationTag: Bool {
+        selectedNetwork?.currency.hasDestinationTag == true
+    }
+
     var accountNameText: String {
         "UEX.US"
     }
-    
-    var feeText: String {
-        "0%+0"
+
+    /// Available balance from API for "Account UEX.US" row (e.g. "9.22337203 USDT").
+    var availableBalanceText: String {
+        guard let balance = availableBalance, balance >= 0 else { return "—" }
+        let formatted = NSDecimalNumber(decimal: balance).stringValue
+        guard !selectedCurrencyCode.isEmpty else { return formatted }
+        return "\(formatted) \(selectedCurrencyCode)"
     }
-    
+
+    /// Synthetic IDs when API returns empty fee_other_currency (same pattern as Exchange: UEXC + crypto).
+    private static let feeOptionIdCrypto = -1
+    private static let feeOptionIdUexc = -2
+
+    /// Display: "USDT 0" (currency then amount).
+    var feeText: String {
+        guard let data = checkLimitResult else {
+            return selectedCurrencyCode.isEmpty ? "0" : "\(selectedCurrencyCode) 0"
+        }
+        if let other = data.feeOtherCurrency, !other.isEmpty {
+            let selected = other.first { $0.id == selectedFeeCurrencyId } ?? other.first
+            if let item = selected { return "\(item.code) \(item.amount)" }
+        }
+        // Synthetic: UEXC vs crypto
+        if selectedFeeCurrencyId == Self.feeOptionIdUexc {
+            return "UEXC 0"
+        }
+        let amount = data.totalFee ?? "0"
+        return selectedCurrencyCode.isEmpty ? amount : "\(selectedCurrencyCode) \(amount)"
+    }
+
+    /// Fee options: from API when available; otherwise UEXC + selected crypto (like Confirm Exchange).
+    var feeOptions: [FeeOptionItem] {
+        let data = checkLimitResult
+        let other = data?.feeOtherCurrency ?? []
+        let currentSelected = selectedFeeCurrencyId
+        if !other.isEmpty {
+            return other.map { item in
+                FeeOptionItem(
+                    id: "\(item.id)",
+                    title: item.code,
+                    isSelected: currentSelected == item.id,
+                    onSelect: { [weak self] in
+                        self?.selectedFeeCurrencyId = item.id
+                    }
+                )
+            }
+        }
+        // When API returns no fee_other_currency, show UEXC + crypto like Exchange.
+        guard data != nil, !selectedCurrencyCode.isEmpty else { return [] }
+        let uexcItem = FeeOptionItem(
+            id: "\(Self.feeOptionIdUexc)",
+            title: "UEXC",
+            isSelected: currentSelected == Self.feeOptionIdUexc,
+            onSelect: { [weak self] in
+                self?.selectedFeeCurrencyId = Self.feeOptionIdUexc
+            }
+        )
+        let cryptoItem = FeeOptionItem(
+            id: "\(Self.feeOptionIdCrypto)",
+            title: selectedCurrencyCode,
+            isSelected: currentSelected == Self.feeOptionIdCrypto || currentSelected == nil,
+            onSelect: { [weak self] in
+                self?.selectedFeeCurrencyId = Self.feeOptionIdCrypto
+            }
+        )
+        return [uexcItem, cryptoItem]
+    }
+
+    var totalFeeText: String {
+        guard let data = checkLimitResult else { return "0" }
+        if let other = data.feeOtherCurrency, !other.isEmpty {
+            let selected = other.first { $0.id == selectedFeeCurrencyId } ?? other.first
+            if let item = selected { return "\(item.code) \(item.amount)" }
+        }
+        if selectedFeeCurrencyId == Self.feeOptionIdUexc {
+            return "UEXC 0"
+        }
+        let amount = data.totalFee ?? "0"
+        return "\(selectedCurrencyCode) \(amount)"
+    }
+
+    var isFeeOptionsEnabled: Bool {
+        checkLimitResult != nil
+    }
+
+    /// Selected fee option's currency code (e.g. "UEXC", "USDT") for banner logic.
+    private var selectedFeeCurrencyCode: String? {
+        guard let id = selectedFeeCurrencyId else { return nil }
+        if id == Self.feeOptionIdUexc { return "UEXC" }
+        if id == Self.feeOptionIdCrypto { return selectedCurrencyCode.isEmpty ? nil : selectedCurrencyCode }
+        return checkLimitResult?.feeOtherCurrency?.first(where: { $0.id == id })?.code
+    }
+
+    var feeBannerState: FeeBannerState {
+        guard let code = selectedFeeCurrencyCode else { return .none }
+        if code.uppercased() != "UEXC" {
+            return .savings
+        }
+        let items = checkLimitResult?.feeOtherCurrency ?? []
+        if items.isEmpty {
+            return .needUexc
+        }
+        let hasUexc = items.contains { $0.code.uppercased() == "UEXC" }
+        let hasOther = items.contains { $0.code.uppercased() != "UEXC" }
+        if hasUexc && hasOther { return .partialUexc }
+        return .needUexc
+    }
+
+    var uexcLogoUrl: URL? {
+        allBalances.first { $0.currency.code.uppercased() == "UEXC" }?.currency.logoUrl
+    }
+
+    /// Use as task id to debounce check-limit when amount/recipient/destinationTag change.
+    var checkLimitInputId: String {
+        "\(amountText)-\(recipientText)-\(destinationTagText)"
+    }
+
+    func invalidateCheckLimit() {
+        checkLimitResult = nil
+    }
+
+    /// Display: "USDT 500" (currency then amount).
     var transferAmountText: String {
         let formattedAmount = amountText.formattedDecimal()
         guard !formattedAmount.isEmpty, !selectedCurrencyCode.isEmpty else { return "" }
-        return "\(formattedAmount) \(selectedCurrencyCode)"
+        return "\(selectedCurrencyCode) \(formattedAmount)"
     }
-    
+
+    /// Display: "USDT 500" (currency then amount).
     var totalAmountText: String {
-        transferAmountText
+        if let gross = checkLimitResult?.grossAmount, !gross.isEmpty {
+            return "\(selectedCurrencyCode) \(gross)"
+        }
+        return transferAmountText
     }
-    
+
     var isReviewEnabled: Bool {
         let sanitized = amountText
             .replacingOccurrences(of: ",", with: "")
             .replacingOccurrences(of: " ", with: "")
         let amount = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) ?? 0
-        return amount > 0 && !recipientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasRecipient = !recipientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let destinationTagOk = !hasDestinationTag || !destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return amount > 0 && hasRecipient && destinationTagOk
     }
     
     func loadData() async {
@@ -216,10 +399,110 @@ struct SendCryptoAddress: Identifiable, Hashable {
     }
     
     func setMaxAmount() {
+        if let available = availableBalance, available > 0 {
+            amountText = NSDecimalNumber(decimal: available).stringValue
+            return
+        }
         let balance = selectedNetwork?.balance ?? selectedCrypto?.balance ?? ""
         amountText = balance.formattedDecimal()
     }
-    
+
+    func loadAvailableBalance() async {
+        guard let currencyId = selectedCurrencyId else {
+            availableBalance = nil
+            return
+        }
+        do {
+            let response = try await api.getCryptoAvailableBalance(currencyId: currencyId)
+            availableBalance = response.data?.amount
+        } catch {
+            availableBalance = nil
+        }
+    }
+
+    /// Call before navigating to confirm screen. Returns true if check succeeded.
+    func loadCheckLimit() async -> Bool {
+        guard let currencyId = selectedCurrencyId else { return false }
+        let recipient = recipientText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !recipient.isEmpty else { return false }
+        let amount = amountText.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty else { return false }
+
+        isCheckingLimit = true
+        checkLimitResult = nil
+        defer { isCheckingLimit = false }
+
+        do {
+            let request = CheckCryptoWithdrawalLimitRequest(
+                currencyId: currencyId,
+                amount: amount,
+                recipient: recipient,
+                destinationTag: {
+                    let tag = hasDestinationTag ? destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+                    return tag.isEmpty ? nil : tag
+                }(),
+                feeOtherCurrency: true
+            )
+            let response = try await api.checkCryptoWithdrawalLimit(request)
+            if response.status == true, let data = response.data {
+                checkLimitResult = data
+                if selectedFeeCurrencyId == nil {
+                    if let first = data.feeOtherCurrency?.first {
+                        selectedFeeCurrencyId = first.id
+                    } else {
+                        selectedFeeCurrencyId = Self.feeOptionIdCrypto
+                    }
+                }
+                return true
+            }
+            return false
+        } catch let apiError as APIError {
+            errorMessage = APIError.userFacingMessage(from: apiError)
+            return false
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Create withdrawal. Call from confirm screen. Returns true on success.
+    func createWithdrawal(oneTimePassword: String? = nil, code: String? = nil) async -> Bool {
+        guard let currencyId = selectedCurrencyId else { return false }
+        let recipient = recipientText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let amount = amountText.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !recipient.isEmpty, !amount.isEmpty else { return false }
+
+        isCreating = true
+        defer { isCreating = false }
+
+        do {
+            let request = CreateCryptoWithdrawalRequest(
+                currencyId: currencyId,
+                amount: amount,
+                recipient: recipient,
+                destinationTag: {
+                    let tag = hasDestinationTag ? destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+                    return tag.isEmpty ? nil : tag
+                }(),
+                oneTimePassword: oneTimePassword,
+                code: code
+            )
+            let response = try await api.createCryptoWithdrawal(request)
+            if response.status == true {
+                currentStep = 5
+                return true
+            }
+            errorMessage = "Withdrawal failed."
+            return false
+        } catch let apiError as APIError {
+            errorMessage = APIError.userFacingMessage(from: apiError)
+            return false
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
     func confirmTransfer() {
         currentStep = 5
         ToastManager.shared.show(type: .success, message: "Money has been transferred successfully")

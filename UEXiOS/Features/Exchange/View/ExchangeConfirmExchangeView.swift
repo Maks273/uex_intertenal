@@ -40,12 +40,15 @@ struct ExchangeConfirmExchangeView: View {
                     totalFeeText: viewModel.totalFeeText,
                     isFeeOptionsEnabled: options.count > 1,
                     horizontalPadding: 10,
-                    topPadding: 10
+                    topPadding: 10,
+                    feeBannerState: viewModel.feeBannerState,
+                    showUexcBanner: $showUexcBanner,
+                    uexcImageURL: viewModel.uexcCurrency?.logoUrl,
+                    uexcCurrencyCode: viewModel.uexcCurrency?.code,
+                    onBuyUexc: onBuyUexc
                 )
                 
                 dividerLine
-                
-                feeBannerView
                 
                 HStack {
                     Text("Total")
@@ -116,8 +119,6 @@ struct ExchangeConfirmExchangeView: View {
     
     private func feeOptions(toCurrency: ExchangeCurrency) -> [FeeOptionItem] {
         let toCode = toCurrency.code
-        // When buying UEXC (toCode == "UEXC"), fee payment choice becomes meaningless (UEXC vs UEXC).
-        // Show a single option to avoid duplicate chips.
         if let uexcCurrency = viewModel.uexcCurrency, uexcCurrency.code == toCode {
             return [
                 FeeOptionItem(
@@ -151,42 +152,6 @@ struct ExchangeConfirmExchangeView: View {
         return options
     }
     
-    @ViewBuilder
-    private var feeBannerView: some View {
-        switch viewModel.feeBannerState {
-        case .none:
-            EmptyView()
-        case .savings:
-            if showUexcBanner {
-                FeeBannerView(
-                    text: "Pay fees in UEXC and save on exchange costs.",
-                    imageURL: viewModel.uexcCurrency?.logoUrl,
-                    currencyCode: viewModel.uexcCurrency?.code,
-                    showsClose: true,
-                    showsBuyButton: false,
-                    onClose: { showUexcBanner = false }
-                )
-            }
-        case .needUexc:
-            FeeBannerView(
-                text: "You need UEXC to pay the fee.",
-                imageURL: viewModel.uexcCurrency?.logoUrl,
-                currencyCode: viewModel.uexcCurrency?.code,
-                showsClose: false,
-                showsBuyButton: true,
-                onBuy: onBuyUexc
-            )
-        case .partialUexc:
-            FeeBannerView(
-                text: "UEXC covers part of the fee.",
-                imageURL: viewModel.uexcCurrency?.logoUrl,
-                currencyCode: viewModel.uexcCurrency?.code,
-                showsClose: false,
-                showsBuyButton: true,
-                onBuy: onBuyUexc
-            )
-        }
-    }
 }
 
 // MARK: - Preview

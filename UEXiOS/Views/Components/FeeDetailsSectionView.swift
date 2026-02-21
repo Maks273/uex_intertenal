@@ -24,7 +24,46 @@ struct FeeDetailsSectionView: View {
     var isFeeOptionsEnabled: Bool = true
     var horizontalPadding: CGFloat = 0
     var topPadding: CGFloat = 0
-    
+
+    /// Same fee banner flow as Exchange. Pass .none to hide.
+    var feeBannerState: FeeBannerState = .none
+    @Binding var showUexcBanner: Bool
+    var uexcImageURL: URL?
+    var uexcCurrencyCode: String?
+    var onBuyUexc: (() -> Void)?
+
+    init(
+        exchangeRateText: String?,
+        feeOptions: [FeeOptionItem],
+        totalFeeText: String,
+        exchangeRateLabel: String = "Exchange rate",
+        feePaymentLabel: String = "Fee payment",
+        totalFeeLabel: String = "Total Fee",
+        isFeeOptionsEnabled: Bool = true,
+        horizontalPadding: CGFloat = 0,
+        topPadding: CGFloat = 0,
+        feeBannerState: FeeBannerState = .none,
+        showUexcBanner: Binding<Bool> = .constant(true),
+        uexcImageURL: URL? = nil,
+        uexcCurrencyCode: String? = "UEXC",
+        onBuyUexc: (() -> Void)? = nil
+    ) {
+        self.exchangeRateText = exchangeRateText
+        self.feeOptions = feeOptions
+        self.totalFeeText = totalFeeText
+        self.exchangeRateLabel = exchangeRateLabel
+        self.feePaymentLabel = feePaymentLabel
+        self.totalFeeLabel = totalFeeLabel
+        self.isFeeOptionsEnabled = isFeeOptionsEnabled
+        self.horizontalPadding = horizontalPadding
+        self.topPadding = topPadding
+        self.feeBannerState = feeBannerState
+        self._showUexcBanner = showUexcBanner
+        self.uexcImageURL = uexcImageURL
+        self.uexcCurrencyCode = uexcCurrencyCode
+        self.onBuyUexc = onBuyUexc
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let exchangeRateText {
@@ -69,9 +108,49 @@ struct FeeDetailsSectionView: View {
                     .customFont()
                     .foregroundStyle(.primaryText)
             }
+
+            feeBannerContent
+                .padding(.horizontal, -10)
         }
         .padding(.horizontal, horizontalPadding)
         .padding(.top, topPadding)
+    }
+
+    @ViewBuilder
+    private var feeBannerContent: some View {
+        switch feeBannerState {
+        case .none:
+            EmptyView()
+        case .savings:
+            if showUexcBanner {
+                FeeBannerView(
+                    text: "Pay fees in UEXC and save on exchange costs.",
+                    imageURL: uexcImageURL,
+                    currencyCode: uexcCurrencyCode,
+                    showsClose: true,
+                    showsBuyButton: false,
+                    onClose: { showUexcBanner = false }
+                )
+            }
+        case .needUexc:
+            FeeBannerView(
+                text: "You need UEXC to pay the fee.",
+                imageURL: uexcImageURL,
+                currencyCode: uexcCurrencyCode,
+                showsClose: false,
+                showsBuyButton: true,
+                onBuy: onBuyUexc
+            )
+        case .partialUexc:
+            FeeBannerView(
+                text: "UEXC covers part of the fee.",
+                imageURL: uexcImageURL,
+                currencyCode: uexcCurrencyCode,
+                showsClose: false,
+                showsBuyButton: true,
+                onBuy: onBuyUexc
+            )
+        }
     }
     
     private var dividerLine: some View {

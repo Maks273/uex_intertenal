@@ -78,10 +78,17 @@ struct WithdrawCashView: View {
                             exchangeRateText: nil,
                             feeOptions: viewModel.feeOptions,
                             totalFeeText: viewModel.totalFeeText,
-                            isFeeOptionsEnabled: viewModel.isFeeOptionsEnabled
+                            isFeeOptionsEnabled: viewModel.isFeeOptionsEnabled,
+                            feeBannerState: viewModel.feeBannerState,
+                            showUexcBanner: $showUexcBanner,
+                            uexcImageURL: viewModel.uexcLogoUrl,
+                            uexcCurrencyCode: "UEXC",
+                            onBuyUexc: {
+                                let buyVm = BuyCryptoViewModel()
+                                buyVm.api = viewModel.api
+                                router.push(.buyCrypto(buyVm))
+                            }
                         )
-                        
-                        withdrawFeeBannerView
                         
                         if let bannerText = viewModel.limitBannerText {
                             VStack(spacing: 10) {
@@ -125,50 +132,6 @@ struct WithdrawCashView: View {
         .padding(.top, -20)
     }
 
-    @ViewBuilder
-    private var withdrawFeeBannerView: some View {
-        switch viewModel.feeBannerState {
-        case .none:
-            EmptyView()
-        case .savings:
-            if showUexcBanner {
-                FeeBannerView(
-                    text: "Pay fees in UEXC and save on exchange costs.",
-                    imageURL: viewModel.uexcLogoUrl,
-                    currencyCode: "UEXC",
-                    showsClose: true,
-                    showsBuyButton: false,
-                    onClose: { showUexcBanner = false }
-                )
-            }
-        case .needUexc:
-            FeeBannerView(
-                text: "You need UEXC to pay the fee.",
-                imageURL: viewModel.uexcLogoUrl,
-                currencyCode: "UEXC",
-                showsClose: false,
-                showsBuyButton: true,
-                onBuy: {
-                    let buyVm = BuyCryptoViewModel()
-                    buyVm.api = viewModel.api
-                    router.push(.buyCrypto(buyVm))
-                }
-            )
-        case .partialUexc:
-            FeeBannerView(
-                text: "UEXC covers part of the fee.",
-                imageURL: viewModel.uexcLogoUrl,
-                currencyCode: "UEXC",
-                showsClose: false,
-                showsBuyButton: true,
-                onBuy: {
-                    let buyVm = BuyCryptoViewModel()
-                    buyVm.api = viewModel.api
-                    router.push(.buyCrypto(buyVm))
-                }
-            )
-        }
-    }
 }
 
 struct WithdrawCashView_Previews: PreviewProvider {

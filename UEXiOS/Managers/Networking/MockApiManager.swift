@@ -477,8 +477,8 @@ class MockApiManager: APIManagerProtocol {
     func getAllowedWithdrawalCurrencies(_ request: AllowWithdrawalCurrenciesRequest) async throws -> DataContainer<[CurrencyDetail]> {
         return DataContainer(
             data: [
-                CurrencyDetail(id: 1, name: "US Dollar", code: "USD", symbol: "$", decimal: 2, logo: "icons8-us-dollar-64.png", type: "fiat", isBase: true, network: "", chain: nil),
-                CurrencyDetail(id: 2, name: "Euro", code: "EUR", symbol: "€", decimal: 2, logo: "icons8-euro-64.png", type: "fiat", isBase: true, network: "", chain: nil)
+                CurrencyDetail(id: 1, name: "US Dollar", code: "USD", symbol: "$", decimal: 2, logo: "icons8-us-dollar-64.png", type: "fiat", isBase: true, network: "", chain: nil, hasDestinationTag: nil),
+                CurrencyDetail(id: 2, name: "Euro", code: "EUR", symbol: "€", decimal: 2, logo: "icons8-euro-64.png", type: "fiat", isBase: true, network: "", chain: nil, hasDestinationTag: nil)
             ],
             status: true
         )
@@ -503,6 +503,26 @@ class MockApiManager: APIManagerProtocol {
             data: FiatWithdrawalCreateResponse(amount: request.amount),
             status: true
         )
+    }
+
+    func getCryptoAvailableBalance(currencyId: Int) async throws -> CryptoAvailableBalanceResponse {
+        CryptoAvailableBalanceResponse(status: true, data: CryptoAvailableBalanceData(amount: 1.5))
+    }
+
+    func checkCryptoWithdrawalLimit(_ request: CheckCryptoWithdrawalLimitRequest) async throws -> CheckCryptoWithdrawalLimitResponse {
+        CheckCryptoWithdrawalLimitResponse(
+            status: true,
+            data: CheckCryptoWithdrawalLimitData(
+                amount: request.amount,
+                grossAmount: request.amount,
+                totalFee: "0",
+                feeOtherCurrency: [CryptoWithdrawalFeeCurrency(id: 26, code: "UEXC", amount: "8")]
+            )
+        )
+    }
+
+    func createCryptoWithdrawal(_ request: CreateCryptoWithdrawalRequest) async throws -> CreateCryptoWithdrawalResponse {
+        CreateCryptoWithdrawalResponse(status: true, data: CreateCryptoWithdrawalData(amount: request.amount))
     }
 
     func sendWithdrawalEmailCode(withdrawalsSettingId: Int, address: String) async throws -> DataContainer<SendEmailCodeResponse> {
@@ -659,7 +679,8 @@ class MockApiManager: APIManagerProtocol {
                         fullName: "fiat",
                         metadata: [],
                         icon: "icons8-us-dollar-64.png"
-                    )
+                    ),
+                    hasDestinationTag: nil
                 ),
                 CurrencyDetail(
                     id: 24,
@@ -679,7 +700,8 @@ class MockApiManager: APIManagerProtocol {
                         fullName: "tron",
                         metadata: [],
                         icon: "1736179797.png"
-                    )
+                    ),
+                    hasDestinationTag: nil
                 ),
                 CurrencyDetail(
                     id: 10,
@@ -699,7 +721,8 @@ class MockApiManager: APIManagerProtocol {
                         fullName: "bitcoin",
                         metadata: [],
                         icon: "1729117947.png"
-                    )
+                    ),
+                    hasDestinationTag: nil
                 )
             ],
             status: true
