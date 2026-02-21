@@ -16,6 +16,7 @@ final class BuyCryptoViewModel: ObservableObject {
     @Published var payCurrency: String = "USD"
     @Published var receiveAmount: String = "249.12"
     @Published var receiveCryptoCode: String = "USDT"
+    var receiveCryptoLogoUrl: URL?
 
     // MARK: - Rate (mock)
     @Published var rateText: String = "Rate: 1 USD = 0.997 USDT"
