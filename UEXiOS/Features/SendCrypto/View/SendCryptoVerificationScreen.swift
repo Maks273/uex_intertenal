@@ -105,7 +105,7 @@ struct SendCryptoVerificationScreen: View {
                                         }
                                     ),
                                     allowsAlphanumeric: mode.allowsAlphanumeric,
-                                    addKeyboardToolbar: false,
+                                    addKeyboardToolbar: true,
                                     onDone: {
                                         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                                     }
@@ -129,27 +129,11 @@ struct SendCryptoVerificationScreen: View {
                 }
             }
             .ignoresSafeArea(.keyboard, edges: .all)
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Button("Paste") {
-                        if let pb = UIPasteboard.general.string, !pb.isEmpty {
-                            let filtered = filterOTPCode(pb, alphanumeric: mode.allowsAlphanumeric, maxLength: codeLength)
-                            let chars = Array(filtered).map { String($0) }
-                            codes = (0..<codeLength).map { i in i < chars.count ? chars[i] : "" }
-                        }
-                    }
-                    .foregroundStyle(.primaryLightBlue)
-                    Spacer()
-                    Button("Done") {
-                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    }
-                    .foregroundStyle(.primaryLightBlue)
-                }
-            }
         }
         .onChange(of: mode) { _, _ in
             codes = Array(repeating: "", count: codeLength)
         }
+        .toastable()
     }
 
     @ViewBuilder
