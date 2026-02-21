@@ -62,6 +62,7 @@ struct SendCryptoFormView: View {
                 .padding(.top, 6)
             }
         }
+        .toastable()
         .background(
             Image(.background2Ic)
                 .resizable()

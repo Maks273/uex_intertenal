@@ -100,6 +100,7 @@ struct SendCryptoConfirmView: View {
                 }
             )
         }
+        .toastable()
         .navigationBarBackButtonHidden()
     }
 
@@ -138,7 +139,10 @@ struct SendCryptoConfirmView: View {
                         .scaledToFill()
                         .frame(width: 18, height: 18)
                         .foregroundStyle(.primaryGrayIcons)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
             .padding(.all, 10)
             .clipShape(RoundedRectangle(cornerRadius: 12))
