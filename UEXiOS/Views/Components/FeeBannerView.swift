@@ -52,6 +52,7 @@ struct FeeBannerView: View {
                 Text(text)
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
                 
                 if showsBuyButton {
                     Button {
@@ -83,8 +84,7 @@ struct FeeBannerView: View {
                     }
                 }
             }
-            
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
             
             if showsClose {
                 Button {
