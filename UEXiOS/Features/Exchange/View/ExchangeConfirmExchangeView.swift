@@ -48,21 +48,18 @@ struct ExchangeConfirmExchangeView: View {
                     onBuyUexc: onBuyUexc
                 )
                 
-                dividerLine
-                
                 HStack {
                     Text("Total")
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
+                        .customFont(font: .robotoBold, size: .headline)
+                        .foregroundStyle(.primaryLightBlue)
                     
                     Spacer()
                     
                     Text(viewModel.totalAmount)
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
+                        .customFont(font: .robotoBold, size: .headline)
+                        .foregroundStyle(.primaryLightBlue)
                 }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 12)
+                .padding(15)
                 .background(Color.white.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 
