@@ -19,7 +19,13 @@ struct ConfirmPurchaseView: View {
 
             PaddedScrollView(isFixedHeight: true, verticalPadding: 0, horizontalPadding: 20) {
                 VStack(alignment: .leading, spacing: 18) {
-                    purchaseItemCard
+                    PaymentMethodCardView(
+                        method: CashPaymentMethod(
+                            type: .bank,
+                            title: "Buying Tether (\(viewModel.receiveCryptoCode))"
+                        ),
+                        imageURL: viewModel.receiveCryptoLogoUrl
+                    )
                     transactionDetailsSection
                     rateLockBox
                     paymentDetailsSection
@@ -39,30 +45,6 @@ struct ConfirmPurchaseView: View {
         .navigationBarHidden(true)
     }
 
-    private var purchaseItemCard: some View {
-        HStack(spacing: 12) {
-            Circle()
-                .fill(Color.primaryGreen.opacity(0.2))
-                .frame(width: 44, height: 44)
-                .overlay {
-                    Text("T")
-                        .customFont(font: .robotoBold, size: .title3)
-                        .foregroundStyle(.primaryGreen)
-                }
-            Text("Buying Tether (\(viewModel.receiveCryptoCode))")
-                .customFont(font: .robotoBold, size: .headline)
-                .foregroundStyle(.primaryText)
-            Spacer()
-        }
-        .padding(15)
-        .background(Color.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.primaryGreenBorder, lineWidth: 1)
-        }
-    }
-
     private var transactionDetailsSection: some View {
         KeyValueListView {
             KeyValueRowView(title: "You Receive", value: viewModel.youReceiveSummaryText, valueColor: .primaryGreen, showsDivider: true)
@@ -73,13 +55,17 @@ struct ConfirmPurchaseView: View {
     private var rateLockBox: some View {
         HStack {
             Text("Rate locked for \(viewModel.rateLockText)")
-                .customFont(font: .robotoBold, size: .body)
+                .customFont(font: .robotoRegular, size: .footnote)
                 .foregroundStyle(.white)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(Color.primaryGreen.opacity(0.3))
+        .background(Color.primaryGreen.opacity(0.1))
         .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Color.primaryGreenBorder.opacity(0.3), lineWidth: 1)
+        )
     }
 
     private var paymentDetailsSection: some View {
@@ -91,28 +77,19 @@ struct ConfirmPurchaseView: View {
     }
 
     private var totalChargedRow: some View {
-        KeyValueRowView(
-            title: "Total Charged",
-            value: "USD \(viewModel.totalChargedText.dropFirst())",
-            titleFont: .robotoBold,
-            valueFont: .robotoBold,
-            valueColor: .primaryGreen,
-            showsDivider: false,
-            isHighlighted: true
-        )
-        .padding(15)
-        .background(Color.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        BottomSummaryContainer(title: "Total Charged",
+                               value: "USD \(viewModel.totalChargedText.dropFirst())")
     }
 
     private var disclaimerText: some View {
         Text("* Your crypto will be delivered instantly after payment confirmation. This transaction is secured and encrypted.")
-            .customFont(font: .robotoRegular, size: .caption1)
+            .customFont(font: .robotoRegular, size: .footnote)
             .foregroundStyle(.tertiaryText)
+            .padding(.horizontal, 24)
     }
 
     private var confirmButton: some View {
-        Button {
+        PrimaryActionButton(title: "Confirm & Pay", verticalPaddingsForText: 5) {
             viewModel.confirmAndPay()
             let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
             exchangeVM.configureAsPurchaseComplete(
@@ -120,12 +97,8 @@ struct ConfirmPurchaseView: View {
                 totalCharged: viewModel.totalChargedText
             )
             router.push(.exchangeComplete(exchangeVM))
-        } label: {
-            Text("Confirm & Pay")
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
         }
-        .buttonStyle(.primary)
+        .padding(.top, 12)
     }
 }
 

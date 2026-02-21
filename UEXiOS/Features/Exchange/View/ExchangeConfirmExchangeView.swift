@@ -48,44 +48,21 @@ struct ExchangeConfirmExchangeView: View {
                     onBuyUexc: onBuyUexc
                 )
                 
-                HStack {
-                    Text("Total")
-                        .customFont(font: .robotoBold, size: .headline)
-                        .foregroundStyle(.primaryLightBlue)
-                    
-                    Spacer()
-                    
-                    Text(viewModel.totalAmount)
-                        .customFont(font: .robotoBold, size: .headline)
-                        .foregroundStyle(.primaryLightBlue)
-                }
-                .padding(15)
-                .background(Color.white.opacity(0.1))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                BottomSummaryContainer(title: "Total", value: viewModel.totalAmount)
                 
-                Button {
+                
+                PrimaryActionButton(
+                    title: "Confirm & Exchange",
+                    loadingState: viewModel.loadingState
+                ) {
                     if let onConfirm {
                         onConfirm()
                     } else {
                         viewModel.nextStep()
                     }
-                } label: {
-                    HStack(spacing: 12) {
-                        if viewModel.loadingState == .loading {
-                            PrimaryButtonSpinner()
-                        }
-                        
-                        Text("Confirm & Exchange")
-                            .customFont(font: .robotoBold, size: .headline)
-                    }
-                    .padding(.vertical, 8)
-                    .buttonStyle(.primary)
                 }
-                .disabled(viewModel.loadingState == .loading)
                 .padding(.top, 12)
             }
-        }
-        .onAppear {
         }
     }
     
