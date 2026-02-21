@@ -64,7 +64,7 @@ struct SendCryptoCompleteScreen: View {
                         },
                         rightButton: {
                             Button {
-                                router.pop(count: 2)
+                                router.pop(count: viewModel.sendCryptoFlowPopCountToStart)
                             } label: {
                                 Text("Send Again")
                                     .customFont(font: .robotoBold, size: .headline)
@@ -90,7 +90,7 @@ struct SendCryptoCompleteScreen: View {
     
     private var headerView: some View {
         UexNavigationView(title: "Transfer Complete") {
-            router.pop()
+            router.pop(count: viewModel.sendCryptoFlowPopCountToStart)
         }
     }
 }

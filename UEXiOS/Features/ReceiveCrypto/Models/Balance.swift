@@ -48,7 +48,9 @@ struct BalanceCurrency: Codable {
     let chainIcon: String? // Chain icon for network display
     let chainTitle: String? // Chain full title (e.g., "Tron", "Solana")
     let chainShortName: String? // Chain short name (e.g., "TRX", "SOL")
-    
+    /// When true, Send Crypto form must show and require destination_tag (e.g. memo).
+    let hasDestinationTag: Bool?
+
     enum CodingKeys: String, CodingKey {
         case id
         case name
@@ -60,9 +62,10 @@ struct BalanceCurrency: Codable {
         case isBase = "is_base"
         case network
         case chainIcon
+        case hasDestinationTag = "has_destination_tag"
     }
-    
-    init(id: Int, name: String, code: String, symbol: String, decimal: Int, logo: String, type: String?, isBase: Bool?, network: String, chainIcon: String?, chainTitle: String? = nil, chainShortName: String? = nil) {
+
+    init(id: Int, name: String, code: String, symbol: String, decimal: Int, logo: String, type: String?, isBase: Bool?, network: String, chainIcon: String?, chainTitle: String? = nil, chainShortName: String? = nil, hasDestinationTag: Bool? = nil) {
         self.id = id
         self.name = name
         self.code = code
@@ -75,8 +78,9 @@ struct BalanceCurrency: Codable {
         self.chainIcon = chainIcon
         self.chainTitle = chainTitle
         self.chainShortName = chainShortName
+        self.hasDestinationTag = hasDestinationTag
     }
-    
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(Int.self, forKey: .id)
@@ -91,6 +95,7 @@ struct BalanceCurrency: Codable {
         chainIcon = try container.decodeIfPresent(String.self, forKey: .chainIcon)
         chainTitle = nil
         chainShortName = nil
+        hasDestinationTag = try container.decodeIfPresent(Bool.self, forKey: .hasDestinationTag)
     }
     
     var logoUrl: URL? {
@@ -126,7 +131,22 @@ struct CurrencyDetail: Codable, Identifiable {
     let isBase: Bool? // true if this is the base currency for the code (auto-converted from is_base by JSONDecoder)
     let network: String // Network name (e.g., "BTC", "ETH", "TRX")
     let chain: Chain? // Chain information with icon
-    
+    let hasDestinationTag: Bool?
+
+    init(id: Int, name: String, code: String, symbol: String, decimal: Int, logo: String, type: String?, isBase: Bool?, network: String, chain: Chain?, hasDestinationTag: Bool? = nil) {
+        self.id = id
+        self.name = name
+        self.code = code
+        self.symbol = symbol
+        self.decimal = decimal
+        self.logo = logo
+        self.type = type
+        self.isBase = isBase
+        self.network = network
+        self.chain = chain
+        self.hasDestinationTag = hasDestinationTag
+    }
+
     var logoUrl: URL? {
         ImageManager.shared.imageUrl(for: logo)
     }

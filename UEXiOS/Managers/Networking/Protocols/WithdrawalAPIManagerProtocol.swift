@@ -20,5 +20,10 @@ protocol WithdrawalAPIManagerProtocol {
     func checkFiatWithdrawalLimit(_ request: CheckFiatWithdrawalLimitRequest) async throws -> DataContainer<FiatWithdrawalLimitResponse>
     func createFiatWithdrawal(_ request: CreateFiatWithdrawalRequest) async throws -> DataContainer<FiatWithdrawalCreateResponse>
     func sendWithdrawalEmailCode(withdrawalsSettingId: Int, address: String) async throws -> DataContainer<SendEmailCodeResponse>
+
+    // MARK: - Crypto withdrawal
+    func getCryptoAvailableBalance(currencyId: Int) async throws -> CryptoAvailableBalanceResponse
+    func checkCryptoWithdrawalLimit(_ request: CheckCryptoWithdrawalLimitRequest) async throws -> CheckCryptoWithdrawalLimitResponse
+    func createCryptoWithdrawal(_ request: CreateCryptoWithdrawalRequest) async throws -> CreateCryptoWithdrawalResponse
 }
 

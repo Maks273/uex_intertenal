@@ -851,6 +851,21 @@ final class APIManager: APIManagerProtocol {
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<SendEmailCodeResponse>.self)
     }
 
+    func getCryptoAvailableBalance(currencyId: Int) async throws -> CryptoAvailableBalanceResponse {
+        let endpoint = baseUrl + "withdrawal/crypto/available-balance?currency_id=\(currencyId)"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: CryptoAvailableBalanceResponse.self)
+    }
+
+    func checkCryptoWithdrawalLimit(_ request: CheckCryptoWithdrawalLimitRequest) async throws -> CheckCryptoWithdrawalLimitResponse {
+        let endpoint = baseUrl + "withdrawal/crypto/check-limit"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: CheckCryptoWithdrawalLimitResponse.self)
+    }
+
+    func createCryptoWithdrawal(_ request: CreateCryptoWithdrawalRequest) async throws -> CreateCryptoWithdrawalResponse {
+        let endpoint = baseUrl + "withdrawal/crypto/create"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: CreateCryptoWithdrawalResponse.self)
+    }
+
     // MARK: - Balances & Wallets
     
     func getBalances() async throws -> DataContainer<[BalanceResponse]> {

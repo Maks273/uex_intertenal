@@ -115,3 +115,35 @@ struct TwoFactorSettingsView: View {
         .navigationBarHidden(true)
     }
 }
+
+// MARK: - Preview
+
+private func makePreviewUserFor2FA(twoFa: Bool) -> UserResponse {
+    UserResponse(
+        id: 1,
+        email: "preview@uex.us",
+        firstName: "Alex",
+        lastName: "Preview",
+        fullName: nil,
+        phone: nil,
+        isAddressVerified: true,
+        isIdentityVerified: true,
+        isSubVerified: true,
+        profile: UserProfile(is2faEnabled: twoFa, isExistAddress: true),
+        verification: UserVerification(isAddressVerified: true, isIdentityVerified: true, isSubVerified: true, step: nil),
+        picture: nil,
+        pictureThumb: nil,
+        type: nil,
+        applicantId: nil,
+        totalVolumes: nil,
+        nameMismatchAttempts: nil
+    )
+}
+
+#Preview("TwoFactorSettingsView") {
+    let user = makePreviewUserFor2FA(twoFa: false)
+    let accountViewModel = AccountFlowViewModel(user: user, api: MockApiManager())
+    let viewModel = TwoFactorSettingsViewModel(api: MockApiManager(), accountViewModel: accountViewModel)
+    return TwoFactorSettingsView(viewModel: viewModel)
+        .environmentObject(Router())
+}

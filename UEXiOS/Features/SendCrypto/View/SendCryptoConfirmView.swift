@@ -10,63 +10,99 @@ import SwiftUI
 struct SendCryptoConfirmView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SendCryptoViewModel
-    
+    @State private var verificationMode: SendCryptoVerificationMode? = nil
+    @State private var pendingEmailCode: String = ""
+
     init(viewModel: SendCryptoViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
-    
+
     var body: some View {
-        VStack(alignment: .center, spacing: 16) {
-            UexNavigationView(title: "Confirm Your Transfer") {
-                router.pop()
-            }
-            .padding(.horizontal, 23)
-            
-            PaddedScrollView(verticalPadding: 0, horizontalPadding: 23) {
-                VStack(alignment: .leading, spacing: 16) {
-                    warningSection
-                    
-                    recipientSection
-                    
-                    KeyValueListView {
-                        KeyValueRowView(title: "Network", value: viewModel.selectedNetworkDisplayName)
-                        KeyValueRowView(title: "Transfer Amount", value: viewModel.transferAmountText)
-                        KeyValueRowView(title: "Fee", value: viewModel.feeText)
-                        KeyValueRowView(
-                            title: "Total",
-                            value: viewModel.totalAmountText,
-                            titleColor: .primaryLightBlue,
-                            valueColor: .primaryLightBlue,
-                            showsDivider: false,
-                            isHighlighted: true
-                        )
-                    }
-                    
-                    
-                    Button {
-                        viewModel.confirmTransfer()
-                        router.push(.sendCryptoComplete(viewModel))
-                    } label: {
-                        Text("Confirm & Send")
-                            .customFont(font: .robotoBold, size: .headline)
-                            .padding(.vertical, 4)
-                            .buttonStyle(.primary)
-                    }
-                    .disabled(!viewModel.isReviewEnabled)
-                    .opacity(viewModel.isReviewEnabled ? 1 : 0.6)
+        ZStack(alignment: .top) {
+            VStack(alignment: .center, spacing: 16) {
+                UexNavigationView(title: "Confirm Your Transfer") {
+                    router.pop()
                 }
-                .padding(.top, 6)
+                .padding(.horizontal, 23)
+
+                PaddedScrollView(verticalPadding: 0, horizontalPadding: 23) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        warningSection
+
+                        recipientSection
+
+                        KeyValueListView {
+                            KeyValueRowView(title: "Network", value: viewModel.selectedNetworkDisplayName)
+                            KeyValueRowView(title: "Transfer Amount", value: viewModel.transferAmountText)
+                            KeyValueRowView(title: "Fee", value: viewModel.feeText)
+                            KeyValueRowView(
+                                title: "Total",
+                                value: viewModel.totalAmountText,
+                                titleColor: .primaryLightBlue,
+                                valueColor: .primaryLightBlue,
+                                showsDivider: false,
+                                isHighlighted: true
+                            )
+                            .padding(.horizontal, -10)
+                        }
+
+                        Button {
+                            verificationMode = .email
+                        } label: {
+                            Group {
+                                if viewModel.isCreating {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle(tint: .primaryButtonText))
+                                } else {
+                                    Text("Confirm & Send")
+                                        .customFont(font: .robotoBold, size: .headline)
+                                        .padding(.vertical, 4)
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .buttonStyle(.primary)
+                        }
+                        .disabled(!viewModel.isReviewEnabled || viewModel.isCreating)
+                        .opacity(viewModel.isReviewEnabled && !viewModel.isCreating ? 1 : 0.6)
+                    }
+                    .padding(.top, 6)
+                }
             }
+            .background(
+                Image(.background2Ic)
+                    .resizable()
+                    .ignoresSafeArea()
+                    .scaledToFill()
+            )
         }
-        .background(
-            Image(.background2Ic)
-                .resizable()
-                .ignoresSafeArea()
-                .scaledToFill()
-        )
+        .fullScreenCover(item: $verificationMode) { mode in
+            SendCryptoVerificationScreen(
+                mode: mode,
+                onBack: { verificationMode = nil },
+                onSubmit: { code in
+                    switch mode {
+                    case .email:
+                        pendingEmailCode = code
+                        verificationMode = .twoFactor
+                    case .twoFactor:
+                        verificationMode = nil
+                        Task {
+                            let success = await viewModel.createWithdrawal(
+                                oneTimePassword: code,
+                                code: pendingEmailCode
+                            )
+                            if success {
+                                ToastManager.shared.show(type: .success, message: "Transfer completed successfully")
+                                router.push(.sendCryptoComplete(viewModel))
+                            }
+                        }
+                    }
+                }
+            )
+        }
         .navigationBarBackButtonHidden()
     }
-    
+
     private var warningSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             warningRow(text: "Check your input before sending. Once you send cryptocurrency to this address, it can no longer be canceled.")
@@ -83,12 +119,14 @@ struct SendCryptoConfirmView: View {
             Text("Recipient Wallet")
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryText)
+                .padding(.horizontal, 10)
             
             HStack(spacing: 8) {
                 Text(viewModel.recipientText)
                     .customFont(font: .robotoRegular, size: .body)
                     .foregroundStyle(.primaryText)
                     .lineLimit(2)
+                    .padding(10)
                 
                 Spacer()
                 

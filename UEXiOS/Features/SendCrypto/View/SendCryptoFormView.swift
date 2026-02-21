@@ -10,7 +10,8 @@ import SwiftUI
 struct SendCryptoFormView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SendCryptoViewModel
-    
+    @State private var showUexcBanner = true
+
     init(viewModel: SendCryptoViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
@@ -27,13 +28,22 @@ struct SendCryptoFormView: View {
                     warningBanner
                     
                     recipientField
-                    
+
+                    if viewModel.hasDestinationTag {
+                        destinationTagField
+                    }
+
                     amountField
-                    
+
                     summarySection
-                    
+
                     Button {
-                        router.push(.sendCryptoConfirm(viewModel))
+                        Task {
+                            let success = await viewModel.loadCheckLimit()
+                            if success {
+                                router.push(.sendCryptoConfirm(viewModel))
+                            }
+                        }
                     } label: {
                         HStack(alignment: .center, spacing: 10) {
                             Text("Review order")
@@ -46,8 +56,8 @@ struct SendCryptoFormView: View {
                         .padding(.horizontal, 18)
                         .buttonStyle(.primary, isDisabled: !viewModel.isReviewEnabled)
                     }
-                    .disabled(!viewModel.isReviewEnabled)
-                    .opacity(viewModel.isReviewEnabled ? 1 : 0.6)
+                    .disabled(!viewModel.isReviewEnabled || viewModel.isCheckingLimit)
+                    .opacity(viewModel.isReviewEnabled && !viewModel.isCheckingLimit ? 1 : 0.6)
                 }
                 .padding(.top, 6)
             }
@@ -59,8 +69,23 @@ struct SendCryptoFormView: View {
                 .scaledToFill()
         )
         .navigationBarBackButtonHidden()
+        .task {
+            await viewModel.loadAvailableBalance()
+            if viewModel.isReviewEnabled {
+                _ = await viewModel.loadCheckLimit()
+            }
+        }
+        .onChange(of: viewModel.amountText) { _, _ in viewModel.invalidateCheckLimit() }
+        .onChange(of: viewModel.recipientText) { _, _ in viewModel.invalidateCheckLimit() }
+        .onChange(of: viewModel.destinationTagText) { _, _ in viewModel.invalidateCheckLimit() }
+        .task(id: viewModel.checkLimitInputId) {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            if viewModel.isReviewEnabled {
+                _ = await viewModel.loadCheckLimit()
+            }
+        }
     }
-    
+
     private var warningBanner: some View {
         WarningBannerView(
             text: "Only send \(viewModel.selectedCurrencyCode) on \(viewModel.selectedNetworkDisplayName) network to this address, receiving any other coin will result in permanent loss.",
@@ -70,10 +95,11 @@ struct SendCryptoFormView: View {
     }
     
     private var recipientField: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("Enter the wallet address or email of the user UEX US")
                 .customFont(font: .robotoBold, size: .body)
                 .foregroundStyle(.primaryText)
+                .padding(.horizontal, 10)
             
             FormFieldView(
                 text: $viewModel.recipientText,
@@ -99,7 +125,24 @@ struct SendCryptoFormView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-    
+
+    private var destinationTagField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Destination tag (memo)")
+                .customFont(font: .robotoBold, size: .body)
+                .foregroundStyle(.primaryText)
+
+            FormFieldView(
+                text: $viewModel.destinationTagText,
+                placeholder: "Enter destination tag",
+                keyboardType: .asciiCapable,
+                textInputAutocapitalization: .never,
+                autocorrectionDisabled: true
+            )
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var amountField: some View {
         AmountInputFieldView(
             amountText: $viewModel.amountText,
@@ -111,16 +154,83 @@ struct SendCryptoFormView: View {
     
     private var summarySection: some View {
         KeyValueListView {
-            KeyValueRowView(title: "Account \(viewModel.accountNameText)", value: viewModel.transferAmountText)
+            KeyValueRowView(title: "Account \(viewModel.accountNameText)", value: viewModel.availableBalanceText)
             KeyValueRowView(title: "Network", value: viewModel.selectedNetworkDisplayName)
-            KeyValueRowView(title: "Fee", value: "(\(viewModel.feeText))")
-            KeyValueRowView(title: "Total (including fees)", value: viewModel.totalAmountText, showsDivider: false)
+
+            FeeDetailsSectionView(
+                exchangeRateText: nil,
+                feeOptions: viewModel.feeOptions,
+                totalFeeText: viewModel.totalFeeText,
+                isFeeOptionsEnabled: viewModel.isFeeOptionsEnabled,
+                feeBannerState: viewModel.feeBannerState,
+                showUexcBanner: $showUexcBanner,
+                uexcImageURL: viewModel.uexcLogoUrl,
+                uexcCurrencyCode: "UEXC",
+                onBuyUexc: {
+                    let buyVm = BuyCryptoViewModel()
+                    buyVm.api = viewModel.api
+                    router.push(.buyCrypto(buyVm))
+                }
+            )
+
+            KeyValueRowView(
+                title: "Total",
+                value: viewModel.totalAmountText,
+                titleColor: .primaryLightBlue,
+                valueColor: .primaryLightBlue,
+                showsDivider: false,
+                isHighlighted: true
+            )
+            .padding(.horizontal, -10)
+            .padding(.top, 5)
         }
     }
+
 }
 
 #Preview {
-    SendCryptoFormView(viewModel: SendCryptoViewModel(api: MockApiManager()))
+    let currency = BalanceCurrency(
+        id: 24,
+        name: "Tether",
+        code: "USDT",
+        symbol: "USDT",
+        decimal: 6,
+        logo: "usdt.png",
+        type: "crypto",
+        isBase: true,
+        network: "TRX",
+        chainIcon: nil,
+        chainTitle: "Tron",
+        chainShortName: "TRX",
+        hasDestinationTag: false
+    )
+    let balance = Balance(
+        id: 24,
+        balance: "9.22337203",
+        balanceUsd: "9.22",
+        sort: 1,
+        currency: currency,
+        address: nil,
+        hash: nil
+    )
+    let checkLimit = CheckCryptoWithdrawalLimitData(
+        amount: "120",
+        grossAmount: "121.5",
+        totalFee: "1.5 USDT",
+        feeOtherCurrency: [
+            CryptoWithdrawalFeeCurrency(id: 26, code: "UEXC", amount: "8"),
+            CryptoWithdrawalFeeCurrency(id: 24, code: "USDT", amount: "1.5")
+        ]
+    )
+    let viewModel = SendCryptoViewModel(
+        api: MockApiManager(),
+        preselectedBalance: balance,
+        previewCheckLimit: checkLimit,
+        previewAvailableBalance: Decimal(string: "9.22337203")
+    )
+    viewModel.amountText = "120"
+    viewModel.recipientText = "test+5@gmail.com"
+    return SendCryptoFormView(viewModel: viewModel)
         .environmentObject(Router())
 }
 

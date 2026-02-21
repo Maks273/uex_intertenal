@@ -88,7 +88,8 @@ struct BalancesRepository {
                 network: currency.network,
                 chainIcon: currency.chain?.icon,
                 chainTitle: currency.chain?.title,
-                chainShortName: currency.chain?.shortName
+                chainShortName: currency.chain?.shortName,
+                hasDestinationTag: currency.hasDestinationTag
             )
             
             let enrichedBalance = Balance(

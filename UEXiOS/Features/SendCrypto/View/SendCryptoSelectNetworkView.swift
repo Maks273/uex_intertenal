@@ -38,12 +38,8 @@ struct SendCryptoSelectNetworkView: View {
             currencyCode: { $0.currency.code }
         )
         .onChange(of: viewModel.selectedNetwork?.id) { _, _ in
-            guard let network = viewModel.selectedNetwork else { return }
-            guard let path = network.sendCryptoWebPath else {
-                ToastManager.shared.show(type: .error, message: "Unable to open Send Crypto. Please try again.")
-                return
-            }
-            router.push(.sendCryptoWebView(path: path))
+            guard viewModel.selectedNetwork != nil else { return }
+            router.push(.sendCryptoForm(viewModel))
         }
         .task {
             await viewModel.load()
