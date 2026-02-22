@@ -205,6 +205,7 @@ struct CryptoWalletDetailView: View {
                     cryptoDetailBarButton(title: "Buy", icon: Image(.cartIc), isHighlighted: true) {
                         let buyVm = BuyCryptoViewModel()
                         buyVm.api = viewModel.api
+                        buyVm.receiveCryptoCode = viewModel.currencyCode
                         router.push(.buyCrypto(buyVm))
                     }
                     cryptoDetailBarButton(title: "Sell", icon: Image(.bankIc), isHighlighted: false) {

@@ -25,8 +25,10 @@ struct DepositCashView: View {
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .navigationBarHidden(true)
-        .task(id: viewModel.selectedCurrencyId) {
+        .task {
             await viewModel.loadCurrencies()
+        }
+        .task(id: viewModel.selectedCurrencyId) {
             await viewModel.loadPaymentMethods(force: true, setPreference: false)
             await viewModel.loadFeesLimit()
         }

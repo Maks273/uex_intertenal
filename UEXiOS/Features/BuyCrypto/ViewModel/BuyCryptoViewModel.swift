@@ -207,10 +207,15 @@ final class BuyCryptoViewModel: ObservableObject {
                 ? all
                 : all.filter { !fiatCurrencyIds.contains($0.id) }
             receiveCurrencies = crypto
-            if selectedReceiveCurrency == nil, let usdt = crypto.first(where: { $0.code == "USDT" }) ?? crypto.first {
-                selectedReceiveCurrency = usdt
-                receiveCryptoCode = usdt.code
-                receiveCryptoLogoUrl = usdt.logoUrl
+            if selectedReceiveCurrency == nil {
+                let match = crypto.first(where: { $0.code == receiveCryptoCode })
+                    ?? crypto.first(where: { $0.code == "USDT" })
+                    ?? crypto.first
+                if let m = match {
+                    selectedReceiveCurrency = m
+                    receiveCryptoCode = m.code
+                    receiveCryptoLogoUrl = m.logoUrl
+                }
             }
         } catch {
             receiveCurrencies = []
