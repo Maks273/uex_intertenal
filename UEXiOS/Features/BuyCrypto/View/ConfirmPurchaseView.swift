@@ -47,21 +47,28 @@ struct ConfirmPurchaseView: View {
             if let url = newValue { presentURL = IdentifiableURL(url: url) }
         }
         .fullScreenCover(item: $presentURL) { item in
-            DepositConfirmWebView(url: item.url) {
-                presentURL = nil
-                viewModel.confirmWebViewURL = nil
-                Task {
-                    await viewModel.executeExchangeAfterDeposit()
-                    if viewModel.step == .complete {
-                        let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
-                        exchangeVM.configureAsPurchaseComplete(
-                            youReceived: viewModel.youReceiveSummaryText,
-                            totalCharged: viewModel.totalChargedText
-                        )
-                        router.push(.exchangeComplete(exchangeVM))
+            DepositConfirmWebView(
+                url: item.url,
+                onBack: {
+                    presentURL = nil
+                    viewModel.confirmWebViewURL = nil
+                },
+                onPaymentSuccess: {
+                    presentURL = nil
+                    viewModel.confirmWebViewURL = nil
+                    Task {
+                        await viewModel.executeExchangeAfterDeposit()
+                        if viewModel.step == .complete {
+                            let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
+                            exchangeVM.configureAsPurchaseComplete(
+                                youReceived: viewModel.youReceiveSummaryText,
+                                totalCharged: viewModel.totalChargedText
+                            )
+                            router.push(.exchangeComplete(exchangeVM))
+                        }
                     }
                 }
-            }
+            )
             .environmentObject(router)
         }
         .background(

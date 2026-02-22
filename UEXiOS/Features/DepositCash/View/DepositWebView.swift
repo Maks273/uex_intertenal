@@ -18,10 +18,13 @@ struct DepositWebView: View {
     }
 }
 
-/// Full-screen WebView for deposit confirmation (loads confirm_url from API). Back button calls onDone (e.g. dismiss and navigate to Complete).
+/// Full-screen WebView for deposit confirmation (loads confirm_url from API).
+/// - onBack: user tapped back (dismiss only).
+/// - onPaymentSuccess: we detected successful payment from the page (dismiss and navigate to Complete).
 struct DepositConfirmWebView: View {
     let url: URL
-    let onDone: () -> Void
+    let onBack: () -> Void
+    let onPaymentSuccess: () -> Void
 
     @State private var loadError: String?
 
@@ -40,11 +43,9 @@ struct DepositConfirmWebView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                UexNavigationView(title: "Deposit") {
-                    onDone()
-                }
-                .padding(.top, 35)
-                .padding(.horizontal, 23)
+                UexNavigationView(title: "Deposit", onAction: onBack, showBackButton: false)
+                    .padding(.top, 35)
+                    .padding(.horizontal, 23)
 
                 if let errorMessage = loadError {
                     ContentUnavailableView(
@@ -54,9 +55,11 @@ struct DepositConfirmWebView: View {
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let request {
-                    DepositConfirmWebViewContent(request: request, onLoadError: { message in
-                        loadError = message
-                    })
+                    DepositConfirmWebViewContent(
+                        request: request,
+                        onLoadError: { loadError = $0 },
+                        onPaymentSuccess: onPaymentSuccess
+                    )
                     .padding(.top, 8)
                 } else {
                     ContentUnavailableView(
@@ -72,20 +75,33 @@ struct DepositConfirmWebView: View {
     }
 }
 
-/// WebView that reports server errors (5xx) so we can show a friendly message instead of the error page.
+/// Returns true if the URL indicates a successful deposit (e.g. redirect from payment provider or backend success page).
+private func isDepositSuccessURL(_ url: URL?) -> Bool {
+    guard let url else { return false }
+    let path = url.path.lowercased()
+    let query = url.query?.lowercased() ?? ""
+    if path.contains("success") || path.contains("complete") { return true }
+    if query.contains("status=success") || query.contains("result=success") { return true }
+    return false
+}
+
+/// WebView that reports server errors (5xx) and detects payment success via URL (e.g. redirect to .../success).
 private struct DepositConfirmWebViewContent: UIViewRepresentable {
     let request: URLRequest
     let onLoadError: (String) -> Void
+    let onPaymentSuccess: () -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onLoadError: onLoadError)
+        Coordinator(onLoadError: onLoadError, onPaymentSuccess: onPaymentSuccess)
     }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        let coordinator = context.coordinator
+        config.userContentController.add(coordinator, name: "depositSuccess")
         let webView = WKWebView(frame: .zero, configuration: config)
-        webView.navigationDelegate = context.coordinator
+        webView.navigationDelegate = coordinator
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.load(request)
         return webView
@@ -93,11 +109,27 @@ private struct DepositConfirmWebViewContent: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         let onLoadError: (String) -> Void
+        let onPaymentSuccess: () -> Void
+        private var didReportSuccess = false
 
-        init(onLoadError: @escaping (String) -> Void) {
+        init(onLoadError: @escaping (String) -> Void, onPaymentSuccess: @escaping () -> Void) {
             self.onLoadError = onLoadError
+            self.onPaymentSuccess = onPaymentSuccess
+        }
+
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "depositSuccess" else { return }
+            reportSuccessOnce()
+        }
+
+        private func reportSuccessOnce() {
+            guard !didReportSuccess else { return }
+            didReportSuccess = true
+            DispatchQueue.main.async { [onPaymentSuccess] in
+                onPaymentSuccess()
+            }
         }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
@@ -109,6 +141,11 @@ private struct DepositConfirmWebViewContent: UIViewRepresentable {
                 return
             }
             decisionHandler(.allow)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            guard !didReportSuccess, isDepositSuccessURL(webView.url) else { return }
+            reportSuccessOnce()
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
