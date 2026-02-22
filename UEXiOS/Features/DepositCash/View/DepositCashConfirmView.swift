@@ -7,10 +7,16 @@
 
 import SwiftUI
 
+private struct ConfirmUrlItem: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 struct DepositCashConfirmView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: DepositCashViewModel
-    
+    @State private var confirmUrlItem: ConfirmUrlItem?
+
     var body: some View {
         ZStack {
             Image(.background2Ic)
@@ -27,38 +33,49 @@ struct DepositCashConfirmView: View {
                 PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                     VStack(spacing: 18) {
                         if let method = viewModel.selectedPaymentMethod {
-                            PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
-                        }
-                        
-                        KeyValueListView {
-                            KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
-                            KeyValueRowView(title: "Deposit Amount", value: viewModel.totalText)
-                            KeyValueRowView(title: "Fee", value: viewModel.feeText)
-                            KeyValueRowView(
-                                title: "Total",
-                                value: viewModel.totalText,
-                                titleColor: .primaryBlue,
-                                valueColor: .primaryBlue,
-                                showsDivider: false,
-                                isHighlighted: true
+                            PaymentMethodCardView(
+                                method: CashPaymentMethod(
+                                    id: method.displayMethod.id,
+                                    type: method.displayMethod.type,
+                                    title: "",
+                                    subtitle: method.displayMethod.subtitle,
+                                    detail: method.displayMethod.detail
+                                ),
+                                imageURL: method.logoUrl
                             )
                         }
                         
                         if viewModel.selectedPaymentMethod?.type == .wire {
                             wireTransferDetails
-                        } else {
-                            infoNotes
                         }
                         
-                        Button {
-                            router.push(.depositCashComplete(viewModel))
-                        } label: {
-                            Text("Confirm & Deposit")
-                                .frame(maxWidth: .infinity)
+                        if viewModel.selectedPaymentMethod?.type == .zelle {
+                            zelleEmailToSendSection
+                            zelleTopNotes
                         }
-                        .buttonStyle(.primary)
+                        
+                        KeyValueListView {
+                            KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
+                            KeyValueRowView(title: "Deposit Amount", value: viewModel.totalText)
+                            KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
+                            BottomSummaryContainer(title: "Total", value: viewModel.totalText)
+                                .padding(.horizontal, -10)
+                        }
+                        
+                        
+                        infoNotes
+                        
+                        PrimaryActionButton(
+                            title: "Confirm & Deposit",
+                            loadingState: viewModel.isConfirmUrlLoading ? .loading : nil
+                        ) {
+                            Task {
+                                if let url = await viewModel.requestConfirmUrl() {
+                                    confirmUrlItem = ConfirmUrlItem(url: url)
+                                }
+                            }
+                        }
                         .padding(.top, 8)
-                        
                         Spacer(minLength: 20)
                     }
                 }
@@ -66,66 +83,211 @@ struct DepositCashConfirmView: View {
         }
         .navigationBarHidden(true)
         .padding(.top, 35)
+        .task {
+            await viewModel.loadFeesLimit()
+        }
+        .onAppear {
+            if viewModel.selectedPaymentMethod?.type == .wire, viewModel.wireTransferTypes.isEmpty {
+                Task { await viewModel.loadWireTransferTypes() }
+            }
+        }
+        .fullScreenCover(item: $confirmUrlItem) { item in
+            DepositConfirmWebView(url: item.url) {
+                confirmUrlItem = nil
+                viewModel.depositCompleted = true
+                router.push(.depositCashComplete(viewModel))
+            }
+            .environmentObject(router)
+        }
+        .toastable()
+    }
+
+    private func wireTransferTypeDisplayName(_ value: String) -> String {
+        value.replacingOccurrences(of: "_", with: " ").capitalized
     }
     
     private var infoNotes: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("• Deposited funds will be immediately available for crypto purchases")
+            Text("* Deposited funds will be immediately available for crypto purchases")
                 .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.secondaryText)
-            Text("• However, withdrawals (in fiat or crypto) equivalent to the deposited amount will be on hold until the bank transaction is fully cleared (3-5 days depending on your bank)")
+                .foregroundStyle(.primaryBlue)
+            Text("* However, withdrawals (in fiat or crypto) equivalent to the deposited amount will be on hold until the bank transaction is fully cleared (3-5 days depending on your bank)")
                 .customFont(font: .robotoRegular, size: .body)
                 .foregroundStyle(.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 15)
+        .padding(.top, -20)
+    }
+
+    private var zelleEmailToSendSection: some View {
+        HStack(spacing: 8) {
+            Text("Email to\nsend funds:")
+                .customFont(font: .robotoBold, size: .headline)
+                .foregroundStyle(.primaryText)
+            Spacer()
+            
+            HStack(spacing: 0) {
+                Text(viewModel.zelleDepositEmail)
+                    .customFont(font: .robotoBold, size: .headline)
+                    .foregroundStyle(.primaryText)
+                Button {
+                    viewModel.copyZelleDepositEmail()
+                } label: {
+                    Image(.copyIc)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 20, height: 20)
+                        .foregroundStyle(.primaryGrayIcons)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.white.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var zelleTopNotes: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("* Transfer the amount specified in “Total” to the details below and after your funds have been sent click on the button to confirm the transfer.")
+                .customFont(font: .robotoRegular, size: .footnote)
+                .foregroundStyle(.primaryBlue)
+            Text("* After that we will verify the transfer and the amount will be credited to your account.")
+                .customFont(font: .robotoRegular, size: .footnote)
+                .foregroundStyle(.secondaryText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 15)
+        
     }
     
     private var wireTransferDetails: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("To add funds, send a wire from your bank to UEX using the details below:")
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.secondaryText)
+                .customFont(font: .robotoBold, size: .body)
+                .foregroundStyle(.primaryText)
+                .padding(.horizontal, 10)
             
-            KeyValueListView {
-                KeyValueRowView(title: "Recipient Name", value: "Quanta Tech Systems LLC")
-                KeyValueRowView(title: "Recipient Address", value: "222 Broadway, New York, NY 10038")
-                KeyValueRowView(title: "Account Number", value: "483104925608")
-                KeyValueRowView(title: "Routing Number", value: "021000322")
-                KeyValueRowView(title: "Bank Country", value: "United States")
-                KeyValueRowView(title: "Bank Name", value: "Bank of America")
-                KeyValueRowView(title: "Swift Code", value: "Swift Code")
+            KeyValueListView(backgroundColor: .white.opacity(0.1)) {
+                KeyValueRowView(title: "Recipient Name", value: "Quanta Tech Systems LLC", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
+                KeyValueRowView(title: "Recipient Address", value: "222 Broadway, New York, NY 10038", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
+                KeyValueRowView(title: "Account Number", value: "483104925608", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
+                KeyValueRowView(title: "Routing Number", value: "021000322", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
+                KeyValueRowView(title: "Bank Country", value: "United States", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
+                KeyValueRowView(title: "Bank Name", value: "Bank of America", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
+                KeyValueRowView(title: "Swift Code", value: "Swift Code", titleFont: .robotoRegular, fontSize: .body, showCopyButton: true)
             }
             
-            infoNotes
+            wireTransferNotes
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+    
+    
+    private var wireTransferNotes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading) {
+                Text("* Wire transfers only:")
+                    .customFont(font: .robotoBold, size: .footnote)
+                    .foregroundStyle(.primaryBlue)
+                Text("Please do not send funds via ACH. An actual wire transfer must be submitted.")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.primaryBlue)
+                    .padding(.leading, 7)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("* Processing time:")
+                    .customFont(font: .robotoBold, size: .footnote)
+                    .foregroundStyle(.secondaryText)
+                Text("Funds will usually be credited to your UEX US account on the same day if submitted before 1pm PT. Otherwise, funds will be credited on the next business day.")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.secondaryText)
+                    .padding(.leading, 7)
+            }
+            Text("* We'll email you when the transfer is complete.")
+                .customFont(font: .robotoRegular, size: .footnote)
+                .foregroundStyle(.secondaryText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 15)
+    }
+}
+
+private func previewPaymentMethod(
+    id: Int = 1,
+    paymentMethodId: Int = 23,
+    label: String,
+    email: String? = nil,
+    zelleId: String? = nil,
+    bankName: String? = nil,
+    accountName: String? = nil
+) -> WithdrawalSettingItem {
+    WithdrawalSettingItem(
+        id: id,
+        paymentMethodId: paymentMethodId,
+        label: label,
+        img: "",
+        email: email,
+        phone: nil,
+        zelleId: zelleId,
+        wiseTag: nil,
+        accountName: accountName,
+        accountNumber: nil,
+        bankName: bankName,
+        branchName: nil,
+        branchCity: nil,
+        billingAddress: nil,
+        swiftCode: nil,
+        country: nil
+    )
 }
 
 struct DepositCashConfirmView_Previews: PreviewProvider {
     static var previews: some View {
-        let viewModel = DepositCashViewModel(api: MockApiManager())
-        viewModel.selectedPaymentMethod = WithdrawalSettingItem(
-            id: 1,
-            paymentMethodId: 23,
-            label: "PayPal Standard",
-            img: "",
-            email: "test123456@gmail.com",
-            phone: nil,
-            zelleId: nil,
-            wiseTag: nil,
-            accountName: nil,
-            accountNumber: nil,
-            bankName: nil,
-            branchName: nil,
-            branchCity: nil,
-            billingAddress: nil,
-            swiftCode: nil,
-            country: nil
-        )
-        viewModel.selectedCurrency = viewModel.availableCurrencies.first
-        return DepositCashConfirmView(viewModel: viewModel)
+        Group {
+            confirmPreview(
+                method: previewPaymentMethod(label: "Visa / Mastercard", email: "card@example.com"),
+                name: "Card (Visa / Mastercard)"
+            )
+            confirmPreview(
+                method: previewPaymentMethod(label: "PayPal Standard", email: "user@gmail.com"),
+                name: "PayPal"
+            )
+            confirmPreview(
+                method: previewPaymentMethod(label: "Zelle", zelleId: "user@zelle.com"),
+                name: "Zelle"
+            )
+            wireConfirmPreview(name: "Wire Transfer")
+        }
+        .previewLayout(.sizeThatFits)
+    }
+
+    private static func confirmPreview(method: WithdrawalSettingItem, name: String) -> some View {
+        let vm = DepositCashViewModel(api: MockApiManager())
+        vm.selectedPaymentMethod = method
+        vm.selectedCurrency = vm.availableCurrencies.first
+        return DepositCashConfirmView(viewModel: vm)
             .environmentObject(Router())
+            .previewDisplayName(name)
+    }
+
+    private static func wireConfirmPreview(name: String) -> some View {
+        let vm = DepositCashViewModel(api: MockApiManager())
+        vm.selectedPaymentMethod = previewPaymentMethod(
+            label: "Wire Transfer",
+            bankName: "Bank of America",
+            accountName: "Quanta Tech"
+        )
+        vm.selectedCurrency = vm.availableCurrencies.first
+        vm.wireTransferTypes = ["ach", "swift", "sepa"]
+        vm.selectedWireTransferType = "ach"
+        return DepositCashConfirmView(viewModel: vm)
+            .environmentObject(Router())
+            .previewDisplayName(name)
     }
 }
 

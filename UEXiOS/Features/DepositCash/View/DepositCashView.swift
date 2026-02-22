@@ -21,7 +21,13 @@ struct DepositCashView: View {
             content
         }
         .navigationBarHidden(true)
-        .task { await viewModel.loadCurrencies() }
+        .task(id: viewModel.selectedCurrencyId) {
+            await viewModel.loadCurrencies()
+            await viewModel.loadPaymentMethods(force: true, setPreference: false)
+        }
+        .onChange(of: viewModel.selectedCurrency?.currencyId) { _, _ in
+            Task { await viewModel.loadPaymentMethods(force: true, setPreference: false) }
+        }
     }
     
     private var content: some View {
@@ -59,27 +65,21 @@ struct DepositCashView: View {
                         titleFont: .robotoRegular,
                         valueFont: .robotoRegular,
                         fontSize: .body,
+                        showsDivider: true
+                    )
+                    
+                    KeyValueRowView(
+                        title: "Total fee",
+                        value: viewModel.feeText,
+                        titleFont: .robotoRegular,
+                        valueFont: .robotoRegular,
+                        fontSize: .body,
                         showsDivider: false
                     )
                     
-                    FeeDetailsSectionView(
-                        exchangeRateText: nil,
-                        feeOptions: feeOptions,
-                        totalFeeText: viewModel.feeText
-                    )
-                    
-                    WarningBannerView(text: "Pay fees in UEXC and save on exchange costs.", style: .compact)
-                    
-                    Button {
+                    PrimaryActionButton(title: "Review order", systemImageName: "chevron.right") {
                         router.push(.depositCashConfirm(viewModel))
-                    } label: {
-                        HStack {
-                            Text("Review order")
-                            Image(systemName: "chevron.right")
-                        }
-                        .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.primary)
                     .padding(.top, 8)
                 }
             }
@@ -92,7 +92,7 @@ struct DepositCashView: View {
     private var amountField: some View {
         AmountInputFieldView(
             amountText: $viewModel.amountText,
-            title: "Amount",
+            title: "",
             currencyCode: viewModel.selectedCurrencyCode
         ) {
             viewModel.setMaxAmount()

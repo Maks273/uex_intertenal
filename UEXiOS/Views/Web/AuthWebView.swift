@@ -13,11 +13,13 @@ enum AuthWebConstants {
 
 struct AuthWebView: View {
     let title: String
-    let path: String
+    let path: String?
+    let fullURL: URL?
     let additionalQueryItems: [URLQueryItem]
 
     @EnvironmentObject var router: Router
 
+    /// Use path (relative to web base) to build URL with auth query params.
     init(
         title: String,
         path: String,
@@ -25,21 +27,38 @@ struct AuthWebView: View {
     ) {
         self.title = title
         self.path = path
+        self.fullURL = nil
         self.additionalQueryItems = additionalQueryItems
+    }
+
+    /// Use full URL (e.g. from deposit confirm-url API); Bearer token is still added to the request.
+    init(title: String, url: URL) {
+        self.title = title
+        self.path = nil
+        self.fullURL = url
+        self.additionalQueryItems = []
     }
 
     private var request: URLRequest? {
         guard let token = KeychainManager.shared.getAccessToken(), !token.isEmpty else {
             return nil
         }
-        var components = URLComponents(string: "\(AuthWebConstants.webBaseUrl)/\(path)")
-        var items: [URLQueryItem] = [
-            URLQueryItem(name: "auth", value: "jwt"),
-            URLQueryItem(name: "token", value: token)
-        ]
-        items.append(contentsOf: additionalQueryItems)
-        components?.queryItems = items
-        guard let url = components?.url else { return nil }
+        let url: URL?
+        if let fullURL {
+            url = fullURL
+        } else if let path, let components = URLComponents(string: "\(AuthWebConstants.webBaseUrl)/\(path)") {
+            var items: [URLQueryItem] = [
+                URLQueryItem(name: "auth", value: "jwt"),
+                URLQueryItem(name: "token", value: token)
+            ]
+            items.append(contentsOf: additionalQueryItems)
+            var c = components
+            c.queryItems = (c.queryItems ?? []) + items
+            url = c.url
+        } else {
+            url = nil
+        }
+        guard let url else { return nil }
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return request

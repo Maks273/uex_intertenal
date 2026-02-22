@@ -20,15 +20,16 @@ struct DepositSelectCurrencyView: View {
                 if let match = viewModel.availableCurrencies.first(where: { $0.code == selected.code }) {
                     viewModel.selectedCurrency = match
                 }
-                router.pop()
+                DispatchQueue.main.async { router.pop() }
             },
-            onDismiss: { router.pop() },
+            onDismiss: { DispatchQueue.main.async { router.pop() } },
             title: "Select Currency",
             searchPlaceholder: "Search",
             showsIcon: false,
             showsHeaderTitle: false
         )
         .navigationBarHidden(true)
+        .navigationBarBackButtonHidden(true)
     }
     
     private var exchangeCurrencies: [ExchangeCurrency] {

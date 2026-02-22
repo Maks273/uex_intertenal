@@ -866,6 +866,34 @@ final class APIManager: APIManagerProtocol {
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: CreateCryptoWithdrawalResponse.self)
     }
 
+    // MARK: - Deposit (v3)
+
+    func getDepositInit() async throws -> DepositInitResponse {
+        let endpoint = baseUrlWeb + "v3/deposit/init"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DepositInitResponse.self)
+    }
+
+    func getDepositPaymentMethods(currencyId: Int) async throws -> DepositPaymentMethodsResponse {
+        let endpoint = baseUrlWeb + "v3/deposit/payment-methods"
+        let request = DepositPaymentMethodsRequest(currencyId: currencyId)
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DepositPaymentMethodsResponse.self)
+    }
+
+    func getDepositWireTransferTypes() async throws -> DepositWireTransferTypesResponse {
+        let endpoint = baseUrlWeb + "v3/deposit/wire-transfer-types"
+        return try await createRequest(url: endpoint, httpMethod: .GET, resultType: DepositWireTransferTypesResponse.self)
+    }
+
+    func getDepositFeesLimit(request: DepositFeesLimitRequest) async throws -> DepositFeesLimitResponse {
+        let endpoint = baseUrlWeb + "v3/deposit/fees-limit"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DepositFeesLimitResponse.self)
+    }
+
+    func getDepositConfirmUrl(request: DepositConfirmUrlRequest) async throws -> DepositConfirmUrlResponse {
+        let endpoint = baseUrlWeb + "v3/deposit/confirm-url"
+        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DepositConfirmUrlResponse.self)
+    }
+
     // MARK: - Balances & Wallets
     
     func getBalances() async throws -> DataContainer<[BalanceResponse]> {
