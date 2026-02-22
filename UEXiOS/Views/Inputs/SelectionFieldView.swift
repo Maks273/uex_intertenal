@@ -167,6 +167,8 @@ struct SelectionFieldView: View {
     let valueFontSizeOverride: FontSize?
     let valuePaddingVertical: CGFloat?
     let valuePaddingHorizontal: CGFloat?
+    let leadingImageURL: URL?
+    let leadingImageCurrencyCode: String?
     
     init(
         title: String? = nil,
@@ -179,6 +181,8 @@ struct SelectionFieldView: View {
         valueFontSize: FontSize? = nil,
         valuePaddingVertical: CGFloat? = nil,
         valuePaddingHorizontal: CGFloat? = nil,
+        leadingImageURL: URL? = nil,
+        leadingImageCurrencyCode: String? = nil,
         onTap: @escaping () -> Void
     ) {
         self.title = title
@@ -193,6 +197,8 @@ struct SelectionFieldView: View {
         self.valueFontSizeOverride = valueFontSize
         self.valuePaddingVertical = valuePaddingVertical
         self.valuePaddingHorizontal = valuePaddingHorizontal
+        self.leadingImageURL = leadingImageURL
+        self.leadingImageCurrencyCode = leadingImageCurrencyCode
     }
 
     init(
@@ -206,6 +212,8 @@ struct SelectionFieldView: View {
         valueFontSize: FontSize? = nil,
         valuePaddingVertical: CGFloat? = nil,
         valuePaddingHorizontal: CGFloat? = nil,
+        leadingImageURL: URL? = nil,
+        leadingImageCurrencyCode: String? = nil,
         isInteractive: Bool
     ) {
         self.title = title
@@ -220,6 +228,8 @@ struct SelectionFieldView: View {
         self.valueFontSizeOverride = valueFontSize
         self.valuePaddingVertical = valuePaddingVertical
         self.valuePaddingHorizontal = valuePaddingHorizontal
+        self.leadingImageURL = leadingImageURL
+        self.leadingImageCurrencyCode = leadingImageCurrencyCode
     }
     
     var body: some View {
@@ -244,6 +254,11 @@ struct SelectionFieldView: View {
 
     private var fieldContent: some View {
         HStack {
+            if let url = leadingImageURL {
+                RemoteImageView(imageUrl: url, currencyCode: leadingImageCurrencyCode)
+                    .frame(width: 28, height: 28)
+                    .clipShape(Circle())
+            }
             Text(value.isEmpty ? placeholder : value)
                 .customFont(
                     font: valueFontOverride ?? variant.valueFont,

@@ -35,7 +35,7 @@ struct WithdrawCashConfirmView: View {
                                 PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
                             }
 
-                            KeyValueListView {
+                            KeyValueListView(backgroundColor: .clear) {
                                 KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
 
                                 ForEach(viewModel.paymentMethodContactRows.indices, id: \.self) { index in

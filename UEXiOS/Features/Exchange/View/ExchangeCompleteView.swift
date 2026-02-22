@@ -30,7 +30,7 @@ struct ExchangeCompleteView: View {
             title: "SUCCESS!",
             message: "Your crypto has been successfully purchased.",
             primaryInfo: {
-                KeyValueListView(padding: 14, cornerRadius: 10) {
+                KeyValueListView(padding: 14, cornerRadius: 10, backgroundColor: .clear) {
                     KeyValueRowView(title: "You received", value: purchase.youReceivedText, valueColor: .primaryGreen, showsDivider: true)
                     KeyValueRowView(title: "Total charged", value: purchase.totalChargedText, showsDivider: false)
                 }
@@ -53,15 +53,9 @@ struct ExchangeCompleteView: View {
                 }
             },
             rightButton: {
-                Button {
+                PrimaryActionButton(title: "View Wallet") {
                     onExchangeAgain?()
-                } label: {
-                    Text("View Wallet")
-                        .customFont(font: .robotoBold, size: .headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
                 }
-                .buttonStyle(.primary)
             }
         )
     }
@@ -129,17 +123,12 @@ struct ExchangeCompleteView: View {
                 }
             },
             rightButton: {
-                Button {
+                PrimaryActionButton(title: "Exchange Again") {
                     if let onExchangeAgain {
                         onExchangeAgain()
                     } else {
                         viewModel.exchangeAgain()
                     }
-                } label: {
-                    Text("Exchange Again")
-                        .customFont(font: .robotoBold, size: .headline)
-                        .padding(.vertical, 4)
-                        .buttonStyle(.primary)
                 }
             }
         )

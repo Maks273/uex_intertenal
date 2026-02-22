@@ -39,12 +39,14 @@ struct CurrencyOption: Identifiable, Equatable {
     let code: String
     let name: String
     var currencyId: Int?
+    var logo: String?
 
-    init(id: UUID = UUID(), code: String, name: String, currencyId: Int? = nil) {
+    init(id: UUID = UUID(), code: String, name: String, currencyId: Int? = nil, logo: String? = nil) {
         self.id = id
         self.code = code
         self.name = name
         self.currencyId = currencyId
+        self.logo = logo
     }
 }
 

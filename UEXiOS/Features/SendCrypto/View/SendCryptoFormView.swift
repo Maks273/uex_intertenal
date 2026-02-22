@@ -154,7 +154,7 @@ struct SendCryptoFormView: View {
     }
     
     private var summarySection: some View {
-        KeyValueListView {
+        KeyValueListView(backgroundColor: .clear) {
             KeyValueRowView(title: "Account \(viewModel.accountNameText)", value: viewModel.availableBalanceText)
             KeyValueRowView(title: "Network", value: viewModel.selectedNetworkDisplayName)
 
