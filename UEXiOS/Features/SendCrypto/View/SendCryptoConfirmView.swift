@@ -31,7 +31,7 @@ struct SendCryptoConfirmView: View {
 
                         recipientSection
 
-                        KeyValueListView {
+                        KeyValueListView(backgroundColor: .clear) {
                             KeyValueRowView(title: "Network", value: viewModel.selectedNetworkDisplayName)
                             KeyValueRowView(title: "Transfer Amount", value: viewModel.transferAmountText)
                             KeyValueRowView(title: "Fee", value: viewModel.feeText)

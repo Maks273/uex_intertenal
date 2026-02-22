@@ -12,28 +12,66 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
         ZStack(alignment: .top) {
             Image(.backgraundBlur)
                 .resizable()
-                .ignoresSafeArea()
+                .scaledToFill()
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                .ignoresSafeArea(.all)
 
             VStack(spacing: 0) {
                 header
-                ScrollView {
-                    VStack(spacing: 0) {
-                        ForEach(viewModel.paymentMethodItems) { item in
-                            paymentMethodRow(item: item)
-                            Divider()
-                                .background(Color.white.opacity(0.06))
-                                .padding(.horizontal, 20)
-                        }
+                if viewModel.isPaymentMethodsLoading {
+                    paymentMethodsLoadingView
+                } else {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            if viewModel.paymentMethodItems.isEmpty {
+                                emptyPaymentMethodsView
+                            } else {
+                                ForEach(viewModel.paymentMethodItems) { item in
+                                    paymentMethodRow(item: item)
+                                    Divider()
+                                        .background(Color.white.opacity(0.06))
+                                        .padding(.horizontal, 20)
+                                }
+                            }
 
-                        payWithBalanceSectionHeader
-                        payWithBalanceRow
+                            payWithBalanceSectionHeader
+                            payWithBalanceRow
+                        }
+                        .padding(.bottom, 24)
                     }
                 }
             }
             .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
             .clipShape(UnevenRoundedRectangle(cornerRadii: .init(topLeading: 23, bottomLeading: 0, bottomTrailing: 0, topTrailing: 23)))
+            .frame(maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea(edges: .bottom)
+            .padding(.top, 70)
         }
+        .ignoresSafeArea(.all)
+        .onAppear {
+            Task { await viewModel.loadEstimatedFeesForPaymentMethods() }
+        }
+    }
+
+    private var paymentMethodsLoadingView: some View {
+        VStack(spacing: 12) {
+            ProgressView()
+                .progressViewStyle(CircularProgressViewStyle(tint: .primaryText))
+                .scaleEffect(1.2)
+            Text("Loading payment methods...")
+                .customFont(font: .robotoRegular, size: .body)
+                .foregroundStyle(.tertiaryText)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 40)
+    }
+
+    private var emptyPaymentMethodsView: some View {
+        Text("No payment methods available")
+            .customFont(font: .robotoRegular, size: .body)
+            .foregroundStyle(.tertiaryText)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 24)
     }
 
     private var header: some View {
@@ -48,7 +86,7 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
         Button {
             viewModel.selectPaymentMethod(item)
         } label: {
-            HStack {
+            HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title)
                         .customFont(font: .robotoBold, size: .headline)
@@ -59,10 +97,11 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
                             .foregroundStyle(.tertiaryText)
                     }
                 }
-                Spacer()
-                Text(item.feeText)
+                Spacer(minLength: 8)
+                Text(viewModel.feeTextForPaymentMethod(item))
                     .customFont(font: .robotoRegular, size: .body)
-                    .foregroundStyle(.primaryText)
+                    .foregroundStyle(.secondaryText)
+                    .lineLimit(1)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
@@ -92,23 +131,23 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
                     .font(.system(size: 24))
                     .foregroundStyle(.primaryText)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("USD Balance")
-                        .customFont(font: .robotoRegular, size: .headline)
+                    Text("\(viewModel.selectedPayCurrency?.code ?? "USD") Balance")
+                        .customFont(font: .robotoRegular, size: .body)
                         .foregroundStyle(.primaryText)
-                    if viewModel.hasUsdBalance {
-                        Text(viewModel.usdBalanceDisplayText)
-                            .customFont(font: .robotoRegular, size: .body)
+                    if viewModel.hasBalanceForSelectedPayCurrency {
+                        Text(viewModel.balanceForSelectedPayCurrencyDisplayText)
+                            .customFont(font: .robotoBold, size: .headline)
                             .foregroundStyle(.tertiaryText)
                     } else {
                         HStack(spacing: 8) {
-                            Text(viewModel.usdBalanceDisplayText)
+                            Text(viewModel.balanceForSelectedPayCurrencyDisplayText)
                                 .customFont(font: .robotoRegular, size: .body)
                                 .foregroundStyle(.tertiaryText)
                             Spacer(minLength: 0)
                             
                             Text("Deposit funds")
-                                .customFont(font: .robotoRegular, size: .body)
-                                .foregroundStyle(.primaryBlue)
+                                .customFont(font: .robotoBold, size: .headline)
+                                .foregroundStyle(.primaryLightBlue)
                         }
                     }
                 }
@@ -117,11 +156,11 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(viewModel.payWithBalanceSelected ? Color.white.opacity(0.1) : Color.clear)
+            .background(viewModel.payWithBalanceSelected ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!viewModel.hasUsdBalance)
+        .disabled(!viewModel.hasBalanceForSelectedPayCurrency)
     }
 }
 

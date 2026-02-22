@@ -6,54 +6,79 @@
 import Foundation
 import Combine
 
-/// ViewModel for Buy Crypto flow. UI-only; no API calls. Optional api used when reusing Exchange complete screen.
 final class BuyCryptoViewModel: ObservableObject {
-    /// Optional; when showing Purchase Complete screen we pass it to ExchangeViewModel. For Previews can be nil.
     var api: APIManagerProtocol?
 
     // MARK: - You pay / You receive
-    @Published var payAmount: String = "250.00"
+    @Published var payAmount: String = ""
     @Published var payCurrency: String = "USD"
-    @Published var receiveAmount: String = "249.12"
+    @Published var receiveAmount: String = ""
     @Published var receiveCryptoCode: String = "USDT"
     var receiveCryptoLogoUrl: URL?
 
-    // MARK: - Rate (mock)
-    @Published var rateText: String = "Rate: 1 USD = 0.997 USDT"
-    @Published var rateUpdatedText: String = "Updated 9s ago"
+    // MARK: - Rate
+    @Published var rateText: String = "Rate: —"
+    @Published var rateUpdatedText: String = ""
 
     // MARK: - Payment method
     @Published var selectedPaymentMethod: BuyCryptoPaymentMethodItem?
     @Published var payWithBalanceSelected: Bool = false
-    /// USD balance for "Pay with balance" (mock). When 0, show "Deposit funds".
     @Published var usdBalanceAmount: Decimal = 0
     @Published var showPaymentMethodSheet: Bool = false
 
     // MARK: - Fee
     @Published var feePaymentOption: BuyCryptoFeePaymentOption = .usd
-    @Published var totalFeeText: String = "$3.10"
-    @Published var totalChargedText: String = "$253.10"
+    @Published var totalFeeText: String = "—"
+    @Published var totalChargedText: String = "—"
     @Published var showFeeInfoBanner: Bool = true
 
     // MARK: - Navigation
     @Published var step: BuyCryptoStep = .input
 
-    /// Payment methods list (mock).
-    let paymentMethodItems: [BuyCryptoPaymentMethodItem] = [
-        BuyCryptoPaymentMethodItem(id: "card", title: "Bank Card", subtitle: "Visa/Mastercard", feeText: "0.8 USD"),
-        BuyCryptoPaymentMethodItem(id: "zelle", title: "Zelle", subtitle: nil, feeText: "1 USD"),
-        BuyCryptoPaymentMethodItem(id: "paypal", title: "PayPal", subtitle: nil, feeText: "0.8 USD")
-    ]
+    // MARK: - API state (Buy Crypto = deposit + exchange)
+    @Published private(set) var payCurrencies: [CurrencyOption] = []
+    @Published private(set) var receiveCurrencies: [ExchangeCurrency] = []
+    @Published private(set) var apiPaymentMethods: [BuyCryptoPaymentMethodItem] = []
+    @Published var selectedPayCurrency: CurrencyOption?
+    @Published var selectedReceiveCurrency: ExchangeCurrency?
+    @Published private(set) var feesLimitData: DepositFeesLimitData?
+    @Published private(set) var exchangeRate: ExchangeRateResponse?
+    @Published private(set) var isPayCurrenciesLoading = false
+    @Published private(set) var isReceiveCurrenciesLoading = false
+    @Published private(set) var isPaymentMethodsLoading = false
+    @Published private(set) var isFeesLoading = false
+    @Published private(set) var isRateLoading = false
+    @Published private(set) var isConfirmUrlLoading = false
+    @Published private(set) var isExchangeExecuting = false
+    /// When set, present WebView for deposit; on success run exchange then clear.
+    @Published var confirmWebViewURL: URL?
+    /// Fiat currency ids from deposit init (used to filter exchange list to crypto only).
+    private var fiatCurrencyIds: Set<Int> = []
+    /// Balance per currencyId from GET /api/balances (for MAX = full balance).
+    @Published private(set) var balanceByCurrencyId: [Int: String] = [:]
+    /// Estimated fee (e.g. percentage or formatted) per deposit method id for sheet display.
+    @Published private(set) var estimatedFeeByMethodId: [Int: String] = [:]
+
+    /// Payment methods for sheet: from API (instant-only) when available, else mock.
+    var paymentMethodItems: [BuyCryptoPaymentMethodItem] {
+        if let _ = api, !apiPaymentMethods.isEmpty {
+            return apiPaymentMethods
+        }
+        return [
+            BuyCryptoPaymentMethodItem(id: "card", title: "Bank Card", subtitle: "Visa/Mastercard", feeText: "0.8 USD"),
+            BuyCryptoPaymentMethodItem(id: "paypal", title: "PayPal", subtitle: nil, feeText: "0.8 USD"),
+            BuyCryptoPaymentMethodItem(id: "stripe", title: "Stripe", subtitle: nil, feeText: "—")
+        ]
+    }
 
     var selectedPaymentMethodTitle: String {
-        if payWithBalanceSelected {
-            return "USD Balance"
-        }
+        if payWithBalanceSelected { return "\(selectedPayCurrency?.code ?? payCurrency) Balance" }
         return selectedPaymentMethod?.title ?? "Choose payment method"
     }
 
     var youPaySummaryText: String {
-        "$\(payAmount)"
+        let code = selectedPayCurrency?.code ?? payCurrency
+        return "\(code) \(payAmount)"
     }
 
     var youReceiveSummaryText: String {
@@ -61,25 +86,330 @@ final class BuyCryptoViewModel: ObservableObject {
     }
 
     var minMaxHintText: String {
-        "Min $20 - Max $5,000"
+        guard let data = feesLimitData, let min = data.min, let max = data.max else { return "Min $20 - Max $5,000" }
+        return "Min \(min) - Max \(max)"
     }
 
-    /// USD balance text for sheet: "$0.00 available" or "1000 USD available".
     var usdBalanceDisplayText: String {
-        if usdBalanceAmount <= 0 {
-            return "$0.00 available"
-        }
+        if usdBalanceAmount <= 0 { return "$0.00 available" }
         return "\(usdBalanceAmount) USD available"
     }
 
-    var hasUsdBalance: Bool {
-        usdBalanceAmount > 0
+    var hasUsdBalance: Bool { usdBalanceAmount > 0 }
+
+    /// Balance of the selected pay currency (for "Pay with balance" in sheet).
+    var balanceForSelectedPayCurrencyDisplayText: String {
+        let code = selectedPayCurrency?.code ?? payCurrency
+        guard let cid = selectedPayCurrency?.currencyId else { return "0 \(code) available" }
+        let raw = balanceByCurrencyId[cid]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "0"
+        if raw.isEmpty || Double(raw.replacingOccurrences(of: ",", with: "")) == 0 {
+            return "0 \(code) available"
+        }
+        return "\(raw) \(code) available"
     }
 
-    // MARK: - Actions (business logic, UI-only)
+    var hasBalanceForSelectedPayCurrency: Bool {
+        guard let cid = selectedPayCurrency?.currencyId,
+              let s = balanceByCurrencyId[cid]?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !s.isEmpty,
+              let d = Double(s.replacingOccurrences(of: ",", with: "")) else { return false }
+        return d > 0
+    }
 
+    /// Fee text for sheet row (estimated % or formatted fee); falls back to item.feeText.
+    func feeTextForPaymentMethod(_ item: BuyCryptoPaymentMethodItem) -> String {
+        guard let mid = item.depositMethodId else { return item.feeText }
+        return estimatedFeeByMethodId[mid] ?? item.feeText
+    }
+
+    /// Logo URL for selected pay currency (for display in field).
+    var payCurrencyLogoUrl: URL? {
+        selectedPayCurrency?.logo.flatMap { ImageManager.shared.imageUrl(for: $0) }
+    }
+
+    /// UEXC logo URL for fee banners (from exchange currencies list).
+    var uexcLogoUrl: URL? {
+        receiveCurrencies.first(where: { $0.code.uppercased() == "UEXC" })?.logoUrl
+    }
+
+    /// Can proceed to Review order: payment method (or balance), amount, rate/fees loaded.
+    var isReviewOrderEnabled: Bool {
+        guard selectedPayCurrency != nil, selectedReceiveCurrency != nil else { return false }
+        let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else { return false }
+        if payWithBalanceSelected { return hasBalanceForSelectedPayCurrency }
+        guard selectedPaymentMethod != nil, selectedPaymentMethod?.depositMethodId != nil else { return false }
+        return true
+    }
+
+    var paymentMethodLabel: String {
+        if payWithBalanceSelected { return "USD Balance" }
+        return selectedPaymentMethod?.title ?? "—"
+    }
+
+    var paymentMethodDetailLabel: String {
+        if payWithBalanceSelected { return "Balance" }
+        return selectedPaymentMethod?.subtitle ?? ""
+    }
+
+    var rateLockText: String { "00:27" }
+
+    // MARK: - Load balances (for MAX = full balance of selected currency)
+    func loadBalances() async {
+        guard let api = api else { return }
+        do {
+            let response = try await api.getBalances()
+            let list = response.data ?? []
+            balanceByCurrencyId = Dictionary(uniqueKeysWithValues: list.map { ($0.currencyId, $0.balance) })
+        } catch {
+            balanceByCurrencyId = [:]
+        }
+    }
+
+    // MARK: - Load pay currencies (fiat from deposit init, logos from getCurrencies)
+    func loadPayCurrencies() async {
+        guard let api = api else { return }
+        isPayCurrenciesLoading = true
+        defer { isPayCurrenciesLoading = false }
+        do {
+            let response = try await api.getDepositInit()
+            guard let list = response.data?.activeCurrencyList, !list.isEmpty else { return }
+            let fiatOnly = list.filter { ($0.type ?? "").lowercased() == "fiat" }
+            let source = fiatOnly.isEmpty ? list : fiatOnly
+            fiatCurrencyIds = Set(source.map(\.id))
+            var detailsById: [Int: CurrencyDetail] = [:]
+            if let currenciesRes = try? await api.getCurrencies() {
+                let details = currenciesRes.data
+                detailsById = Dictionary(uniqueKeysWithValues: details.map { ($0.id, $0) })
+            }
+            payCurrencies = source.map { item in
+                let detail = detailsById[item.id]
+                return CurrencyOption(id: UUID(), code: item.code, name: item.code, currencyId: item.id, logo: detail?.logo)
+            }
+            if selectedPayCurrency == nil, let first = payCurrencies.first {
+                selectedPayCurrency = first
+                payCurrency = first.code
+            }
+        } catch {
+            payCurrencies = []
+        }
+    }
+
+    // MARK: - Load receive currencies (crypto from exchange list, exclude fiat)
+    func loadReceiveCurrencies() async {
+        guard let api = api else { return }
+        isReceiveCurrenciesLoading = true
+        defer { isReceiveCurrenciesLoading = false }
+        do {
+            let response = try await api.getExchangeCurrencies()
+            let all = response.data
+            let crypto = fiatCurrencyIds.isEmpty
+                ? all
+                : all.filter { !fiatCurrencyIds.contains($0.id) }
+            receiveCurrencies = crypto
+            if selectedReceiveCurrency == nil, let usdt = crypto.first(where: { $0.code == "USDT" }) ?? crypto.first {
+                selectedReceiveCurrency = usdt
+                receiveCryptoCode = usdt.code
+                receiveCryptoLogoUrl = usdt.logoUrl
+            }
+        } catch {
+            receiveCurrencies = []
+        }
+    }
+
+    // MARK: - Load payment methods (deposit payment-methods filtered to Stripe, PayPal, card only)
+    func loadPaymentMethods() async {
+        guard let api = api, let currencyId = selectedPayCurrency?.currencyId else { return }
+        isPaymentMethodsLoading = true
+        defer { isPaymentMethodsLoading = false }
+        do {
+            let response = try await api.getDepositPaymentMethods(currencyId: currencyId)
+            guard let methods = response.data?.paymentMethods else {
+                apiPaymentMethods = []
+                return
+            }
+            let instant = methods.values.filter { BuyCryptoInstantPaymentAlias.isInstant(alias: $0.alias) }
+            apiPaymentMethods = instant.map { item in
+                BuyCryptoPaymentMethodItem(
+                    id: "\(item.id)",
+                    title: item.name,
+                    subtitle: item.alias?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? item.alias : nil,
+                    feeText: "—",
+                    depositMethodId: item.id
+                )
+            }
+            if let cur = selectedPaymentMethod, !apiPaymentMethods.contains(where: { $0.depositMethodId == cur.depositMethodId }) {
+                selectedPaymentMethod = nil
+            }
+        } catch {
+            apiPaymentMethods = []
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
+        }
+    }
+
+    /// Load estimated fee (e.g. %) per payment method for sheet display; uses probe amount if payAmount empty.
+    func loadEstimatedFeesForPaymentMethods() async {
+        guard let api = api, let currencyId = selectedPayCurrency?.currencyId else {
+            estimatedFeeByMethodId = [:]
+            return
+        }
+        let probeAmount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "100" : payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        var result: [Int: String] = [:]
+        for item in apiPaymentMethods {
+            guard let methodId = item.depositMethodId else { continue }
+            do {
+                let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: methodId, amount: probeAmount)
+                let response = try await api.getDepositFeesLimit(request: request)
+                if let data = response.data {
+                    let text: String = data.formattedFeesPercentage ?? data.feesPercentage
+                        ?? (data.formattedTotalFees.flatMap { f in data.currencySymbol.map { "\($0)\(f)" } })
+                        ?? data.feesFixed ?? "—"
+                    result[methodId] = text
+                }
+            } catch {
+                result[methodId] = "—"
+            }
+        }
+        estimatedFeeByMethodId = result
+    }
+
+    // MARK: - Load fees (deposit fees-limit)
+    func loadFeesLimit() async {
+        guard let api = api,
+              let currencyId = selectedPayCurrency?.currencyId,
+              let methodId = selectedPaymentMethod?.depositMethodId else {
+            feesLimitData = nil
+            return
+        }
+        let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty, Double(amount) != nil else {
+            feesLimitData = nil
+            return
+        }
+        isFeesLoading = true
+        defer { isFeesLoading = false }
+        do {
+            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: methodId, amount: amount)
+            let response = try await api.getDepositFeesLimit(request: request)
+            feesLimitData = response.data
+            if let data = response.data {
+                totalFeeText = data.formattedTotalFees.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalFeeText
+                totalChargedText = data.formattedTotalAmount.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalChargedText
+            }
+        } catch {
+            feesLimitData = nil
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
+        }
+    }
+
+    // MARK: - Load exchange rate (fiat → crypto)
+    func loadExchangeRate() async {
+        guard let api = api,
+              let from = selectedPayCurrency?.currencyId,
+              let to = selectedReceiveCurrency?.id else {
+            exchangeRate = nil
+            receiveAmount = ""
+            return
+        }
+        let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else {
+            exchangeRate = nil
+            receiveAmount = ""
+            return
+        }
+        isRateLoading = true
+        defer { isRateLoading = false }
+        do {
+            let request = ExchangeRateRequest(from: from, to: to, amount: amount, feeOtherCurrency: feePaymentOption == .uexc)
+            let response = try await api.getExchangeRate(request: request)
+            exchangeRate = response.data
+            receiveAmount = response.data.convert
+            rateText = "Rate: 1 \(selectedPayCurrency?.code ?? "") = \(response.data.rate) \(selectedReceiveCurrency?.code ?? "")"
+            rateUpdatedText = "Updated just now"
+        } catch {
+            exchangeRate = nil
+            receiveAmount = ""
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
+        }
+    }
+
+    // MARK: - Request deposit confirm URL (opens WebView)
+    func requestConfirmUrl() async {
+        guard let api = api,
+              let currencyId = selectedPayCurrency?.currencyId,
+              let methodId = selectedPaymentMethod?.depositMethodId else { return }
+        let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty else { return }
+        isConfirmUrlLoading = true
+        defer { isConfirmUrlLoading = false }
+        do {
+            let request = DepositConfirmUrlRequest(currencyId: currencyId, paymentMethod: methodId, amount: amount, wireTransferType: nil)
+            let response = try await api.getDepositConfirmUrl(request: request)
+            guard let urlString = response.data?.confirmUrl?.trimmingCharacters(in: .whitespacesAndNewlines), !urlString.isEmpty else {
+                ToastManager.shared.show(type: .error, message: "Could not get payment link.")
+                return
+            }
+            let cleaned = urlString.replacingOccurrences(of: "\\/", with: "/")
+            if let url = URL(string: cleaned) ?? URL(string: urlString) {
+                confirmWebViewURL = url
+            }
+        } catch {
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
+        }
+    }
+
+    /// Call after WebView payment success: run exchange (fiat → crypto) then show complete.
+    func executeExchangeAfterDeposit() async {
+        guard let api = api,
+              let fromId = selectedPayCurrency?.currencyId,
+              let toId = selectedReceiveCurrency?.id else { return }
+        let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty else { return }
+        isExchangeExecuting = true
+        defer { isExchangeExecuting = false }
+        do {
+            let request = CreateExchangeRequest(
+                from: fromId,
+                to: toId,
+                amount: amount,
+                feeOtherCurrency: feePaymentOption == .uexc
+            )
+            _ = try await api.createExchange(request: request)
+            step = .complete
+        } catch {
+            ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
+        }
+    }
+
+    // MARK: - Actions
+    /// Set amount to full balance of selected pay currency.
     func tapMax() {
-        payAmount = "5000.00"
+        guard let currencyId = selectedPayCurrency?.currencyId else {
+            ToastManager.shared.show(type: .warning, message: "Select currency first")
+            return
+        }
+        guard let balanceStr = balanceByCurrencyId[currencyId], !balanceStr.isEmpty else {
+            ToastManager.shared.show(type: .warning, message: "No balance for selected currency")
+            return
+        }
+        let normalized = balanceStr.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let d = Double(normalized), d > 0 else {
+            payAmount = "0"
+            return
+        }
+        payAmount = String(format: "%.2f", d)
+    }
+
+    func selectPayCurrency(by exchangeCurrency: ExchangeCurrency) {
+        if let match = payCurrencies.first(where: { $0.currencyId == exchangeCurrency.id }) {
+            selectedPayCurrency = match
+            syncDisplayFromSelection()
+        }
+    }
+
+    func selectReceiveCurrency(_ currency: ExchangeCurrency) {
+        selectedReceiveCurrency = currency
+        syncDisplayFromSelection()
     }
 
     func selectPaymentMethod(_ item: BuyCryptoPaymentMethodItem) {
@@ -95,58 +425,26 @@ final class BuyCryptoViewModel: ObservableObject {
         showPaymentMethodSheet = false
     }
 
-    func dismissFeeInfoBanner() {
-        showFeeInfoBanner = false
-    }
+    func dismissFeeInfoBanner() { showFeeInfoBanner = false }
+    func toggleFeePayment(to option: BuyCryptoFeePaymentOption) { feePaymentOption = option }
+    func openPaymentMethodSheet() { showPaymentMethodSheet = true }
+    func closePaymentMethodSheet() { showPaymentMethodSheet = false }
+    func depositFundsTapped() { showPaymentMethodSheet = false }
 
-    func toggleFeePayment(to option: BuyCryptoFeePaymentOption) {
-        feePaymentOption = option
-    }
-
-    func openPaymentMethodSheet() {
-        showPaymentMethodSheet = true
-    }
-
-    func closePaymentMethodSheet() {
-        showPaymentMethodSheet = false
-    }
-
-    /// Called when user taps "Deposit funds" in the payment method sheet (zero balance). Close sheet; caller can navigate to deposit.
-    func depositFundsTapped() {
-        showPaymentMethodSheet = false
-    }
-
-    func reviewOrder() {
-        step = .confirm
-    }
+    func reviewOrder() { step = .confirm }
+    func backFromConfirm() { step = .input }
 
     func confirmAndPay() {
         step = .complete
     }
 
-    func backFromConfirm() {
-        step = .input
-    }
-
-    /// Rate lock countdown text, e.g. "00:27".
-    var rateLockText: String {
-        "00:27"
-    }
-
-    /// For confirm screen: payment method label.
-    var paymentMethodLabel: String {
-        if payWithBalanceSelected {
-            return "USD Balance"
+    /// Sync display currency/code from selected API options.
+    func syncDisplayFromSelection() {
+        if let c = selectedPayCurrency { payCurrency = c.code }
+        if let c = selectedReceiveCurrency {
+            receiveCryptoCode = c.code
+            receiveCryptoLogoUrl = c.logoUrl
         }
-        return selectedPaymentMethod?.title ?? "—"
-    }
-
-    /// For confirm: "Visa / Mastercard" style.
-    var paymentMethodDetailLabel: String {
-        if payWithBalanceSelected {
-            return "Balance"
-        }
-        return selectedPaymentMethod?.subtitle ?? ""
     }
 }
 

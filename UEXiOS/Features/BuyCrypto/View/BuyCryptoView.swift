@@ -8,6 +8,8 @@ import SwiftUI
 struct BuyCryptoView: View {
     @EnvironmentObject private var router: Router
     @ObservedObject var viewModel: BuyCryptoViewModel
+    @State private var showPayCurrencyPicker = false
+    @State private var showReceiveCryptoPicker = false
 
     private static let youPayRowHeight: CGFloat = 60
     private static let currencySelectorWidth: CGFloat = 110
@@ -31,8 +33,61 @@ struct BuyCryptoView: View {
                 }
             }
         }
-        .sheet(isPresented: $viewModel.showPaymentMethodSheet) {
+        .task(id: viewModel.api != nil) {
+            guard viewModel.api != nil else { return }
+            await viewModel.loadPayCurrencies()
+            await viewModel.loadReceiveCurrencies()
+            await viewModel.loadBalances()
+        }
+        .task(id: viewModel.selectedPayCurrency?.currencyId) {
+            guard viewModel.api != nil else { return }
+            await viewModel.loadPaymentMethods()
+        }
+        .onChange(of: viewModel.payAmount) { _, _ in
+            guard viewModel.api != nil else { return }
+            Task { await viewModel.loadFeesLimit() }
+            Task { await viewModel.loadExchangeRate() }
+        }
+        .onChange(of: viewModel.selectedPaymentMethod?.id) { _, _ in
+            guard viewModel.api != nil else { return }
+            Task { await viewModel.loadFeesLimit() }
+        }
+        .onChange(of: viewModel.selectedPayCurrency?.currencyId) { _, _ in
+            viewModel.syncDisplayFromSelection()
+            guard viewModel.api != nil else { return }
+            Task { await viewModel.loadFeesLimit() }
+            Task { await viewModel.loadExchangeRate() }
+        }
+        .onChange(of: viewModel.selectedReceiveCurrency?.id) { _, _ in
+            viewModel.syncDisplayFromSelection()
+            guard viewModel.api != nil else { return }
+            Task { await viewModel.loadExchangeRate() }
+        }
+        .fullScreenCover(isPresented: $viewModel.showPaymentMethodSheet) {
             BuyCryptoChoosePaymentMethodSheetView(viewModel: viewModel)
+                .presentationBackground(.clear)
+        }
+        .fullScreenCover(isPresented: $showPayCurrencyPicker) {
+            CurrencyPickerPopoverView(
+                currencies: payCurrenciesAsExchange,
+                selectedCurrency: selectedPayAsExchange,
+                onSelect: { viewModel.selectPayCurrency(by: $0); showPayCurrencyPicker = false },
+                onDismiss: { showPayCurrencyPicker = false },
+                title: "Select currency",
+                searchPlaceholder: "Search",
+                showsIcon: true
+            )
+        }
+        .fullScreenCover(isPresented: $showReceiveCryptoPicker) {
+            CurrencyPickerPopoverView(
+                currencies: viewModel.receiveCurrencies,
+                selectedCurrency: viewModel.selectedReceiveCurrency,
+                onSelect: { viewModel.selectReceiveCurrency($0); showReceiveCryptoPicker = false },
+                onDismiss: { showReceiveCryptoPicker = false },
+                title: "Select crypto",
+                searchPlaceholder: "Search",
+                showsIcon: true
+            )
         }
         .background(
             Image(.background2Ic)
@@ -41,6 +96,36 @@ struct BuyCryptoView: View {
                 .scaledToFill()
         )
         .navigationBarHidden(true)
+    }
+
+    private var payCurrenciesAsExchange: [ExchangeCurrency] {
+        viewModel.payCurrencies.compactMap { opt in
+            guard let cid = opt.currencyId else { return nil }
+            return ExchangeCurrency(
+                id: cid,
+                code: opt.code,
+                name: opt.name,
+                symbol: opt.code,
+                logo: opt.logo ?? "",
+                decimal: 2,
+                balance: nil,
+                balanceUsd: nil
+            )
+        }
+    }
+
+    private var selectedPayAsExchange: ExchangeCurrency? {
+        guard let c = viewModel.selectedPayCurrency, let cid = c.currencyId else { return nil }
+        return ExchangeCurrency(
+            id: cid,
+            code: c.code,
+            name: c.name,
+            symbol: c.code,
+            logo: c.logo ?? "",
+            decimal: 2,
+            balance: nil,
+            balanceUsd: nil
+        )
     }
 
     private var youPaySection: some View {
@@ -66,10 +151,7 @@ struct BuyCryptoView: View {
                     placeholder: "USD",
                     variant: .large,
                     fieldHeight: Self.youPayRowHeight,
-                    valuePaddingHorizontal: 20,
-                    onTap: {
-                        // Currency picker (UI-only: keep USD)
-                    }
+                    onTap: { showPayCurrencyPicker = true }
                 )
                 .frame(width: Self.currencySelectorWidth)
             }
@@ -97,13 +179,10 @@ struct BuyCryptoView: View {
                 SelectionFieldView(
                     title: nil,
                     value: viewModel.receiveCryptoCode,
-                    placeholder: "0",
+                    placeholder: "USDT",
                     variant: .large,
                     fieldHeight: Self.youPayRowHeight,
-                    valuePaddingHorizontal: 20,
-                    onTap: {
-                        // Crypto picker (UI-only: keep USDT)
-                    }
+                    onTap: { showReceiveCryptoPicker = true }
                 )
                 .frame(width: Self.currencySelectorWidth)
             }
@@ -140,8 +219,7 @@ struct BuyCryptoView: View {
         KeyValueListView(
             padding: 15,
             cornerRadius: 12,
-            backgroundColor: Color.white.opacity(0.08),
-            borderColor: .primaryGreenBorder,
+            backgroundColor: .clear,
             borderWidth: 1
         ) {
             KeyValueRowView(title: "You pay",
@@ -156,10 +234,25 @@ struct BuyCryptoView: View {
                 isFeeOptionsEnabled: true
             )
 
-            if viewModel.showFeeInfoBanner {
+            if viewModel.feePaymentOption == .uexc {
+                FeeBannerView(
+                    text: "Paying fees in UEXC. Need more?",
+                    imageURL: viewModel.uexcLogoUrl,
+                    currencyCode: "UEXC",
+                    showsClose: false,
+                    showsBuyButton: true,
+                    onBuy: {
+                        let buyVm = BuyCryptoViewModel()
+                        buyVm.api = viewModel.api
+                        router.push(.buyCrypto(buyVm))
+                    }
+                )
+                .padding(.vertical, 8)
+                .padding(.horizontal, -8)
+            } else if viewModel.showFeeInfoBanner {
                 FeeBannerView(
                     text: "Pay fees in UEXC and save on exchange costs.",
-                    imageURL: nil,
+                    imageURL: viewModel.uexcLogoUrl,
                     currencyCode: "UEXC",
                     showsClose: true,
                     showsBuyButton: false,
@@ -168,18 +261,7 @@ struct BuyCryptoView: View {
                 .padding(.vertical, 8)
                 .padding(.horizontal, -8)
             }
-
-            KeyValueRowView(
-                title: "Total",
-                value: viewModel.totalChargedText,
-                titleFont: .robotoBold,
-                valueFont: .robotoBold,
-                fontSize: .body,
-                titleColor: .primaryLightBlue,
-                valueColor: .primaryLightBlue,
-                showsDivider: false,
-                isHighlighted: true
-            )
+            BottomSummaryContainer(title: "Total", value: viewModel.totalChargedText)
             .padding(.horizontal, -8)
         }
         .padding(.horizontal, -8)

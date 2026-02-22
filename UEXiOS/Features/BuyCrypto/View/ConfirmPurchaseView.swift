@@ -5,9 +5,16 @@
 
 import SwiftUI
 
+private struct IdentifiableURL: Identifiable, Equatable {
+    let id = UUID()
+    let url: URL
+    static func == (lhs: IdentifiableURL, rhs: IdentifiableURL) -> Bool { lhs.url == rhs.url }
+}
+
 struct ConfirmPurchaseView: View {
     @EnvironmentObject private var router: Router
     @ObservedObject var viewModel: BuyCryptoViewModel
+    @State private var presentURL: IdentifiableURL?
 
     var body: some View {
         VStack(alignment: .center, spacing: 15) {
@@ -36,6 +43,27 @@ struct ConfirmPurchaseView: View {
                 }
             }
         }
+        .onChange(of: viewModel.confirmWebViewURL) { _, newValue in
+            if let url = newValue { presentURL = IdentifiableURL(url: url) }
+        }
+        .fullScreenCover(item: $presentURL) { item in
+            DepositConfirmWebView(url: item.url) {
+                presentURL = nil
+                viewModel.confirmWebViewURL = nil
+                Task {
+                    await viewModel.executeExchangeAfterDeposit()
+                    if viewModel.step == .complete {
+                        let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
+                        exchangeVM.configureAsPurchaseComplete(
+                            youReceived: viewModel.youReceiveSummaryText,
+                            totalCharged: viewModel.totalChargedText
+                        )
+                        router.push(.exchangeComplete(exchangeVM))
+                    }
+                }
+            }
+            .environmentObject(router)
+        }
         .background(
             Image(.background2Ic)
                 .resizable()
@@ -46,7 +74,7 @@ struct ConfirmPurchaseView: View {
     }
 
     private var transactionDetailsSection: some View {
-        KeyValueListView {
+        KeyValueListView(backgroundColor: .clear) {
             KeyValueRowView(title: "You Receive", value: viewModel.youReceiveSummaryText, valueColor: .primaryGreen, showsDivider: true)
             KeyValueRowView(title: "Rate", value: viewModel.rateText, showsDivider: false)
         }
@@ -69,7 +97,7 @@ struct ConfirmPurchaseView: View {
     }
 
     private var paymentDetailsSection: some View {
-        KeyValueListView {
+        KeyValueListView(backgroundColor: .clear) {
             KeyValueRowView(title: "Payment Method", value: viewModel.paymentMethodLabel + (viewModel.paymentMethodDetailLabel.isEmpty ? "" : " / \(viewModel.paymentMethodDetailLabel)"), showsDivider: true)
             KeyValueRowView(title: "You pay", value: viewModel.youPaySummaryText, showsDivider: true)
             KeyValueRowView(title: "Fees", value: "USD \(viewModel.totalFeeText.dropFirst())", showsDivider: false)
@@ -89,14 +117,26 @@ struct ConfirmPurchaseView: View {
     }
 
     private var confirmButton: some View {
-        PrimaryActionButton(title: "Confirm & Pay", verticalPaddingsForText: 5) {
-            viewModel.confirmAndPay()
-            let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
-            exchangeVM.configureAsPurchaseComplete(
-                youReceived: viewModel.youReceiveSummaryText,
-                totalCharged: viewModel.totalChargedText
-            )
-            router.push(.exchangeComplete(exchangeVM))
+        PrimaryActionButton(
+            title: "Confirm & Pay",
+            loadingState: (viewModel.isConfirmUrlLoading || viewModel.isExchangeExecuting) ? .loading : nil,
+            verticalPaddingsForText: 5
+        ) {
+            Task {
+                if viewModel.payWithBalanceSelected {
+                    await viewModel.executeExchangeAfterDeposit()
+                    if viewModel.step == .complete {
+                        let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
+                        exchangeVM.configureAsPurchaseComplete(
+                            youReceived: viewModel.youReceiveSummaryText,
+                            totalCharged: viewModel.totalChargedText
+                        )
+                        router.push(.exchangeComplete(exchangeVM))
+                    }
+                } else {
+                    await viewModel.requestConfirmUrl()
+                }
+            }
         }
         .padding(.top, 12)
     }
