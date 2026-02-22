@@ -7,15 +7,19 @@
 
 import SwiftUI
 
-private struct ConfirmUrlItem: Identifiable {
+private struct IdentifiableURL: Identifiable, Equatable {
     let id = UUID()
     let url: URL
+
+    static func == (lhs: IdentifiableURL, rhs: IdentifiableURL) -> Bool {
+        lhs.url == rhs.url
+    }
 }
 
 struct DepositCashConfirmView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: DepositCashViewModel
-    @State private var confirmUrlItem: ConfirmUrlItem?
+    @State private var presentURL: IdentifiableURL?
 
     var body: some View {
         ZStack {
@@ -54,7 +58,7 @@ struct DepositCashConfirmView: View {
                             zelleTopNotes
                         }
                         
-                        KeyValueListView {
+                        KeyValueListView(backgroundColor: .clear) {
                             KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
                             KeyValueRowView(title: "Deposit Amount", value: viewModel.totalText)
                             KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
@@ -69,11 +73,8 @@ struct DepositCashConfirmView: View {
                             title: "Confirm & Deposit",
                             loadingState: viewModel.isConfirmUrlLoading ? .loading : nil
                         ) {
-                            Task {
-                                if let url = await viewModel.requestConfirmUrl() {
-                                    confirmUrlItem = ConfirmUrlItem(url: url)
-                                }
-                            }
+                            print("[DepositCashConfirmView] Confirm & Deposit tapped")
+                            Task { await viewModel.requestConfirmUrl() }
                         }
                         .padding(.top, 8)
                         Spacer(minLength: 20)
@@ -91,9 +92,22 @@ struct DepositCashConfirmView: View {
                 Task { await viewModel.loadWireTransferTypes() }
             }
         }
-        .fullScreenCover(item: $confirmUrlItem) { item in
+        .onChange(of: viewModel.confirmWebViewURL) { _, newValue in
+            print("[DepositCashConfirmView] onChange(confirmWebViewURL) newValue=\(newValue?.absoluteString ?? "nil")")
+            if let url = newValue {
+                print("[DepositCashConfirmView] setting presentURL for \(url.absoluteString)")
+                presentURL = IdentifiableURL(url: url)
+                print("[DepositCashConfirmView] presentURL set, presentURL != nil: \(presentURL != nil)")
+            }
+        }
+        .onChange(of: presentURL) { _, newValue in
+            print("[DepositCashConfirmView] onChange(presentURL) presentURL != nil: \(newValue != nil)")
+        }
+        .fullScreenCover(item: $presentURL) { item in
+            let _ = print("[DepositCashConfirmView] fullScreenCover content building for url=\(item.url.absoluteString)")
             DepositConfirmWebView(url: item.url) {
-                confirmUrlItem = nil
+                presentURL = nil
+                viewModel.confirmWebViewURL = nil
                 viewModel.depositCompleted = true
                 router.push(.depositCashComplete(viewModel))
             }

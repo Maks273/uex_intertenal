@@ -11,7 +11,7 @@ struct KeyValueListView<Content: View>: View {
     private let content: Content
     private let padding: CGFloat
     private let cornerRadius: CGFloat
-    private var backgroundColor: Color? = .clear
+    private let backgroundColor: Color
     private let borderColor: Color
     private let borderWidth: CGFloat
     

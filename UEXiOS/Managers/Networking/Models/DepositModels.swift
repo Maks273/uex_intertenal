@@ -132,9 +132,6 @@ struct DepositConfirmUrlResponse: Decodable {
 }
 
 struct DepositConfirmUrlData: Decodable {
+    /// API returns snake_case "confirm_url"; decoder uses convertFromSnakeCase → confirmUrl
     let confirmUrl: String?
-
-    enum CodingKeys: String, CodingKey {
-        case confirmUrl = "confirm_url"
-    }
 }

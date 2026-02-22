@@ -12,22 +12,34 @@ struct DepositCashView: View {
     @StateObject var viewModel: DepositCashViewModel
     
     var body: some View {
-        ZStack {
-            Image(.background2Ic)
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-            
-            content
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                Image(.background2Ic)
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
+                
+                content
+                    .frame(height: geometry.size.height, alignment: .top)
+            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .navigationBarHidden(true)
         .task(id: viewModel.selectedCurrencyId) {
             await viewModel.loadCurrencies()
             await viewModel.loadPaymentMethods(force: true, setPreference: false)
+            await viewModel.loadFeesLimit()
         }
         .onChange(of: viewModel.selectedCurrency?.currencyId) { _, _ in
             Task { await viewModel.loadPaymentMethods(force: true, setPreference: false) }
         }
+        .onChange(of: viewModel.amountText) { _, _ in
+            Task { await viewModel.loadFeesLimit() }
+        }
+        .onChange(of: viewModel.selectedPaymentMethod?.id) { _, _ in
+            Task { await viewModel.loadFeesLimit() }
+        }
+        .toastable()
     }
     
     private var content: some View {
@@ -37,7 +49,11 @@ struct DepositCashView: View {
             }
             .padding(.horizontal, 23)
             
-            PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
+            PaddedScrollView(
+                ignoresSafeArea: false,
+                verticalPadding: 0,
+                horizontalPadding: 20
+            ) {
                 VStack(spacing: 18) {
                     SelectionFieldView(
                         title: "Choose payment method",
@@ -77,18 +93,19 @@ struct DepositCashView: View {
                         showsDivider: false
                     )
                     
-                    PrimaryActionButton(title: "Review order", systemImageName: "chevron.right") {
+                    PrimaryActionButton(
+                        title: "Review order",
+                        systemImageName: "chevron.right",
+                        isDisabled: !viewModel.isReviewOrderEnabled
+                    ) {
                         router.push(.depositCashConfirm(viewModel))
                     }
                     .padding(.top, 8)
                 }
             }
         }
-        .padding(.top, 35)
     }
-    
-    // SelectionFieldView is now reused across screens.
-    
+        
     private var amountField: some View {
         AmountInputFieldView(
             amountText: $viewModel.amountText,

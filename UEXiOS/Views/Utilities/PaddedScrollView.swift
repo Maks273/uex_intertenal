@@ -46,6 +46,7 @@ struct PaddedScrollView<Content: View>: View {
                         .padding(.vertical, verticalPadding)
                         .frame(maxWidth: .infinity, minHeight: fixedMinHeight, alignment: .topLeading)
                 }
+                .scrollDismissesKeyboard(.interactively)
                 .refreshable { await onRefresh() }
                 .ignoresSafeArea(ignoresSafeArea ? .all : [])
                 .ignoresSafeArea(ignoresKeyboardSafeArea ? .keyboard : [], edges: .bottom)
@@ -58,6 +59,7 @@ struct PaddedScrollView<Content: View>: View {
                         .padding(.vertical, verticalPadding)
                         .frame(maxWidth: .infinity, minHeight: fixedMinHeight, alignment: .topLeading)
                 }
+                .scrollDismissesKeyboard(.interactively)
                 .ignoresSafeArea(ignoresSafeArea ? .all : [])
                 .ignoresSafeArea(ignoresKeyboardSafeArea ? .keyboard : [], edges: .bottom)
                 .navigationBarBackButtonHidden()
