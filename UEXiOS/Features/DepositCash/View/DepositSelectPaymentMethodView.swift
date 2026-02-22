@@ -10,7 +10,10 @@ import SwiftUI
 struct DepositSelectPaymentMethodView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: DepositCashViewModel
-    @State private var didPopOnSelection = false
+
+    private var filteredItems: [WithdrawalSettingItem] {
+        viewModel.filteredPaymentMethods(searchText: viewModel.paymentMethodSearchText)
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -23,10 +26,10 @@ struct DepositSelectPaymentMethodView: View {
                     showsSearch: true,
                     searchText: $viewModel.paymentMethodSearchText,
                     selectedItem: $viewModel.selectedPaymentMethod,
-                    items: viewModel.filteredPaymentMethods,
-                    emptyTitleText: "No payment methods available",
-                    emptySubTitleText: "Add a payment method to continue with your transaction.",
-                    onClose: { DispatchQueue.main.async { router.pop() } },
+                    items: filteredItems,
+                    emptyTitleText: viewModel.paymentMethodsEmptyTitleText,
+                    emptySubTitleText: viewModel.paymentMethodsEmptySubTitleText,
+                    onClose: { router.pop() },
                     headerHorizontalPadding: 23,
                     headerVerticalPadding: 20
                 ) { item, isSelected in
@@ -38,6 +41,7 @@ struct DepositSelectPaymentMethodView: View {
                 }
                 
                 AddPaymentMethodButton(title: "+ Add payment method") {
+                    viewModel.markPaymentMethodsNeedsRefreshOnAppear()
                     router.push(.withdrawalSettings(WithdrawalSettingsViewModel(api: viewModel.api)))
                 }
                 .padding(.horizontal, 20)
@@ -47,15 +51,14 @@ struct DepositSelectPaymentMethodView: View {
             .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
             .ignoresSafeArea(edges: .bottom)
         }
-        .onAppear {
-            Task {
-                await viewModel.loadPaymentMethods(force: true, setPreference: false)
-            }
+        .onChange(of: viewModel.selectedPaymentMethod) { _, _ in
+            router.pop()
         }
-        .onChange(of: viewModel.selectedPaymentMethod) { _, newValue in
-            guard newValue != nil, !didPopOnSelection else { return }
-            didPopOnSelection = true
-            DispatchQueue.main.async { router.pop() }
+        .onAppear {
+            Task { await viewModel.refreshPaymentMethodsIfNeededOnAppear() }
+        }
+        .task {
+            await viewModel.ensurePaymentMethodsLoaded()
         }
         .navigationBarHidden(true)
         .navigationBarBackButtonHidden(true)

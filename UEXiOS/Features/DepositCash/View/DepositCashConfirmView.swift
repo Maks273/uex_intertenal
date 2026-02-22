@@ -142,7 +142,7 @@ struct DepositCashConfirmView: View {
             Spacer()
             
             HStack(spacing: 0) {
-                Text(viewModel.zelleDepositEmail)
+                Text(viewModel.zelleSelectedMethodDisplay ?? "")
                     .customFont(font: .robotoBold, size: .headline)
                     .foregroundStyle(.primaryText)
                 Button {
@@ -180,25 +180,36 @@ struct DepositCashConfirmView: View {
     }
     
     private var wireTransferDetails: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("To add funds, send a wire from your bank to UEX using the details below:")
-                .customFont(font: .robotoBold, size: .body)
-                .foregroundStyle(.primaryText)
-                .padding(.horizontal, 10)
-            
-            KeyValueListView(backgroundColor: .white.opacity(0.1)) {
-                KeyValueRowView(title: "Recipient Name", value: "Quanta Tech Systems LLC", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
-                KeyValueRowView(title: "Recipient Address", value: "222 Broadway, New York, NY 10038", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
-                KeyValueRowView(title: "Account Number", value: "483104925608", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
-                KeyValueRowView(title: "Routing Number", value: "021000322", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
-                KeyValueRowView(title: "Bank Country", value: "United States", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
-                KeyValueRowView(title: "Bank Name", value: "Bank of America", titleFont: .robotoRegular,fontSize: .body, showCopyButton: true)
-                KeyValueRowView(title: "Swift Code", value: "Swift Code", titleFont: .robotoRegular, fontSize: .body, showCopyButton: true)
+        Group {
+            if let method = viewModel.selectedPaymentMethod {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("To add funds, send a wire from your bank to UEX using the details below:")
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                        .padding(.horizontal, 10)
+                    
+                    KeyValueListView(backgroundColor: .white.opacity(0.1)) {
+                        KeyValueRowView(title: "Recipient Name", value: method.accountName ?? "-", titleFont: .robotoRegular, fontSize: .body, showCopyButton: true)
+                        KeyValueRowView(title: "Recipient Address", value: method.billingAddress ?? "-", titleFont: .robotoRegular, fontSize: .body, showCopyButton: true)
+                        KeyValueRowView(title: "Account Number", value: method.accountNumber ?? "-", titleFont: .robotoRegular, fontSize: .body, showCopyButton: true)
+                        KeyValueRowView(title: "Bank Country", value: wireTransferCountryName(for: method.country), titleFont: .robotoRegular, fontSize: .body, showCopyButton: true)
+                        KeyValueRowView(title: "Bank Name", value: method.bankName ?? "-", titleFont: .robotoRegular, fontSize: .body, showCopyButton: true)
+                        KeyValueRowView(title: "Swift Code", value: method.swiftCode ?? "-", titleFont: .robotoRegular, fontSize: .body, showCopyButton: true)
+                    }
+                    
+                    wireTransferNotes
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            
-            wireTransferNotes
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    
+    private func wireTransferCountryName(for countryId: Int?) -> String {
+        guard let countryId,
+              let c = viewModel.availableCountries.first(where: { $0.id == countryId }) else { return "-" }
+        if let n = c.name, !n.isEmpty { return n }
+        if let s = c.shortName, !s.isEmpty { return s }
+        return "-"
     }
     
     
