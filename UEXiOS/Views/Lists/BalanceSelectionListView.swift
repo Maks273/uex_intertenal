@@ -20,6 +20,8 @@ struct BalanceSelectionListView: View {
     let titleText: (Balance) -> String
     let imageURL: (Balance) -> URL?
     let currencyCode: (Balance) -> String
+    /// When set, called after a row tap (so parent can e.g. push). Use when returning to this screen must allow tapping the same item again.
+    var onItemSelected: ((Balance) -> Void)? = nil
     
     var body: some View {
         VStack(alignment: .center, spacing: 16) {
@@ -53,6 +55,7 @@ struct BalanceSelectionListView: View {
                                 currencyCode: currencyCode(item),
                                 onTap: {
                                     selectedItem = item
+                                    onItemSelected?(item)
                                 }
                             )
                         }

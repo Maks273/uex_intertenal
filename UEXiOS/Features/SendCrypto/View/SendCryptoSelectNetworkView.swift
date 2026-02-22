@@ -35,12 +35,11 @@ struct SendCryptoSelectNetworkView: View {
                 return "\(networkTitle)(\(networkCode))"
             },
             imageURL: { $0.currency.chainIconUrl },
-            currencyCode: { $0.currency.code }
+            currencyCode: { $0.currency.code },
+            onItemSelected: { _ in
+                router.push(.sendCryptoForm(viewModel))
+            }
         )
-        .onChange(of: viewModel.selectedNetwork?.id) { _, _ in
-            guard viewModel.selectedNetwork != nil else { return }
-            router.push(.sendCryptoForm(viewModel))
-        }
         .task {
             await viewModel.load()
         }
