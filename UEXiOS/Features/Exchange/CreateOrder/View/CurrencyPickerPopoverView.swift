@@ -215,6 +215,16 @@ struct CurrencyPickerPopoverView: View {
                     viewModel.searchText = searchText.wrappedValue
                 }
             }
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        isSearchFocused = false
+                        hideKeyboard()
+                    }
+                    .foregroundStyle(.primaryText)
+                }
+            }
         }
     }
 

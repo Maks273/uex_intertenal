@@ -33,8 +33,12 @@ import UIKit
     @Published var wireTransferTypes: [String] = []
     @Published var selectedWireTransferType: String?
     @Published private(set) var feesLimitData: DepositFeesLimitData?
+    /// Balance per currencyId from GET /api/balances (for available balance display).
+    @Published private(set) var balanceByCurrencyId: [Int: String] = [:]
     /// Set to true after user completes confirmation in WebView.
     @Published var depositCompleted: Bool = false
+    /// When set, the confirm WebView should be presented with this URL.
+    @Published var confirmWebViewURL: URL?
 
     let api: APIManagerProtocol
     private let preselectedCurrencyCode: String?
@@ -48,19 +52,31 @@ import UIKit
         }
     }
 
-    /// Loads allowed currencies from GET /api/v3/deposit/init.
+    /// Loads allowed fiat currencies from GET /api/v3/deposit/init (only type == "fiat").
     func loadCurrencies() async {
         do {
             let response = try await api.getDepositInit()
             guard let list = response.data?.activeCurrencyList, !list.isEmpty else { return }
-            availableCurrencies = list.map { item in
+            let previousCurrencyId = selectedCurrency?.currencyId
+            let previousCurrencyCode = selectedCurrency?.code.uppercased()
+            let fiatOnly = list.filter { ($0.type ?? "").lowercased() == "fiat" }
+            let source = fiatOnly.isEmpty ? list : fiatOnly
+            availableCurrencies = source.map { item in
                 CurrencyOption(id: UUID(), code: item.code, name: item.code, currencyId: item.id)
             }
-            let defaultId = response.data?.defaultWallet
-            if let id = defaultId, let match = availableCurrencies.first(where: { $0.currencyId == id }) {
-                selectedCurrency = match
-            } else if let first = availableCurrencies.first {
-                selectedCurrency = first
+            if let prevId = previousCurrencyId,
+               let kept = availableCurrencies.first(where: { $0.currencyId == prevId }) {
+                selectedCurrency = kept
+            } else if let code = previousCurrencyCode,
+                      let kept = availableCurrencies.first(where: { $0.code.uppercased() == code }) {
+                selectedCurrency = kept
+            } else {
+                let defaultId = response.data?.defaultWallet
+                if let id = defaultId, let match = availableCurrencies.first(where: { $0.currencyId == id }) {
+                    selectedCurrency = match
+                } else if let first = availableCurrencies.first {
+                    selectedCurrency = first
+                }
             }
             if let code = preselectedCurrencyCode?.uppercased(),
                let match = availableCurrencies.first(where: { $0.code.uppercased() == code }) {
@@ -69,10 +85,30 @@ import UIKit
         } catch {
             // Keep default list on failure
         }
+        await loadBalances()
+    }
+
+    /// Loads balances from GET /api/balances for available balance display.
+    func loadBalances() async {
+        do {
+            let response = try await api.getBalances()
+            let list = response.data
+            balanceByCurrencyId = Dictionary(uniqueKeysWithValues: list.map { ($0.currencyId, $0.balance) })
+        } catch {
+            balanceByCurrencyId = [:]
+        }
     }
 
     var selectedCurrencyCode: String {
         selectedCurrency?.code ?? "USD"
+    }
+
+    /// True when user can proceed to Review order: payment method and currency selected, amount entered and > 0.
+    var isReviewOrderEnabled: Bool {
+        guard selectedPaymentMethod != nil, selectedCurrency != nil else { return false }
+        let amount = amountText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty, let value = Double(amount), value > 0 else { return false }
+        return true
     }
 
     var selectedCurrencyId: Int? {
@@ -95,7 +131,11 @@ import UIKit
 
     var availableBalanceText: String {
         let code = selectedCurrency?.code ?? "USD"
-        return "500 \(code)"
+        guard let currencyId = selectedCurrency?.currencyId,
+              let balance = balanceByCurrencyId[currencyId] else {
+            return "0 \(code)"
+        }
+        return "\(balance) \(code)"
     }
 
     var feeText: String {
@@ -116,7 +156,11 @@ import UIKit
     }
 
     func setMaxAmount() {
-        amountText = "500"
+        guard let currencyId = selectedCurrency?.currencyId else {
+            amountText = "0"
+            return
+        }
+        amountText = balanceByCurrencyId[currencyId] ?? "0"
     }
 
     /// Loads payment methods for selected currency from POST /api/v3/deposit/payment-methods.
@@ -160,10 +204,14 @@ import UIKit
                     selectedPaymentMethod = nil
                     wireTransferTypes = []
                     selectedWireTransferType = nil
+                } else if selectedPaymentMethod?.type == .wire {
+                    await loadWireTransferTypes()
                 }
             }
         } catch {
-            errorMessage = "Failed to load payment methods."
+            let message = APIError.userFacingMessage(from: error)
+            errorMessage = message
+            ToastManager.shared.show(type: .error, message: message)
         }
     }
 
@@ -201,15 +249,24 @@ import UIKit
             feesLimitData = response.data
         } catch {
             feesLimitData = nil
+            let message = APIError.userFacingMessage(from: error)
+            ToastManager.shared.show(type: .error, message: message)
         }
     }
 
     /// Requests confirm URL and returns it for opening in WebView. Sends Bearer token via API.
     func requestConfirmUrl() async -> URL? {
+        print("[DepositCash] requestConfirmUrl() called")
         guard let currencyId = selectedCurrency?.currencyId,
-              let method = selectedPaymentMethod else { return nil }
+              let method = selectedPaymentMethod else {
+            print("[DepositCash] requestConfirmUrl guard failed: currencyId=\(selectedCurrency?.currencyId ?? -1), method=\(selectedPaymentMethod != nil)")
+            return nil
+        }
         let amount = amountText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !amount.isEmpty else { return nil }
+        guard !amount.isEmpty else {
+            print("[DepositCash] requestConfirmUrl guard failed: amount empty")
+            return nil
+        }
 
         isConfirmUrlLoading = true
         defer { isConfirmUrlLoading = false }
@@ -218,11 +275,29 @@ import UIKit
             request.wireTransferType = wireType
         }
         do {
+            print("[DepositCash] requestConfirmUrl calling API...")
             let response = try await api.getDepositConfirmUrl(request: request)
-            guard let urlString = response.data?.confirmUrl, let url = URL(string: urlString) else { return nil }
-            return url
+            let urlString = response.data?.confirmUrl?.trimmingCharacters(in: .whitespacesAndNewlines)
+            print("[DepositCash] requestConfirmUrl API success, confirmUrl raw: \(urlString ?? "nil")")
+            guard let urlString = urlString, !urlString.isEmpty else {
+                print("[DepositCash] requestConfirmUrl no confirmUrl in response")
+                return nil
+            }
+            let cleaned = urlString.replacingOccurrences(of: "\\/", with: "/")
+            let url = URL(string: cleaned) ?? URL(string: urlString)
+            if let url {
+                print("[DepositCash] requestConfirmUrl setting confirmWebViewURL = \(url.absoluteString)")
+                confirmWebViewURL = url
+                print("[DepositCash] requestConfirmUrl confirmWebViewURL set, now = \(confirmWebViewURL?.absoluteString ?? "nil")")
+                return url
+            }
+            print("[DepositCash] requestConfirmUrl URL(string:) failed for: \(cleaned)")
+            return nil
         } catch {
-            errorMessage = "Failed to get confirmation link."
+            print("[DepositCash] requestConfirmUrl error: \(error)")
+            let message = APIError.userFacingMessage(from: error)
+            errorMessage = message
+            ToastManager.shared.show(type: .error, message: message)
             return nil
         }
     }

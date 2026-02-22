@@ -10,7 +10,7 @@ struct DepositWebView: View {
 
     var body: some View {
         AuthWebView(
-            title: "Deposit",
+            title: "Deposit Confirmation",
             path: "deposit",
             additionalQueryItems: [URLQueryItem(name: "allowed_features", value: "deposit_cash")]
         )
