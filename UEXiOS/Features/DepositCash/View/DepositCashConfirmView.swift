@@ -105,12 +105,19 @@ struct DepositCashConfirmView: View {
         }
         .fullScreenCover(item: $presentURL) { item in
             let _ = print("[DepositCashConfirmView] fullScreenCover content building for url=\(item.url.absoluteString)")
-            DepositConfirmWebView(url: item.url) {
-                presentURL = nil
-                viewModel.confirmWebViewURL = nil
-                viewModel.depositCompleted = true
-                router.push(.depositCashComplete(viewModel))
-            }
+            DepositConfirmWebView(
+                url: item.url,
+                onBack: {
+                    presentURL = nil
+                    viewModel.confirmWebViewURL = nil
+                },
+                onPaymentSuccess: {
+                    presentURL = nil
+                    viewModel.confirmWebViewURL = nil
+                    viewModel.depositCompleted = true
+                    router.push(.depositCashComplete(viewModel))
+                }
+            )
             .environmentObject(router)
         }
         .toastable()

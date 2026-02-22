@@ -19,7 +19,7 @@ struct DepositCashCompleteView: View {
                 .ignoresSafeArea()
             VStack {
                 UexNavigationView(title: "Deposit Complete") {
-                    router.pop()
+                    router.popToRoot()
                 }
                 .padding(.horizontal, 23)
                 
