@@ -11,7 +11,7 @@ struct KeyValueListView<Content: View>: View {
     private let content: Content
     private let padding: CGFloat
     private let cornerRadius: CGFloat
-    private let backgroundColor: Color
+    private var backgroundColor: Color? = .clear
     private let borderColor: Color
     private let borderWidth: CGFloat
     
@@ -19,8 +19,8 @@ struct KeyValueListView<Content: View>: View {
         padding: CGFloat = 12,
         cornerRadius: CGFloat = 12,
         backgroundColor: Color = .primaryBackground,
-        borderColor: Color = Color.white.opacity(0.08),
-        borderWidth: CGFloat = 1,
+        borderColor: Color = .clear,
+        borderWidth: CGFloat = 0,
         @ViewBuilder content: () -> Content
     ) {
         self.padding = padding
@@ -36,7 +36,12 @@ struct KeyValueListView<Content: View>: View {
             content
         }
         .padding(padding)
+        .background(backgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .stroke(borderColor, lineWidth: borderWidth)
+        )
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

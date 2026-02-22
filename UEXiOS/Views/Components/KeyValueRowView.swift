@@ -16,24 +16,49 @@ struct KeyValueRowView: View {
     var titleColor: Color = .primaryText
     var valueColor: Color = .primaryText
     var showsDivider: Bool = true
+    var showCopyButton: Bool = false
     var isHighlighted: Bool = false
     var highlightBackground: Color = Color.white.opacity(0.1)
     var highlightCornerRadius: CGFloat = 15
     var highlightVerticalPadding: CGFloat = 15
     var highlightHorizontalPadding: CGFloat = 12
-    
+
+    private func copyValue() {
+        UIPasteboard.general.string = value
+        ToastManager.shared.show(type: .success, message: "Copied to clipboard")
+    }
+
     var body: some View {
         VStack(spacing: DesignSystem.Spacing.xxs) {
             HStack(spacing: DesignSystem.Spacing.s) {
                 Text(title)
                     .customFont(font: titleFont, size: fontSize)
                     .foregroundStyle(titleColor)
-                
+
                 Spacer()
-                
-                Text(value)
-                    .customFont(font: isHighlighted ? titleFont : valueFont, size: fontSize)
-                    .foregroundStyle(valueColor)
+
+                HStack(spacing: 0) {
+                    Text(value)
+                        .customFont(font: isHighlighted ? titleFont : valueFont, size: fontSize)
+                        .foregroundStyle(valueColor)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.trailing)
+                    
+                    if showCopyButton {
+                        Button {
+                            copyValue()
+                        } label: {
+                            Image(.copyIc)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 20, height: 20)
+                                .foregroundStyle(.primaryGrayIcons)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
             .padding(.vertical, isHighlighted ? highlightVerticalPadding : 0)
             .padding(.horizontal, isHighlighted ? highlightHorizontalPadding : 0)

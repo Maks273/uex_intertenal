@@ -10,7 +10,8 @@ import SwiftUI
 struct DepositSelectPaymentMethodView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: DepositCashViewModel
-    
+    @State private var didPopOnSelection = false
+
     var body: some View {
         ZStack(alignment: .top) {
             Image(.backgraundBlur)
@@ -25,7 +26,9 @@ struct DepositSelectPaymentMethodView: View {
                     items: viewModel.filteredPaymentMethods,
                     emptyTitleText: "No payment methods available",
                     emptySubTitleText: "Add a payment method to continue with your transaction.",
-                    onClose: { router.pop() }
+                    onClose: { DispatchQueue.main.async { router.pop() } },
+                    headerHorizontalPadding: 23,
+                    headerVerticalPadding: 20
                 ) { item, isSelected in
                     PaymentMethodSelectionRowView(
                         title: viewModel.paymentMethodTitle(for: item),
@@ -46,12 +49,16 @@ struct DepositSelectPaymentMethodView: View {
         }
         .onAppear {
             Task {
-                await viewModel.loadPaymentMethods(force: true)
+                await viewModel.loadPaymentMethods(force: true, setPreference: false)
             }
         }
-        .onChange(of: viewModel.selectedPaymentMethod) { _, _ in
-            router.pop()
+        .onChange(of: viewModel.selectedPaymentMethod) { _, newValue in
+            guard newValue != nil, !didPopOnSelection else { return }
+            didPopOnSelection = true
+            DispatchQueue.main.async { router.pop() }
         }
+        .navigationBarHidden(true)
+        .navigationBarBackButtonHidden(true)
     }
 }
 

@@ -532,6 +532,77 @@ class MockApiManager: APIManagerProtocol {
         )
     }
 
+    func getDepositInit() async throws -> DepositInitResponse {
+        DepositInitResponse(
+            status: true,
+            data: DepositInitData(
+                defaultWallet: 1,
+                activeCurrencyList: [
+                    DepositCurrencyItem(id: 1, code: "USD", type: "fiat"),
+                    DepositCurrencyItem(id: 2, code: "GBP", type: "fiat"),
+                    DepositCurrencyItem(id: 3, code: "EUR", type: "fiat"),
+                    DepositCurrencyItem(id: 105, code: "CAD", type: "fiat"),
+                    DepositCurrencyItem(id: 106, code: "AUD", type: "fiat")
+                ]
+            )
+        )
+    }
+
+    func getDepositPaymentMethods(currencyId: Int) async throws -> DepositPaymentMethodsResponse {
+        _ = currencyId
+        let methods: [String: DepositPaymentMethodItem] = [
+            "2": DepositPaymentMethodItem(id: 2, name: "Visa / Mastercard", alias: "visa/mastercard"),
+            "3": DepositPaymentMethodItem(id: 3, name: "Paypal", alias: "paypal"),
+            "12": DepositPaymentMethodItem(id: 12, name: "Zelle", alias: "zelle"),
+            "19": DepositPaymentMethodItem(id: 19, name: "Wire Transfer", alias: "wiretransfer")
+        ]
+        return DepositPaymentMethodsResponse(
+            status: true,
+            data: DepositPaymentMethodsData(paymentMethods: methods, preference: "2")
+        )
+    }
+
+    func getDepositWireTransferTypes() async throws -> DepositWireTransferTypesResponse {
+        DepositWireTransferTypesResponse(
+            status: true,
+            data: DepositWireTransferTypesData(wireTransferTypes: ["usa_domestic", "international"])
+        )
+    }
+
+    func getDepositFeesLimit(request: DepositFeesLimitRequest) async throws -> DepositFeesLimitResponse {
+        DepositFeesLimitResponse(
+            status: true,
+            data: DepositFeesLimitData(
+                feesFixed: "0",
+                feesPercentage: "10",
+                totalFees: 1,
+                amount: request.amount,
+                totalAmount: (Double(request.amount) ?? 10) + 1,
+                formattedFeesFixed: "0",
+                formattedFeesPercentage: "10%",
+                formattedTotalFees: "1",
+                formattedAmount: request.amount,
+                formattedTotalAmount: "11",
+                currencyId: request.currencyId,
+                currencyType: "fiat",
+                currencyCode: "USD",
+                currencySymbol: "$",
+                paymentMethodName: "Wire Transfer",
+                min: "1",
+                max: nil
+            )
+        )
+    }
+
+    func getDepositConfirmUrl(request: DepositConfirmUrlRequest) async throws -> DepositConfirmUrlResponse {
+        let base = EnvironmentConfig.webBaseURL
+        let url = "\(base)/deposit/webview/confirm?currency_id=\(request.currencyId)&amount=\(request.amount)&payment_method=\(request.paymentMethod)"
+        return DepositConfirmUrlResponse(
+            status: true,
+            data: DepositConfirmUrlData(confirmUrl: url)
+        )
+    }
+
     func getTransactionsMetadata() async throws -> DataContainer<TransactionMetadata> {
         let metadata = TransactionMetadata(
             statuses: [

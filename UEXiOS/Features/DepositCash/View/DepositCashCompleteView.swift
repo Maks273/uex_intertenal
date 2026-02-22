@@ -57,13 +57,8 @@ struct DepositCashCompleteView: View {
                     }
                 },
                 rightButton: {
-                    Button {
+                    PrimaryActionButton(title: "View Wallet") {
                         router.popToRoot()
-                    } label: {
-                        Text("Home")
-                            .customFont(font: .robotoBold, size: .headline)
-                            .padding(.vertical, 4)
-                            .buttonStyle(.primary)
                     }
                 }
             )

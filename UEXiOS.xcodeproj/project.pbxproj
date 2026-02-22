@@ -237,6 +237,8 @@
 		A10000000000000000000017 /* AmountInputFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* AmountInputFieldView.swift */; };
 		A10000000000000000000018 /* WithdrawCashModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* WithdrawCashModels.swift */; };
 		A10000000000000000000019 /* WithdrawalAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* WithdrawalAPIManagerProtocol.swift */; };
+		A10000000000000000000024 /* DepositModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* DepositModels.swift */; };
+		A10000000000000000000025 /* DepositAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* DepositAPIManagerProtocol.swift */; };
 		A1000000000000000000001A /* FeeDetailsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* FeeDetailsSectionView.swift */; };
 		A1000000000000000000001B /* FeeBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* FeeBannerView.swift */; };
 		A1000000000000000000001C /* AddPaymentMethodButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AddPaymentMethodButton.swift */; };
@@ -412,6 +414,8 @@
 		60F1A02D2F30000B0000000B /* SheetHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetHeaderView.swift; sourceTree = "<group>"; };
 		60F1A02F2F30000400000001 /* SendCryptoVerificationScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoVerificationScreen.swift; sourceTree = "<group>"; };
 		60F1A02F2F30000C0000000C /* CryptoWithdrawalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoWithdrawalModels.swift; sourceTree = "<group>"; };
+		A20000000000000000000024 /* DepositModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositModels.swift; sourceTree = "<group>"; };
+		A20000000000000000000025 /* DepositAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		70E2B0392F30000700000007 /* TransactionItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionItemView.swift; sourceTree = "<group>"; };
 		70E2B03B2F30000800000008 /* BalanceCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceCardView.swift; sourceTree = "<group>"; };
 		8357DA802EDEFA3600EDF4C5 /* Transaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transaction.swift; sourceTree = "<group>"; };
@@ -774,6 +778,7 @@
 			children = (
 				6025083B2F22863A00C08118 /* LoadableViewModel.swift */,
 				A20000000000000000000019 /* WithdrawalAPIManagerProtocol.swift */,
+				A20000000000000000000025 /* DepositAPIManagerProtocol.swift */,
 				6083BD692F1128250040F828 /* AuthAPIManagerProtocol.swift */,
 				6083BD6A2F1128250040F828 /* BalancesAPIManagerProtocol.swift */,
 				6083BD6B2F1128250040F828 /* NotificationsAPIManagerProtocol.swift */,
@@ -978,6 +983,7 @@
 				6034398B2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift */,
 				603439B12F2040010077C62E /* CurrencyChangeResponse.swift */,
 				60F1A02F2F30000C0000000C /* CryptoWithdrawalModels.swift */,
+				A20000000000000000000024 /* DepositModels.swift */,
 				603439B32F2040020077C62E /* CoinmarketcapInfoResponse.swift */,
 				8377C5702ED8671C0020D547 /* AccessTokenResponse.swift */,
 				F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */,
@@ -1932,6 +1938,8 @@
 				A1000000000000000000001A /* FeeDetailsSectionView.swift in Sources */,
 				A10000000000000000000018 /* WithdrawCashModels.swift in Sources */,
 				A10000000000000000000019 /* WithdrawalAPIManagerProtocol.swift in Sources */,
+				A10000000000000000000024 /* DepositModels.swift in Sources */,
+				A10000000000000000000025 /* DepositAPIManagerProtocol.swift in Sources */,
 				A10000000000000000000017 /* AmountInputFieldView.swift in Sources */,
 				A10000000000000000000001 /* PaymentMethodModels.swift in Sources */,
 				A10000000000000000000002 /* PaymentMethodCardView.swift in Sources */,
