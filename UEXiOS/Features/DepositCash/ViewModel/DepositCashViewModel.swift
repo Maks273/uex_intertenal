@@ -42,6 +42,9 @@ import UIKit
 
     let api: APIManagerProtocol
     private let preselectedCurrencyCode: String?
+    private var needsPaymentMethodsRefreshOnAppear: Bool = false
+    /// Deposit API payment methods per currency (id + alias). Used to send deposit type id in fees-limit, not withdrawal setting's paymentMethodId.
+    private var depositPaymentMethodsByCurrency: [Int: [DepositPaymentMethodItem]] = [:]
 
     init(api: APIManagerProtocol, preselectedCurrencyCode: String? = nil) {
         self.api = api
@@ -119,9 +122,16 @@ import UIKit
         selectedPaymentMethod?.label ?? ""
     }
 
-    /// Email address where user sends Zelle funds (for confirm screen). Replace with API value when available.
+    /// Platform email where user sends Zelle funds (for confirm screen). Can be overridden by API later.
     var zelleDepositEmail: String {
         "zellepay@uexapp.com"
+    }
+
+    /// Selected Zelle method's identifier (zelleId or email) for display on confirm screen.
+    var zelleSelectedMethodDisplay: String? {
+        guard let method = selectedPaymentMethod, method.type == .zelle else { return nil }
+        let value = (method.zelleId ?? method.email)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return value?.isEmpty == false ? value : nil
     }
 
     func copyZelleDepositEmail() {
@@ -163,8 +173,8 @@ import UIKit
         amountText = balanceByCurrencyId[currencyId] ?? "0"
     }
 
-    /// Loads payment methods for selected currency from POST /api/v3/deposit/payment-methods.
-    /// - Parameter setPreference: when true (e.g. from main Deposit screen), sets selectedPaymentMethod to API preference or first; when false (from selection screen), leaves selection unchanged so opening the picker doesn't trigger an immediate pop.
+    /// Loads payment methods for deposit: user's saved withdrawal settings filtered by deposit-allowed types for the selected currency (same pattern as Withdraw — shows email, card, etc.).
+    /// - Parameter setPreference: when true (e.g. from main Deposit screen), sets selectedPaymentMethod to API preference or first; when false (from selection screen), leaves selection unchanged.
     func loadPaymentMethods(force: Bool = false, setPreference: Bool = true) async {
         guard let currencyId = selectedCurrency?.currencyId else { return }
         guard !isPaymentMethodsLoading else { return }
@@ -181,25 +191,33 @@ import UIKit
         }
 
         do {
-            let response = try await api.getDepositPaymentMethods(currencyId: currencyId)
-            guard let methods = response.data?.paymentMethods else { return }
-            let list = methods.values.map { mapDepositPaymentMethod($0) }
-            availablePaymentMethods = list.sorted(by: { $0.label < $1.label })
+            // 1) User's saved payment methods (withdrawal settings) — same list as in Withdraw Cash, no filter by deposit API type ids (IDs may differ between APIs).
+            let settingsResponse = try await api.getWithdrawalSettings()
+            let allSettings = settingsResponse.data ?? []
+            let list = allSettings.map { mapSetting($0) }
+            availablePaymentMethods = list.sorted(by: { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending })
+
+            // 2) Load deposit payment methods for this currency (for preference and for fees-limit type id mapping).
+            let depositResponse = try? await api.getDepositPaymentMethods(currencyId: currencyId)
+            if let methods = depositResponse?.data?.paymentMethods {
+                depositPaymentMethodsByCurrency[currencyId] = Array(methods.values)
+            }
             if setPreference {
                 let stillInList = previousSelection.flatMap { cur in availablePaymentMethods.first(where: { $0.id == cur.id }) }
                 if let keep = stillInList {
                     selectedPaymentMethod = keep
-                } else if let pref = response.data?.preference, let id = Int(pref),
-                          let preferred = availablePaymentMethods.first(where: { $0.id == id }) {
-                    selectedPaymentMethod = preferred
-                } else if let first = availablePaymentMethods.first {
+                } else if let pref = depositResponse?.data?.preference, let prefId = Int(pref) {
+                    let preferred = availablePaymentMethods.first(where: { $0.id == prefId })
+                        ?? availablePaymentMethods.first(where: { $0.paymentMethodId == prefId })
+                    if let preferred { selectedPaymentMethod = preferred }
+                }
+                if selectedPaymentMethod == nil, let first = availablePaymentMethods.first {
                     selectedPaymentMethod = first
                 }
                 if selectedPaymentMethod?.type == .wire {
                     await loadWireTransferTypes()
                 }
             } else {
-                // No default selection: clear if current selection is not in the new list (e.g. after currency change).
                 if let cur = selectedPaymentMethod, !availablePaymentMethods.contains(where: { $0.id == cur.id }) {
                     selectedPaymentMethod = nil
                     wireTransferTypes = []
@@ -208,6 +226,10 @@ import UIKit
                     await loadWireTransferTypes()
                 }
             }
+
+            // 3) Load countries for bank/wire detail display.
+            let countriesResponse = try? await api.getCountries()
+            availableCountries = countriesResponse?.data ?? []
         } catch {
             let message = APIError.userFacingMessage(from: error)
             errorMessage = message
@@ -228,6 +250,27 @@ import UIKit
         }
     }
 
+    /// Resolves deposit API payment method type id for the selected withdrawal setting. Fees-limit API expects this id, not the withdrawal setting's paymentMethodId.
+    private func depositPaymentMethodTypeId(for method: WithdrawalSettingItem, currencyId: Int) -> Int? {
+        let list = depositPaymentMethodsByCurrency[currencyId] ?? []
+        let aliasToMatch = depositAliasForPaymentMethodType(method.type)
+        return list.first { item in
+            let a = (item.alias ?? item.name).lowercased()
+            return aliasToMatch.contains { a.contains($0) || $0.contains(a) }
+        }?.id
+    }
+
+    /// Possible deposit API aliases for each app payment method type (backend may use different id spaces).
+    private func depositAliasForPaymentMethodType(_ type: CashPaymentMethodType) -> [String] {
+        switch type {
+        case .paypal: return ["paypal"]
+        case .zelle: return ["zelle"]
+        case .wise: return ["wise"]
+        case .wire, .bank: return ["wiretransfer", "wire", "bank"]
+        case .card: return ["visa", "mastercard", "card", "applepay", "googlepay"]
+        }
+    }
+
     /// Loads fees for current currency, payment method, amount. Call when params change.
     func loadFeesLimit() async {
         guard let currencyId = selectedCurrency?.currencyId,
@@ -240,11 +283,21 @@ import UIKit
             feesLimitData = nil
             return
         }
+        if depositPaymentMethodsByCurrency[currencyId] == nil {
+            if let depositResponse = try? await api.getDepositPaymentMethods(currencyId: currencyId),
+               let methods = depositResponse.data?.paymentMethods {
+                depositPaymentMethodsByCurrency[currencyId] = Array(methods.values)
+            }
+        }
+        guard let depositTypeId = depositPaymentMethodTypeId(for: method, currencyId: currencyId) else {
+            feesLimitData = nil
+            return
+        }
 
         isFeesLoading = true
         defer { isFeesLoading = false }
         do {
-            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: method.id, amount: amount)
+            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: depositTypeId, amount: amount)
             let response = try await api.getDepositFeesLimit(request: request)
             feesLimitData = response.data
         } catch {
@@ -255,6 +308,7 @@ import UIKit
     }
 
     /// Requests confirm URL and returns it for opening in WebView. Sends Bearer token via API.
+    /// API expects currency_id, payment_method (deposit type id, e.g. 19 for Wire Transfer), amount, and wire_transfer_type only for Wire Transfer.
     func requestConfirmUrl() async -> URL? {
         print("[DepositCash] requestConfirmUrl() called")
         guard let currencyId = selectedCurrency?.currencyId,
@@ -267,10 +321,20 @@ import UIKit
             print("[DepositCash] requestConfirmUrl guard failed: amount empty")
             return nil
         }
+        if depositPaymentMethodsByCurrency[currencyId] == nil {
+            if let depositResponse = try? await api.getDepositPaymentMethods(currencyId: currencyId),
+               let methods = depositResponse.data?.paymentMethods {
+                depositPaymentMethodsByCurrency[currencyId] = Array(methods.values)
+            }
+        }
+        guard let depositTypeId = depositPaymentMethodTypeId(for: method, currencyId: currencyId) else {
+            ToastManager.shared.show(type: .error, message: "This payment method is not available for the selected currency.")
+            return nil
+        }
 
         isConfirmUrlLoading = true
         defer { isConfirmUrlLoading = false }
-        var request = DepositConfirmUrlRequest(currencyId: currencyId, paymentMethod: method.id, amount: amount, wireTransferType: nil)
+        var request = DepositConfirmUrlRequest(currencyId: currencyId, paymentMethod: depositTypeId, amount: amount, wireTransferType: nil)
         if method.type == .wire, let wireType = selectedWireTransferType {
             request.wireTransferType = wireType
         }
@@ -302,39 +366,47 @@ import UIKit
         }
     }
 
-    private func mapDepositPaymentMethod(_ item: DepositPaymentMethodItem) -> WithdrawalSettingItem {
-        WithdrawalSettingItem(
-            id: item.id,
-            paymentMethodId: item.id,
-            label: item.name,
-            img: "",
-            email: nil,
-            phone: nil,
-            zelleId: nil,
-            wiseTag: nil,
-            accountName: nil,
-            accountNumber: nil,
-            bankName: nil,
-            branchName: nil,
-            branchCity: nil,
-            billingAddress: nil,
-            swiftCode: nil,
-            country: nil
-        )
-    }
-
-    var filteredPaymentMethods: [WithdrawalSettingItem] {
-        guard !paymentMethodSearchText.isEmpty else { return availablePaymentMethods }
+    func filteredPaymentMethods(searchText: String) -> [WithdrawalSettingItem] {
+        guard !searchText.isEmpty else { return availablePaymentMethods }
         return availablePaymentMethods.filter { method in
-            let matchesLabel = method.label.localizedCaseInsensitiveContains(paymentMethodSearchText)
-            let matchesEmail = method.email?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
-            let matchesPhone = method.phone?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
-            let matchesZelle = method.zelleId?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
-            let matchesWise = method.wiseTag?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
-            let matchesAccount = method.accountName?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
-            let matchesBank = method.bankName?.localizedCaseInsensitiveContains(paymentMethodSearchText) ?? false
+            let matchesLabel = method.label.localizedCaseInsensitiveContains(searchText)
+            let matchesEmail = method.email?.localizedCaseInsensitiveContains(searchText) ?? false
+            let matchesPhone = method.phone?.localizedCaseInsensitiveContains(searchText) ?? false
+            let matchesZelle = method.zelleId?.localizedCaseInsensitiveContains(searchText) ?? false
+            let matchesWise = method.wiseTag?.localizedCaseInsensitiveContains(searchText) ?? false
+            let matchesAccount = method.accountName?.localizedCaseInsensitiveContains(searchText) ?? false
+            let matchesBank = method.bankName?.localizedCaseInsensitiveContains(searchText) ?? false
             return matchesLabel || matchesEmail || matchesPhone || matchesZelle || matchesWise || matchesAccount || matchesBank
         }
+    }
+
+    var paymentMethodsEmptyTitleText: String {
+        isPaymentMethodsLoading ? "Loading..." : "No payment methods available"
+    }
+
+    var paymentMethodsEmptySubTitleText: String {
+        isPaymentMethodsLoading
+            ? "Please wait while we load your payment methods."
+            : "Add a payment method to continue with your transaction."
+    }
+
+    /// Call before pushing to Withdrawal Settings so that when user returns, payment methods are refreshed.
+    func markPaymentMethodsNeedsRefreshOnAppear() {
+        needsPaymentMethodsRefreshOnAppear = true
+    }
+
+    /// Call from selection screen onAppear; refreshes payment methods if user just returned from adding/editing in Withdrawal Settings.
+    func refreshPaymentMethodsIfNeededOnAppear() async {
+        guard needsPaymentMethodsRefreshOnAppear else { return }
+        needsPaymentMethodsRefreshOnAppear = false
+        await loadPaymentMethods(force: true, setPreference: false)
+    }
+
+    /// Ensures payment methods are loaded when opening the selection screen (same pattern as Withdraw).
+    func ensurePaymentMethodsLoaded() async {
+        guard selectedCurrency != nil else { return }
+        guard availablePaymentMethods.isEmpty else { return }
+        await loadPaymentMethods(force: false, setPreference: false)
     }
 
     func paymentMethodTitle(for method: WithdrawalSettingItem) -> String {
