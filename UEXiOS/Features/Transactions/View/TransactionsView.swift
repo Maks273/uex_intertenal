@@ -17,7 +17,7 @@ struct TransactionsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 16) {
-                Text("History of transactions")
+                Text("History of Transactions")
                     .customFont(font: .robotoBold, size: .title2)
                     .foregroundStyle(.primaryText)
                     .multilineTextAlignment(.center)
