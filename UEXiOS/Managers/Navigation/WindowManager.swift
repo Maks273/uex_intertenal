@@ -23,6 +23,7 @@ final class WindowManager: ObservableObject {
         NotificationCenter.default.publisher(for: .forceLogout)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
+                ToastManager.shared.show(type: .error, message: "Session expired. Please sign in again.")
                 self?.currentWindow = .launch
             }
             .store(in: &cancellables)
