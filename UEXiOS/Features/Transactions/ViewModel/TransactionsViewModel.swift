@@ -9,10 +9,10 @@ import Foundation
 import Combine
 
 enum TimelineTransactionInterval: String, CaseIterable {
-    case overTime = "Over time"
+    case overTime = "Earlier"
     case today = "Today"
     case yesterday = "Yesterday"
-    case four = "Date range"
+    case four = "Date Range"
 }
 
 enum FilterSheetType {
@@ -22,15 +22,15 @@ enum FilterSheetType {
     
     var title: String {
         switch self {
-        case .currency: return "Select currencies"
-        case .status: return "Select status"
-        case .type: return "Select type"
+        case .currency: return "Select Currencies"
+        case .status: return "Select Status"
+        case .type: return "Select Type"
         }
     }
     
     var headerTitle: String {
         switch self {
-        case .currency: return "All currency"
+        case .currency: return "All Currency"
         case .status: return "All Status"
         case .type: return "All Type"
         }
@@ -55,7 +55,7 @@ enum FilterSheetType {
     @Published var selectedStatus: String? = nil
     @Published var selectedType: String? = nil
     @Published private(set) var metadata: TransactionMetadata?
-    @Published var selectedCurrencyFilter: String = "All currency"
+    @Published var selectedCurrencyFilter: String = "All Currency"
     @Published var selectedStatusFilter: String = "All Status"
     @Published var selectedTypeFilter: String = "All Type"
     @Published var selectedCurrencyOption: ExchangeCurrency?
