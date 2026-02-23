@@ -100,7 +100,7 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
                 Spacer(minLength: 8)
                 Text(viewModel.feeTextForPaymentMethod(item))
                     .customFont(font: .robotoRegular, size: .body)
-                    .foregroundStyle(.secondaryText)
+                    .foregroundStyle(.primaryText)
                     .lineLimit(1)
             }
             .padding(.horizontal, 20)

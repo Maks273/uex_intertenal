@@ -43,6 +43,11 @@ import UIKit
     let api: APIManagerProtocol
     private let preselectedCurrencyCode: String?
     private var needsPaymentMethodsRefreshOnAppear: Bool = false
+    private var cancellables = Set<AnyCancellable>()
+    /// Full list of fiat currencies from deposit/init (before filtering by payment method).
+    private var allFiatCurrencies: [CurrencyOption] = []
+    /// Currency IDs that support each payment method type (built from getDepositPaymentMethods per currency).
+    private var currencyIdsByPaymentMethodType: [CashPaymentMethodType: Set<Int>] = [:]
     /// Deposit API payment methods per currency (id + alias). Used to send deposit type id in fees-limit, not withdrawal setting's paymentMethodId.
     private var depositPaymentMethodsByCurrency: [Int: [DepositPaymentMethodItem]] = [:]
 
@@ -53,9 +58,10 @@ import UIKit
            let match = availableCurrencies.first(where: { $0.code.uppercased() == code }) {
             selectedCurrency = match
         }
+        setupBindings()
     }
 
-    /// Loads allowed fiat currencies from GET /api/v3/deposit/init (only type == "fiat").
+    /// Loads allowed fiat currencies from GET /api/v3/deposit/init (only type == "fiat"), withdrawal settings, and deposit payment methods per currency to filter currencies by payment method (same as Withdraw).
     func loadCurrencies() async {
         do {
             let response = try await api.getDepositInit()
@@ -64,9 +70,24 @@ import UIKit
             let previousCurrencyCode = selectedCurrency?.code.uppercased()
             let fiatOnly = list.filter { ($0.type ?? "").lowercased() == "fiat" }
             let source = fiatOnly.isEmpty ? list : fiatOnly
-            availableCurrencies = source.map { item in
+            let currencies = source.map { item in
                 CurrencyOption(id: UUID(), code: item.code, name: item.code, currencyId: item.id)
             }
+            allFiatCurrencies = currencies
+            availableCurrencies = currencies
+
+            // Load withdrawal settings so payment method dropdown is populated (like Withdraw).
+            let settingsResponse = try? await api.getWithdrawalSettings()
+            if let allSettings = settingsResponse?.data, !allSettings.isEmpty {
+                let list = allSettings.map { mapSetting($0) }
+                availablePaymentMethods = list.sorted(by: { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending })
+            }
+
+            // Build currencyIdsByPaymentMethodType so we can filter currencies by selected payment method.
+            await buildCurrencyIdsByPaymentMethodType(currencies: currencies)
+
+            // Apply payment-method filter and restore selection.
+            applyCurrencyFilter(for: selectedPaymentMethod)
             if let prevId = previousCurrencyId,
                let kept = availableCurrencies.first(where: { $0.currencyId == prevId }) {
                 selectedCurrency = kept
@@ -89,6 +110,77 @@ import UIKit
             // Keep default list on failure
         }
         await loadBalances()
+    }
+
+    /// Loads getDepositPaymentMethods for each currency and builds currencyIdsByPaymentMethodType (and depositPaymentMethodsByCurrency).
+    private func buildCurrencyIdsByPaymentMethodType(currencies: [CurrencyOption]) async {
+        var map: [CashPaymentMethodType: Set<Int>] = [:]
+        for type in CashPaymentMethodType.allCases {
+            map[type] = []
+        }
+        await withTaskGroup(of: (Int, [DepositPaymentMethodItem]).self) { group in
+            for currency in currencies {
+                guard let currencyId = currency.currencyId else { continue }
+                group.addTask {
+                    let dict = (try? await self.api.getDepositPaymentMethods(currencyId: currencyId))?.data?.paymentMethods
+                    let methodList = dict.map { Array($0.values) } ?? []
+                    return (currencyId, methodList)
+                }
+            }
+            for await (currencyId, items) in group {
+                depositPaymentMethodsByCurrency[currencyId] = items
+                for item in items {
+                    if let type = paymentMethodType(for: item) {
+                        map[type, default: []].insert(currencyId)
+                    }
+                }
+            }
+        }
+        currencyIdsByPaymentMethodType = map
+    }
+
+    /// Maps a deposit API payment method item to app CashPaymentMethodType (by alias/name).
+    private func paymentMethodType(for item: DepositPaymentMethodItem) -> CashPaymentMethodType? {
+        let a = (item.alias ?? item.name).lowercased()
+        for type in CashPaymentMethodType.allCases {
+            let aliases = depositAliasForPaymentMethodType(type)
+            if aliases.contains(where: { a.contains($0) || $0.contains(a) }) {
+                return type
+            }
+        }
+        return nil
+    }
+
+    /// Filters availableCurrencies by selected payment method (same as Withdraw). When method is nil, shows all fiat currencies.
+    private func applyCurrencyFilter(for method: WithdrawalSettingItem?) {
+        guard !allFiatCurrencies.isEmpty else { return }
+        if let method = method, let allowedIds = currencyIdsByPaymentMethodType[method.type], !allowedIds.isEmpty {
+            availableCurrencies = allFiatCurrencies.filter { cur in
+                guard let id = cur.currencyId else { return false }
+                return allowedIds.contains(id)
+            }
+        } else {
+            availableCurrencies = allFiatCurrencies
+        }
+        if let selected = selectedCurrency,
+           !availableCurrencies.contains(where: { $0.currencyId == selected.currencyId }) {
+            selectedCurrency = availableCurrencies.first
+            amountText = ""
+        }
+        feesLimitData = nil
+    }
+
+    private func setupBindings() {
+        $selectedPaymentMethod
+            .removeDuplicates(by: { $0?.id == $1?.id })
+            .sink { [weak self] method in
+                guard let self else { return }
+                self.applyCurrencyFilter(for: method)
+                if method != nil {
+                    self.amountText = ""
+                }
+            }
+            .store(in: &cancellables)
     }
 
     /// Loads balances from GET /api/balances for available balance display.
@@ -201,6 +293,10 @@ import UIKit
             let depositResponse = try? await api.getDepositPaymentMethods(currencyId: currencyId)
             if let methods = depositResponse?.data?.paymentMethods {
                 depositPaymentMethodsByCurrency[currencyId] = Array(methods.values)
+            }
+            // Filter to only payment methods supported for this currency (same as Withdraw: currency filters methods).
+            availablePaymentMethods = availablePaymentMethods.filter { method in
+                depositPaymentMethodTypeId(for: method, currencyId: currencyId) != nil
             }
             if setPreference {
                 let stillInList = previousSelection.flatMap { cur in availablePaymentMethods.first(where: { $0.id == cur.id }) }

@@ -77,11 +77,21 @@ struct DepositFeesLimitRequest: Encodable {
     let currencyId: Int
     let paymentMethodId: Int
     let amount: String
+    /// When true, backend may return fee/total in UEXC (e.g. for Buy Crypto when user pays fee in UEXC).
+    let feeOtherCurrency: Bool?
 
     enum CodingKeys: String, CodingKey {
         case currencyId = "currency_id"
         case paymentMethodId = "payment_method_id"
         case amount
+        case feeOtherCurrency = "fee_other_currency"
+    }
+
+    init(currencyId: Int, paymentMethodId: Int, amount: String, feeOtherCurrency: Bool? = nil) {
+        self.currencyId = currencyId
+        self.paymentMethodId = paymentMethodId
+        self.amount = amount
+        self.feeOtherCurrency = feeOtherCurrency
     }
 }
 

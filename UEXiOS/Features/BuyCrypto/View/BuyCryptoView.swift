@@ -63,9 +63,19 @@ struct BuyCryptoView: View {
             guard viewModel.api != nil else { return }
             Task { await viewModel.loadExchangeRate() }
         }
+        .onChange(of: viewModel.feePaymentOption) { _, _ in
+            guard viewModel.api != nil else { return }
+            Task { await viewModel.loadFeesLimit() }
+            Task { await viewModel.loadExchangeRate() }
+        }
         .fullScreenCover(isPresented: $viewModel.showPaymentMethodSheet) {
             BuyCryptoChoosePaymentMethodSheetView(viewModel: viewModel)
                 .presentationBackground(.clear)
+        }
+        .onChange(of: viewModel.showPaymentMethodSheet) { _, isShowing in
+            guard !isShowing, viewModel.canExecuteExchangeWithBalance else { return }
+            viewModel.reviewOrder()
+            router.push(.buyCryptoConfirm(viewModel))
         }
         .fullScreenCover(isPresented: $showPayCurrencyPicker) {
             CurrencyPickerPopoverView(
@@ -242,14 +252,34 @@ struct BuyCryptoView: View {
                     showsClose: false,
                     showsBuyButton: true,
                     onBuy: {
-                        let buyVm = BuyCryptoViewModel()
-                        buyVm.api = viewModel.api
-                        router.push(.buyCrypto(buyVm))
+                        let amount = viewModel.payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let hasAmount = !amount.isEmpty && (Double(amount) ?? 0) > 0
+                        if !hasAmount {
+                            let buyVm = BuyCryptoViewModel(preselectedReceiveCryptoCode: "UEXC")
+                            buyVm.api = viewModel.api
+                            router.push(.buyCrypto(buyVm))
+                            return
+                        }
+                        let exchangeVm = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
+                        let fromCode = viewModel.selectedPayCurrency?.code ?? "USD"
+                        let feeInUexc = viewModel.feePaymentOption == .uexc
+                        Task {
+                            await exchangeVm.prepareForConfirmFromBuyCrypto(fromCode: fromCode, fromAmount: amount, feeInUEXC: feeInUexc)
+                            await MainActor.run {
+                                if exchangeVm.currentStep == 2 {
+                                    router.push(.exchangeConfirm(exchangeVm))
+                                } else {
+                                    let buyVm = BuyCryptoViewModel(preselectedReceiveCryptoCode: "UEXC")
+                                    buyVm.api = viewModel.api
+                                    router.push(.buyCrypto(buyVm))
+                                }
+                            }
+                        }
                     }
                 )
                 .padding(.vertical, 8)
                 .padding(.horizontal, -8)
-            } else if viewModel.showFeeInfoBanner {
+            } else if !viewModel.isReceivingUexc, viewModel.showFeeInfoBanner {
                 FeeBannerView(
                     text: "Pay fees in UEXC and save on exchange costs.",
                     imageURL: viewModel.uexcLogoUrl,
@@ -268,7 +298,10 @@ struct BuyCryptoView: View {
     }
 
     private var buyCryptoFeeOptions: [FeeOptionItem] {
-        BuyCryptoFeePaymentOption.allCases.map { option in
+        let options: [BuyCryptoFeePaymentOption] = viewModel.isReceivingUexc
+            ? [.usd]
+            : BuyCryptoFeePaymentOption.allCases
+        return options.map { option in
             FeeOptionItem(
                 id: option.rawValue,
                 title: option.rawValue,
@@ -279,7 +312,7 @@ struct BuyCryptoView: View {
     }
 
     private var reviewOrderButton: some View {
-        PrimaryActionButton(title: "Review order", systemImageName: "chevron.right") {
+        PrimaryActionButton(title: "Review order", systemImageName: "chevron.right", isDisabled: !viewModel.isReviewOrderEnabled) {
             viewModel.reviewOrder()
             router.push(.buyCryptoConfirm(viewModel))
         }
