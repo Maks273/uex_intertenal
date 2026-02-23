@@ -85,6 +85,12 @@ class LoggedInViewModel: ObservableObject {
                 shouldNavigateTo2FASetup = true
             }
         } catch {
+            if (error as? APIError)?.statusCode == 401 {
+                KeychainManager.shared.logout()
+                NotificationCenter.default.post(name: .forceLogout, object: nil)
+                windowManager.currentWindow = .launch
+                return
+            }
             errorMessage = APIError.userFacingMessage(from: error)
         }
     }
