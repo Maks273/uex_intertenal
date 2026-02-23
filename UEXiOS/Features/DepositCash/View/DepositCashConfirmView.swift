@@ -116,6 +116,11 @@ struct DepositCashConfirmView: View {
                     viewModel.confirmWebViewURL = nil
                     viewModel.depositCompleted = true
                     router.push(.depositCashComplete(viewModel))
+                },
+                onPaymentError: { message in
+                    presentURL = nil
+                    viewModel.confirmWebViewURL = nil
+                    ToastManager.shared.show(type: .error, message: message)
                 }
             )
             .environmentObject(router)
