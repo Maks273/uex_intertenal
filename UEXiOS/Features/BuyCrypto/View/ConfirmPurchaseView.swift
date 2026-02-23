@@ -67,6 +67,11 @@ struct ConfirmPurchaseView: View {
                             router.push(.exchangeComplete(exchangeVM))
                         }
                     }
+                },
+                onPaymentError: { message in
+                    presentURL = nil
+                    viewModel.confirmWebViewURL = nil
+                    ToastManager.shared.show(type: .error, message: message)
                 }
             )
             .environmentObject(router)
