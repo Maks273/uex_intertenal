@@ -84,7 +84,7 @@ struct WithdrawCashView: View {
                             uexcImageURL: viewModel.uexcLogoUrl,
                             uexcCurrencyCode: "UEXC",
                             onBuyUexc: {
-                                let buyVm = BuyCryptoViewModel()
+                                let buyVm = BuyCryptoViewModel(preselectedReceiveCryptoCode: "UEXC")
                                 buyVm.api = viewModel.api
                                 router.push(.buyCrypto(buyVm))
                             }

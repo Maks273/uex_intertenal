@@ -13,8 +13,13 @@ final class BuyCryptoViewModel: ObservableObject {
     @Published var payAmount: String = ""
     @Published var payCurrency: String = "USD"
     @Published var receiveAmount: String = ""
-    @Published var receiveCryptoCode: String = "USDT"
+    @Published var receiveCryptoCode: String
     var receiveCryptoLogoUrl: URL?
+
+    /// When opening from "Buy UEXC" (e.g. Withdraw fee banner), pass "UEXC" so the next screen preselects UEXC as the crypto to receive.
+    init(preselectedReceiveCryptoCode: String? = nil) {
+        self.receiveCryptoCode = preselectedReceiveCryptoCode ?? "USDT"
+    }
 
     // MARK: - Rate
     @Published var rateText: String = "Rate: —"
@@ -97,6 +102,11 @@ final class BuyCryptoViewModel: ObservableObject {
 
     var hasUsdBalance: Bool { usdBalanceAmount > 0 }
 
+    /// True when the crypto to receive is UEXC. When buying UEXC, we hide the "pay fee in UEXC" option.
+    var isReceivingUexc: Bool {
+        (selectedReceiveCurrency?.code ?? receiveCryptoCode).uppercased() == "UEXC"
+    }
+
     /// Balance of the selected pay currency (for "Pay with balance" in sheet).
     var balanceForSelectedPayCurrencyDisplayText: String {
         let code = selectedPayCurrency?.code ?? payCurrency
@@ -116,6 +126,25 @@ final class BuyCryptoViewModel: ObservableObject {
         return d > 0
     }
 
+    /// True when pay-with-balance is selected and balance is at least the entered pay amount (so we can execute exchange).
+    var hasSufficientBalanceForPayAmount: Bool {
+        guard payWithBalanceSelected,
+              let cid = selectedPayCurrency?.currencyId,
+              let balanceDecimal = balanceByCurrencyId[cid].flatMap({ parseDecimal($0) }),
+              let amountDecimal = parseDecimal(payAmount.trimmingCharacters(in: .whitespacesAndNewlines)),
+              amountDecimal > 0 else { return false }
+        return balanceDecimal >= amountDecimal
+    }
+
+    /// True when user chose Pay with balance and we can run the exchange immediately (sufficient balance, amount/receive set).
+    var canExecuteExchangeWithBalance: Bool {
+        guard payWithBalanceSelected, hasSufficientBalanceForPayAmount else { return false }
+        guard selectedPayCurrency != nil, selectedReceiveCurrency != nil else { return false }
+        let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else { return false }
+        return !isUexcFeeInsufficient
+    }
+
     /// Fee text for sheet row (estimated % or formatted fee); falls back to item.feeText.
     func feeTextForPaymentMethod(_ item: BuyCryptoPaymentMethodItem) -> String {
         guard let mid = item.depositMethodId else { return item.feeText }
@@ -132,8 +161,22 @@ final class BuyCryptoViewModel: ObservableObject {
         receiveCurrencies.first(where: { $0.code.uppercased() == "UEXC" })?.logoUrl
     }
 
-    /// Can proceed to Review order: payment method (or balance), amount, rate/fees loaded.
+    /// True when user chose to pay fee in UEXC but their UEXC balance is less than the fee amount.
+    var isUexcFeeInsufficient: Bool {
+        guard feePaymentOption == .uexc else { return false }
+        guard let data = feesLimitData else { return false }
+        let feeAmount: Decimal? = data.formattedTotalFees.flatMap { parseDecimal($0) }
+            ?? data.totalFees.map { Decimal($0) }
+        guard let fee = feeAmount, fee > 0 else { return false }
+        guard let uexcId = receiveCurrencies.first(where: { $0.code.uppercased() == "UEXC" })?.id else { return false }
+        let balanceStr = balanceByCurrencyId[uexcId]?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let balance = parseDecimal(balanceStr) ?? 0
+        return balance < fee
+    }
+
+    /// Can proceed to Review order: payment method (or balance), amount, rate/fees loaded; not when UEXC fee insufficient.
     var isReviewOrderEnabled: Bool {
+        guard !isUexcFeeInsufficient else { return false }
         guard selectedPayCurrency != nil, selectedReceiveCurrency != nil else { return false }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else { return false }
@@ -215,6 +258,9 @@ final class BuyCryptoViewModel: ObservableObject {
                     selectedReceiveCurrency = m
                     receiveCryptoCode = m.code
                     receiveCryptoLogoUrl = m.logoUrl
+                    if m.code.uppercased() == "UEXC" {
+                        feePaymentOption = .usd
+                    }
                 }
             }
         } catch {
@@ -279,30 +325,52 @@ final class BuyCryptoViewModel: ObservableObject {
     }
 
     // MARK: - Load fees (deposit fees-limit)
+    /// Uses selected payment method, or when "Pay with balance" is selected, the first available deposit method (for fee/limit display and UEXC insufficient check).
     func loadFeesLimit() async {
         guard let api = api,
-              let currencyId = selectedPayCurrency?.currencyId,
-              let methodId = selectedPaymentMethod?.depositMethodId else {
+              let currencyId = selectedPayCurrency?.currencyId else {
             feesLimitData = nil
+            totalFeeText = "—"
+            totalChargedText = "—"
+            return
+        }
+        let methodId = selectedPaymentMethod?.depositMethodId
+            ?? (payWithBalanceSelected ? apiPaymentMethods.first?.depositMethodId : nil)
+        guard let methodId = methodId else {
+            feesLimitData = nil
+            totalFeeText = "—"
+            totalChargedText = "—"
             return
         }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !amount.isEmpty, Double(amount) != nil else {
             feesLimitData = nil
+            totalFeeText = "—"
+            totalChargedText = "—"
             return
         }
         isFeesLoading = true
         defer { isFeesLoading = false }
         do {
-            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: methodId, amount: amount)
+            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: methodId, amount: amount, feeOtherCurrency: feePaymentOption == .uexc)
             let response = try await api.getDepositFeesLimit(request: request)
             feesLimitData = response.data
             if let data = response.data {
-                totalFeeText = data.formattedTotalFees.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalFeeText
-                totalChargedText = data.formattedTotalAmount.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalChargedText
+                if feePaymentOption == .uexc {
+                    let feeLabel = (data.currencyCode?.uppercased() == "UEXC" ? (data.currencyCode ?? "UEXC") : "UEXC")
+                    totalFeeText = data.formattedTotalFees.map { "\(feeLabel) \($0)" } ?? "UEXC —"
+                    let payCode = selectedPayCurrency?.code ?? "USD"
+                    let principalAmount = data.formattedAmount ?? data.amount ?? amount
+                    totalChargedText = "\(payCode) \(principalAmount)"
+                } else {
+                    totalFeeText = data.formattedTotalFees.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalFeeText
+                    totalChargedText = data.formattedTotalAmount.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalChargedText
+                }
             }
         } catch {
             feesLimitData = nil
+            totalFeeText = "—"
+            totalChargedText = "—"
             ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
         }
     }
@@ -415,6 +483,9 @@ final class BuyCryptoViewModel: ObservableObject {
     func selectReceiveCurrency(_ currency: ExchangeCurrency) {
         selectedReceiveCurrency = currency
         syncDisplayFromSelection()
+        if currency.code.uppercased() == "UEXC" {
+            feePaymentOption = .usd
+        }
     }
 
     func selectPaymentMethod(_ item: BuyCryptoPaymentMethodItem) {
@@ -424,7 +495,7 @@ final class BuyCryptoViewModel: ObservableObject {
     }
 
     func selectPayWithBalance() {
-        guard hasUsdBalance else { return }
+        guard hasBalanceForSelectedPayCurrency else { return }
         payWithBalanceSelected = true
         selectedPaymentMethod = nil
         showPaymentMethodSheet = false
@@ -450,6 +521,12 @@ final class BuyCryptoViewModel: ObservableObject {
             receiveCryptoCode = c.code
             receiveCryptoLogoUrl = c.logoUrl
         }
+    }
+
+    private func parseDecimal(_ value: String?) -> Decimal? {
+        guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+        let sanitized = value.replacingOccurrences(of: ",", with: "")
+        return Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX"))
     }
 }
 

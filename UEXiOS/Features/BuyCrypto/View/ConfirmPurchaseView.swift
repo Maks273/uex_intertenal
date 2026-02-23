@@ -112,13 +112,13 @@ struct ConfirmPurchaseView: View {
         KeyValueListView(backgroundColor: .clear) {
             KeyValueRowView(title: "Payment Method", value: viewModel.paymentMethodLabel + (viewModel.paymentMethodDetailLabel.isEmpty ? "" : " / \(viewModel.paymentMethodDetailLabel)"), showsDivider: true)
             KeyValueRowView(title: "You pay", value: viewModel.youPaySummaryText, showsDivider: true)
-            KeyValueRowView(title: "Fees", value: "USD \(viewModel.totalFeeText.dropFirst())", showsDivider: false)
+            KeyValueRowView(title: "Fees", value: viewModel.totalFeeText, showsDivider: false)
         }
     }
 
     private var totalChargedRow: some View {
         BottomSummaryContainer(title: "Total Charged",
-                               value: "USD \(viewModel.totalChargedText.dropFirst())")
+                               value: viewModel.totalChargedText)
     }
 
     private var disclaimerText: some View {
@@ -138,6 +138,7 @@ struct ConfirmPurchaseView: View {
                 if viewModel.payWithBalanceSelected {
                     await viewModel.executeExchangeAfterDeposit()
                     if viewModel.step == .complete {
+                        router.pop()
                         let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
                         exchangeVM.configureAsPurchaseComplete(
                             youReceived: viewModel.youReceiveSummaryText,

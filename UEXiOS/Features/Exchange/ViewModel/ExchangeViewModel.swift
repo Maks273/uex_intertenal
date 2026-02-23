@@ -526,6 +526,17 @@ struct PurchaseCompleteDisplay {
         currentStep -= 1
         searchText = ""
     }
+
+    func prepareForConfirmFromBuyCrypto(fromCode: String, fromAmount: String, feeInUEXC: Bool) async {
+        configurePreselectedCurrencies(fromCode: fromCode, toCode: "UEXC")
+        self.fromAmount = fromAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        feeOtherCurrency = feeInUEXC
+        await loadCurrencies()
+        await calculateRate()
+        if selectedFromCurrency != nil, selectedToCurrency != nil, !self.fromAmount.isEmpty, exchangeRate != nil {
+            currentStep = 2
+        }
+    }
     
     // MARK: - Exchange Methods
     private func createExchange() async {

@@ -170,25 +170,19 @@ enum WithdrawActionContext {
         return withdrawalLimitsDay?.residue ?? "0"
     }
     
-    /// Fee options from API (e.g. UEXC, USD); used to build chips like Confirm Exchange.
+    /// Fee options: always show both UEXC and withdrawal currency so user can switch (API may return only one option depending on current selection).
     var feeOptions: [FeeOptionItem] {
-        guard let list = limitInfo?.feeOtherCurrency, !list.isEmpty else {
+        guard limitInfo != nil else {
             return [
                 FeeOptionItem(id: "uexc", title: FeePaymentOption.uexc.rawValue, isSelected: selectedFeePayment == .uexc, onSelect: { [weak self] in self?.selectedFeePayment = .uexc }),
                 FeeOptionItem(id: "fiat", title: FeePaymentOption.usd.rawValue, isSelected: selectedFeePayment == .usd, onSelect: { [weak self] in self?.selectedFeePayment = .usd })
             ]
         }
-        return list.map { item in
-            let isUexc = item.code.uppercased() == "UEXC"
-            return FeeOptionItem(
-                id: "\(item.id)",
-                title: item.code,
-                isSelected: (isUexc && selectedFeePayment == .uexc) || (!isUexc && selectedFeePayment == .usd),
-                onSelect: { [weak self] in
-                    self?.selectedFeePayment = isUexc ? .uexc : .usd
-                }
-            )
-        }
+        // Always show both options so selecting UEXC does not hide the option to pay in withdrawal currency.
+        return [
+            FeeOptionItem(id: "uexc", title: FeePaymentOption.uexc.rawValue, isSelected: selectedFeePayment == .uexc, onSelect: { [weak self] in self?.selectedFeePayment = .uexc }),
+            FeeOptionItem(id: "fiat", title: selectedCurrencyCode, isSelected: selectedFeePayment == .usd, onSelect: { [weak self] in self?.selectedFeePayment = .usd })
+        ]
     }
 
     struct FeeDisplay {
@@ -205,13 +199,24 @@ enum WithdrawActionContext {
         }
     }
 
+    /// Total fee in the selected payment currency (UEXC or withdrawal currency). Must match the selected fee option.
     var totalFeeText: String {
-        let items = feeDisplayItems
-        guard !items.isEmpty else {
-            guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return "-" }
-            return "\(selectedCurrencyCode) \(feeValue.formattedDecimalCompact())"
+        if selectedFeePayment == .uexc {
+            if let list = limitInfo?.feeOtherCurrency,
+               let item = list.first(where: { $0.code.uppercased() == "UEXC" }),
+               !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return "\(item.code) \(item.amount.formattedDecimal())"
+            }
+            if let totalFee = limitInfo?.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return "UEXC \(totalFee.formattedDecimal())"
+            }
+            return "UEXC -"
         }
-        return items.map { "\($0.formattedAmount) \($0.code)" }.joined(separator: ", ")
+        if let list = limitInfo?.feeOtherCurrency, let item = list.first(where: { $0.code.uppercased() != "UEXC" }), !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "\(item.code) \(item.amount.formattedDecimal())"
+        }
+        guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return "-" }
+        return "\(selectedCurrencyCode) \(feeValue.formattedDecimalCompact())"
     }
 
     /// Fee payment chips are clickable whenever we have limit info (user chose method, currency and amount).
@@ -232,11 +237,19 @@ enum WithdrawActionContext {
     }
 
     var feeText: String {
-        if let list = limitInfo?.feeOtherCurrency, !list.isEmpty {
-            let isUexc = selectedFeePayment == .uexc
-            if let item = list.first(where: { isUexc ? $0.code.uppercased() == "UEXC" : $0.code.uppercased() != "UEXC" }) {
+        if selectedFeePayment == .uexc {
+            if let list = limitInfo?.feeOtherCurrency,
+               let item = list.first(where: { $0.code.uppercased() == "UEXC" }),
+               !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 return "\(item.code) \(item.amount.formattedDecimal())"
             }
+            if let totalFee = limitInfo?.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return "UEXC \(totalFee.formattedDecimal())"
+            }
+            return "UEXC -"
+        }
+        if let list = limitInfo?.feeOtherCurrency, let item = list.first(where: { $0.code.uppercased() != "UEXC" }), !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "\(item.code) \(item.amount.formattedDecimal())"
         }
         guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return "-" }
         let sanitized = feeValue.replacingOccurrences(of: ",", with: "")
@@ -252,8 +265,14 @@ enum WithdrawActionContext {
     
     var totalText: String {
         let amount = apiAmountDecimal ?? 0
-        let fee = feeDecimal ?? 0
-        let total = amount + fee
+        // When fee is paid in UEXC, total is only the withdrawal amount (in withdrawal currency); fee is in another currency and shown separately.
+        let total: Decimal
+        if selectedFeePayment == .uexc {
+            total = amount
+        } else {
+            let fee = feeDecimal ?? 0
+            total = amount + fee
+        }
         let formatted = NSDecimalNumber(decimal: total).stringValue
         return "\(selectedCurrencyCode) \(formatAmount(formatted))"
     }
@@ -295,8 +314,17 @@ enum WithdrawActionContext {
         return amount > 0
     }
 
+    /// True when user chose to pay fee in UEXC but their UEXC balance is less than the fee amount.
+    var isUexcFeeInsufficient: Bool {
+        guard selectedFeePayment == .uexc else { return false }
+        guard let feeRequired = feeDecimal, feeRequired > 0 else { return false }
+        let uexcBalanceStr = balances.first(where: { $0.currency.code.uppercased() == "UEXC" })?.balance
+        let uexcBalance = parseDecimal(uexcBalanceStr) ?? 0
+        return uexcBalance < feeRequired
+    }
+
     var isReviewOrderDisabled: Bool {
-        isLimitExceeded || isBalanceInsufficient
+        isLimitExceeded || isBalanceInsufficient || isUexcFeeInsufficient
     }
 
     func paymentMethodAlertMessage(for context: WithdrawActionContext) -> String? {

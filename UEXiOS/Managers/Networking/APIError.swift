@@ -28,6 +28,13 @@ enum APIError: Error {
                     return "Server error (Code: \(statusCode))"
                 }
                 
+                // For 4xx, prefer root "message" so backend messages (e.g. "UEXC is being upgraded - please try again later") are always shown
+                if statusCode >= 400, statusCode < 500,
+                   let dict = json as? [String: Any],
+                   let message = dict["message"] as? String, !message.isEmpty {
+                    return message
+                }
+                
                 // Try DataContainer format: { "data": { "errors": [...] }, "status": false }
                 if let dict = json as? [String: Any],
                    let dataDict = dict["data"] as? [String: Any],
