@@ -15,7 +15,7 @@ enum ToastType {
         case .success: return "circle_check_fill_ic"
         case .warning: return "circle_alert_fill_ic"
         case .error: return "circle_x_fill_ic"
-        case .info: return "info_fill_ic"
+        case .info: return "info-fill"
         }
     }
     
