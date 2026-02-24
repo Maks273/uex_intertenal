@@ -12,17 +12,28 @@ struct DashboardView: View {
     @StateObject private var viewModel: DashboardViewModel
     @StateObject private var exchangeViewModel: ExchangeViewModel
     @Binding private var activeActionSheet: DashboardActionSheetItem?
-    
-    init(viewModel: DashboardViewModel, activeActionSheet: Binding<DashboardActionSheetItem?> = .constant(nil)) {
+    private var onDepositCash: (() -> Void)?
+    private var onReceiveCrypto: (() -> Void)?
+
+    init(
+        viewModel: DashboardViewModel,
+        activeActionSheet: Binding<DashboardActionSheetItem?> = .constant(nil),
+        onDepositCash: (() -> Void)? = nil,
+        onReceiveCrypto: (() -> Void)? = nil
+    ) {
         _viewModel = StateObject(wrappedValue: viewModel)
         _exchangeViewModel = StateObject(wrappedValue: ExchangeViewModel(api: viewModel.api))
         _activeActionSheet = activeActionSheet
+        self.onDepositCash = onDepositCash
+        self.onReceiveCrypto = onReceiveCrypto
     }
     
     var body: some View {
         PaddedScrollView(isFixedHeight: true, verticalPadding: 15, horizontalPadding: 15) {
-            VStack(alignment: .center, spacing: 35) {
+            VStack(alignment: .center, spacing: 17) {
                 headerSection
+                
+                depositWithdrawSection
                 
                 CreateExchangeOrderView(
                     viewModel: exchangeViewModel,
@@ -39,9 +50,6 @@ struct DashboardView: View {
                 Spacer()
             }
         }
-        .overlay(alignment: .bottom, content: {
-            depositWithdrawSection
-        })
         .task {
             async let loadExchangeCurrencies: Void = exchangeViewModel.loadCurrencies()
             async let loadHeader: Void = viewModel.loadHeaderData()
@@ -98,20 +106,24 @@ struct DashboardView: View {
     
     private var depositWithdrawSection: some View {
         HStack(alignment: .center, spacing: 14) {
-            actionButton(title: "Deposit", icon: Image(.arrowLeftdownWhiteIc)) {
-                withAnimation(.easeInOut) {
-                    activeActionSheet = .deposit
+            actionButton(title: "Deposit Cash", icon: Image(.arrowLeftdownWhiteIc)) {
+                if let onDepositCash {
+                    onDepositCash()
+                } else {
+                    withAnimation(.easeInOut) { activeActionSheet = .deposit }
                 }
             }
-            actionButton(title: "Withdraw", icon: Image(.withdrawDashboardIc)) {
-                withAnimation(.easeInOut) {
-                    activeActionSheet = .withdraw
+            actionButton(title: "Receive Crypto", icon: Image(.receiveCryptoIc)) {
+                if let onReceiveCrypto {
+                    onReceiveCrypto()
+                } else {
+                    withAnimation(.easeInOut) { activeActionSheet = .withdraw }
                 }
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 20)
-        .padding(.bottom, TabBarView.height + 10)
+        //.padding(.bottom, TabBarView.height + 10)
     }
     
     private func actionButton(title: String, icon: Image, action: @escaping () -> Void) -> some View {
