@@ -59,6 +59,9 @@ final class BuyCryptoViewModel: ObservableObject {
     @Published var confirmWebViewURL: URL?
     /// Fiat currency ids from deposit init (used to filter exchange list to crypto only).
     private var fiatCurrencyIds: Set<Int> = []
+    /// UEXC logo and id cached from exchange list (for fee banners / balance check); UEXC is excluded from receive list.
+    private var cachedUexcLogoUrl: URL?
+    private var cachedUexcCurrencyId: Int?
     /// Balance per currencyId from GET /api/balances (for MAX = full balance).
     @Published private(set) var balanceByCurrencyId: [Int: String] = [:]
     /// Estimated fee (e.g. percentage or formatted) per deposit method id for sheet display.
@@ -156,10 +159,8 @@ final class BuyCryptoViewModel: ObservableObject {
         selectedPayCurrency?.logo.flatMap { ImageManager.shared.imageUrl(for: $0) }
     }
 
-    /// UEXC logo URL for fee banners (from exchange currencies list).
-    var uexcLogoUrl: URL? {
-        receiveCurrencies.first(where: { $0.code.uppercased() == "UEXC" })?.logoUrl
-    }
+    /// UEXC logo URL for fee banners (cached from exchange list; UEXC is not in receive list).
+    var uexcLogoUrl: URL? { cachedUexcLogoUrl }
 
     /// True when user chose to pay fee in UEXC but their UEXC balance is less than the fee amount.
     var isUexcFeeInsufficient: Bool {
@@ -168,7 +169,7 @@ final class BuyCryptoViewModel: ObservableObject {
         let feeAmount: Decimal? = data.formattedTotalFees.flatMap { parseDecimal($0) }
             ?? data.totalFees.map { Decimal($0) }
         guard let fee = feeAmount, fee > 0 else { return false }
-        guard let uexcId = receiveCurrencies.first(where: { $0.code.uppercased() == "UEXC" })?.id else { return false }
+        guard let uexcId = cachedUexcCurrencyId else { return false }
         let balanceStr = balanceByCurrencyId[uexcId]?.trimmingCharacters(in: .whitespacesAndNewlines)
         let balance = parseDecimal(balanceStr) ?? 0
         return balance < fee
@@ -245,13 +246,20 @@ final class BuyCryptoViewModel: ObservableObject {
         defer { isReceiveCurrenciesLoading = false }
         do {
             let response = try await api.getExchangeCurrencies()
-            let all = response.data
-            let crypto = fiatCurrencyIds.isEmpty
+            let all = response.data ?? []
+            cachedUexcLogoUrl = all.first(where: { $0.code.uppercased() == "UEXC" })?.logoUrl
+            cachedUexcCurrencyId = all.first(where: { $0.code.uppercased() == "UEXC" })?.id
+            let base = fiatCurrencyIds.isEmpty
                 ? all
                 : all.filter { !fiatCurrencyIds.contains($0.id) }
+            let excludedCodes: Set<String> = ["UEXC", "$UEX"]
+            let crypto = base.filter { !excludedCodes.contains($0.code.uppercased()) }
             receiveCurrencies = crypto
-            if selectedReceiveCurrency == nil {
-                let match = crypto.first(where: { $0.code == receiveCryptoCode })
+            let needsSelection = selectedReceiveCurrency == nil
+                || (selectedReceiveCurrency != nil && excludedCodes.contains(selectedReceiveCurrency!.code.uppercased()))
+            if needsSelection {
+                let preselected = excludedCodes.contains(receiveCryptoCode.uppercased()) ? nil : receiveCryptoCode
+                let match = crypto.first(where: { $0.code == preselected })
                     ?? crypto.first(where: { $0.code == "USDT" })
                     ?? crypto.first
                 if let m = match {
