@@ -213,9 +213,9 @@ import UIKit
         selectedDepositPaymentMethod?.name ?? ""
     }
 
-    /// Email where user sends Zelle funds (user's email when available).
+    /// Email where user sends Zelle funds. Must be the address that can receive funds (Zelle only).
     var zelleDepositEmail: String {
-        (userEmail?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 } ?? "zellepay@uexapp.com"
+        "zellepay@uexapp.com"
     }
 
     /// For Zelle, the email to display on confirm screen (same as zelleDepositEmail).
@@ -465,12 +465,9 @@ import UIKit
         await loadPaymentMethods(force: false, setPreference: false)
     }
 
-    /// Display detail for a deposit method row (e.g. user email for Zelle).
+    /// Display detail for a deposit method row. No email/detail shown for Zelle in choose-payment-method flow.
     func depositPaymentMethodDetail(for method: DepositPaymentMethodItem) -> String? {
-        if isZelleDepositMethod(method) {
-            return (userEmail?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
-        }
-        return nil
+        nil
     }
 
     private func countryDisplayName(for countryId: Int?) -> String? {
