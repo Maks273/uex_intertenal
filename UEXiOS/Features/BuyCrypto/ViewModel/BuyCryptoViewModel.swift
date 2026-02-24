@@ -22,7 +22,7 @@ final class BuyCryptoViewModel: ObservableObject {
     }
 
     // MARK: - Rate
-    @Published var rateText: String = "Rate: —"
+    @Published var rateText: String = "—"
     @Published var rateUpdatedText: String = ""
 
     // MARK: - Payment method
@@ -110,29 +110,34 @@ final class BuyCryptoViewModel: ObservableObject {
         (selectedReceiveCurrency?.code ?? receiveCryptoCode).uppercased() == "UEXC"
     }
 
+    /// Currency id used for balance lookup: selected pay currency, or first matching by code (e.g. "USD").
+    private var effectivePayCurrencyId: Int? {
+        selectedPayCurrency?.currencyId
+            ?? payCurrencies.first(where: { $0.code == payCurrency })?.currencyId
+    }
+
     /// Balance of the selected pay currency (for "Pay with balance" in sheet).
     var balanceForSelectedPayCurrencyDisplayText: String {
         let code = selectedPayCurrency?.code ?? payCurrency
-        guard let cid = selectedPayCurrency?.currencyId else { return "0 \(code) available" }
+        guard let cid = effectivePayCurrencyId else { return "0 \(code) available" }
         let raw = balanceByCurrencyId[cid]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "0"
-        if raw.isEmpty || Double(raw.replacingOccurrences(of: ",", with: "")) == 0 {
-            return "0 \(code) available"
-        }
+        if raw.isEmpty { return "0 \(code) available" }
+        if let amount = parseDecimal(raw), amount <= 0 { return "0 \(code) available" }
         return "\(raw) \(code) available"
     }
 
     var hasBalanceForSelectedPayCurrency: Bool {
-        guard let cid = selectedPayCurrency?.currencyId,
-              let s = balanceByCurrencyId[cid]?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !s.isEmpty,
-              let d = Double(s.replacingOccurrences(of: ",", with: "")) else { return false }
-        return d > 0
+        guard let cid = effectivePayCurrencyId,
+              let raw = balanceByCurrencyId[cid]?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty,
+              let amount = parseDecimal(raw) else { return false }
+        return amount > 0
     }
 
     /// True when pay-with-balance is selected and balance is at least the entered pay amount (so we can execute exchange).
     var hasSufficientBalanceForPayAmount: Bool {
         guard payWithBalanceSelected,
-              let cid = selectedPayCurrency?.currencyId,
+              let cid = effectivePayCurrencyId,
               let balanceDecimal = balanceByCurrencyId[cid].flatMap({ parseDecimal($0) }),
               let amountDecimal = parseDecimal(payAmount.trimmingCharacters(in: .whitespacesAndNewlines)),
               amountDecimal > 0 else { return false }
@@ -405,7 +410,7 @@ final class BuyCryptoViewModel: ObservableObject {
             let response = try await api.getExchangeRate(request: request)
             exchangeRate = response.data
             receiveAmount = response.data.convert
-            rateText = "Rate: 1 \(selectedPayCurrency?.code ?? "") = \(response.data.rate) \(selectedReceiveCurrency?.code ?? "")"
+            rateText = "1 \(selectedPayCurrency?.code ?? "") = \(response.data.rate) \(selectedReceiveCurrency?.code ?? "")"
             rateUpdatedText = "Updated just now"
         } catch {
             exchangeRate = nil
@@ -533,7 +538,9 @@ final class BuyCryptoViewModel: ObservableObject {
 
     private func parseDecimal(_ value: String?) -> Decimal? {
         guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
-        let sanitized = value.replacingOccurrences(of: ",", with: "")
+        let sanitized = value
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: " ", with: "")
         return Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX"))
     }
 }

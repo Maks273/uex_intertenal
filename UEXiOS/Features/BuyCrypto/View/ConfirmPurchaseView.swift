@@ -110,7 +110,9 @@ struct ConfirmPurchaseView: View {
 
     private var paymentDetailsSection: some View {
         KeyValueListView(backgroundColor: .clear) {
-            KeyValueRowView(title: "Payment Method", value: viewModel.paymentMethodLabel + (viewModel.paymentMethodDetailLabel.isEmpty ? "" : " / \(viewModel.paymentMethodDetailLabel)"), showsDivider: true)
+            KeyValueRowView(title: "Payment Method",
+                            value: viewModel.paymentMethodLabel,
+                            showsDivider: true)
             KeyValueRowView(title: "You pay", value: viewModel.youPaySummaryText, showsDivider: true)
             KeyValueRowView(title: "Fees", value: viewModel.totalFeeText, showsDivider: false)
         }

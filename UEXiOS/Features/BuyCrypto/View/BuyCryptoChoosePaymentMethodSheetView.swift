@@ -133,15 +133,15 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(viewModel.selectedPayCurrency?.code ?? "USD") Balance")
                         .customFont(font: .robotoRegular, size: .body)
-                        .foregroundStyle(.primaryText)
+                        .foregroundStyle(.secondaryText)
                     if viewModel.hasBalanceForSelectedPayCurrency {
                         Text(viewModel.balanceForSelectedPayCurrencyDisplayText)
                             .customFont(font: .robotoBold, size: .headline)
-                            .foregroundStyle(.tertiaryText)
+                            .foregroundStyle(.primaryText)
                     } else {
                         HStack(spacing: 8) {
                             Text(viewModel.balanceForSelectedPayCurrencyDisplayText)
-                                .customFont(font: .robotoRegular, size: .body)
+                                .customFont(font: .robotoBold, size: .headline)
                                 .foregroundStyle(.tertiaryText)
                             Spacer(minLength: 0)
                             
@@ -156,11 +156,11 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(viewModel.payWithBalanceSelected ? Color.white.opacity(0.15) : Color.white.opacity(0.1))
+            .background(Color.white.opacity(0.1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!viewModel.hasBalanceForSelectedPayCurrency)
+        //.disabled(!viewModel.hasBalanceForSelectedPayCurrency)
     }
 }
 
