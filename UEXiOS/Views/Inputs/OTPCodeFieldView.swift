@@ -37,7 +37,8 @@ struct OTPCodeFieldView: View {
                     onDone: onDone,
                     isFocused: $accessoryFocus,
                     requestFocus: requestAccessoryFocus,
-                    onFocusConsumed: { requestAccessoryFocus = false }
+                    onFocusConsumed: { requestAccessoryFocus = false },
+                    onResignRequested: { requestAccessoryFocus = false }
                 )
                 .frame(width: 1, height: 1)
                 .opacity(0.01)
@@ -126,6 +127,7 @@ private struct OTPHiddenFieldWithAccessory: UIViewRepresentable {
     @Binding var isFocused: Bool
     var requestFocus: Bool
     var onFocusConsumed: () -> Void
+    var onResignRequested: () -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
@@ -133,7 +135,8 @@ private struct OTPHiddenFieldWithAccessory: UIViewRepresentable {
             allowsAlphanumeric: allowsAlphanumeric,
             onDone: onDone,
             onFocusChange: { isFocused = $0 },
-            onFocusConsumed: onFocusConsumed
+            onFocusConsumed: onFocusConsumed,
+            onResignRequested: onResignRequested
         )
     }
 
@@ -165,6 +168,7 @@ private struct OTPHiddenFieldWithAccessory: UIViewRepresentable {
         context.coordinator.code = $code
         context.coordinator.onDone = onDone
         context.coordinator.onFocusConsumed = onFocusConsumed
+        context.coordinator.onResignRequested = onResignRequested
         if uiView.text != code {
             uiView.text = code
         }
@@ -183,14 +187,16 @@ private struct OTPHiddenFieldWithAccessory: UIViewRepresentable {
         var onDone: (() -> Void)?
         let onFocusChange: (Bool) -> Void
         var onFocusConsumed: (() -> Void)?
+        var onResignRequested: (() -> Void)?
         weak var textField: UITextField?
 
-        init(code: Binding<String>, allowsAlphanumeric: Bool, onDone: (() -> Void)?, onFocusChange: @escaping (Bool) -> Void, onFocusConsumed: @escaping () -> Void) {
+        init(code: Binding<String>, allowsAlphanumeric: Bool, onDone: (() -> Void)?, onFocusChange: @escaping (Bool) -> Void, onFocusConsumed: @escaping () -> Void, onResignRequested: @escaping () -> Void) {
             self.code = code
             self.allowsAlphanumeric = allowsAlphanumeric
             self.onDone = onDone
             self.onFocusChange = onFocusChange
             self.onFocusConsumed = onFocusConsumed
+            self.onResignRequested = onResignRequested
         }
 
         func textFieldDidBeginEditing(_ textField: UITextField) {
@@ -217,8 +223,11 @@ private struct OTPHiddenFieldWithAccessory: UIViewRepresentable {
         }
 
         @objc func doneTapped() {
-            textField?.resignFirstResponder()
-            onDone?()
+            onResignRequested?()
+            DispatchQueue.main.async { [weak self] in
+                self?.textField?.resignFirstResponder()
+                self?.onDone?()
+            }
         }
     }
 }

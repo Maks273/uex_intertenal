@@ -6,14 +6,18 @@
 //
 
 import SwiftUI
+import UIKit
 
 private let codeLength = 6
+private let verificationSectionId = "verificationSection"
 
 struct WithdrawCashConfirmView: View {
     @EnvironmentObject var router: Router
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var viewModel: WithdrawCashViewModel
     @State private var showTwoFactorOverlay = false
+    @State private var scrollProxy: ScrollViewProxy?
+    @State private var keyboardHeight: CGFloat = 0
 
     var body: some View {
         GeometryReader { geometry in
@@ -29,56 +33,66 @@ struct WithdrawCashConfirmView: View {
                     }
                     .padding(.horizontal, 23)
 
-                    PaddedScrollView(verticalPadding: 0, horizontalPadding: DesignSystem.Spacing.xxl) {
-                        VStack(spacing: 18) {
-                            if let method = viewModel.selectedPaymentMethod {
-                                PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
-                            }
-
-                            KeyValueListView(backgroundColor: .clear) {
-                                KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
-
-                                ForEach(viewModel.paymentMethodContactRows.indices, id: \.self) { index in
-                                    let row = viewModel.paymentMethodContactRows[index]
-                                    KeyValueRowView(title: row.title, value: row.value)
+                    ScrollViewReader { proxy in
+                        PaddedScrollView(
+                            ignoresKeyboardSafeArea: false,
+                            verticalPadding: 0,
+                            horizontalPadding: DesignSystem.Spacing.xxl
+                        ) {
+                            VStack(spacing: 18) {
+                                if let method = viewModel.selectedPaymentMethod {
+                                    PaymentMethodCardView(method: method.displayMethod, imageURL: method.logoUrl)
                                 }
 
-                                KeyValueRowView(title: "Withdraw Amount", value: viewModel.withdrawAmountText)
-                                KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
-                                KeyValueRowView(
-                                    title: "Total",
-                                    value: viewModel.totalText,
-                                    titleColor: .primaryLightBlue,
-                                    valueColor: .primaryLightBlue,
-                                    showsDivider: false,
-                                    isHighlighted: true
-                                )
-                                .padding(.vertical, 5)
-                                .padding(.horizontal, -12)
-                            }
+                                KeyValueListView(backgroundColor: .clear) {
+                                    KeyValueRowView(title: "Payment Method", value: viewModel.selectedPaymentMethod?.label ?? "-")
 
-                            verificationSection(geometry: geometry)
-
-                            Button {
-                                showTwoFactorOverlay = true
-                            } label: {
-                                HStack(spacing: 12) {
-                                    if viewModel.isSubmitting {
-                                        PrimaryButtonSpinner()
+                                    ForEach(viewModel.paymentMethodContactRows.indices, id: \.self) { index in
+                                        let row = viewModel.paymentMethodContactRows[index]
+                                        KeyValueRowView(title: row.title, value: row.value)
                                     }
-                                    Text("Confirm & Withdraw")
+
+                                    KeyValueRowView(title: "Withdraw Amount", value: viewModel.withdrawAmountText)
+                                    KeyValueRowView(title: "Fee", value: viewModel.feeText, showsDivider: false)
+                                    KeyValueRowView(
+                                        title: "Total",
+                                        value: viewModel.totalText,
+                                        titleColor: .primaryLightBlue,
+                                        valueColor: .primaryLightBlue,
+                                        showsDivider: false,
+                                        isHighlighted: true
+                                    )
+                                    .padding(.vertical, 5)
+                                    .padding(.horizontal, -12)
                                 }
-                                .padding(.vertical, 4)
-                                .frame(maxWidth: .infinity)
+
+                                verificationSection(geometry: geometry)
+                                    .id(verificationSectionId)
+
+                                Button {
+                                    showTwoFactorOverlay = true
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        if viewModel.isSubmitting {
+                                            PrimaryButtonSpinner()
+                                        }
+                                        Text("Confirm & Withdraw")
+                                    }
+                                    .padding(.vertical, 4)
+                                    .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.primary, isDisabled: viewModel.isSubmitting || viewModel.verificationCode.count != codeLength)
+                                .padding(.top, 12)
                             }
-                            .buttonStyle(.primary, isDisabled: viewModel.isSubmitting || viewModel.verificationCode.count != codeLength)
-                            .padding(.top, 12)
                         }
+                        .scrollDismissesKeyboard(.immediately)
+                        .onAppear { scrollProxy = proxy }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(height: geometry.size.height, alignment: .top)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .padding(.bottom, keyboardHeight)
             }
-            .ignoresSafeArea(.keyboard, edges: .bottom)
             .overlay {
                 if showTwoFactorOverlay {
                     TwoFactorWithdrawOverlay(
@@ -108,6 +122,21 @@ struct WithdrawCashConfirmView: View {
             router.push(.withdrawCashComplete(viewModel))
             viewModel.resetSubmissionState()
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
+            guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+            let extraPadding: CGFloat = 48
+            withAnimation(.easeOut(duration: 0.25)) {
+                keyboardHeight = frame.height + extraPadding
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                scrollProxy?.scrollTo(verificationSectionId, anchor: .bottom)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.25)) {
+                keyboardHeight = 0
+            }
+        }
     }
 
     private func verificationSection(geometry: GeometryProxy) -> some View {
@@ -123,7 +152,9 @@ struct WithdrawCashConfirmView: View {
                 ),
                 allowsAlphanumeric: true,
                 addKeyboardToolbar: !showTwoFactorOverlay,
-                onDone: { }
+                onDone: {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
             )
             resendRow
         }
