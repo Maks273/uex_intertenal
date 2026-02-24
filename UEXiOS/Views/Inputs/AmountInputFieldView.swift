@@ -12,6 +12,7 @@ struct AmountInputFieldView<TrailingContent: View>: View {
     let title: String?
     let currencyCode: String?
     let fieldHeight: CGFloat?
+    let showsMaxButton: Bool
     let onMax: () -> Void
     @ViewBuilder let trailingContent: () -> TrailingContent
 
@@ -20,6 +21,7 @@ struct AmountInputFieldView<TrailingContent: View>: View {
         title: String? = nil,
         currencyCode: String? = nil,
         fieldHeight: CGFloat? = nil,
+        showsMaxButton: Bool = true,
         onMax: @escaping () -> Void,
         @ViewBuilder trailingContent: @escaping () -> TrailingContent
     ) {
@@ -27,6 +29,7 @@ struct AmountInputFieldView<TrailingContent: View>: View {
         self.title = title
         self.currencyCode = currencyCode
         self.fieldHeight = fieldHeight
+        self.showsMaxButton = showsMaxButton
         self.onMax = onMax
         self.trailingContent = trailingContent
     }
@@ -66,20 +69,22 @@ struct AmountInputFieldView<TrailingContent: View>: View {
                 },
                 fieldHeight: fieldHeight
             ) {
-                Button {
-                    onMax()
-                } label: {
-                    Text("Max")
-                        .customFont(font: .robotoRegular, size: .headline)
-                        .foregroundStyle(.primaryBlue)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Color.white.opacity(0.05))
-                        .clipShape(RoundedRectangle(cornerRadius: 15))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 15)
-                                .stroke(Color.white.opacity(0.08), lineWidth: 1)
-                        )
+                if showsMaxButton {
+                    Button {
+                        onMax()
+                    } label: {
+                        Text("Max")
+                            .customFont(font: .robotoRegular, size: .headline)
+                            .foregroundStyle(.primaryBlue)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.white.opacity(0.05))
+                            .clipShape(RoundedRectangle(cornerRadius: 15))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 15)
+                                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                            )
+                    }
                 }
 
                 if let code = currencyCode, !code.isEmpty {
@@ -101,9 +106,10 @@ extension AmountInputFieldView where TrailingContent == EmptyView {
         title: String? = nil,
         currencyCode: String? = nil,
         fieldHeight: CGFloat? = nil,
+        showsMaxButton: Bool = true,
         onMax: @escaping () -> Void
     ) {
-        self.init(amountText: amountText, title: title, currencyCode: currencyCode, fieldHeight: fieldHeight, onMax: onMax, trailingContent: { EmptyView() })
+        self.init(amountText: amountText, title: title, currencyCode: currencyCode, fieldHeight: fieldHeight, showsMaxButton: showsMaxButton, onMax: onMax, trailingContent: { EmptyView() })
     }
 
     /// Overload so call sites passing a non-optional String (e.g. currencyCode: viewModel.selectedCurrencyCode) resolve and link correctly.
@@ -112,9 +118,10 @@ extension AmountInputFieldView where TrailingContent == EmptyView {
         title: String? = nil,
         currencyCode: String,
         fieldHeight: CGFloat? = nil,
+        showsMaxButton: Bool = true,
         onMax: @escaping () -> Void
     ) {
-        self.init(amountText: amountText, title: title, currencyCode: currencyCode as String?, fieldHeight: fieldHeight, onMax: onMax, trailingContent: { EmptyView() })
+        self.init(amountText: amountText, title: title, currencyCode: currencyCode as String?, fieldHeight: fieldHeight, showsMaxButton: showsMaxButton, onMax: onMax, trailingContent: { EmptyView() })
     }
 }
 

@@ -136,10 +136,11 @@ struct DepositCashView: View {
         AmountInputFieldView(
             amountText: $viewModel.amountText,
             title: "",
-            currencyCode: viewModel.selectedCurrencyCode
-        ) {
-            viewModel.setMaxAmount()
-        }
+            currencyCode: "",//viewModel.selectedCurrencyCode,
+            showsMaxButton: false,
+            onMax: {}
+        )
+        
     }
     
     private var feeOptions: [FeeOptionItem] {
