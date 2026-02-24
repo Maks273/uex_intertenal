@@ -847,8 +847,7 @@ final class APIManager: APIManagerProtocol {
 
     func sendWithdrawalEmailCode(withdrawalsSettingId: Int, address: String) async throws -> DataContainer<SendEmailCodeResponse> {
         let endpoint = baseUrl + "email-code/send"
-        let request = SendEmailCodeRequest(type: "fiat", withdrawalsSettingId: withdrawalsSettingId, address: address)
-        return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<SendEmailCodeResponse>.self)
+        return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<SendEmailCodeResponse>.self)
     }
 
     func getCryptoAvailableBalance(currencyId: Int) async throws -> CryptoAvailableBalanceResponse {
