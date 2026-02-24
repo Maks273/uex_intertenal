@@ -27,10 +27,13 @@ private enum Layout {
 }
 
 struct CompleteAccountSetupSheetView: View {
-    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var router: Router
     @ObservedObject var accountViewModel: AccountFlowViewModel
     let api: APIManagerProtocol
+
+    private func close() {
+        accountViewModel.showCompleteAccountSetupSheet = false
+    }
 
     private var completedCount: Int {
         var n = 0
@@ -55,9 +58,10 @@ struct CompleteAccountSetupSheetView: View {
     //MARK: body
     var body: some View {
         ZStack(alignment: .bottom) {
-            Image(.backgraundBlur)
-                .resizable()
+            VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
                 .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { close() }
 
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
@@ -90,7 +94,7 @@ struct CompleteAccountSetupSheetView: View {
             Spacer()
 
             Button {
-                dismiss()
+                close()
             } label: {
                 Image(.closeIc)
                     .renderingMode(.template)
@@ -137,7 +141,7 @@ struct CompleteAccountSetupSheetView: View {
                     subtitle2: accountViewModel.isKycTier1Passed ? "Verified" : "Not verified",
                     isCompleted: accountViewModel.isKycTier1Passed,
                     onTap: {
-                        dismiss()
+                        close()
                         if accountViewModel.user.profile?.isExistAddress == false {
                             router.push(.accountKycAddressForm(accountViewModel))
                         } else if accountViewModel.isKycTier1Passed {
@@ -157,7 +161,7 @@ struct CompleteAccountSetupSheetView: View {
                     subtitle2: accountViewModel.isKycTier2Passed ? "Verified" : "Not verified",
                     isCompleted: accountViewModel.isKycTier2Passed,
                     onTap: {
-                        dismiss()
+                        close()
                         if accountViewModel.user.profile?.isExistAddress == false {
                             router.push(.accountKycAddressForm(accountViewModel))
                         } else {
@@ -173,7 +177,7 @@ struct CompleteAccountSetupSheetView: View {
                     subtitle1: accountViewModel.user.profile?.is2faEnabled == true ? "Enabled" : nil, subtitle2: "",
                     isCompleted: accountViewModel.user.profile?.is2faEnabled == true,
                     onTap: {
-                        dismiss()
+                        close()
                         router.push(.accountTwoFactorSettings(TwoFactorSettingsViewModel(api: api, accountViewModel: accountViewModel)))
                     }
                 )
@@ -209,7 +213,7 @@ struct CompleteAccountSetupSheetView: View {
 
             PrimaryActionButton(title: "Done", verticalPaddingsForText: 2) {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                dismiss()
+                close()
             }
             .padding(.horizontal, Layout.screenPaddingH)
             

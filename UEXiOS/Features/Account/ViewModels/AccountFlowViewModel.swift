@@ -20,6 +20,7 @@ final class AccountFlowViewModel: ObservableObject {
     @Published var isFaceIdEnabled: Bool
     @Published private(set) var isFaceIdEnabling: Bool = false
     @Published var showLogoutConfirm = false
+    @Published var showCompleteAccountSetupSheet = false
     @Published var timeZone: String = TimeZone.current.identifier
     @Published private var avatarCacheBuster: String = "0"
 

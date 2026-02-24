@@ -295,6 +295,7 @@ struct LoggedInView: View {
             || accountFlowViewModel.showDisableTwoFactorConfirm
             || accountFlowViewModel.showDisableFaceIdConfirm
             || accountFlowViewModel.showLogoutConfirm
+            || accountFlowViewModel.showCompleteAccountSetupSheet
     }
 
     private func handleActionSheetSelection(_ screen: DashboardActionRoute) {

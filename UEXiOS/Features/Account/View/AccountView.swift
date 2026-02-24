@@ -12,7 +12,6 @@ struct AccountView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @ObservedObject private var loggedInViewModel: LoggedInViewModel
     @ObservedObject private var accountViewModel: AccountFlowViewModel
-    @State private var showCompleteAccountSetupSheet = false
 
     private var accountSetupCompletedCount: Int {
         var n = 0
@@ -58,7 +57,7 @@ struct AccountView: View {
 
                                 CompleteAccountSetupCardView(
                                     completedCount: accountSetupCompletedCount,
-                                    onTap: { showCompleteAccountSetupSheet = true }
+                                    onTap: { accountViewModel.showCompleteAccountSetupSheet = true }
                                 )
 
                                 VStack(alignment: .leading, spacing: 12) {
@@ -117,14 +116,17 @@ struct AccountView: View {
                         .padding(.top, 10)
                         .frame(height: geometry.size.height, alignment: .top)
                     }
+
+                    if accountViewModel.showCompleteAccountSetupSheet {
+                        CompleteAccountSetupSheetView(accountViewModel: accountViewModel, api: loggedInViewModel.api)
+                            .environmentObject(router)
+                            .transition(.opacity)
+                    }
                 }
                 .toastable()
             }
             .navigationBarHidden(true)
-            .fullScreenCover(isPresented: $showCompleteAccountSetupSheet) {
-                CompleteAccountSetupSheetView(accountViewModel: accountViewModel, api: loggedInViewModel.api)
-                    .environmentObject(router)
-            }
+            .animation(.easeInOut(duration: 0.25), value: accountViewModel.showCompleteAccountSetupSheet)
         }
 
     private var logOutRow: some View {
