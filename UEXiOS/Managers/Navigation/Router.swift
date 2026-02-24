@@ -153,7 +153,9 @@ final class Router: ObservableObject {
         case .depositCashComplete(let depositCashViewModel):
             DepositCashCompleteView(viewModel: depositCashViewModel)
         case .depositCashSelectCurrency(let depositCashViewModel):
-            DepositSelectCurrencyView(viewModel: depositCashViewModel)
+            DepositSelectCurrencyView(viewModel: depositCashViewModel, mode: .currency)
+        case .depositCashSelectTransferType(let depositCashViewModel):
+            DepositSelectCurrencyView(viewModel: depositCashViewModel, mode: .transferType)
         case .depositCashSelectPaymentMethod(let depositCashViewModel):
             DepositSelectPaymentMethodView(viewModel: depositCashViewModel)
         case .buyCrypto(let buyCryptoViewModel):

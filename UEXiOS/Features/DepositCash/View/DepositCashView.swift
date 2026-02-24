@@ -10,7 +10,7 @@ import SwiftUI
 struct DepositCashView: View {
     @EnvironmentObject var router: Router
     @StateObject var viewModel: DepositCashViewModel
-    
+
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
@@ -38,7 +38,15 @@ struct DepositCashView: View {
         .onChange(of: viewModel.amountText) { _, _ in
             Task { await viewModel.loadFeesLimit() }
         }
-        .onChange(of: viewModel.selectedPaymentMethod?.id) { _, _ in
+        .onChange(of: viewModel.selectedDepositPaymentMethod?.id) { _, _ in
+            Task {
+                if viewModel.isWireTransferDepositMethod(viewModel.selectedDepositPaymentMethod) {
+                    await viewModel.loadWireTransferTypes()
+                }
+                await viewModel.loadFeesLimit()
+            }
+        }
+        .onChange(of: viewModel.selectedWireTransferType) { _, _ in
             Task { await viewModel.loadFeesLimit() }
         }
         .toastable()
@@ -64,6 +72,22 @@ struct DepositCashView: View {
                         variant: .large
                     ) {
                         router.push(.depositCashSelectPaymentMethod(viewModel))
+                    }
+                    
+                    if viewModel.isWireTransferDepositMethod(viewModel.selectedDepositPaymentMethod) {
+                        SelectionFieldView(
+                            title: "Transfer Type",
+                            value: viewModel.selectedWireTransferType.map { viewModel.wireTransferTypeDisplayName($0) } ?? "—",
+                            placeholder: "Choose transfer type",
+                            variant: .large
+                        ) {
+                            Task {
+                                await viewModel.loadWireTransferTypes()
+                                await MainActor.run {
+                                    router.push(.depositCashSelectTransferType(viewModel))
+                                }
+                            }
+                        }
                     }
                     
                     SelectionFieldView(
