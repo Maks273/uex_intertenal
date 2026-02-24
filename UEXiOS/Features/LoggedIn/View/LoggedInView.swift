@@ -135,7 +135,9 @@ struct LoggedInView: View {
         case .home:
             DashboardView(
                 viewModel: DashboardViewModel(api: viewModel.api),
-                activeActionSheet: $activeActionSheet
+                activeActionSheet: $activeActionSheet,
+                onDepositCash: { handleActionSheetSelection(.depositCash) },
+                onReceiveCrypto: { handleActionSheetSelection(.receiveCrypto) }
             )
             .padding(.top, 15)
         case .wallets:
