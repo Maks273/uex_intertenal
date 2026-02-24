@@ -11,8 +11,8 @@ struct DepositSelectPaymentMethodView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: DepositCashViewModel
 
-    private var filteredItems: [WithdrawalSettingItem] {
-        viewModel.filteredPaymentMethods(searchText: viewModel.paymentMethodSearchText)
+    private var filteredItems: [DepositPaymentMethodItem] {
+        viewModel.filteredDepositPaymentMethods(searchText: viewModel.paymentMethodSearchText)
     }
 
     var body: some View {
@@ -25,7 +25,7 @@ struct DepositSelectPaymentMethodView: View {
                     title: "Choose payment method",
                     showsSearch: true,
                     searchText: $viewModel.paymentMethodSearchText,
-                    selectedItem: $viewModel.selectedPaymentMethod,
+                    selectedItem: $viewModel.selectedDepositPaymentMethod,
                     items: filteredItems,
                     emptyTitleText: viewModel.paymentMethodsEmptyTitleText,
                     emptySubTitleText: viewModel.paymentMethodsEmptySubTitleText,
@@ -34,24 +34,18 @@ struct DepositSelectPaymentMethodView: View {
                     headerVerticalPadding: 20
                 ) { item, isSelected in
                     PaymentMethodSelectionRowView(
-                        title: viewModel.paymentMethodTitle(for: item),
-                        detail: viewModel.paymentMethodDetail(for: item),
+                        title: item.name,
+                        detail: viewModel.depositPaymentMethodDetail(for: item),
                         isSelected: isSelected
                     )
                 }
-                
-                AddPaymentMethodButton(title: "+ Add payment method") {
-                    viewModel.markPaymentMethodsNeedsRefreshOnAppear()
-                    router.push(.withdrawalSettings(WithdrawalSettingsViewModel(api: viewModel.api)))
-                }
-                .padding(.horizontal, 20)
                 .padding(.bottom, 57)
             }
             .background(Color.primaryBackground.ignoresSafeArea(edges: .bottom))
             .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
             .ignoresSafeArea(edges: .bottom)
         }
-        .onChange(of: viewModel.selectedPaymentMethod) { _, _ in
+        .onChange(of: viewModel.selectedDepositPaymentMethod?.id) { _, _ in
             router.pop()
         }
         .onAppear {

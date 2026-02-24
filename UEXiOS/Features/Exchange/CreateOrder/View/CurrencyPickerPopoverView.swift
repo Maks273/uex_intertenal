@@ -24,6 +24,7 @@ struct CurrencyPickerPopoverView: View {
     let onRefresh: (() async -> Void)?
     let headerOption: ExchangeCurrency?
     let searchText: Binding<String>?
+    let emptyStateMessage: String
     @StateObject private var viewModel: CurrencySelectionViewModel
     @FocusState private var isSearchFocused: Bool
     
@@ -41,9 +42,11 @@ struct CurrencyPickerPopoverView: View {
         showsTopBarOnDismiss: Bool = true,
         onRefresh: (() async -> Void)? = nil,
         headerOption: ExchangeCurrency? = nil,
-        searchText: Binding<String>? = nil
+        searchText: Binding<String>? = nil,
+        emptyStateMessage: String = "No currencies found"
     ) {
         self.currencies = currencies
+        self.emptyStateMessage = emptyStateMessage
         self.selectedCurrency = selectedCurrency
         self.onSelect = onSelect
         self.onDismiss = onDismiss
@@ -168,7 +171,7 @@ struct CurrencyPickerPopoverView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if filteredCurrencies.isEmpty {
-                            Text("No currencies found")
+                            Text(emptyStateMessage)
                                 .customFont(font: .robotoRegular, size: .body)
                                 .foregroundStyle(.tertiaryText)
                                 .padding(.vertical, 20)

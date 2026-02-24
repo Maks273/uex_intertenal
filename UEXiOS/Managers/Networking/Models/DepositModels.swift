@@ -50,7 +50,7 @@ struct DepositPaymentMethodsData: Decodable {
     }
 }
 
-struct DepositPaymentMethodItem: Decodable, Identifiable {
+struct DepositPaymentMethodItem: Decodable, Identifiable, Equatable {
     let id: Int
     let name: String
     let alias: String?

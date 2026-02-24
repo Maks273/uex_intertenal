@@ -304,7 +304,7 @@ struct LoggedInView: View {
                 return
             }
             if screen == .depositCash {
-                router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api)))
+                router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api, userEmail: accountFlowViewModel.user.email)))
             } else {
                 router.push(.sendCryptoSelectCrypto(SendCryptoViewModel(api: viewModel.api)))
             }
