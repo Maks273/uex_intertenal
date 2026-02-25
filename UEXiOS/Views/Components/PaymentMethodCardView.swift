@@ -40,21 +40,26 @@ struct PaymentMethodCardView: View {
             Circle()
                 .fill(Color.primaryGreenBorder)
                 .frame(width: 52, height: 52)
-            if let imageURL {
-                RemoteImageView(imageUrl: imageURL, currencyCode: method.title.isEmpty ? method.type.rawValue : method.title, useWebSVG: true)
-                    .frame(width: 48, height: 48)
-                    .clipShape(Circle())
-            }
+            paymentMethodImage
         }
     }
 
     private var logoOnlyIcon: some View {
-        Group {
-            if let imageURL {
-                RemoteImageView(imageUrl: imageURL, currencyCode: method.type.rawValue, useWebSVG: true)
-                    .frame(width: 48, height: 48)
-                    .clipShape(Circle())
-            }
+        paymentMethodImage
+    }
+
+    @ViewBuilder
+    private var paymentMethodImage: some View {
+        if let imageURL {
+            RemoteImageView(imageUrl: imageURL, currencyCode: method.title.isEmpty ? method.type.rawValue : method.title, useWebSVG: true)
+                .frame(width: 48, height: 48)
+                .clipShape(Circle())
+        } else if let defaultImageName = method.type.defaultPaymentMethodImageName {
+            Image(defaultImageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 48, height: 48)
+                .clipShape(Circle())
         }
     }
 }

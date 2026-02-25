@@ -167,13 +167,18 @@ final class BuyCryptoViewModel: ObservableObject {
     /// UEXC logo URL for fee banners (cached from exchange list; UEXC is not in receive list).
     var uexcLogoUrl: URL? { cachedUexcLogoUrl }
 
+    /// When paying fee in UEXC, the fee amount comes from exchange rate API (fees array), not deposit fees-limit.
+    private var uexcFeeFromExchangeRate: ExchangeFee? {
+        guard feePaymentOption == .uexc else { return nil }
+        return exchangeRate?.fees?.first { $0.code.uppercased() == "UEXC" }
+            ?? exchangeRate?.fees?.first
+    }
+
     /// True when user chose to pay fee in UEXC but their UEXC balance is less than the fee amount.
     var isUexcFeeInsufficient: Bool {
         guard feePaymentOption == .uexc else { return false }
-        guard let data = feesLimitData else { return false }
-        let feeAmount: Decimal? = data.formattedTotalFees.flatMap { parseDecimal($0) }
-            ?? data.totalFees.map { Decimal($0) }
-        guard let fee = feeAmount, fee > 0 else { return false }
+        guard let uexcFee = uexcFeeFromExchangeRate else { return false }
+        guard let fee = parseDecimal(uexcFee.amount), fee > 0 else { return false }
         guard let uexcId = cachedUexcCurrencyId else { return false }
         let balanceStr = balanceByCurrencyId[uexcId]?.trimmingCharacters(in: .whitespacesAndNewlines)
         let balance = parseDecimal(balanceStr) ?? 0
@@ -370,8 +375,12 @@ final class BuyCryptoViewModel: ObservableObject {
             feesLimitData = response.data
             if let data = response.data {
                 if feePaymentOption == .uexc {
-                    let feeLabel = (data.currencyCode?.uppercased() == "UEXC" ? (data.currencyCode ?? "UEXC") : "UEXC")
-                    totalFeeText = data.formattedTotalFees.map { "\(feeLabel) \($0)" } ?? "UEXC —"
+                    // UEXC fee amount comes from exchange rate API (fees array), not deposit fees-limit (which is USD).
+                    if let uexcFee = uexcFeeFromExchangeRate {
+                        totalFeeText = "UEXC \(uexcFee.amount.formattedDecimalCompact(usesGroupingSeparator: true))"
+                    } else {
+                        totalFeeText = "UEXC —"
+                    }
                     let payCode = selectedPayCurrency?.code ?? "USD"
                     let principalAmount = data.formattedAmount ?? data.amount ?? amount
                     totalChargedText = "\(payCode) \(principalAmount)"
@@ -412,6 +421,9 @@ final class BuyCryptoViewModel: ObservableObject {
             receiveAmount = response.data.convert
             rateText = "1 \(selectedPayCurrency?.code ?? "") = \(response.data.rate) \(selectedReceiveCurrency?.code ?? "")"
             rateUpdatedText = "Updated just now"
+            if feePaymentOption == .uexc, let uexc = response.data.fees?.first(where: { $0.code.uppercased() == "UEXC" }) ?? response.data.fees?.first {
+                totalFeeText = "UEXC \(uexc.amount.formattedDecimalCompact(usesGroupingSeparator: true))"
+            }
         } catch {
             exchangeRate = nil
             receiveAmount = ""

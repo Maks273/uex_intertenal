@@ -37,10 +37,7 @@ struct DepositCashConfirmView: View {
                 PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                     VStack(spacing: 18) {
                         if let method = viewModel.selectedDepositMethodAsCashPaymentMethod {
-                            PaymentMethodCardView(
-                                method: method,
-                                imageURL: nil
-                            )
+                            DepositConfirmPaymentMethodBlock(method: method)
                         }
                         
                         if viewModel.isWireTransferDepositMethod(viewModel.selectedDepositPaymentMethod) {

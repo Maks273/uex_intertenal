@@ -14,8 +14,22 @@ enum CashPaymentMethodType: String, CaseIterable, Identifiable {
     case bank = "Bank"
     case card = "Card"
     case wire = "Wire Transfer"
+    case applePay = "Apple Pay"
+    case googlePay = "Google Pay"
     
     var id: String { rawValue }
+    
+    /// Asset catalog name for default payment method image (e.g. deposit confirm Figma layout).
+    var defaultPaymentMethodImageName: String? {
+        switch self {
+        case .paypal: return "Paypal"
+        case .zelle: return "Zelle"
+        case .card: return "Mastercard"
+        case .bank, .wire, .wise: return "wire transfer"
+        case .applePay: return "Apple_Pay_Mark_RGB_041619 1"
+        case .googlePay: return "GPay_Acceptance_Mark_800 1"
+        }
+    }
 }
 
 struct CashPaymentMethod: Identifiable, Equatable {

@@ -136,7 +136,7 @@ struct DepositCashView: View {
         AmountInputFieldView(
             amountText: $viewModel.amountText,
             title: "",
-            currencyCode: "",//viewModel.selectedCurrencyCode,
+            currencyCode: viewModel.selectedCurrencyCode,
             showsMaxButton: false,
             onMax: {}
         )

@@ -61,12 +61,28 @@ struct TransactionDetailsView: View {
     }
     
     private var totalFeeText: String {
+        if let other = transactionDetails?.feeOtherCurrency, let first = other.first,
+           !first.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let formatted = first.amount.trimmingCharacters(in: .whitespacesAndNewlines).formattedDecimalCompact(usesGroupingSeparator: true)
+            return "\(first.code) \(formatted)"
+        }
+        if let fees = transactionDetails?.fees, let firstNonZero = fees.first(where: { (Double($0.amount) ?? 0) > 0 }) {
+            let formatted = firstNonZero.amount.trimmingCharacters(in: .whitespacesAndNewlines).formattedDecimalCompact(usesGroupingSeparator: true)
+            let code = feeCurrencyCode(for: firstNonZero.currencyId)
+            return "\(code) \(formatted)"
+        }
         let fee = transactionDetails?.totalFee ?? viewModel.transaction.totalFee ?? "0"
         let feeDouble = Double(fee) ?? 0.0
         if feeDouble == 0.0 {
             return "-"
         }
         return formattedAmountText(fee, includeSign: false)
+    }
+
+    /// Known currency ids for fee display (API returns currency_id without code). 26 = UEXC.
+    private func feeCurrencyCode(for currencyId: Int) -> String {
+        if currencyId == 26 { return "UEXC" }
+        return currencyCode
     }
 
     private func formattedAmountText(_ value: String, includeSign: Bool) -> String {
@@ -348,6 +364,8 @@ struct TransactionDetailsView: View {
         transactionType: transactionType,
         amount: transaction.amount,
         totalFee: transaction.totalFee ?? "0",
+        feeOtherCurrency: nil,
+        fees: nil,
         chargePercentage: transaction.chargePercentage,
         chargeFixed: transaction.chargeFixed,
         total: transaction.total,

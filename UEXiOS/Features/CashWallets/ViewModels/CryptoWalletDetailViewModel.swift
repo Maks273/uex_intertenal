@@ -281,6 +281,26 @@ final class CryptoWalletDetailViewModel: ObservableObject {
         "$" + balance.balanceUsd.formattedDecimal(precision: 2, usesGroupingSeparator: true)
     }
 
+    /// Total on-hold amount for this currency from holds, formatted as "X.XX CODE", or nil if none.
+    var holdFormattedText: String? {
+        var total: Decimal = 0
+        for hold in holdsForCurrency {
+            for currency in hold.currencies ?? [] {
+                guard currency.currencyId?.value == currencyId else { continue }
+                total += currency.amount?.value ?? currency.usdAmount?.value ?? 0
+            }
+        }
+        guard total > 0 else { return nil }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = true
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = balance.currency.decimal
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        let str = formatter.string(from: total as NSDecimalNumber) ?? "\(total)"
+        return str + " " + currencyCode
+    }
+
     func transactionAmountText(_ transaction: Transaction) -> String {
         let totalValue = transaction.total
         let sign = totalValue.hasPrefix("-") ? "-" : "+"

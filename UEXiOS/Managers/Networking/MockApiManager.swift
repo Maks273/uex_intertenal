@@ -326,6 +326,8 @@ class MockApiManager: APIManagerProtocol {
             transactionType: TransactionType(type: 1, label: "Exchange To", description: ""),
             amount: "27.28647377",
             totalFee: "0.00",
+            feeOtherCurrency: nil,
+            fees: nil,
             chargePercentage: "0.0",
             chargeFixed: "0.0",
             total: "27.28647377",
@@ -554,7 +556,9 @@ class MockApiManager: APIManagerProtocol {
             "2": DepositPaymentMethodItem(id: 2, name: "Visa / Mastercard", alias: "visa/mastercard"),
             "3": DepositPaymentMethodItem(id: 3, name: "Paypal", alias: "paypal"),
             "12": DepositPaymentMethodItem(id: 12, name: "Zelle", alias: "zelle"),
-            "19": DepositPaymentMethodItem(id: 19, name: "Wire Transfer", alias: "wiretransfer")
+            "19": DepositPaymentMethodItem(id: 19, name: "Wire Transfer", alias: "wiretransfer"),
+            "33": DepositPaymentMethodItem(id: 33, name: "Google Pay", alias: "googlepay"),
+            "34": DepositPaymentMethodItem(id: 34, name: "Apple Pay", alias: "applepay")
         ]
         return DepositPaymentMethodsResponse(
             status: true,

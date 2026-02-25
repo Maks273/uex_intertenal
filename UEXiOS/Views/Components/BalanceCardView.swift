@@ -12,8 +12,11 @@ struct BalanceCardView: View {
     var currencyName: String
     var balanceFormatted: String
     var balanceUsdFormatted: String
+    var holdFormattedText: String? = nil
     var changePercentText: String
     var changeIsPositive: Bool
+    var imageSize: CGFloat = 28
+    var colorOfCurrencyCode: Color = Color.tertiaryText
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -25,9 +28,15 @@ struct BalanceCardView: View {
 
             HStack(spacing: 12) {
                 if let url = currencyLogoUrl {
-                    RemoteImageView(imageUrl: url, currencyCode: currencyCode)
-                        .frame(width: 40, height: 40)
-                        .clipShape(Circle())
+                    ZStack {
+                        Circle()
+                            .fill(Color.primaryGreenBorder.opacity(0.8))
+                            .frame(width: imageSize + 4, height: imageSize + 4)
+                        RemoteImageView(imageUrl: url, currencyCode: currencyCode)
+                            .frame(width: imageSize, height: imageSize)
+                            .clipShape(Circle())
+                    }
+                    .frame(width: imageSize + 4, height: imageSize + 4)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(currencyName)
@@ -35,24 +44,35 @@ struct BalanceCardView: View {
                         .foregroundStyle(.primaryText)
                     Text(currencyCode)
                         .customFont(font: .robotoRegular, size: .body)
-                        .foregroundStyle(.primaryText)
+                        .foregroundStyle(colorOfCurrencyCode)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(balanceFormatted)
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
-                    Text(balanceUsdFormatted)
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
-                    /*
-                    if !changePercentText.isEmpty {
-                        Text(changePercentText)
-                            .customFont(font: .robotoRegular, size: .footnote)
-                            .foregroundStyle(changeIsPositive ? Color.primaryGreen : Color.primaryRed)
+                    HStack {
+                        if let hold = holdFormattedText, !hold.isEmpty {
+                            HStack(spacing: 4) {
+                                Image(.lockIc)
+                                    .foregroundStyle(.tertiaryText)
+                                Text(hold)
+                                    .customFont(font: .robotoRegular, size: .footnote)
+                                    .foregroundStyle(.tertiary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.5)
+                            }
+                        }
+                        Text(balanceFormatted)
+                            .customFont(font: .robotoBold, size: .body)
+                            .foregroundStyle(.primaryText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                     }
-                     */
+                    Text(balanceUsdFormatted)
+                        .customFont(font: .robotoRegular, size: .footnote)
+                        .foregroundStyle(.tertiaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(16)
             .background(Color.white.opacity(0.08))
@@ -64,3 +84,68 @@ struct BalanceCardView: View {
         }
     }
 }
+
+#Preview("Balance Card - Short") {
+    BalanceCardView(
+        title: "My Balance",
+        currencyLogoUrl: nil,
+        currencyCode: "BTC",
+        currencyName: "Bitcoin",
+        balanceFormatted: "0.00452100",
+        balanceUsdFormatted: "$185.42",
+        holdFormattedText: nil,
+        changePercentText: "",
+        changeIsPositive: false
+    )
+    .padding()
+    .background(Color.primaryBackground)
+}
+
+#Preview("Balance Card - With image") {
+    BalanceCardView(
+        title: "My Balance",
+        currencyLogoUrl: URL(string: "https://api.stage-copr-qtech.site/uploads/currency_logos/1741174467.png"),
+        currencyCode: "XRP",
+        currencyName: "Ripple",
+        balanceFormatted: "1,250.50000000",
+        balanceUsdFormatted: "$2,501.00",
+        holdFormattedText: nil,
+        changePercentText: "",
+        changeIsPositive: false
+    )
+    .padding()
+    .background(Color.primaryBackground)
+}
+
+#Preview("Balance Card - With locked") {
+    BalanceCardView(
+        title: "My Balance",
+        currencyLogoUrl: nil,
+        currencyCode: "USDT",
+        currencyName: "Tether Usd",
+        balanceFormatted: "5,647.52441594",
+        balanceUsdFormatted: "$5,647.52",
+        holdFormattedText: "100 USDT",
+        changePercentText: "",
+        changeIsPositive: false
+    )
+    .padding()
+    .background(Color.primaryBackground)
+}
+
+#Preview("Balance Card - Long amount") {
+    BalanceCardView(
+        title: "My Balance",
+        currencyLogoUrl: nil,
+        currencyCode: "USD",
+        currencyName: "Us Dollar",
+        balanceFormatted: "193,553.38643430",
+        balanceUsdFormatted: "$193,553.39",
+        holdFormattedText: nil,
+        changePercentText: "",
+        changeIsPositive: false
+    )
+    .padding()
+    .background(Color.primaryBackground)
+}
+

@@ -7,6 +7,20 @@
 
 import SwiftUI
 
+struct TransactionFeeOtherCurrency: Codable {
+    let id: Int?
+    let code: String
+    let amount: String
+}
+
+/// Fee entry from transaction details API (e.g. exchange fee in UEXC when total_fee is 0 in main currency).
+struct TransactionFeeItem: Codable {
+    let amount: String
+    let currencyId: Int
+    let type: String?
+    let percent: String?
+}
+
 struct TransactionDetails: Codable {
     let id: Int
     let endUserId: Int?
@@ -18,6 +32,10 @@ struct TransactionDetails: Codable {
     let transactionType: TransactionType
     let amount: String
     let totalFee: String
+    /// When fee was paid in another currency (e.g. UEXC), API may send fee amount and code here.
+    let feeOtherCurrency: [TransactionFeeOtherCurrency]?
+    /// Alternative: API may send fees array with amount and currency_id (e.g. exchange fee in UEXC).
+    let fees: [TransactionFeeItem]?
     let chargePercentage: String
     let chargeFixed: String
     let total: String

@@ -405,6 +405,12 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
         if lowercased.contains("card") {
             return .card
         }
+        if lowercased.contains("applepay") || lowercased.contains("apple pay") {
+            return .applePay
+        }
+        if lowercased.contains("googlepay") || lowercased.contains("google pay") {
+            return .googlePay
+        }
         return nil
     }
 
@@ -475,7 +481,7 @@ struct WithdrawalSettingsFilter: Identifiable, Equatable {
                 country: countryValue
             )
             return metadata
-        case .card, .none:
+        case .card, .applePay, .googlePay, .none:
             return WithdrawalSettingMetadata(
                 email: nil,
                 phone: nil,

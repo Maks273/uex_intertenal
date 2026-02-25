@@ -158,6 +158,7 @@ struct CryptoWalletDetailView: View {
             currencyName: viewModel.currencyName,
             balanceFormatted: viewModel.balanceFormatted,
             balanceUsdFormatted: viewModel.balanceUsdFormatted,
+            holdFormattedText: viewModel.holdFormattedText,
             changePercentText: viewModel.walletDetailType == .fiat ? "" : viewModel.changePercentText,
             changeIsPositive: viewModel.changeIsPositive
         )

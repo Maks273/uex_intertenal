@@ -262,61 +262,17 @@ struct CashWalletsView: View {
     }
     
     private func walletRow(_ balance: Balance) -> some View {
-        HStack(spacing: 12) {
-            ZStack {
-                Rectangle()
-                    .frame(width: 32, height: 32)
-                    .clipShape(Circle())
-                    .foregroundStyle(Color.primaryGreenBorder)
-                
-                if let imageURL = balance.currency.logoUrl {
-                    RemoteImageView(imageUrl: imageURL, currencyCode: balance.currency.code)
-                        .frame(width: 30, height: 30)
-                        .clipShape(Circle())
-                }
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(balance.currency.code)
-                    .customFont(font: .robotoBold, size: .body)
-                    .foregroundStyle(.primaryText)
-                
-                Text((balance.currency.name).capitalized)
-                    .customFont(font: .robotoRegular, size: .footnote)
-                    .foregroundStyle(.tertiaryText)
-            }
-            
-            Spacer()
-            
-            VStack(alignment: .trailing, spacing: 4) {
-                HStack {
-                    
-                    if let holdText = viewModel.formattedHoldText(for: balance) {
-                        HStack(spacing: 2) {
-                            Image(.lockIc)
-                            Text(holdText)
-                                .customFont(font: .robotoRegular, size: .footnote)
-                                .foregroundStyle(.tertiaryText)
-                        }
-                    }
-                    
-                    Text(viewModel.formattedBalanceText(for: balance))
-                        .customFont(font: .robotoBold, size: .body)
-                        .foregroundStyle(.primaryText)
-                }
-                
-                Text("$" + balance.balanceUsd.formattedDecimal(precision: 2, usesGroupingSeparator: true))
-                    .customFont(font: .robotoRegular, size: .footnote)
-                    .foregroundStyle(.tertiaryText)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(Color.primaryGreenBorder, lineWidth: 1)
+        BalanceCardView(
+            title: nil,
+            currencyLogoUrl: balance.currency.logoUrl,
+            currencyCode: balance.currency.code,
+            currencyName: balance.currency.name.capitalized,
+            balanceFormatted: viewModel.formattedBalanceText(for: balance),
+            balanceUsdFormatted: "$" + balance.balanceUsd.formattedDecimal(precision: 2, usesGroupingSeparator: true),
+            holdFormattedText: viewModel.formattedHoldText(for: balance),
+            changePercentText: "",
+            changeIsPositive: false,
+            colorOfCurrencyCode: .tertiaryText
         )
     }
 }

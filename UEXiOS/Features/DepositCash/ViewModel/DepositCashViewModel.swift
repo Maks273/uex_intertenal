@@ -358,7 +358,9 @@ import UIKit
         case .zelle: return ["zelle"]
         case .wise: return ["wise"]
         case .wire, .bank: return ["wiretransfer", "wire", "bank"]
-        case .card: return ["visa", "mastercard", "card", "applepay", "googlepay"]
+        case .card: return ["visa", "mastercard", "card"]
+        case .applePay: return ["applepay"]
+        case .googlePay: return ["googlepay"]
         }
     }
 

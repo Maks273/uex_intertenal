@@ -578,7 +578,8 @@ struct PurchaseCompleteDisplay {
                     print("Unknown decoding error: \(decodingError)")
                 }
             }
-            ToastManager.shared.show(type: .error, message: "Failed to create exchange. Please try again.")
+            let message = APIError.userFacingMessage(from: error)
+            ToastManager.shared.show(type: .error, message: message)
             loadingState = .failure
         }
     }

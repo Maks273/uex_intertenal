@@ -39,6 +39,7 @@
 		6057CB3A2F1E90450054C0B5 /* ExchangeConfirmExchangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6057CB392F1E90450054C0B5 /* ExchangeConfirmExchangeView.swift */; };
 		6057CB3C2F1E93060054C0B5 /* ExchangeCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6057CB3B2F1E93060054C0B5 /* ExchangeCompleteView.swift */; };
 		6057CB3E2F1E9B0C0054C0B5 /* RoundIconButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6057CB3D2F1E9B0C0054C0B5 /* RoundIconButton.swift */; };
+		605F69A32F4F151F0082F48C /* DepositConfirmPaymentMethodBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 605F69A22F4F151F0082F48C /* DepositConfirmPaymentMethodBlock.swift */; };
 		6061DA0C2F1521010016E335 /* ExchangeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6061DA0B2F1521010016E335 /* ExchangeModels.swift */; };
 		6061DA0E2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6061DA0D2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift */; };
 		6061DA102F1526F80016E335 /* CurrencyPickerPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6061DA0F2F1526F80016E335 /* CurrencyPickerPopoverView.swift */; };
@@ -237,8 +238,6 @@
 		A10000000000000000000017 /* AmountInputFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* AmountInputFieldView.swift */; };
 		A10000000000000000000018 /* WithdrawCashModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* WithdrawCashModels.swift */; };
 		A10000000000000000000019 /* WithdrawalAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* WithdrawalAPIManagerProtocol.swift */; };
-		A10000000000000000000024 /* DepositModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* DepositModels.swift */; };
-		A10000000000000000000025 /* DepositAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* DepositAPIManagerProtocol.swift */; };
 		A1000000000000000000001A /* FeeDetailsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* FeeDetailsSectionView.swift */; };
 		A1000000000000000000001B /* FeeBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* FeeBannerView.swift */; };
 		A1000000000000000000001C /* AddPaymentMethodButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AddPaymentMethodButton.swift */; };
@@ -249,6 +248,8 @@
 		A10000000000000000000021 /* SecondaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* SecondaryActionButton.swift */; };
 		A10000000000000000000022 /* DepositWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* DepositWebView.swift */; };
 		A10000000000000000000023 /* AuthWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* AuthWebView.swift */; };
+		A10000000000000000000024 /* DepositModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* DepositModels.swift */; };
+		A10000000000000000000025 /* DepositAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* DepositAPIManagerProtocol.swift */; };
 		A3C0DE012F3A000100C0DE01 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE022F3A000100C0DE02 /* AccountView.swift */; };
 		A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE072F3A000100C0DE07 /* AccountFlowViewModel.swift */; };
 		A3C0DE0A2F3A000100C0DE0A /* AccountHeaderCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */; };
@@ -331,6 +332,7 @@
 		6057CB392F1E90450054C0B5 /* ExchangeConfirmExchangeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeConfirmExchangeView.swift; sourceTree = "<group>"; };
 		6057CB3B2F1E93060054C0B5 /* ExchangeCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCompleteView.swift; sourceTree = "<group>"; };
 		6057CB3D2F1E9B0C0054C0B5 /* RoundIconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundIconButton.swift; sourceTree = "<group>"; };
+		605F69A22F4F151F0082F48C /* DepositConfirmPaymentMethodBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositConfirmPaymentMethodBlock.swift; sourceTree = "<group>"; };
 		6061DA0B2F1521010016E335 /* ExchangeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeModels.swift; sourceTree = "<group>"; };
 		6061DA0D2F15211F0016E335 /* ExchangeAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		6061DA0F2F1526F80016E335 /* CurrencyPickerPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyPickerPopoverView.swift; sourceTree = "<group>"; };
@@ -414,8 +416,6 @@
 		60F1A02D2F30000B0000000B /* SheetHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetHeaderView.swift; sourceTree = "<group>"; };
 		60F1A02F2F30000400000001 /* SendCryptoVerificationScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoVerificationScreen.swift; sourceTree = "<group>"; };
 		60F1A02F2F30000C0000000C /* CryptoWithdrawalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoWithdrawalModels.swift; sourceTree = "<group>"; };
-		A20000000000000000000024 /* DepositModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositModels.swift; sourceTree = "<group>"; };
-		A20000000000000000000025 /* DepositAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		70E2B0392F30000700000007 /* TransactionItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionItemView.swift; sourceTree = "<group>"; };
 		70E2B03B2F30000800000008 /* BalanceCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceCardView.swift; sourceTree = "<group>"; };
 		8357DA802EDEFA3600EDF4C5 /* Transaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transaction.swift; sourceTree = "<group>"; };
@@ -540,6 +540,8 @@
 		A20000000000000000000021 /* SecondaryActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondaryActionButton.swift; sourceTree = "<group>"; };
 		A20000000000000000000022 /* DepositWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositWebView.swift; sourceTree = "<group>"; };
 		A20000000000000000000023 /* AuthWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthWebView.swift; sourceTree = "<group>"; };
+		A20000000000000000000024 /* DepositModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositModels.swift; sourceTree = "<group>"; };
+		A20000000000000000000025 /* DepositAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		A3C0DE022F3A000100C0DE02 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		A3C0DE072F3A000100C0DE07 /* AccountFlowViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountFlowViewModel.swift; sourceTree = "<group>"; };
 		A3C0DE092F3A000100C0DE09 /* AccountHeaderCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountHeaderCardView.swift; sourceTree = "<group>"; };
@@ -618,6 +620,7 @@
 		5844669BD85E491A96099D74 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				605F69A22F4F151F0082F48C /* DepositConfirmPaymentMethodBlock.swift */,
 				83F913D82ED4CF03007BE6CB /* AsyncButton.swift */,
 				A2000000000000000000001C /* AddPaymentMethodButton.swift */,
 				603439A42F20D4E50077C62E /* DayView.swift */,
@@ -2021,6 +2024,7 @@
 				83E255372F1EFB01006BF209 /* ReceiveCryptoStep3View.swift in Sources */,
 				8377C57C2ED8671C0020D547 /* PaginationContainer.swift in Sources */,
 				8377C57D2ED8671C0020D547 /* HTTPMethod.swift in Sources */,
+				605F69A32F4F151F0082F48C /* DepositConfirmPaymentMethodBlock.swift in Sources */,
 				8377C57E2ED8671C0020D547 /* SuccessResponse.swift in Sources */,
 				8377C57F2ED8671C0020D547 /* DataContainer.swift in Sources */,
 				83E255332F1EF628006BF209 /* UexSearchBar.swift in Sources */,
