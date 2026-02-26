@@ -102,15 +102,6 @@ struct DepositCashView: View {
                     amountField
                     
                     KeyValueRowView(
-                        title: "Available balance",
-                        value: viewModel.availableBalanceText,
-                        titleFont: .robotoRegular,
-                        valueFont: .robotoRegular,
-                        fontSize: .body,
-                        showsDivider: true
-                    )
-                    
-                    KeyValueRowView(
                         title: "Total fee",
                         value: viewModel.feeText,
                         titleFont: .robotoRegular,
@@ -118,6 +109,10 @@ struct DepositCashView: View {
                         fontSize: .body,
                         showsDivider: false
                     )
+                    
+                    BottomSummaryContainer(title: "Total",
+                                           value: viewModel.totalText)
+                    .padding(.horizontal, -5)
                     
                     PrimaryActionButton(
                         title: "Review order",
