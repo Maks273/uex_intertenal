@@ -32,23 +32,11 @@ struct TwoFactorVerifyCodeView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 16) {
-                    if viewModel.canDismiss {
-                        UexNavigationView(title: "") {
-                            dismissKeyboardAndPop()
-                        }
-                        .padding(.horizontal, 23)
-                    } else {
-                        HStack {
-                            Color.clear.frame(width: 36, height: 36)
-                            Spacer()
-                            Text("")
-                                .customFont(font: .robotoBold, size: .title2)
-                                .foregroundStyle(.primaryText)
-                            Spacer()
-                            Color.clear.frame(width: 36, height: 36)
-                        }
-                        .padding(.horizontal, 23)
+                    UexNavigationView(title: "") {
+                        dismissKeyboardAndPop()
                     }
+                    .padding(.horizontal, 23)
+                    
 
                     PaddedScrollView(verticalPadding: 0, horizontalPadding: 20) {
                         VStack(alignment: .leading, spacing: 20) {
@@ -95,12 +83,10 @@ struct TwoFactorVerifyCodeView: View {
                             .buttonStyle(.plain)
 */
                             HStack(spacing: 12) {
-                                if viewModel.canDismiss {
-                                    SecondaryActionButton(title: "Back", showsBorder: false) {
-                                        dismissKeyboardAndPop()
-                                    }
-                                    .frame(height: 44)
+                                SecondaryActionButton(title: "Back", showsBorder: false) {
+                                    dismissKeyboardAndPop()
                                 }
+                                .frame(height: 44)
 
                                 PrimaryActionButton(title: "Verify", isDisabled: viewModel.code.count != boxAmount) {
                                     Task {

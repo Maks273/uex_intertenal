@@ -11,7 +11,10 @@ import UIKit
 
 struct TwoFactorQRCodeView: View {
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var windowManager: WindowManager
     @StateObject private var viewModel: TwoFactorSetupViewModel
+    @State private var showLogoutConfirm = false
+    @State private var isLoggingOut = false
 
     init(viewModel: TwoFactorSetupViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -40,8 +43,19 @@ struct TwoFactorQRCodeView: View {
                                 .customFont(font: .robotoBold, size: .title2)
                                 .foregroundStyle(.primaryText)
                             Spacer()
-                            Color.clear
-                                .frame(width: 36, height: 36)
+                            Button {
+                                showLogoutConfirm = true
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                                        .font(.system(size: 16, weight: .medium))
+                                    Text("Logout ")
+                                        .customFont(font: .robotoRegular, size: .body)
+                                }
+                                .foregroundStyle(.primaryText)
+                            }
+                            .buttonStyle(.plain)
+                            .frame(minWidth: 36, minHeight: 36)
                         }
                         .padding(.horizontal, 23)
                     }
@@ -157,6 +171,33 @@ struct TwoFactorQRCodeView: View {
                     .frame(height: geometry.size.height, alignment: .top)
                 }
                 .toastable()
+                .overlay {
+                    if showLogoutConfirm {
+                        ConfirmationBottomSheet(
+                            title: "Log out",
+                            message: "Are you sure you want to log out of your account?",
+                            primaryTitle: "Log out",
+                            secondaryTitle: "Cancel",
+                            isPrimaryDisabled: isLoggingOut,
+                            onPrimary: {
+                                Task {
+                                    isLoggingOut = true
+                                    await viewModel.performLogout()
+                                    await MainActor.run {
+                                        showLogoutConfirm = false
+                                        isLoggingOut = false
+                                        router.popToRoot()
+                                        windowManager.currentWindow = .launch
+                                        NotificationCenter.default.post(name: .forceLogout, object: nil)
+                                    }
+                                }
+                            },
+                            onSecondary: { showLogoutConfirm = false },
+                            onTapOutside: { showLogoutConfirm = false }
+                        )
+                        .zIndex(100)
+                    }
+                }
             }
         }
         .task {

@@ -56,6 +56,12 @@ final class TwoFactorSetupViewModel: ObservableObject {
         }
     }
 
+    /// Call from 2FA screen when user confirms logout (API + keychain; post .forceLogout to switch window).
+    func performLogout() async {
+        _ = try? await api.logout()
+        KeychainManager.shared.logout()
+    }
+
     private static func buildOtpauthURL(secret: String, issuer: String, accountName: String) -> String {
         var components = URLComponents()
         components.scheme = "otpauth"
