@@ -31,11 +31,9 @@ final class BuyCryptoViewModel: ObservableObject {
     @Published var usdBalanceAmount: Decimal = 0
     @Published var showPaymentMethodSheet: Bool = false
 
-    // MARK: - Fee
-    @Published var feePaymentOption: BuyCryptoFeePaymentOption = .usd
+    // MARK: - Fee (always paid in the currency being bought)
     @Published var totalFeeText: String = "—"
     @Published var totalChargedText: String = "—"
-    @Published var showFeeInfoBanner: Bool = true
 
     // MARK: - Navigation
     @Published var step: BuyCryptoStep = .input
@@ -105,11 +103,6 @@ final class BuyCryptoViewModel: ObservableObject {
 
     var hasUsdBalance: Bool { usdBalanceAmount > 0 }
 
-    /// True when the crypto to receive is UEXC. When buying UEXC, we hide the "pay fee in UEXC" option.
-    var isReceivingUexc: Bool {
-        (selectedReceiveCurrency?.code ?? receiveCryptoCode).uppercased() == "UEXC"
-    }
-
     /// Currency id used for balance lookup: selected pay currency, or first matching by code (e.g. "USD").
     private var effectivePayCurrencyId: Int? {
         selectedPayCurrency?.currencyId
@@ -150,7 +143,7 @@ final class BuyCryptoViewModel: ObservableObject {
         guard selectedPayCurrency != nil, selectedReceiveCurrency != nil else { return false }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else { return false }
-        return !isUexcFeeInsufficient
+        return true
     }
 
     /// Fee text for sheet row (estimated % or formatted fee); falls back to item.feeText.
@@ -167,27 +160,8 @@ final class BuyCryptoViewModel: ObservableObject {
     /// UEXC logo URL for fee banners (cached from exchange list; UEXC is not in receive list).
     var uexcLogoUrl: URL? { cachedUexcLogoUrl }
 
-    /// When paying fee in UEXC, the fee amount comes from exchange rate API (fees array), not deposit fees-limit.
-    private var uexcFeeFromExchangeRate: ExchangeFee? {
-        guard feePaymentOption == .uexc else { return nil }
-        return exchangeRate?.fees?.first { $0.code.uppercased() == "UEXC" }
-            ?? exchangeRate?.fees?.first
-    }
-
-    /// True when user chose to pay fee in UEXC but their UEXC balance is less than the fee amount.
-    var isUexcFeeInsufficient: Bool {
-        guard feePaymentOption == .uexc else { return false }
-        guard let uexcFee = uexcFeeFromExchangeRate else { return false }
-        guard let fee = parseDecimal(uexcFee.amount), fee > 0 else { return false }
-        guard let uexcId = cachedUexcCurrencyId else { return false }
-        let balanceStr = balanceByCurrencyId[uexcId]?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let balance = parseDecimal(balanceStr) ?? 0
-        return balance < fee
-    }
-
-    /// Can proceed to Review order: payment method (or balance), amount, rate/fees loaded; not when UEXC fee insufficient.
+    /// Can proceed to Review order: payment method (or balance), amount, rate/fees loaded.
     var isReviewOrderEnabled: Bool {
-        guard !isUexcFeeInsufficient else { return false }
         guard selectedPayCurrency != nil, selectedReceiveCurrency != nil else { return false }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else { return false }
@@ -276,9 +250,6 @@ final class BuyCryptoViewModel: ObservableObject {
                     selectedReceiveCurrency = m
                     receiveCryptoCode = m.code
                     receiveCryptoLogoUrl = m.logoUrl
-                    if m.code.uppercased() == "UEXC" {
-                        feePaymentOption = .usd
-                    }
                 }
             }
         } catch {
@@ -370,24 +341,12 @@ final class BuyCryptoViewModel: ObservableObject {
         isFeesLoading = true
         defer { isFeesLoading = false }
         do {
-            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: methodId, amount: amount, feeOtherCurrency: feePaymentOption == .uexc)
+            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: methodId, amount: amount, feeOtherCurrency: false)
             let response = try await api.getDepositFeesLimit(request: request)
             feesLimitData = response.data
             if let data = response.data {
-                if feePaymentOption == .uexc {
-                    // UEXC fee amount comes from exchange rate API (fees array), not deposit fees-limit (which is USD).
-                    if let uexcFee = uexcFeeFromExchangeRate {
-                        totalFeeText = "UEXC \(uexcFee.amount.formattedDecimalCompact(usesGroupingSeparator: true))"
-                    } else {
-                        totalFeeText = "UEXC —"
-                    }
-                    let payCode = selectedPayCurrency?.code ?? "USD"
-                    let principalAmount = data.formattedAmount ?? data.amount ?? amount
-                    totalChargedText = "\(payCode) \(principalAmount)"
-                } else {
-                    totalFeeText = data.formattedTotalFees.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalFeeText
-                    totalChargedText = data.formattedTotalAmount.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalChargedText
-                }
+                totalFeeText = data.formattedTotalFees.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalFeeText
+                totalChargedText = data.formattedTotalAmount.map { "\(data.currencySymbol ?? "")\($0)" } ?? totalChargedText
             }
         } catch {
             feesLimitData = nil
@@ -415,15 +374,12 @@ final class BuyCryptoViewModel: ObservableObject {
         isRateLoading = true
         defer { isRateLoading = false }
         do {
-            let request = ExchangeRateRequest(from: from, to: to, amount: amount, feeOtherCurrency: feePaymentOption == .uexc)
+            let request = ExchangeRateRequest(from: from, to: to, amount: amount, feeOtherCurrency: false)
             let response = try await api.getExchangeRate(request: request)
             exchangeRate = response.data
             receiveAmount = response.data.convert
             rateText = "1 \(selectedPayCurrency?.code ?? "") = \(response.data.rate) \(selectedReceiveCurrency?.code ?? "")"
             rateUpdatedText = "Updated just now"
-            if feePaymentOption == .uexc, let uexc = response.data.fees?.first(where: { $0.code.uppercased() == "UEXC" }) ?? response.data.fees?.first {
-                totalFeeText = "UEXC \(uexc.amount.formattedDecimalCompact(usesGroupingSeparator: true))"
-            }
         } catch {
             exchangeRate = nil
             receiveAmount = ""
@@ -470,7 +426,7 @@ final class BuyCryptoViewModel: ObservableObject {
                 from: fromId,
                 to: toId,
                 amount: amount,
-                feeOtherCurrency: feePaymentOption == .uexc
+                feeOtherCurrency: false
             )
             _ = try await api.createExchange(request: request)
             step = .complete
@@ -508,9 +464,6 @@ final class BuyCryptoViewModel: ObservableObject {
     func selectReceiveCurrency(_ currency: ExchangeCurrency) {
         selectedReceiveCurrency = currency
         syncDisplayFromSelection()
-        if currency.code.uppercased() == "UEXC" {
-            feePaymentOption = .usd
-        }
     }
 
     func selectPaymentMethod(_ item: BuyCryptoPaymentMethodItem) {
@@ -526,8 +479,6 @@ final class BuyCryptoViewModel: ObservableObject {
         showPaymentMethodSheet = false
     }
 
-    func dismissFeeInfoBanner() { showFeeInfoBanner = false }
-    func toggleFeePayment(to option: BuyCryptoFeePaymentOption) { feePaymentOption = option }
     func openPaymentMethodSheet() { showPaymentMethodSheet = true }
     func closePaymentMethodSheet() { showPaymentMethodSheet = false }
     func depositFundsTapped() { showPaymentMethodSheet = false }

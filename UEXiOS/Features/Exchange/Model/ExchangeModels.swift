@@ -112,14 +112,8 @@ struct CreateExchangeRequest: Codable {
         try container.encode(to, forKey: .to)
         try container.encode(amount, forKey: .amount)
         
-        // Encode feeOtherCurrency: true if true, null if false, omit if nil
         if let feeOtherCurrency = feeOtherCurrency {
-            if feeOtherCurrency {
-                try container.encode(true, forKey: .feeOtherCurrency)
-            } else {
-                // Encode as null when false - some APIs expect null instead of omitting
-                try container.encodeNil(forKey: .feeOtherCurrency)
-            }
+            try container.encode(feeOtherCurrency, forKey: .feeOtherCurrency)
         }
         
         // Only encode oneTimePassword if it's not nil

@@ -63,11 +63,6 @@ struct BuyCryptoView: View {
             guard viewModel.api != nil else { return }
             Task { await viewModel.loadExchangeRate() }
         }
-        .onChange(of: viewModel.feePaymentOption) { _, _ in
-            guard viewModel.api != nil else { return }
-            Task { await viewModel.loadFeesLimit() }
-            Task { await viewModel.loadExchangeRate() }
-        }
         .fullScreenCover(isPresented: $viewModel.showPaymentMethodSheet) {
             BuyCryptoChoosePaymentMethodSheetView(viewModel: viewModel)
                 .presentationBackground(.clear)
@@ -239,76 +234,15 @@ struct BuyCryptoView: View {
 
             FeeDetailsSectionView(
                 exchangeRateText: nil,
-                feeOptions: buyCryptoFeeOptions,
+                feeOptions: [],
                 totalFeeText: viewModel.totalFeeText,
                 isFeeOptionsEnabled: true
             )
 
-            if viewModel.feePaymentOption == .uexc {
-                FeeBannerView(
-                    text: "Paying fees in UEXC. Need more?",
-                    imageURL: viewModel.uexcLogoUrl,
-                    currencyCode: "UEXC",
-                    showsClose: false,
-                    showsBuyButton: true,
-                    onBuy: {
-                        let amount = viewModel.payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let hasAmount = !amount.isEmpty && (Double(amount) ?? 0) > 0
-                        if !hasAmount {
-                            let buyVm = BuyCryptoViewModel(preselectedReceiveCryptoCode: "UEXC")
-                            buyVm.api = viewModel.api
-                            router.push(.buyCrypto(buyVm))
-                            return
-                        }
-                        let exchangeVm = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
-                        let fromCode = viewModel.selectedPayCurrency?.code ?? "USD"
-                        let feeInUexc = viewModel.feePaymentOption == .uexc
-                        Task {
-                            await exchangeVm.prepareForConfirmFromBuyCrypto(fromCode: fromCode, fromAmount: amount, feeInUEXC: feeInUexc)
-                            await MainActor.run {
-                                if exchangeVm.currentStep == 2 {
-                                    router.push(.exchangeConfirm(exchangeVm))
-                                } else {
-                                    let buyVm = BuyCryptoViewModel(preselectedReceiveCryptoCode: "UEXC")
-                                    buyVm.api = viewModel.api
-                                    router.push(.buyCrypto(buyVm))
-                                }
-                            }
-                        }
-                    }
-                )
-                .padding(.vertical, 8)
-                .padding(.horizontal, -8)
-            } else if !viewModel.isReceivingUexc, viewModel.showFeeInfoBanner {
-                FeeBannerView(
-                    text: "Pay fees in UEXC and save on exchange costs.",
-                    imageURL: viewModel.uexcLogoUrl,
-                    currencyCode: "UEXC",
-                    showsClose: true,
-                    showsBuyButton: false,
-                    onClose: { viewModel.dismissFeeInfoBanner() }
-                )
-                .padding(.vertical, 8)
-                .padding(.horizontal, -8)
-            }
             BottomSummaryContainer(title: "Total", value: viewModel.totalChargedText)
             .padding(.horizontal, -8)
         }
         .padding(.horizontal, -8)
-    }
-
-    private var buyCryptoFeeOptions: [FeeOptionItem] {
-        let options: [BuyCryptoFeePaymentOption] = viewModel.isReceivingUexc
-            ? [.usd]
-            : BuyCryptoFeePaymentOption.allCases
-        return options.map { option in
-            FeeOptionItem(
-                id: option.rawValue,
-                title: option.rawValue,
-                isSelected: viewModel.feePaymentOption == option,
-                onSelect: { viewModel.toggleFeePayment(to: option) }
-            )
-        }
     }
 
     private var reviewOrderButton: some View {
