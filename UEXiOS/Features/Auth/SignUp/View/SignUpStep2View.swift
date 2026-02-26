@@ -9,8 +9,9 @@ import SwiftUI
 
 struct SignUpStep2View: View {
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var windowManager: WindowManager
     @StateObject private var viewModel: SignUpViewModel
-    
+
     init(viewModel: SignUpViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
@@ -105,9 +106,24 @@ struct SignUpStep2View: View {
                             if viewModel.canSubmitStep2() {
                                 let success = await viewModel.register()
                                 if success {
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                                        router.popToRoot()
-                                        router.push(.login(LoginViewModel(api: viewModel.api, prefilledEmail: viewModel.email, prefilledPassword: viewModel.password), false))
+                                    await MainActor.run {
+                                        if viewModel.registrationDidLogIn {
+                                            if viewModel.registrationRequiresTwoFactor, let pendingToken = viewModel.registrationPendingToken {
+                                                viewModel.registrationRequiresTwoFactor = false
+                                                viewModel.registrationPendingToken = nil
+                                                UserDefaults.standard.set(true, forKey: SecurityVerificationViewModel.pendingTwoFactorKey)
+                                                router.popToRoot()
+                                                router.push(.securityVerification(SecurityVerificationViewModel(api: viewModel.api, pendingToken: pendingToken)))
+                                            } else {
+                                                router.popToRoot()
+                                                windowManager.currentWindow = .loading
+                                            }
+                                        } else {
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                                router.popToRoot()
+                                                router.push(.login(LoginViewModel(api: viewModel.api, prefilledEmail: viewModel.email, prefilledPassword: viewModel.password), false))
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -142,4 +158,6 @@ struct SignUpStep2View: View {
 
 #Preview {
     SignUpStep2View(viewModel: SignUpViewModel(api: MockApiManager()))
+        .environmentObject(Router())
+        .environmentObject(WindowManager())
 }

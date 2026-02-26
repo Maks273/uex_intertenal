@@ -26,7 +26,12 @@ import Combine
     @Published var isTermsAccepted = false
     @Published private(set) var loadingState: LoadingState = .idle
     @Published var lastRegistrationErrorMessage: String?
-    
+    /// True when we saved a token (from registration response or login); view should go to .loading or 2FA.
+    @Published var registrationDidLogIn = false
+    /// When true after successful registration, view should navigate to 2FA verification (same as login).
+    @Published var registrationRequiresTwoFactor = false
+    @Published var registrationPendingToken: String?
+
     private var _errorMessage: String?
     private var _successMessage: String?
     private var _timeoutMessage: String?
@@ -169,7 +174,37 @@ import Combine
                 type: .success,
                 message: response.response.records.success
             )
-            
+
+            var token: String?
+            var refreshToken: String?
+            if let t = response.response.records.token, !t.isEmpty {
+                token = t
+                refreshToken = response.response.records.refreshToken
+            }
+            if token == nil {
+                do {
+                    let loginResponse = try await api.login(LoginRequest(email: email, password: password))
+                    token = loginResponse.data.token
+                    refreshToken = loginResponse.data.refreshToken
+                } catch _ {
+                    token = nil
+                }
+            }
+            guard let token else {
+                loadingState = .success
+                return true
+            }
+            KeychainManager.shared.setAccessToken(token)
+            if let refresh = refreshToken, !refresh.isEmpty {
+                KeychainManager.shared.setRefreshToken(refresh)
+            }
+            let user = try? await api.fetchUserData(token: token)
+            let is2faEnabled = user?.profile?.is2faEnabled ?? false
+            registrationDidLogIn = true
+            if is2faEnabled {
+                registrationRequiresTwoFactor = true
+                registrationPendingToken = token
+            }
             loadingState = .success
             return true
             

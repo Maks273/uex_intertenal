@@ -61,6 +61,31 @@ struct RegistrationStatus: Decodable {
 struct RegistrationRecords: Decodable {
     let status: Bool
     let success: String
+    /// JWT token when backend returns it (e.g. web flow); then user is logged in immediately.
+    let token: String?
+    let refreshToken: String?
+
+    enum CodingKeys: String, CodingKey {
+        case status
+        case success
+        case token
+        case refreshToken = "refresh_token"
+    }
+
+    init(status: Bool, success: String, token: String? = nil, refreshToken: String? = nil) {
+        self.status = status
+        self.success = success
+        self.token = token
+        self.refreshToken = refreshToken
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        status = try c.decode(Bool.self, forKey: .status)
+        success = try c.decode(String.self, forKey: .success)
+        token = try c.decodeIfPresent(String.self, forKey: .token)
+        refreshToken = try c.decodeIfPresent(String.self, forKey: .refreshToken)
+    }
 }
 
 struct RegistrationRequest: Encodable {
