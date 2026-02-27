@@ -527,7 +527,7 @@ class MockApiManager: APIManagerProtocol {
         CreateCryptoWithdrawalResponse(status: true, data: CreateCryptoWithdrawalData(amount: request.amount))
     }
 
-    func sendWithdrawalEmailCode(withdrawalsSettingId: Int, address: String) async throws -> DataContainer<SendEmailCodeResponse> {
+    func sendWithdrawalEmailCode() async throws -> DataContainer<SendEmailCodeResponse> {
         return DataContainer(
             data: SendEmailCodeResponse(isSent: true, isCodeRequired: true, message: "Email code sent successfully"),
             status: true

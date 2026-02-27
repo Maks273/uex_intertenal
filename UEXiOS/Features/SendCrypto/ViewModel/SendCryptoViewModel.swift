@@ -125,6 +125,15 @@ struct SendCryptoAddress: Identifiable, Hashable {
         }
     }
 
+    /// Sends email verification code for crypto withdrawal. Call when user opens the email verification step.
+    func requestEmailCode() async {
+        do {
+            _ = try await api.sendWithdrawalEmailCode()
+        } catch {
+            errorMessage = "Failed to send verification code to your email."
+        }
+    }
+
     func setOneTimePasswordForWithdrawal(_ code: String) {
         oneTimePasswordForWithdrawal = code
     }

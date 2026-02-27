@@ -105,14 +105,14 @@ enum WithdrawActionContext {
 
     func requestEmailCode() async {
         guard resendCooldownRemaining == 0 else { return }
-        guard let settingId = selectedPaymentMethod?.id else {
+        guard selectedPaymentMethod != nil else {
             ToastManager.shared.show(type: .error, message: "Please select a payment method.")
             return
         }
         isSendingEmailCode = true
         defer { isSendingEmailCode = false }
         do {
-            _ = try await api.sendWithdrawalEmailCode(withdrawalsSettingId: settingId, address: "")
+            _ = try await api.sendWithdrawalEmailCode()
             startResendCooldown()
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to send verification code.")

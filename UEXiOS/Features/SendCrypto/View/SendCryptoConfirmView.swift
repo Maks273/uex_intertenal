@@ -48,6 +48,7 @@ struct SendCryptoConfirmView: View {
 
                         Button {
                             verificationMode = .email
+                            Task { await viewModel.requestEmailCode() }
                         } label: {
                             Group {
                                 if viewModel.isCreating {

@@ -845,7 +845,7 @@ final class APIManager: APIManagerProtocol {
         return try await createRequest(url: endpoint, httpMethod: .POST, requestBody: request, resultType: DataContainer<FiatWithdrawalCreateResponse>.self)
     }
 
-    func sendWithdrawalEmailCode(withdrawalsSettingId: Int, address: String) async throws -> DataContainer<SendEmailCodeResponse> {
+    func sendWithdrawalEmailCode() async throws -> DataContainer<SendEmailCodeResponse> {
         let endpoint = baseUrl + "email-code/send"
         return try await createRequest(url: endpoint, httpMethod: .POST, resultType: DataContainer<SendEmailCodeResponse>.self)
     }
