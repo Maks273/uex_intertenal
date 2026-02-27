@@ -82,7 +82,6 @@
 		60B2D3E4F5A60718293A4B5E /* ExchangeCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */; };
 		60B2D3E4F5A60718293A4B5F /* ExchangeConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */; };
 		60B2D3E4F5A60718293A4B62 /* ExchangeCompleteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */; };
-		60B7A1402F3F329E001AB951 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 60B7A13F2F3F329E001AB951 /* GoogleService-Info.plist */; };
 		60BC00102F1A00010054C0B5 /* BuyCryptoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BC00012F1A00010054C0B5 /* BuyCryptoModels.swift */; };
 		60BC00112F1A00010054C0B5 /* BuyCryptoViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BC00022F1A00010054C0B5 /* BuyCryptoViewModel.swift */; };
 		60BC00122F1A00010054C0B5 /* BuyCryptoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BC00032F1A00010054C0B5 /* BuyCryptoView.swift */; };
@@ -161,6 +160,7 @@
 		8377C5992ED897B50020D547 /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C5982ED897B50020D547 /* DashboardViewModel.swift */; };
 		8377C59B2ED897D40020D547 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C59A2ED897D40020D547 /* DashboardView.swift */; };
 		8377C59D2ED898C60020D547 /* TwoCircleSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8377C59C2ED898C60020D547 /* TwoCircleSpinner.swift */; };
+		837B3FB52F52030700DFFCC6 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 837B3FB42F52030700DFFCC6 /* GoogleService-Info.plist */; };
 		838FBD592EDE26D0000C7EAF /* LoggedInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD582EDE26D0000C7EAF /* LoggedInView.swift */; };
 		838FBD5D2EDE26E5000C7EAF /* LoggedInViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD5C2EDE26E5000C7EAF /* LoggedInViewModel.swift */; };
 		838FBD632EDE27CC000C7EAF /* TransactionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD622EDE27CC000C7EAF /* TransactionsView.swift */; };
@@ -374,7 +374,6 @@
 		60B2D3E4F5A60718293A4B60 /* ExchangeCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCreateView.swift; sourceTree = "<group>"; };
 		60B2D3E4F5A60718293A4B61 /* ExchangeConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeConfirmView.swift; sourceTree = "<group>"; };
 		60B2D3E4F5A60718293A4B63 /* ExchangeCompleteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCompleteScreen.swift; sourceTree = "<group>"; };
-		60B7A13F2F3F329E001AB951 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		60BC00012F1A00010054C0B5 /* BuyCryptoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyCryptoModels.swift; sourceTree = "<group>"; };
 		60BC00022F1A00010054C0B5 /* BuyCryptoViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyCryptoViewModel.swift; sourceTree = "<group>"; };
 		60BC00032F1A00010054C0B5 /* BuyCryptoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyCryptoView.swift; sourceTree = "<group>"; };
@@ -453,6 +452,7 @@
 		8377C5982ED897B50020D547 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
 		8377C59A2ED897D40020D547 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		8377C59C2ED898C60020D547 /* TwoCircleSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoCircleSpinner.swift; sourceTree = "<group>"; };
+		837B3FB42F52030700DFFCC6 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		838FBD582EDE26D0000C7EAF /* LoggedInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggedInView.swift; sourceTree = "<group>"; };
 		838FBD5C2EDE26E5000C7EAF /* LoggedInViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggedInViewModel.swift; sourceTree = "<group>"; };
 		838FBD622EDE27CC000C7EAF /* TransactionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsView.swift; sourceTree = "<group>"; };
@@ -1213,7 +1213,7 @@
 				83F913FF2ED4D3EA007BE6CB /* Managers */,
 				83F913F62ED4D170007BE6CB /* ViewModifiers */,
 				83F913F52ED4D041007BE6CB /* Info.plist */,
-				60B7A13F2F3F329E001AB951 /* GoogleService-Info.plist */,
+				837B3FB42F52030700DFFCC6 /* GoogleService-Info.plist */,
 				83F913EB2ED4D015007BE6CB /* Resources */,
 				83F913E02ED4CFA9007BE6CB /* Enums */,
 				83F913D52ED4CEC9007BE6CB /* Extensions */,
@@ -1894,7 +1894,7 @@
 				83F913F32ED4D029007BE6CB /* Roboto-Regular.ttf in Resources */,
 				83F913F42ED4D029007BE6CB /* Roboto-SemiBold.ttf in Resources */,
 				83F913D22ED4CAC9007BE6CB /* Assets.xcassets in Resources */,
-				60B7A1402F3F329E001AB951 /* GoogleService-Info.plist in Resources */,
+				837B3FB52F52030700DFFCC6 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2340,12 +2340,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 20;
 				DEVELOPMENT_TEAM = A38G875ZH5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = UEXiOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = UEX.US;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Use the camera to capture documents for verification.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to securely unlock and protect your account.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Please provide your location to complete verification.";
@@ -2362,8 +2363,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.quanta.tech.systems.llc.uex.app;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quanta.tech.systems.llc.uexfinance;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -2375,7 +2376,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -2385,12 +2386,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 20;
 				DEVELOPMENT_TEAM = A38G875ZH5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = UEXiOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = UEX.US;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Use the camera to capture documents for verification.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to securely unlock and protect your account.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Please provide your location to complete verification.";
@@ -2407,8 +2409,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.quanta.tech.systems.llc.uex.app;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quanta.tech.systems.llc.uexfinance;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -2420,7 +2422,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
