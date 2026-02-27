@@ -33,6 +33,7 @@ struct UserProfile: Decodable {
     var id: Int?
     var is2faEnabled: Bool?
     var isTxn2faEnabled: Bool?
+    var testUser: Bool?
     var emailVerification: Bool?
     var defaultCurrency: String?
     var country: Country?
@@ -49,6 +50,7 @@ struct UserProfile: Decodable {
         id: Int? = nil,
         is2faEnabled: Bool? = nil,
         isTxn2faEnabled: Bool? = nil,
+        testUser: Bool? = nil,
         emailVerification: Bool? = nil,
         defaultCurrency: String? = nil,
         country: Country? = nil,
@@ -64,6 +66,7 @@ struct UserProfile: Decodable {
         self.id = id
         self.is2faEnabled = is2faEnabled
         self.isTxn2faEnabled = isTxn2faEnabled
+        self.testUser = testUser
         self.emailVerification = emailVerification
         self.defaultCurrency = defaultCurrency
         self.country = country
@@ -103,6 +106,11 @@ struct UserProfile: Decodable {
         isTxn2faEnabled = decodeFirst(
             Bool.self,
             keys: ["is_txn_2fa_enabled", "isTxn2faEnabled", "isTxn2FaEnabled"]
+        )
+
+        testUser = decodeFirst(
+            Bool.self,
+            keys: ["test_user", "testUser"]
         )
 
         emailVerification = decodeFirst(

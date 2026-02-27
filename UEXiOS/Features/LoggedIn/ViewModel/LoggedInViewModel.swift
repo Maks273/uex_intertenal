@@ -80,7 +80,8 @@ class LoggedInViewModel: ObservableObject {
             let response = try await AsyncRetryHelper.withRetryOnce { try await api.getUser() }
             let user = response.data
             self.accountFlowViewModel.user = user
-            if !hasPrompted2FASetupThisSession && (user.profile?.is2faEnabled != true) {
+            let isTestUser = user.profile?.testUser == true
+            if !hasPrompted2FASetupThisSession && (user.profile?.is2faEnabled != true) && !isTestUser {
                 hasPrompted2FASetupThisSession = true
                 shouldNavigateTo2FASetup = true
             }
