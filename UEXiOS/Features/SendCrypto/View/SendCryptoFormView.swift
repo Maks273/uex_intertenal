@@ -72,6 +72,7 @@ struct SendCryptoFormView: View {
         .navigationBarBackButtonHidden()
         .task {
             await viewModel.loadAvailableBalance()
+            await viewModel.loadCheckLimitForLimitsOnly()
             if viewModel.isReviewEnabled {
                 _ = await viewModel.loadCheckLimit()
             }
@@ -83,6 +84,8 @@ struct SendCryptoFormView: View {
             try? await Task.sleep(nanoseconds: 500_000_000)
             if viewModel.isReviewEnabled {
                 _ = await viewModel.loadCheckLimit()
+            } else if !viewModel.recipientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                await viewModel.loadCheckLimitForLimitsOnly()
             }
         }
     }
@@ -145,12 +148,38 @@ struct SendCryptoFormView: View {
     }
 
     private var amountField: some View {
-        AmountInputFieldView(
-            amountText: $viewModel.amountText,
-            currencyCode: viewModel.selectedCurrencyCode
-        ) {
-            viewModel.setMaxAmount()
+        VStack(alignment: .leading, spacing: 8) {
+            AmountInputFieldView(
+                amountText: $viewModel.amountText,
+                currencyCode: viewModel.selectedCurrencyCode
+            ) {
+                viewModel.setMaxAmount()
+            }
+            if viewModel.minLimitText != nil || viewModel.maxLimitText != nil {
+                minMaxLimitRow
+            }
         }
+    }
+
+    private var minMaxLimitRow: some View {
+        HStack(spacing: 4) {
+            if let minText = viewModel.minLimitText {
+                Text("Min \(minText)")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.secondaryText)
+            }
+            if viewModel.minLimitText != nil && viewModel.maxLimitText != nil {
+                Text("•")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.secondaryText)
+            }
+            if let maxText = viewModel.maxLimitText {
+                Text("Max \(maxText)")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(.secondaryText)
+            }
+        }
+        .padding(.horizontal, 10)
     }
     
     private var summarySection: some View {

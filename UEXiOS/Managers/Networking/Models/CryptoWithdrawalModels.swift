@@ -56,24 +56,33 @@ struct CheckCryptoWithdrawalLimitResponse: Decodable {
     let data: CheckCryptoWithdrawalLimitData?
 }
 
+/// Min/max limits from check-limit response. When `max_limit` is null, use available balance as max.
+struct CheckCryptoWithdrawalLimitMetadata: Decodable {
+    let minLimit: String?
+    let maxLimit: String?
+}
+
 struct CheckCryptoWithdrawalLimitData: Decodable {
     let amount: String?
     let grossAmount: String?
     let totalFee: String?
     let feeOtherCurrency: [CryptoWithdrawalFeeCurrency]?
+    let metadata: CheckCryptoWithdrawalLimitMetadata?
 
     enum CodingKeys: String, CodingKey {
         case amount
         case grossAmount = "gross_amount"
         case totalFee = "total_fee"
         case feeOtherCurrency = "fee_other_currency"
+        case metadata
     }
 
-    init(amount: String?, grossAmount: String?, totalFee: String?, feeOtherCurrency: [CryptoWithdrawalFeeCurrency]?) {
+    init(amount: String?, grossAmount: String?, totalFee: String?, feeOtherCurrency: [CryptoWithdrawalFeeCurrency]?, metadata: CheckCryptoWithdrawalLimitMetadata? = nil) {
         self.amount = amount
         self.grossAmount = grossAmount
         self.totalFee = totalFee
         self.feeOtherCurrency = feeOtherCurrency
+        self.metadata = metadata
     }
 
     init(from decoder: Decoder) throws {
@@ -82,6 +91,7 @@ struct CheckCryptoWithdrawalLimitData: Decodable {
         grossAmount = Self.decodeString(from: container, forKey: .grossAmount)
         totalFee = Self.decodeString(from: container, forKey: .totalFee)
         feeOtherCurrency = try container.decodeIfPresent([CryptoWithdrawalFeeCurrency].self, forKey: .feeOtherCurrency)
+        metadata = try container.decodeIfPresent(CheckCryptoWithdrawalLimitMetadata.self, forKey: .metadata)
     }
 
     private static func decodeString(from container: KeyedDecodingContainer<CodingKeys>, forKey key: CodingKeys) -> String? {

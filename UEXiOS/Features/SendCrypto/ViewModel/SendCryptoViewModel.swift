@@ -355,6 +355,52 @@ struct SendCryptoAddress: Identifiable, Hashable {
         return transferAmountText
     }
 
+    /// Min limit from check-limit metadata (parsed decimal).
+    var minLimitDecimal: Decimal? {
+        guard let s = checkLimitResult?.metadata?.minLimit, !s.isEmpty,
+              let d = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+        return d
+    }
+
+    /// Max limit from API (metadata.max_limit). Nil when not yet loaded or max_limit is null.
+    private var maxLimitFromApiDecimal: Decimal? {
+        guard let maxStr = checkLimitResult?.metadata?.maxLimit, !maxStr.isEmpty,
+              let d = Decimal(string: maxStr, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+        return d
+    }
+
+    /// For display: show API max_limit when present, otherwise available balance (when max_limit is null).
+    var effectiveMaxLimitDecimal: Decimal? {
+        let available = availableBalance ?? 0
+        if let apiMax = maxLimitFromApiDecimal {
+            return apiMax
+        }
+        return available > 0 ? available : nil
+    }
+
+    /// For validation and setMaxAmount: cap by available balance.
+    private var effectiveMaxCappedByBalance: Decimal? {
+        let available = availableBalance ?? 0
+        guard available > 0 else { return nil }
+        if let apiMax = maxLimitFromApiDecimal {
+            return min(available, apiMax)
+        }
+        return available
+    }
+
+    /// Raw min limit from API metadata for display (no conversion). Shown only when user has entered all data.
+    var minLimitText: String? {
+        guard let s = checkLimitResult?.metadata?.minLimit, !s.isEmpty else { return nil }
+        return s
+    }
+
+    /// Raw max limit from API metadata for display. When API returns null, show available balance (e.g. "212.9 USDT").
+    var maxLimitText: String? {
+        if let s = checkLimitResult?.metadata?.maxLimit, !s.isEmpty { return s }
+        guard availableBalance != nil, !availableBalanceText.isEmpty, availableBalanceText != "—" else { return nil }
+        return availableBalanceText
+    }
+
     var isReviewEnabled: Bool {
         let sanitized = amountText
             .replacingOccurrences(of: ",", with: "")
@@ -362,7 +408,10 @@ struct SendCryptoAddress: Identifiable, Hashable {
         let amount = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) ?? 0
         let hasRecipient = !recipientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let destinationTagOk = !hasDestinationTag || !destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return amount > 0 && hasRecipient && destinationTagOk
+        guard amount > 0 && hasRecipient && destinationTagOk else { return false }
+        if let minLimit = minLimitDecimal, amount < minLimit { return false }
+        if let maxLimit = effectiveMaxCappedByBalance, amount > maxLimit { return false }
+        return true
     }
     
     func loadData() async {
@@ -408,6 +457,10 @@ struct SendCryptoAddress: Identifiable, Hashable {
     }
     
     func setMaxAmount() {
+        if let effectiveMax = effectiveMaxCappedByBalance, effectiveMax > 0 {
+            amountText = NSDecimalNumber(decimal: effectiveMax).stringValue
+            return
+        }
         if let available = availableBalance, available > 0 {
             amountText = NSDecimalNumber(decimal: available).stringValue
             return
@@ -426,6 +479,38 @@ struct SendCryptoAddress: Identifiable, Hashable {
             availableBalance = response.data?.amount
         } catch {
             availableBalance = nil
+        }
+    }
+
+    /// Fetches check-limit with amount "0" to get metadata (min_limit, max_limit). Call when form appears so Min/Max come from API. Uses empty recipient if none entered (backend may return limits by currency).
+    func loadCheckLimitForLimitsOnly() async {
+        guard let currencyId = selectedCurrencyId else { return }
+        let recipient = recipientText.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        do {
+            let request = CheckCryptoWithdrawalLimitRequest(
+                currencyId: currencyId,
+                amount: "0",
+                recipient: recipient.isEmpty ? "" : recipient,
+                destinationTag: {
+                    let tag = hasDestinationTag ? destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+                    return tag.isEmpty ? nil : tag
+                }(),
+                feeOtherCurrency: true
+            )
+            let response = try await api.checkCryptoWithdrawalLimit(request)
+            if response.status == true, let data = response.data {
+                checkLimitResult = data
+                if selectedFeeCurrencyId == nil {
+                    if let first = data.feeOtherCurrency?.first {
+                        selectedFeeCurrencyId = first.id
+                    } else {
+                        selectedFeeCurrencyId = Self.feeOptionIdCrypto
+                    }
+                }
+            }
+        } catch {
+            // Don't show error for limits-only fetch; user will get limits when they enter amount
         }
     }
 
