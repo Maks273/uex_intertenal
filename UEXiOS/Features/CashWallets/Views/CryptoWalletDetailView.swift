@@ -14,6 +14,12 @@ struct CryptoWalletDetailView: View {
 
     private static let cryptoDetailBarHeight: CGFloat = 105
     private static let bottomBarTotalHeight: CGFloat = cryptoDetailBarHeight
+
+    /// True when this wallet is UEX or UEXC — we hide the bottom action bar (Send/Receive/Exchange/Buy/Sell).
+    private var isUexOrUexc: Bool {
+        let code = viewModel.currencyCode.uppercased()
+        return code == "UEXC" || code == "UEX" || code == "$UEX"
+    }
     
     init(viewModel: CryptoWalletDetailViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -35,13 +41,15 @@ struct CryptoWalletDetailView: View {
                         tabContent
                     }
                     .padding(.horizontal, 23)
-                    .padding(.bottom, Self.bottomBarTotalHeight + 24)
+                    .padding(.bottom, isUexOrUexc ? 24 : Self.bottomBarTotalHeight + 24)
                 }
                 
                 Spacer()
             }
             
-            cryptoDetailBottomBar
+            if !isUexOrUexc {
+                cryptoDetailBottomBar
+            }
         }
         .ignoresSafeArea(edges: .bottom)
         .toastable()
