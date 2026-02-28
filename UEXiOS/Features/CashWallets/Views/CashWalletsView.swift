@@ -267,7 +267,7 @@ struct CashWalletsView: View {
             currencyCode: balance.currency.name,
             currencyName: balance.currency.code,
             balanceFormatted: viewModel.formattedBalanceText(for: balance),
-            balanceUsdFormatted: "$" + balance.balanceUsd.formattedDecimal(precision: 2, usesGroupingSeparator: true),
+            balanceUsdFormatted: "$" + balance.balanceUsd.formattedDecimal(precision: 2, usesGroupingSeparator: true, style: .fixed),
             holdFormattedText: viewModel.formattedHoldText(for: balance),
             changePercentText: "",
             changeIsPositive: false,

@@ -7,6 +7,11 @@
 
 import Foundation
 
+enum DecimalFormatStyle {
+    case trimZeros        // 78,875.0000000 → 78,875
+    case fixed            // 100 → 100.00
+}
+
 extension String {
     /// Trims only leading whitespace/newlines (keeps trailing while typing).
     func trimmingLeadingWhitespaceAndNewlines() -> String {
@@ -69,21 +74,36 @@ extension String {
     }
 
     /// Formats a decimal string to a fixed precision.
-    func formattedDecimal(precision: Int, usesGroupingSeparator: Bool = false) -> String {
-        let clampedPrecision = max(0, precision)
+    func formattedDecimal(
+        precision: Int,
+        usesGroupingSeparator: Bool = true,
+        style: DecimalFormatStyle = .trimZeros
+    ) -> String {
+
         let sanitized = self
             .replacingOccurrences(of: ",", with: "")
             .replacingOccurrences(of: " ", with: "")
-        guard let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) else {
+
+        guard let decimal = Decimal(string: sanitized,
+                                    locale: Locale(identifier: "en_US_POSIX")) else {
             return self
         }
 
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.usesGroupingSeparator = usesGroupingSeparator
-        formatter.minimumFractionDigits = clampedPrecision
-        formatter.maximumFractionDigits = clampedPrecision
         formatter.locale = Locale(identifier: "en_US_POSIX")
+
+        switch style {
+        case .trimZeros:
+            formatter.minimumFractionDigits = 0
+            formatter.maximumFractionDigits = max(0, precision)
+
+        case .fixed:
+            formatter.minimumFractionDigits = max(0, precision)
+            formatter.maximumFractionDigits = max(0, precision)
+        }
+
         return formatter.string(from: decimal as NSDecimalNumber) ?? self
     }
 
