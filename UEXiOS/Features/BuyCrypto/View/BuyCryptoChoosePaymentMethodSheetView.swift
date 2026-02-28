@@ -29,6 +29,7 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
                             } else {
                                 ForEach(viewModel.paymentMethodItems) { item in
                                     paymentMethodRow(item: item)
+                                    
                                     Divider()
                                         .background(Color.white.opacity(0.06))
                                         .padding(.horizontal, 20)
@@ -88,17 +89,12 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
             viewModel.selectPaymentMethod(item)
         } label: {
             HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.title)
-                        .customFont(font: .robotoBold, size: .headline)
-                        .foregroundStyle(.primaryText)
-                    if let subtitle = item.subtitle, !subtitle.isEmpty {
-                        Text(subtitle)
-                            .customFont(font: .robotoRegular, size: .body)
-                            .foregroundStyle(.tertiaryText)
-                    }
-                }
+                Text(item.title)
+                    .customFont(font: .robotoBold, size: .headline)
+                    .foregroundStyle(.primaryText)
+                
                 Spacer(minLength: 8)
+                
                 Text(viewModel.feeTextForPaymentMethod(item))
                     .customFont(font: .robotoRegular, size: .body)
                     .foregroundStyle(.primaryText)
