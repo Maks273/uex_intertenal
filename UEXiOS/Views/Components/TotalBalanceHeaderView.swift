@@ -52,6 +52,7 @@ struct TotalBalanceHeaderView<ChartContent: View>: View {
                     Text(amountText)
                         .customFont(font: .robotoBold, size: .titleXL)
                         .foregroundStyle(.primaryText)
+                    
                     Spacer()
                     
                     if !isExpanded {

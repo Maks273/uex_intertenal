@@ -57,7 +57,7 @@ struct ToastView: View {
                 Text(toast.message)
                     .foregroundColor(.white)
                     .font(.system(size: 14, weight: .medium))
-                    .lineLimit(2)
+                    .lineLimit(5)
                 
                 Spacer()
                 
@@ -74,7 +74,6 @@ struct ToastView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             
-            // Використання:
             ZStack(alignment: .leading) {
                 Rectangle()
                     .fill(Color.white.opacity(0.1))
