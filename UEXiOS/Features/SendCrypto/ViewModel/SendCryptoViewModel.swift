@@ -241,14 +241,17 @@ struct SendCryptoAddress: Identifiable, Hashable {
         }
         if let other = data.feeOtherCurrency, !other.isEmpty {
             let selected = other.first { $0.id == selectedFeeCurrencyId } ?? other.first
-            if let item = selected { return "\(item.code) \(item.amount)" }
+            if let item = selected {
+                let amount = item.amount.trimmingCharacters(in: .whitespacesAndNewlines)
+                return amount.isEmpty ? "\(item.code) 0" : "\(item.code) \(amount.formattedDecimal())"
+            }
         }
         // Synthetic: UEXC vs crypto
         if selectedFeeCurrencyId == Self.feeOptionIdUexc {
             return "UEXC 0"
         }
-        let amount = data.totalFee ?? "0"
-        return selectedCurrencyCode.isEmpty ? amount : "\(selectedCurrencyCode) \(amount)"
+        let amount = (data.totalFee ?? "0").trimmingCharacters(in: .whitespacesAndNewlines)
+        return selectedCurrencyCode.isEmpty ? amount : "\(selectedCurrencyCode) \(amount.formattedDecimal())"
     }
 
     /// Fee options: from API when available; otherwise UEXC + selected crypto (like Confirm Exchange).
@@ -293,13 +296,16 @@ struct SendCryptoAddress: Identifiable, Hashable {
         guard let data = checkLimitResult else { return "0" }
         if let other = data.feeOtherCurrency, !other.isEmpty {
             let selected = other.first { $0.id == selectedFeeCurrencyId } ?? other.first
-            if let item = selected { return "\(item.code) \(item.amount)" }
+            if let item = selected {
+                let amount = item.amount.trimmingCharacters(in: .whitespacesAndNewlines)
+                return amount.isEmpty ? "\(item.code) 0" : "\(item.code) \(amount.formattedDecimal())"
+            }
         }
         if selectedFeeCurrencyId == Self.feeOptionIdUexc {
             return "UEXC 0"
         }
-        let amount = data.totalFee ?? "0"
-        return "\(selectedCurrencyCode) \(amount)"
+        let amount = (data.totalFee ?? "0").trimmingCharacters(in: .whitespacesAndNewlines)
+        return amount.isEmpty ? "\(selectedCurrencyCode) 0" : "\(selectedCurrencyCode) \(amount.formattedDecimal())"
     }
 
     var isFeeOptionsEnabled: Bool {
@@ -333,9 +339,9 @@ struct SendCryptoAddress: Identifiable, Hashable {
         allBalances.first { $0.currency.code.uppercased() == "UEXC" }?.currency.logoUrl
     }
 
-    /// Use as task id to debounce check-limit when amount/recipient/destinationTag change.
+    /// Use as task id to debounce check-limit when amount/recipient/destinationTag/fee choice change.
     var checkLimitInputId: String {
-        "\(amountText)-\(recipientText)-\(destinationTagText)"
+        "\(amountText)-\(recipientText)-\(destinationTagText)-\(selectedFeeCurrencyId ?? 0)"
     }
 
     func invalidateCheckLimit() {
@@ -523,9 +529,9 @@ struct SendCryptoAddress: Identifiable, Hashable {
         }
     }
 
-    /// True when the selected send currency is UEXC (fee in other currency applies).
-    private var isSelectedCurrencyUEXC: Bool {
-        selectedCrypto?.currency.code.uppercased() == "UEXC"
+    /// true = pay fee in UEXC, false = pay fee in withdrawal currency . Used for check-limit and create request.
+    private var payFeeInUEXC: Bool {
+        selectedFeeCurrencyId == Self.feeOptionIdUexc
     }
 
     /// Fetches check-limit with amount "0" to get metadata (min_limit, max_limit). Not used on form load: API returns 422 (amount must be > 0, recipient required, currency_id must be allowed). Min/max come from loadCheckLimit() once user has entered amount and recipient.
@@ -542,7 +548,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
                     let tag = hasDestinationTag ? destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
                     return tag.isEmpty ? nil : tag
                 }(),
-                feeOtherCurrency: isSelectedCurrencyUEXC
+                feeOtherCurrency: payFeeInUEXC
             )
             let response = try await api.checkCryptoWithdrawalLimit(request)
             if response.status == true, let data = response.data {
@@ -581,7 +587,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
                     let tag = hasDestinationTag ? destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
                     return tag.isEmpty ? nil : tag
                 }(),
-                feeOtherCurrency: isSelectedCurrencyUEXC
+                feeOtherCurrency: payFeeInUEXC
             )
             let response = try await api.checkCryptoWithdrawalLimit(request)
             if response.status == true, let data = response.data {
@@ -657,6 +663,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
                     let tag = hasDestinationTag ? destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
                     return tag.isEmpty ? nil : tag
                 }(),
+                feeOtherCurrency: payFeeInUEXC,
                 oneTimePassword: oneTimePassword,
                 code: code
             )

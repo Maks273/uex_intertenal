@@ -117,6 +117,8 @@ struct CreateCryptoWithdrawalRequest: Encodable {
     let amount: String
     let recipient: String
     let destinationTag: String?
+    /// true = pay fee in UEXC, false = pay fee in withdrawal currency (e.g. SOL).
+    let feeOtherCurrency: Bool?
     /// Code from Google Authenticator (2FA).
     let oneTimePassword: String?
     /// Code from email (verification code sent to user's email).
@@ -127,6 +129,7 @@ struct CreateCryptoWithdrawalRequest: Encodable {
         case amount
         case recipient
         case destinationTag = "destination_tag"
+        case feeOtherCurrency = "fee_other_currency"
         case oneTimePassword = "one_time_password"
         case code
     }
