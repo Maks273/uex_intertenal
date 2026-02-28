@@ -6,6 +6,7 @@
 import SwiftUI
 
 struct BuyCryptoChoosePaymentMethodSheetView: View {
+    @EnvironmentObject private var router: Router
     @ObservedObject var viewModel: BuyCryptoViewModel
 
     var body: some View {
@@ -125,6 +126,7 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
     private var payWithBalanceRow: some View {
         Button {
             viewModel.selectPayWithBalance()
+            viewModel.closePaymentMethodSheet()
         } label: {
             HStack(spacing: 12) {
                 Image(.cardIc)
@@ -145,9 +147,17 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
                                 .foregroundStyle(.tertiaryText)
                             Spacer(minLength: 0)
                             
-                            Text("Deposit funds")
-                                .customFont(font: .robotoBold, size: .headline)
-                                .foregroundStyle(.primaryLightBlue)
+                            Button {
+                                viewModel.closePaymentMethodSheet()
+                                if let api = viewModel.api {
+                                    router.push(.depositCashStart(DepositCashViewModel(api: api, preselectedCurrencyCode: viewModel.selectedPayCurrency?.code)))
+                                }
+                            } label: {
+                                Text("Deposit funds")
+                                    .customFont(font: .robotoBold, size: .headline)
+                                    .foregroundStyle(.primaryLightBlue)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -156,11 +166,10 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white.opacity(0.1))
+            .background(viewModel.payWithBalanceSelected ? Color.white.opacity(0.1) : Color.clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        //.disabled(!viewModel.hasBalanceForSelectedPayCurrency)
     }
 }
 
@@ -170,10 +179,12 @@ struct BuyCryptoChoosePaymentMethodSheetView: View {
     let vm = BuyCryptoViewModel()
     vm.usdBalanceAmount = 0
     return BuyCryptoChoosePaymentMethodSheetView(viewModel: vm)
+        .environmentObject(Router())
 }
 
 #Preview("Sheet – with balance") {
     let vm = BuyCryptoViewModel()
     vm.usdBalanceAmount = 1000
     return BuyCryptoChoosePaymentMethodSheetView(viewModel: vm)
+        .environmentObject(Router())
 }
