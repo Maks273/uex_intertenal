@@ -146,7 +146,8 @@ struct BuyCryptoView: View {
                     title: nil,
                     currencyCode: nil,
                     fieldHeight: Self.youPayRowHeight,
-                    onMax: { viewModel.tapMax() }
+                    showsMaxButton: false
+                    onMax: { }
                 )
                 .frame(maxWidth: .infinity)
 
