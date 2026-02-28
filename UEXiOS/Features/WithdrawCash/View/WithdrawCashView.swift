@@ -122,12 +122,19 @@ struct WithdrawCashView: View {
     
     
     private var amountField: some View {
-        AmountInputFieldView(
-            amountText: $viewModel.amountText,
-            title: "",
-            currencyCode: ""
-        ) {
-            viewModel.setMaxAmount()
+        VStack(alignment: .leading, spacing: 4) {
+            AmountInputFieldView(
+                amountText: $viewModel.amountText,
+                title: "",
+                currencyCode: ""
+            ) {
+                viewModel.setMaxAmount()
+            }
+            if let minText = viewModel.minLimitText, let maxText = viewModel.maxLimitText {
+                Text("Min \(minText) – Max \(maxText) \(viewModel.selectedCurrencyCode)")
+                    .customFont(font: .robotoRegular, size: .footnote)
+                    .foregroundStyle(Color.secondaryText)
+            }
         }
         .padding(.top, -20)
     }

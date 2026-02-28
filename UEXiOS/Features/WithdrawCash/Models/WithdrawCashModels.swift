@@ -92,6 +92,8 @@ struct CheckFiatWithdrawalLimitRequest: Codable {
     let feeOtherCurrency: Bool
 }
 
+/// Response from POST /api/withdrawal/fiat/check-limit.
+/// API (snake_case) → decoder convertFromSnakeCase: charge_percentage_fee, fix_percentage_fee, total_fee, min_limit, max_limit, fee_other_currency.
 struct FiatWithdrawalLimitResponse: Codable {
     let chargePercentageFee: String?
     let fixPercentageFee: String?

@@ -26,6 +26,7 @@ enum WithdrawActionContext {
     @Published var amountText: String = ""
     @Published var selectedFeePayment: FeePaymentOption = .usd
     @Published private(set) var loadingState: LoadingState = .idle
+    /// From POST /api/withdrawal/fiat/check-limit: charge_percentage_fee (%), fix_percentage_fee (fixed), total_fee, min_limit, max_limit, fee_other_currency[]. Used for fee display, min/max validation, and limit banner.
     @Published private(set) var limitInfo: FiatWithdrawalLimitResponse?
     @Published private(set) var withdrawalLimitsDay: WithdrawalLimitsDayResponse?
     @Published private(set) var withdrawalLimits: WithdrawalLimitsResponse?
@@ -190,6 +191,18 @@ enum WithdrawActionContext {
         let formattedAmount: String
     }
 
+    /// Min withdrawal amount from check-limit API (min_limit). For validation and optional UI hint.
+    var minLimitText: String? {
+        guard let min = limitInfo?.minLimit, !min.isEmpty else { return nil }
+        return formatAmount(min)
+    }
+
+    /// Max withdrawal amount from check-limit API (max_limit). For validation and optional UI hint.
+    var maxLimitText: String? {
+        guard let max = limitInfo?.maxLimit, !max.isEmpty else { return nil }
+        return formatAmount(max)
+    }
+
     var feeDisplayItems: [FeeDisplay] {
         (limitInfo?.feeOtherCurrency ?? []).map { item in
             FeeDisplay(
@@ -200,6 +213,7 @@ enum WithdrawActionContext {
     }
 
     /// Total fee in the selected payment currency (UEXC or withdrawal currency). Must match the selected fee option.
+    /// When paying in withdrawal currency (USD): prefer feeOtherCurrency amount, else totalFee from API, else compute from chargePercentageFee (and fixPercentageFee if present).
     var totalFeeText: String {
         if selectedFeePayment == .uexc {
             if let list = limitInfo?.feeOtherCurrency,
@@ -215,8 +229,12 @@ enum WithdrawActionContext {
         if let list = limitInfo?.feeOtherCurrency, let item = list.first(where: { $0.code.uppercased() != "UEXC" }), !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return "\(item.code) \(item.amount.formattedDecimal())"
         }
-        guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return "-" }
-        return "\(selectedCurrencyCode) \(feeValue.formattedDecimalCompact())"
+        if let totalFee = limitInfo?.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "\(selectedCurrencyCode) \(totalFee.formattedDecimal())"
+        }
+        guard let feeAmount = computedFiatFeeDecimal else { return "-" }
+        let formatted = NSDecimalNumber(decimal: feeAmount).stringValue
+        return "\(selectedCurrencyCode) \(formatAmount(formatted))"
     }
 
     /// Fee payment chips are clickable whenever we have limit info (user chose method, currency and amount).
@@ -251,11 +269,9 @@ enum WithdrawActionContext {
         if let list = limitInfo?.feeOtherCurrency, let item = list.first(where: { $0.code.uppercased() != "UEXC" }), !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return "\(item.code) \(item.amount.formattedDecimal())"
         }
-        guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return "-" }
-        let sanitized = feeValue.replacingOccurrences(of: ",", with: "")
-        let decimal = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) ?? 0
-        guard decimal != 0 else { return "-" }
-        return "\(selectedCurrencyCode) \(feeValue.formattedDecimalCompact())"
+        guard let feeAmount = computedFiatFeeDecimal else { return "-" }
+        let formatted = NSDecimalNumber(decimal: feeAmount).stringValue
+        return "\(selectedCurrencyCode) \(formatAmount(formatted))"
     }
     
     var withdrawAmountText: String {
@@ -300,7 +316,8 @@ enum WithdrawActionContext {
 
     var limitBannerText: String? {
         guard let state = limitExceedState(), state.isExceeded else { return nil }
-        return "Your daily withdrawal limit is \(state.limitText) \(selectedCurrencyCode), with \(state.residueText) \(selectedCurrencyCode) remaining today. Complete the verification process to upgrade your tier."
+        let residueDisplay = state.residueText
+        return "Your daily withdrawal limit is \(state.limitText) \(selectedCurrencyCode), with \(residueDisplay) \(selectedCurrencyCode) remaining today. Complete the verification process to upgrade your tier."
     }
 
     var isBalanceInsufficient: Bool {
@@ -816,16 +833,33 @@ enum WithdrawActionContext {
         )
     }
 
+    /// When paying in fiat (USD): fee from feeOtherCurrency, else totalFee, else amount * (chargePercentageFee/100) + fixPercentageFee.
+    private var computedFiatFeeDecimal: Decimal? {
+        if let list = limitInfo?.feeOtherCurrency, let item = list.first(where: { $0.code.uppercased() != "UEXC" }) {
+            return parseDecimal(item.amount)
+        }
+        if let totalFee = limitInfo?.totalFee, !totalFee.isEmpty, let fee = parseDecimal(totalFee) {
+            return fee
+        }
+        guard let amount = apiAmountDecimal, amount > 0 else { return nil }
+        let pct = parseDecimal(limitInfo?.chargePercentageFee) ?? 0
+        let fixed = parseDecimal(limitInfo?.fixPercentageFee) ?? 0
+        let percentagePart = amount * pct / 100
+        return percentagePart + fixed
+    }
+
     private var feeDecimal: Decimal? {
-        if let list = limitInfo?.feeOtherCurrency, !list.isEmpty {
-            let isUexc = selectedFeePayment == .uexc
-            if let item = list.first(where: { isUexc ? $0.code.uppercased() == "UEXC" : $0.code.uppercased() != "UEXC" }) {
+        if selectedFeePayment == .uexc {
+            if let list = limitInfo?.feeOtherCurrency, let item = list.first(where: { $0.code.uppercased() == "UEXC" }) {
                 return parseDecimal(item.amount)
             }
+            return parseDecimal(limitInfo?.totalFee)
         }
-        guard let feeValue = limitInfo?.chargePercentageFee, !feeValue.isEmpty else { return nil }
-        return parseDecimal(feeValue)
+        return computedFiatFeeDecimal
     }
+
+    /// Int64.max often used by backend for "unlimited" remaining; avoid showing raw number in UI.
+    private static let residueUnlimitedThreshold = Decimal(string: "9223372036854775807")!
 
     private func limitExceedState() -> (isExceeded: Bool, limitText: String, residueText: String)? {
         guard let amount = apiAmountDecimal else { return nil }
@@ -840,13 +874,18 @@ enum WithdrawActionContext {
         let maxLimitValue = parseDecimal(maxLimitString)
 
         let isTierUnlimited = tierLimitString?.lowercased() == "unlimited"
-        let exceedsResidue = residueValue > 0 && amount > residueValue
+        let exceedsResidue = residueValue > 0 && residueValue < Self.residueUnlimitedThreshold && amount > residueValue
         let exceedsTier = !isTierUnlimited && (tierLimitValue ?? 0) > 0 && amount > (tierLimitValue ?? 0)
         let exceedsMax = (maxLimitValue ?? 0) > 0 && amount > (maxLimitValue ?? 0)
 
         let limitTextSource = tierLimitString ?? maxLimitString ?? "0"
         let limitText = limitTextSource.formattedDecimal()
-        let residueText = residueString.formattedDecimal()
+        let residueText: String
+        if residueValue >= Self.residueUnlimitedThreshold {
+            residueText = "unlimited"
+        } else {
+            residueText = residueString.formattedDecimal()
+        }
 
         return (exceedsResidue || exceedsTier || exceedsMax, limitText, residueText)
     }
