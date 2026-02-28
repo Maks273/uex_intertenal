@@ -61,7 +61,7 @@ struct SecuredTextFieldView: View {
                 .autocorrectionDisabled(true)
                 .customFont(font: .robotoRegular, size: .headline)
                 .foregroundStyle(.primaryText)
-                .placeholder(when: text.isEmpty) {
+                .placeholder(when: text.isEmpty && focusedField == nil) {
                     HStack(spacing: 3) {
                         Text(placeholder)
                             .foregroundStyle(.tertiaryText)
@@ -82,7 +82,7 @@ struct SecuredTextFieldView: View {
                 .autocorrectionDisabled(true)
                 .customFont(font: .robotoRegular, size: .headline)
                 .foregroundStyle(.primaryText)
-                .placeholder(when: text.isEmpty) {
+                .placeholder(when: text.isEmpty && focusedField == nil) {
                     HStack(spacing: 3) {
                         Text(placeholder)
                             .foregroundStyle(.tertiaryText)
