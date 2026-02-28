@@ -79,11 +79,11 @@ enum KycTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .identity:
-            return "Identity Verifications"
+            return "Tier 1 (Identity)"
         case .address:
-            return "Address Verifications"
+            return "Tier 1 (Address)"
         case .tier2:
-            return "KYC Tier 2"
+            return "Tier 2"
         }
     }
 }
@@ -98,10 +98,10 @@ enum KycVerificationState {
 @MainActor
 final class KycVerificationViewModel: ObservableObject {
     let api: APIManagerProtocol
-    let isTier2Verified: Bool
+    let userVerification: UserVerification?
 
     @Published var selectedTab: KycTab
-    @Published var identityState: KycVerificationState
+    @Published private(set) var identityState: KycVerificationState
     @Published var addressState: KycVerificationState
 
     @Published var identityType: String
@@ -126,7 +126,7 @@ final class KycVerificationViewModel: ObservableObject {
 
     init(
         api: APIManagerProtocol,
-        isTier2Verified: Bool = false,
+        userVerification: UserVerification? = nil,
         selectedTab: KycTab = .identity,
         identityState: KycVerificationState = .form,
         addressState: KycVerificationState = .form,
@@ -143,7 +143,7 @@ final class KycVerificationViewModel: ObservableObject {
         ]
     ) {
         self.api = api
-        self.isTier2Verified = isTier2Verified
+        self.userVerification = userVerification
         self.selectedTab = selectedTab
         self.identityState = identityState
         self.addressState = addressState
@@ -154,6 +154,14 @@ final class KycVerificationViewModel: ObservableObject {
         self.rejectedReasons = rejectedReasons
         self.identityFile = nil
         self.addressFile = nil
+        if let userVerification {
+            if userVerification.isAddressVerified == true {
+                self.addressState = .verified
+            }
+            if userVerification.isIdentityVerified == true {
+                self.identityState = .verified
+            }
+        }
     }
 
     func presentIdentityTypePicker() {
@@ -264,24 +272,32 @@ final class KycVerificationViewModel: ObservableObject {
         let identity = latest(for: "identity")
         let address = latest(for: "address")
 
-        if let identity {
-            if let option = KycIdentityTypeOption.fromApiValue(identity.identityType) {
-                identityType = option.title
-            } else if let raw = identity.identityType, !raw.isEmpty {
-                identityType = raw
-            }
-            identityNumber = identity.identityNumber ?? identityNumber
-            identityFileName = identity.originalname ?? identity.filename ?? identityFileName
-            identityState = mapState(identity.status)
+        if (self.userVerification?.isIdentityVerified ?? false) {
+            identityState = .verified
         } else {
-            identityState = .form
+            if let identity {
+                if let option = KycIdentityTypeOption.fromApiValue(identity.identityType) {
+                    identityType = option.title
+                } else if let raw = identity.identityType, !raw.isEmpty {
+                    identityType = raw
+                }
+                identityNumber = identity.identityNumber ?? identityNumber
+                identityFileName = identity.originalname ?? identity.filename ?? identityFileName
+                identityState = mapState(identity.status)
+            } else {
+                identityState = .form
+            }
         }
 
-        if let address {
-            addressFileName = address.originalname ?? address.filename ?? addressFileName
-            addressState = mapState(address.status)
+        if (self.userVerification?.isAddressVerified ?? false) {
+            addressState = .verified
         } else {
-            addressState = .form
+            if let address {
+                addressFileName = address.originalname ?? address.filename ?? addressFileName
+                addressState = mapState(address.status)
+            } else {
+                addressState = .form
+            }
         }
     }
 

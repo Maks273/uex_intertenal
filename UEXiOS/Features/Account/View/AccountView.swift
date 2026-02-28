@@ -72,7 +72,7 @@ struct AccountView: View {
                                     }
 
                                     AccountSettingsRow(title: "KYC Verifications", value: nil) {
-                                        router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api, isTier2Verified: accountViewModel.isKycTier2Passed)))
+                                        router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api, userVerification: accountViewModel.user.verification)))
                                     }
 
                                     AccountToggleRow(

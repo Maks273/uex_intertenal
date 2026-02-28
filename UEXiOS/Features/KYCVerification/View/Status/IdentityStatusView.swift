@@ -32,14 +32,6 @@ struct IdentityStatusView: View {
         VStack(alignment: .leading, spacing: 12) {
             KycStatusCard(status: status)
 
-            KycDetailsCard(rows: [
-                ("Identity Type", identityType),
-                ("Identity Number", identityNumber)
-            ]) {
-                KycDocumentFileRow(title: "Photo the document:", fileName: fileName)
-                    .padding(.top, status == .rejected ? 5 : 20)
-            }
-
             if status == .rejected {
                 PrimaryActionButton(title: "Update data") {}
             KycRequirementsView(title: "User identity update rejected:", items: rejectedReasons)

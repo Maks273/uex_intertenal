@@ -34,10 +34,10 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
     }
 
     /// Use horizontal scroll when 3+ options so each tab fits on one line without truncation.
-    private var usesScroll: Bool { options.count >= 3 && !disableScroll }
+    private var usesScroll: Bool { options.count >= 2 && !disableScroll }
 
     private var optionButtons: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 2) {
             ForEach(options, id: \.self) { option in
                 Button {
                     onSelect(option)
@@ -47,14 +47,14 @@ struct CustomHorizontalSelector<Option: Hashable>: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(1)
                         .foregroundColor(selectedOption == option ? .primaryBlue : .tertiaryText)
-                        .padding(.horizontal, 22)
+                        .padding(.horizontal, 16)
                         .padding(.bottom, 8)
                         .overlay(alignment: .bottom) {
                             Rectangle()
                                 .frame(height: 1)
                                 .foregroundStyle(selectedOption == option ? Color.primaryBlue : .clear)
                         }
-                        .frame(minWidth: usesScroll ? 100 : nil)
+                        .frame(minWidth: usesScroll ? 60 : nil)
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())

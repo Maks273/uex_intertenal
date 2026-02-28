@@ -22,14 +22,6 @@ struct AddressStatusView: View {
         VStack(alignment: .leading, spacing: 12) {
             KycStatusCard(status: status)
 
-            KycDocumentFileRow(
-                title: "Photo Address:",
-                fileName: fileName,
-                usesCardBackground: true,
-                verticalPadding: 25,
-                horizontalPadding: 35
-            )
-
             if status == .rejected {
                 PrimaryActionButton(title: "Update data") {}
             KycRequirementsView(title: "User identity update rejected:", items: rejectedReasons)

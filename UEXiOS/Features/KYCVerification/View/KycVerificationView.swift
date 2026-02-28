@@ -42,14 +42,13 @@ struct KycVerificationView: View {
                             .foregroundStyle(.primaryText)
 
                         CustomHorizontalSelector(
-                            options: KycTab.allCases,
+                            options: [KycTab.identity, KycTab.address, KycTab.tier2],
                             selectedOption: viewModel.selectedTab,
                             baseLineHorizontalInset: -25,
                             title: { $0.title }
                         ) { option in
                             viewModel.selectedTab = option
                         }
-                        // Ensure tabs stay tappable even if any content below overlaps.
                         .contentShape(Rectangle())
                         .zIndex(100)
 
@@ -60,7 +59,7 @@ struct KycVerificationView: View {
                             case .address:
                                 AddressVerificationSection(viewModel: viewModel)
                             case .tier2:
-                                KycTier2SumSubView(api: viewModel.api, isVerified: viewModel.isTier2Verified)
+                                KycTier2SumSubView(api: viewModel.api, isVerified: viewModel.userVerification?.isSubVerified ?? false)
                             }
                         }
                         .zIndex(0)

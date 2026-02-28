@@ -216,7 +216,7 @@ import Combine
             defaultCountry: defaultCountryValue,
             carrierCode: nil,
             formattedPhone: phoneValue,
-            phone: phoneValue,
+            phone: phoneValue?.replacingOccurrences(of: "+\(selectedPhoneCountry?.phoneCode ?? 1)", with: ""),
             type: "user",
             code: referralValue
         )
