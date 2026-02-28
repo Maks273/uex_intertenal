@@ -228,7 +228,12 @@ final class CryptoWalletDetailViewModel: ObservableObject {
         defer { holdsLoading = false }
         do {
             let response = try await api.getUexHolds(currencyId: currencyId)
-            holdsForCurrency = response.data.holds ?? []
+            let all = response.data.holds ?? []
+            // Support flat API (amount + currency_id) and nested (currencies[]): keep holds that match this currency
+            holdsForCurrency = all.filter { hold in
+                if hold.currencyId?.value == currencyId { return true }
+                return hold.currencies?.contains { $0.currencyId?.value == currencyId } == true
+            }
         } catch {
             holdsForCurrency = []
         }
@@ -285,6 +290,9 @@ final class CryptoWalletDetailViewModel: ObservableObject {
     var holdFormattedText: String? {
         var total: Decimal = 0
         for hold in holdsForCurrency {
+            if hold.currencyId?.value == currencyId, let amount = hold.amount?.value {
+                total += amount
+            }
             for currency in hold.currencies ?? [] {
                 guard currency.currencyId?.value == currencyId else { continue }
                 total += currency.amount?.value ?? currency.usdAmount?.value ?? 0
@@ -312,4 +320,131 @@ final class CryptoWalletDetailViewModel: ObservableObject {
     func getTransactionTypeSVG(for transaction: Transaction) -> String? {
         transaction.transactionType.getSVGImage(metadata: metadata)
     }
+
+    /// SVG from transactions/metadata icons keyed by hold.type (e.g. type 1 → Deposit icon, 99 → Referral Bonus). Use for hold list row to match design.
+    func holdRowIconSVG(for hold: UexHoldItem) -> String? {
+        guard let typeVal = hold.type?.value else { return nil }
+        return metadata?.transactionTypeImages?[String(typeVal)]
+    }
+
+    // MARK: - Hold list row (no navigation indicator; whole cell opens detail)
+
+    /// Title from BE: metadata.type[hold.type] (e.g. "Deposit", "Referral Bonus"). Fallback to typeName-based or "Hold".
+    func holdRowTitle(for hold: UexHoldItem) -> String {
+        if let typeVal = hold.type?.value,
+           let label = metadata?.type?[String(typeVal)], !label.isEmpty {
+            return label
+        }
+        let normalized = (hold.typeName ?? "").uppercased()
+        if normalized.contains("CARD") { return "Deposit Visa/Mastercard" }
+        if normalized.contains("BONUS") { return "Referral Bonus" }
+        if normalized.contains("UEX") { return "Sale of $UEX coins for USD" }
+        if normalized.contains("DELIVERY") || normalized.contains("GOLD") { return "Gold delivery" }
+        if !normalized.isEmpty {
+            return hold.typeName!.replacingOccurrences(of: "_", with: " ").capitalized
+        }
+        return "Hold"
+    }
+
+    func holdRowAmountText(for hold: UexHoldItem) -> String {
+        if hold.currencyId?.value == currencyId, let amount = hold.amount?.value {
+            let formatted = NumberFormatterCache.amount.string(from: amount as NSDecimalNumber) ?? "\(amount)"
+            return formatted + " " + currencyCode
+        }
+        if let currency = hold.currencies?.first(where: { $0.currencyId?.value == currencyId }) {
+            let amount = currency.amount?.value ?? currency.usdAmount?.value ?? 0
+            let code = currency.currencyCode ?? currency.currencyTo ?? currency.currencyFrom ?? currencyCode
+            let formatted = NumberFormatterCache.amount.string(from: amount as NSDecimalNumber) ?? "\(amount)"
+            return formatted + " " + code
+        }
+        if let total = hold.totalAmountUsd?.value {
+            return (NumberFormatterCache.usd.string(from: total as NSDecimalNumber) ?? "0.00") + " USD"
+        }
+        return "0.00 " + currencyCode
+    }
+
+    func holdRowDate(for hold: UexHoldItem) -> String? {
+        guard let raw = hold.depositAt else { return nil }
+        let withFraction = ISO8601DateFormatter()
+        withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        plain.formatOptions = [.withInternetDateTime]
+        guard let date = withFraction.date(from: raw) ?? plain.date(from: raw) else { return nil }
+        let out = DateFormatter()
+        out.dateStyle = .medium
+        out.timeStyle = .short
+        out.locale = Locale(identifier: "en_US_POSIX")
+        return out.string(from: date)
+    }
+
+    /// Type-specific description for hold detail sheet (e.g. Referral bonus funds are on hold...). Uses typeName when available, else type id.
+    func holdRowDescription(for hold: UexHoldItem) -> String? {
+        let normalized = (hold.typeName ?? "").uppercased()
+        if normalized.contains("CARD") {
+            return "Funds are on hold while the card payment is being processed and verified."
+        }
+        if normalized.contains("BONUS") {
+            return "Referral bonus funds are on hold until eligibility conditions are met."
+        }
+        if normalized.contains("UEX") {
+            return "Funds are on hold while the $UEX-to-USD conversion is being settled."
+        }
+        if normalized.contains("DELIVERY") || normalized.contains("GOLD") {
+            return "Gold is reserved and cannot be traded, exchanged, or transferred until delivery is completed."
+        }
+        if !normalized.isEmpty {
+            return "Funds are on hold while the operation is being processed."
+        }
+        guard let typeVal = hold.type?.value else { return nil }
+        switch typeVal {
+        case 1: return "Funds are on hold while the card payment is being processed and verified."
+        case 99: return "Referral bonus funds are on hold until eligibility conditions are met."
+        default: return "Funds are on hold while the operation is being processed."
+        }
+    }
+
+    /// Processing time string for hold detail (e.g. "up to 1-3 days", "3 days").
+    func holdRowProcessingTime(for hold: UexHoldItem) -> String {
+        guard let days = hold.holdDays?.value, days > 0 else { return "up to 1-3 days" }
+        if days == 1 { return "1 day" }
+        return "\(days) days"
+    }
+
+    /// Payment method for Deposit/card holds (e.g. "Visa/Mastercard"). Nil for non-deposit types.
+    func holdRowPaymentMethod(for hold: UexHoldItem) -> String? {
+        let normalized = (hold.typeName ?? "").uppercased()
+        if normalized.contains("CARD") { return "Visa/Mastercard" }
+        if hold.type?.value == 1 { return "Visa/Mastercard" }
+        return nil
+    }
+
+    /// Whether this hold uses the "Assets reserved for delivery" detail UI (gold/delivery) or standard "Funds on hold".
+    func holdDetailVariant(for hold: UexHoldItem) -> HoldDetailVariant {
+        let normalized = (hold.typeName ?? "").uppercased()
+        if normalized.contains("DELIVERY") || normalized.contains("GOLD") { return .assetsReserved }
+        return .fundsOnHold
+    }
+
+    /// Asset label for delivery variant (e.g. "Gold (XAU)").
+    func holdDeliveryAssetLabel(for hold: UexHoldItem) -> String {
+        "\(currencyName) (\(currencyCode))"
+    }
+
+    /// Quantity text for delivery variant (e.g. "1 oz").
+    func holdDeliveryQuantityText(for hold: UexHoldItem) -> String {
+        let amt = hold.currencyId?.value == currencyId ? hold.amount?.value : hold.currencies?.first(where: { $0.currencyId?.value == currencyId })?.amount?.value ?? hold.currencies?.first?.amount?.value
+        let value = amt ?? 0
+        let formatted = NumberFormatterCache.amount.string(from: value as NSDecimalNumber) ?? "\(value)"
+        return "\(formatted) oz"
+    }
+
+    /// Estimated delivery for delivery variant (e.g. "5-10 business days").
+    func holdDeliveryEstimatedDelivery(for hold: UexHoldItem) -> String {
+        "5-10 business days"
+    }
+}
+
+enum HoldDetailVariant {
+    case fundsOnHold
+    case assetsReserved
 }

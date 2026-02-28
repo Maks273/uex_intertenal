@@ -18,7 +18,7 @@ struct SheetHeaderView: View {
         VStack(spacing: 0) {
             HStack {
                 Text(title)
-                    .customFont(font: .robotoBold, size: .title3)
+                    .customFont(font: .robotoBold, size: .title2)
                     .foregroundStyle(.primaryText)
                 
                 Spacer()

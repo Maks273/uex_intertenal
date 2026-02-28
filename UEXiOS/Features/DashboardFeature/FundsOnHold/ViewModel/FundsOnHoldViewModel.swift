@@ -16,6 +16,9 @@ import Combine
 
     let api: APIManagerProtocol
 
+    /// currency_id → code (e.g. 1 → "USD") from getCurrencies / BalanceCacheManager
+    private var currencyCodeById: [Int: String] = [:]
+
     init(api: APIManagerProtocol) {
         self.api = api
     }
@@ -25,6 +28,7 @@ import Combine
         loadingState = .loading
 
         do {
+            await loadCurrencyCodeMap()
             let response = try await api.getUexHolds()
             apply(response: response)
             errorMessage = nil
@@ -33,6 +37,17 @@ import Combine
             errorMessage = "Failed to load holds."
             loadingState = .failure
         }
+    }
+
+    private func loadCurrencyCodeMap() async {
+        var list: [CurrencyDetail]? = await BalanceCacheManager.shared.getCachedCurrencies()
+        if list == nil {
+            if let container = try? await api.getCurrencies() {
+                list = container.data
+                await BalanceCacheManager.shared.cacheCurrencies(container.data)
+            }
+        }
+        currencyCodeById = Dictionary(uniqueKeysWithValues: (list ?? []).map { ($0.id, $0.code) })
     }
 
     private func apply(response: UexHoldsResponse) {
@@ -58,6 +73,13 @@ import Combine
     }
 
     private func amountText(for hold: UexHoldItem) -> String {
+        // Flat API (GET /api/holds): amount + currency_id
+        if let amountValue = hold.amount?.value {
+            let code = currencyCode(for: hold.currencyId?.value)
+            let formatted = NumberFormatterCache.amount.string(from: amountValue as NSDecimalNumber) ?? "0"
+            return formatted + " " + code
+        }
+
         if let currency = hold.currencies?.first {
             let amountValue = currency.amount?.value
                 ?? currency.usdAmount?.value
@@ -66,8 +88,8 @@ import Combine
                 ?? currency.currencyTo
                 ?? currency.currencyFrom
                 ?? "USD"
-            let amountText = NumberFormatterCache.amount.string(from: amountValue as NSDecimalNumber) ?? "0"
-            return amountText + " " + code
+            let formatted = NumberFormatterCache.amount.string(from: amountValue as NSDecimalNumber) ?? "0"
+            return formatted + " " + code
         }
 
         if let totalUsd = hold.totalAmountUsd?.value {
@@ -75,6 +97,11 @@ import Combine
         }
 
         return "0.00 USD"
+    }
+
+    private func currencyCode(for currencyId: Int?) -> String {
+        guard let id = currencyId else { return "USD" }
+        return currencyCodeById[id] ?? "USD"
     }
 
     private func processingTimeText(for holdDays: Int?) -> String {

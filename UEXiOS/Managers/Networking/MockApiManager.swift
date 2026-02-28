@@ -725,7 +725,8 @@ class MockApiManager: APIManagerProtocol {
     func getUexHolds(currencyId: Int) async throws -> UexHoldsResponse {
         let allResponse = try await getUexHolds()
         let filtered = (allResponse.data.holds ?? []).filter { item in
-            item.currencies?.contains { $0.currencyId?.value == currencyId } == true
+            item.currencyId?.value == currencyId
+                || item.currencies?.contains { $0.currencyId?.value == currencyId } == true
         }
         return UexHoldsResponse(
             status: true,

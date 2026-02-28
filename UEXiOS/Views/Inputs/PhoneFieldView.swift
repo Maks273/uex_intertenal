@@ -71,30 +71,23 @@ struct PhoneFieldView: View {
         VStack(alignment: .leading, spacing: 4) {
             inputContainer
                 .onAppear {
-                    print("[PhoneField] 📍 view appeared")
                     if phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         let code = selectedCountry?.phoneCode ?? 1
                         phoneNumber = "+\(code) "
                         if syncedRegion == nil {
                             syncedRegion = selectedCountry?.shortName ?? "US"
                         }
-                        print("[PhoneField] onAppear: applied default → phoneNumber=\(phoneNumber), syncedRegion=\(syncedRegion ?? "nil"), selectedCountry=\(selectedCountry?.shortName ?? "nil")")
-                    } else {
-                        print("[PhoneField] onAppear: already has text → phoneNumber=\(phoneNumber), syncedRegion=\(syncedRegion ?? "nil"), selectedCountry=\(selectedCountry?.shortName ?? "nil")")
                     }
                 }
                 .onChange(of: selectedCountry) { _, newCountry in
-                    print("[PhoneField] 📍 onChange(selectedCountry) [parent/custom picker set] new=\(newCountry?.shortName ?? "nil") code=\(newCountry?.phoneCode ?? -1)")
-                    guard let code = newCountry?.phoneCode else { print("[PhoneField] selectedCountry has no phoneCode, skip"); return }
+                    guard let code = newCountry?.phoneCode else { return }
                     let prefix = "+\(code) "
                     phoneNumber = prefix
                     syncedRegion = newCountry?.shortName
-                    print("[PhoneField] → set phoneNumber=\(prefix), syncedRegion=\(syncedRegion ?? "nil")")
                 }
                 .onChange(of: phoneNumber) { _, newText in
                     guard let pair = Self.regionAndCodeFromPrefix(newText) else { return }
                     if syncedRegion != pair.region {
-                        print("[PhoneField] 📍 onChange(phoneNumber) → syncing from prefix '\(newText)' region=\(pair.region) +\(pair.code)")
                         syncedRegion = pair.region
                         selectedCountry = CountryResponse(id: 0, shortName: pair.region, phoneCode: pair.code)
                     }
@@ -126,13 +119,11 @@ struct PhoneFieldView: View {
         let editingBinding = Binding(
             get: { isPhoneEditing },
             set: { new in
-                print("[PhoneField] 📍 user/focus: isEditing=\(new) (field \(new ? "focused" : "lost focus"))")
                 isPhoneEditing = new
                 isFocused = new
             }
         )
         let region = syncedRegion ?? selectedCountry?.shortName ?? "US"
-        print("[PhoneField] phoneField build: syncedRegion=\(syncedRegion ?? "nil"), selectedCountry=\(selectedCountry?.shortName ?? "nil") → region=\(region)")
         let isFocusedBinding = Binding(
             get: { isFocused },
             set: { isFocused = $0 }
@@ -145,14 +136,12 @@ struct PhoneFieldView: View {
             showError: $showError,
             onE164Change: onE164Change,
             onRegionChange: { newRegion, phoneCode in
-                print("[PhoneField] 📍 onRegionChange [from library picker or typed prefix] region=\(newRegion) +\(phoneCode)")
                 syncedRegion = newRegion
                 selectedCountry = CountryResponse(id: 0, shortName: newRegion, phoneCode: phoneCode)
                 let newPrefix = "+\(phoneCode) "
                 if !phoneNumber.hasPrefix(newPrefix) {
                     phoneNumber = newPrefix
                 }
-                print("[PhoneField] → syncedRegion=\(newRegion), selectedCountry=\(selectedCountry?.shortName ?? "nil"), phoneNumber=\(phoneNumber)")
             },
             isFocused: isFocusedBinding,
             isPhoneEditing: $isPhoneEditing,
@@ -224,14 +213,10 @@ private struct PhoneNumberFieldInner: View {
     /// Визначає (регіон, код) за префіксом у полі ("+44 ", "+1") щоб обрана країна не скидалась і selectedCountry оновлювався.
     private static func regionAndCodeFromPrefix(_ rawText: String) -> (region: String, code: Int)? {
         let s = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard s.hasPrefix("+") else { print("[PhoneField] regionFromPrefix: no '+' in '\(s)'"); return nil }
+        guard s.hasPrefix("+") else { return nil }
         let afterPlus = s.dropFirst().prefix(while: { $0.isNumber })
-        guard let code = Int(String(afterPlus)), code > 0 else {
-            print("[PhoneField] regionFromPrefix: invalid code from '\(s)' → digits='\(afterPlus)'")
-            return nil
-        }
+        guard let code = Int(String(afterPlus)), code > 0 else { return nil }
         guard let region = phoneNumberKit.countries(withCode: UInt64(code))?.first else { return nil }
-        print("[PhoneField] regionFromPrefix: text='\(rawText)' → code=\(code) → region=\(region)")
         return (region, code)
     }
 
@@ -271,15 +256,12 @@ private struct PhoneNumberFieldInner: View {
     private func syncFromView(_ view: PhoneNumberTextField, source: String) {
         let viewRegion = view.partialFormatter.defaultRegion
         let viewText = view.text ?? ""
-        print("[PhoneField] 📍 \(source): view.defaultRegion=\(viewRegion), view.text='\(viewText)'")
         if viewRegion != region, let code = Self.phoneCode(forRegion: viewRegion) {
-            print("[PhoneField] 📍 \(source): syncing from defaultRegion → \(viewRegion) +\(code)")
             onRegionChange?(viewRegion, code)
             if viewText.isEmpty || !viewText.hasPrefix("+\(code)") {
                 text = "+\(code) "
             }
         } else if !viewText.isEmpty, let pair = Self.regionAndCodeFromPrefix(viewText), pair.region != region {
-            print("[PhoneField] 📍 \(source): syncing from view.text → \(pair.region) +\(pair.code)")
             onRegionChange?(pair.region, pair.code)
             text = viewText
         }
@@ -315,24 +297,18 @@ private struct PhoneNumberFieldInner: View {
                 let currentText = self.$text.wrappedValue
                 if !currentText.isEmpty { showError = false }
                 if let n = number {
-                    print("[PhoneField] 📍 text changed → valid number countryCode=+\(n.countryCode) national=\(n.nationalNumber) (user typed full number)")
                     onE164Change?("+" + String(n.countryCode) + String(n.nationalNumber))
                     if let regionCode = Self.phoneNumberKit.countries(withCode: n.countryCode)?.first {
                         onRegionChange?(regionCode, Int(n.countryCode))
                     }
                 } else {
-                    print("[PhoneField] 📍 text changed → number=nil, text='\(currentText)' (user typing or library set after country picker)")
                     onE164Change?("")
                     if let pair = Self.regionAndCodeFromPrefix(currentText) {
-                        print("[PhoneField] → derived region from prefix: \(pair.region) +\(pair.code), calling onRegionChange")
                         onRegionChange?(pair.region, pair.code)
-                    } else {
-                        print("[PhoneField] → regionFromPrefix returned nil for '\(currentText)'")
                     }
                 }
             }
             .onChange(of: isFocused) { _, new in
-                print("[PhoneField] 📍 isFocused changed: \(new) (from parent)")
                 isPhoneEditing = new
             }
     }

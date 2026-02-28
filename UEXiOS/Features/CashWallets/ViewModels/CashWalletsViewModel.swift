@@ -269,6 +269,9 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
     private static func buildHoldAmountMap(from holds: [UexHoldItem]?) -> [Int: Decimal] {
         var map: [Int: Decimal] = [:]
         for hold in holds ?? [] {
+            if let cid = hold.currencyId?.value, let amount = hold.amount?.value {
+                map[cid, default: 0] += amount
+            }
             for currency in hold.currencies ?? [] {
                 guard let currencyId = currency.currencyId?.value else { continue }
                 let amount = currency.amount?.value

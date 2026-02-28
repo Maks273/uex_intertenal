@@ -72,9 +72,50 @@ struct CryptoWalletDetailView: View {
                 )
             )
         }
-        .sheet(item: $selectedHoldItem) { wrapper in
-            HoldDetailSheetView(hold: wrapper.hold, currencyCode: viewModel.currencyCode, onDismiss: { selectedHoldItem = nil })
+        .fullScreenCover(item: $selectedHoldItem) { wrapper in
+            ZStack {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .ignoresSafeArea()
+                    .onTapGesture { selectedHoldItem = nil }
+                VStack(spacing: 0) {
+                    Spacer()
+                    VStack(spacing: 0) {
+                        holdDetailSheetContent(wrapper: wrapper)
+                        Color.primaryBackground
+                            .frame(maxHeight: .infinity)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .top)
+                    .background(Color.primaryBackground)
+                    .clipShape(RoundedCorner(radius: 23, corners: [.topLeft, .topRight]))
+                    .ignoresSafeArea(edges: .bottom)
+                }
+            }
+            .presentationBackground(.clear)
         }
+    }
+
+    @ViewBuilder
+    private func holdDetailSheetContent(wrapper: HoldItemWrapper) -> some View {
+        let hold = wrapper.hold
+        let variant = viewModel.holdDetailVariant(for: hold)
+        HoldDetailSheetView(
+            hold: hold,
+            currencyCode: viewModel.currencyCode,
+            currencyId: viewModel.currencyId,
+            variant: variant,
+            typeTitle: viewModel.holdRowTitle(for: hold),
+            typeDescription: viewModel.holdRowDescription(for: hold),
+            dateString: viewModel.holdRowDate(for: hold),
+            processingTimeString: viewModel.holdRowProcessingTime(for: hold),
+            paymentMethodString: viewModel.holdRowPaymentMethod(for: hold),
+            assetLabel: variant == .assetsReserved ? viewModel.holdDeliveryAssetLabel(for: hold) : nil,
+            quantityText: variant == .assetsReserved ? viewModel.holdDeliveryQuantityText(for: hold) : nil,
+            deliveryAddress: variant == .assetsReserved ? "—" : nil,
+            statusText: variant == .assetsReserved ? "Processing" : nil,
+            estimatedDeliveryText: variant == .assetsReserved ? viewModel.holdDeliveryEstimatedDelivery(for: hold) : nil,
+            onDismiss: { selectedHoldItem = nil }
+        )
     }
 
     private var header: some View {
@@ -543,19 +584,24 @@ struct CryptoWalletDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 40)
             } else {
-                let indices = Array(viewModel.holdsForCurrency.indices)
-                let clampedIndex = min(selectedHoldIndex, max(0, viewModel.holdsForCurrency.count - 1))
-                CustomHorizontalSelector(
-                    options: indices,
-                    selectedOption: clampedIndex,
-                    baseLineHorizontalInset: 0,
-                    disableScroll: true,
-                    title: { viewModel.holdsForCurrency[$0].typeName ?? "Hold" },
-                    onSelect: { idx in
-                        selectedHoldIndex = idx
-                        selectedHoldItem = HoldItemWrapper(hold: viewModel.holdsForCurrency[idx])
+                VStack(spacing: 12) {
+                    ForEach(Array(viewModel.holdsForCurrency.enumerated()), id: \.offset) { index, hold in
+                        TransactionItemView(
+                            title: viewModel.holdRowTitle(for: hold),
+                            date: viewModel.holdRowDate(for: hold),
+                            amountText: viewModel.holdRowAmountText(for: hold),
+                            trailingSubtitle: "Hold",
+                            trailingSubtitleColor: .primaryLightBlue,
+                            titleColor: .primaryBlue,
+                            iconSVG: viewModel.holdRowIconSVG(for: hold),
+                            showChevron: true,
+                            onTap: {
+                                selectedHoldIndex = index
+                                selectedHoldItem = HoldItemWrapper(hold: hold)
+                            }
+                        )
                     }
-                )
+                }
             }
         }
     }
@@ -641,62 +687,3 @@ private struct HoldItemWrapper: Identifiable {
     let hold: UexHoldItem
 }
 
-struct HoldDetailSheetView: View {
-    let hold: UexHoldItem
-    let currencyCode: String
-    let onDismiss: () -> Void
-
-    private var currencyEntry: UexHoldCurrency? {
-        hold.currencies?.first { $0.currencyCode == currencyCode }
-    }
-
-    var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("These funds can't be used until the hold is released.")
-                    .customFont(font: .robotoRegular, size: .body)
-                    .foregroundStyle(.tertiaryText)
-                let amount = currencyEntry?.amount?.value
-                let totalStr = amount.map { "\(NumberFormatterCache.amount.string(from: $0 as NSDecimalNumber) ?? "\($0)") \(currencyCode)" } ?? "—"
-                Text("Total on hold: \(totalStr)")
-                    .customFont(font: .robotoBold, size: .title3)
-                    .foregroundStyle(.primaryText)
-                VStack(alignment: .leading, spacing: 12) {
-                    detailRow("Type", hold.typeName ?? "Hold")
-                    if let amt = currencyEntry?.amount?.value {
-                        detailRow("Amount", "\(NumberFormatterCache.amount.string(from: amt as NSDecimalNumber) ?? "\(amt)") \(currencyCode)")
-                    }
-                    if let days = hold.holdDays?.value {
-                        detailRow("Processing time", "up to \(days) days")
-                    }
-                }
-                Spacer()
-            }
-            .padding(23)
-            .background(Color.primaryBackground)
-            .navigationTitle("Funds on hold")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        onDismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                }
-            }
-        }
-    }
-
-    private func detailRow(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(label)
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.tertiaryText)
-            Spacer()
-            Text(value)
-                .customFont(font: .robotoRegular, size: .body)
-                .foregroundStyle(.primaryText)
-        }
-    }
-}

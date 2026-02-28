@@ -35,21 +35,38 @@ struct UexHoldsData: Codable {
 }
 
 struct UexHoldItem: Codable {
+    /// Flat API fields (GET /api/holds): amount, id, transaction_id, currency_id, type, deposit_at
+    let amount: FlexibleDecimal?
+    let id: FlexibleInt?
+    let transactionId: FlexibleInt?
+    let currencyId: FlexibleInt?
     let type: FlexibleInt?
     let typeName: String?
+    let depositAt: String?
+    /// Nested/legacy: hold days, total USD, per-currency breakdown
     let holdDays: FlexibleInt?
     let totalAmountUsd: FlexibleDecimal?
     let currencies: [UexHoldCurrency]?
 
     init(
-        type: Int?,
-        typeName: String?,
-        holdDays: Int?,
-        totalAmountUsd: Decimal?,
-        currencies: [UexHoldCurrency]?
+        amount: Decimal? = nil,
+        id: Int? = nil,
+        transactionId: Int? = nil,
+        currencyId: Int? = nil,
+        type: Int? = nil,
+        typeName: String? = nil,
+        holdDays: Int? = nil,
+        totalAmountUsd: Decimal? = nil,
+        depositAt: String? = nil,
+        currencies: [UexHoldCurrency]? = nil
     ) {
+        self.amount = amount.map { FlexibleDecimal($0) }
+        self.id = id.map { FlexibleInt($0) }
+        self.transactionId = transactionId.map { FlexibleInt($0) }
+        self.currencyId = currencyId.map { FlexibleInt($0) }
         self.type = type.map { FlexibleInt($0) }
         self.typeName = typeName
+        self.depositAt = depositAt
         self.holdDays = holdDays.map { FlexibleInt($0) }
         self.totalAmountUsd = totalAmountUsd.map { FlexibleDecimal($0) }
         self.currencies = currencies

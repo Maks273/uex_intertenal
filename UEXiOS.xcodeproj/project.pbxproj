@@ -17,6 +17,7 @@
 		6019811E2F461A26006A8B11 /* VisualEffectBlur.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6019811D2F461A26006A8B11 /* VisualEffectBlur.swift */; };
 		6025083C2F22863A00C08118 /* LoadableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6025083B2F22863A00C08118 /* LoadableViewModel.swift */; };
 		60287F9A2F2100310004EE17 /* BalancesRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60287F982F2100310004EE17 /* BalancesRepository.swift */; };
+		60311BE32F52E55200ABB6A6 /* HoldDetailSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60311BE22F52E55200ABB6A6 /* HoldDetailSheetView.swift */; };
 		603439882F1FBEE80077C62E /* HoldsAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439872F1FBEE80077C62E /* HoldsAPIManagerProtocol.swift */; };
 		6034398A2F1FBF050077C62E /* UexHoldsResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603439892F1FBF050077C62E /* UexHoldsResponse.swift */; };
 		6034398C2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6034398B2F1FCD6F0077C62E /* BalanceHistoryPointResponse.swift */; };
@@ -99,7 +100,6 @@
 		60CBEA2F2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */; };
 		60CBEA322F0FEE4100F93CB6 /* ImageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */; };
 		60CBEA342F0FEE5C00F93CB6 /* RemoteImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */; };
-		63A1B0022F52C0010001BF5B /* CountryPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A1B0012F52C0010001BF5B /* CountryPickerSheet.swift */; };
 		60E2AC7A2F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */; };
 		60E2AC7C2F32414700FBF6C7 /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */; };
 		60E2AC7E2F33991500FBF6C7 /* TwoFactorVerificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E2AC7D2F33991500FBF6C7 /* TwoFactorVerificationViewModel.swift */; };
@@ -125,6 +125,7 @@
 		60F1A02E2F30000B0000000B /* SheetHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A02D2F30000B0000000B /* SheetHeaderView.swift */; };
 		60F1A0302F30000400000001 /* SendCryptoVerificationScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A02F2F30000400000001 /* SendCryptoVerificationScreen.swift */; };
 		60F1A0302F30000C0000000C /* CryptoWithdrawalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1A02F2F30000C0000000C /* CryptoWithdrawalModels.swift */; };
+		63A1B0022F52C0010001BF5B /* CountryPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A1B0012F52C0010001BF5B /* CountryPickerSheet.swift */; };
 		70E2B03A2F30000700000007 /* TransactionItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E2B0392F30000700000007 /* TransactionItemView.swift */; };
 		70E2B03C2F30000800000008 /* BalanceCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E2B03B2F30000800000008 /* BalanceCardView.swift */; };
 		8357DA812EDEFA3600EDF4C5 /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8357DA802EDEFA3600EDF4C5 /* Transaction.swift */; };
@@ -311,6 +312,7 @@
 		6019811D2F461A26006A8B11 /* VisualEffectBlur.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectBlur.swift; sourceTree = "<group>"; };
 		6025083B2F22863A00C08118 /* LoadableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadableViewModel.swift; sourceTree = "<group>"; };
 		60287F982F2100310004EE17 /* BalancesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalancesRepository.swift; sourceTree = "<group>"; };
+		60311BE22F52E55200ABB6A6 /* HoldDetailSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldDetailSheetView.swift; sourceTree = "<group>"; };
 		603169C92F22828100AFBC72 /* LoadableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadableViewModel.swift; sourceTree = "<group>"; };
 		603439872F1FBEE80077C62E /* HoldsAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldsAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		603439892F1FBF050077C62E /* UexHoldsResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UexHoldsResponse.swift; sourceTree = "<group>"; };
@@ -393,7 +395,6 @@
 		60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaravelPaginationContainer.swift; sourceTree = "<group>"; };
 		60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageManager.swift; sourceTree = "<group>"; };
 		60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImageView.swift; sourceTree = "<group>"; };
-		63A1B0012F52C0010001BF5B /* CountryPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryPickerSheet.swift; sourceTree = "<group>"; };
 		60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
 		60E2AC7D2F33991500FBF6C7 /* TwoFactorVerificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorVerificationViewModel.swift; sourceTree = "<group>"; };
@@ -419,6 +420,7 @@
 		60F1A02D2F30000B0000000B /* SheetHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetHeaderView.swift; sourceTree = "<group>"; };
 		60F1A02F2F30000400000001 /* SendCryptoVerificationScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendCryptoVerificationScreen.swift; sourceTree = "<group>"; };
 		60F1A02F2F30000C0000000C /* CryptoWithdrawalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoWithdrawalModels.swift; sourceTree = "<group>"; };
+		63A1B0012F52C0010001BF5B /* CountryPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryPickerSheet.swift; sourceTree = "<group>"; };
 		70E2B0392F30000700000007 /* TransactionItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionItemView.swift; sourceTree = "<group>"; };
 		70E2B03B2F30000800000008 /* BalanceCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceCardView.swift; sourceTree = "<group>"; };
 		8357DA802EDEFA3600EDF4C5 /* Transaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transaction.swift; sourceTree = "<group>"; };
@@ -731,6 +733,7 @@
 		606D44652F20E69C00CA21B2 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				60311BE22F52E55200ABB6A6 /* HoldDetailSheetView.swift */,
 				606D44672F20E71500CA21B2 /* CashWalletsView.swift */,
 				606D446B2F20E80000CA21B2 /* CryptoWalletDetailView.swift */,
 			);
@@ -2216,6 +2219,7 @@
 				60126B062F0EAADD00549457 /* ThemeManager.swift in Sources */,
 				6083BD732F112EAC0040F828 /* QRCodeView.swift in Sources */,
 				600B45022F19414300326F0D /* FeedbackAPIManagerProtocol.swift in Sources */,
+				60311BE32F52E55200ABB6A6 /* HoldDetailSheetView.swift in Sources */,
 				6057CB3A2F1E90450054C0B5 /* ExchangeConfirmExchangeView.swift in Sources */,
 				60CBEA2B2F0FB93100F93CB6 /* Notification+Extension.swift in Sources */,
 				83E255312F1EF61A006BF209 /* UexNavigationView.swift in Sources */,
