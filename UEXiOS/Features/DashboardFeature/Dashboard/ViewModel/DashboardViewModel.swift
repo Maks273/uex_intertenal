@@ -97,8 +97,6 @@ import Combine
         }
     }
 
-    
-
     func toggleBalanceVisibility() {
         isBalanceHidden.toggle()
         updateDisplayTexts()

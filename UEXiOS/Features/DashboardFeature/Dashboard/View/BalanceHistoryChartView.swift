@@ -14,10 +14,12 @@ struct BalanceLineChartView: View {
     var lineColor: Color = .primaryBlue
     var lineWidth: CGFloat = 2
     var showDots: Bool = true
+    var minHeight: CGFloat = 120
+    var maxWidth: CGFloat? = nil
 
     // dot styling
-    private let dotRadius: CGFloat = 3.5
-    private let selectedDotRadius: CGFloat = 5.5
+    private let dotRadius: CGFloat = 1.5
+    private let selectedDotRadius: CGFloat = 3.5
 
     @State private var selectedIndex: Int? = nil
 
@@ -106,7 +108,7 @@ struct BalanceLineChartView: View {
                 : nil
             )
         }
-        .frame(minHeight: 120)
+        .frame(maxWidth: maxWidth, minHeight: minHeight)
     }
 
     // MARK: - Helpers

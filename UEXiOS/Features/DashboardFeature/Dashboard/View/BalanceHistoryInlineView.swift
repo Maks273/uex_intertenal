@@ -53,7 +53,6 @@ struct BalanceHistoryInlineView<ViewModel: BalanceHistoryProviding>: View {
 
             BalanceLineChartView(points: viewModel.balanceHistory)
                 .frame(height: 160)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
 
             Rectangle()
                 .fill(Color.white.opacity(0.12))

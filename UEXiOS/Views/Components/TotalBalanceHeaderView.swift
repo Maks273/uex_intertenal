@@ -26,6 +26,7 @@ struct TotalBalanceHeaderView<ChartContent: View>: View {
                     Text(title)
                         .customFont(font: .robotoBold, size: .headline)
                         .foregroundStyle(.primaryText)
+                    
                     Spacer()
                     
                     Button {
@@ -47,7 +48,6 @@ struct TotalBalanceHeaderView<ChartContent: View>: View {
                     }
                 }
             
-                
                 HStack {
                     Text(amountText)
                         .customFont(font: .robotoBold, size: .titleXL)
