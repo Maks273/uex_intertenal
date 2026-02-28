@@ -138,14 +138,14 @@ final class CryptoWalletDetailViewModel: ObservableObject {
                 let mapped = points
                     .compactMap { pt -> BalanceChartPoint? in
                         guard let date = pt.date else { return nil }
-                        return BalanceChartPoint(date: date, value: pt.value)
+                        return BalanceChartPoint(date: date, value: pt.value, currency: currencyName)
                     }
                     .sorted { $0.date < $1.date }
                 if mapped.isEmpty {
                     let startDate = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
                     chartPoints = [
-                        BalanceChartPoint(date: startDate, value: startPrice),
-                        BalanceChartPoint(date: Date(), value: nowPrice)
+                        BalanceChartPoint(date: startDate, value: startPrice, currency: currencyName),
+                        BalanceChartPoint(date: Date(), value: nowPrice, currency: currencyName)
                     ].sorted { $0.date < $1.date }
                 } else {
                     chartPoints = mapped
@@ -153,8 +153,8 @@ final class CryptoWalletDetailViewModel: ObservableObject {
             } else {
                 let startDate = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
                 chartPoints = [
-                    BalanceChartPoint(date: startDate, value: startPrice),
-                    BalanceChartPoint(date: Date(), value: nowPrice)
+                    BalanceChartPoint(date: startDate, value: startPrice, currency: currencyName),
+                    BalanceChartPoint(date: Date(), value: nowPrice, currency: currencyName)
                 ].sorted { $0.date < $1.date }
             }
         } catch {
@@ -182,8 +182,8 @@ final class CryptoWalletDetailViewModel: ObservableObject {
         let startDate = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now
         let value = Decimal(string: balance.balanceUsd) ?? 0
         chartPoints = [
-            BalanceChartPoint(date: startDate, value: value),
-            BalanceChartPoint(date: now, value: value)
+            BalanceChartPoint(date: startDate, value: value, currency: currencyName),
+            BalanceChartPoint(date: now, value: value, currency: currencyName)
         ].sorted { $0.date < $1.date }
     }
 

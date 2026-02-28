@@ -30,6 +30,7 @@ struct CryptoWalletDetailView: View {
         ZStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 header
+                
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if viewModel.walletDetailType != .fiat {

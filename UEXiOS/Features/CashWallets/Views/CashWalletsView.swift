@@ -107,7 +107,7 @@ struct CashWalletsView: View {
                 title: "Total Balance",
                 amountText: viewModel.totalBalanceText,
                 onHoldText: viewModel.onHoldText,
-                chartContent: BalanceLineChartView(points: viewModel.balanceHistory)
+                chartContent: BalanceLineChartView(points: viewModel.balanceHistory, showDots: viewModel.showExpandedChart)
                     .frame(width: 74, height: 37),
                 isExpanded: viewModel.showExpandedChart,
                 isBalanceHidden: viewModel.isBalanceHidden,

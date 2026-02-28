@@ -31,5 +31,23 @@ struct BalanceChartPoint: Identifiable {
     let id = UUID()
     let date: Date
     let value: Decimal
+    let currency: String
+    
+    var formattedDate: String {
+        date.formatted(
+            .dateTime
+                .day()
+                .month(.abbreviated)
+                .year()
+        )
+    }
+    
+    var formattedValue: String {
+        let number = NSDecimalNumber(decimal: value)
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currency
+        return formatter.string(from: number) ?? "—"
+    }
 }
 

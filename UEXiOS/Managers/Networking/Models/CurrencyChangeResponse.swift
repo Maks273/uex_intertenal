@@ -54,7 +54,8 @@ struct CurrencyChangePoint: Decodable {
             "yyyy-MM-dd",
             "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
             "yyyy-MM-dd'T'HH:mm:ssZ",
-            "yyyy-MM-dd'T'HH:mm:ss"
+            "yyyy-MM-dd'T'HH:mm:ss",
+            "yyyy-MM"
         ]
         for format in formats {
             formatter.dateFormat = format

@@ -194,14 +194,14 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
         do {
             selectedHistoryInterval = interval
             let historyResult = try await api.getBalanceHistory(interval: interval.rawValue)
-            var points = historyResult.data.map { BalanceChartPoint(date: $0.date, value: $0.value) }
+            var points = historyResult.data.map { BalanceChartPoint(date: $0.date, value: $0.value, currency: "USD") }
             points.sort { $0.date < $1.date }
             updateHistorySummary(firstValue: points.first?.value, currentValue: totalBalanceValue)
-            points.append(BalanceChartPoint(date: Date(), value: totalBalanceValue))
+            points.append(BalanceChartPoint(date: Date(), value: totalBalanceValue, currency: "USD"))
             balanceHistory = points
         } catch {
             updateHistorySummary(firstValue: nil, currentValue: totalBalanceValue)
-            balanceHistory = [BalanceChartPoint(date: Date(), value: totalBalanceValue)]
+            balanceHistory = [BalanceChartPoint(date: Date(), value: totalBalanceValue, currency: "USD")]
         }
     }
     
