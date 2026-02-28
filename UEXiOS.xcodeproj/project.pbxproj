@@ -463,6 +463,7 @@
 		838FBD5C2EDE26E5000C7EAF /* LoggedInViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggedInViewModel.swift; sourceTree = "<group>"; };
 		838FBD622EDE27CC000C7EAF /* TransactionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsView.swift; sourceTree = "<group>"; };
 		838FBD642EDE27D7000C7EAF /* TransactionsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsViewModel.swift; sourceTree = "<group>"; };
+		83A855EC2F538B6A002A4C46 /* UEXiOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UEXiOS.entitlements; sourceTree = "<group>"; };
 		83BBE1112EE58D8F00DDF26B /* ReceiveCryptoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiveCryptoView.swift; sourceTree = "<group>"; };
 		83BBE1132EE58DA300DDF26B /* ReceiveCryptoViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiveCryptoViewModel.swift; sourceTree = "<group>"; };
 		83BBE1152EE5961F00DDF26B /* RoundedCorner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedCorner.swift; sourceTree = "<group>"; };
@@ -1220,6 +1221,7 @@
 		83F913CF2ED4CAC9007BE6CB /* UEXiOS */ = {
 			isa = PBXGroup;
 			children = (
+				83A855EC2F538B6A002A4C46 /* UEXiOS.entitlements */,
 				83F913FF2ED4D3EA007BE6CB /* Managers */,
 				83F913F62ED4D170007BE6CB /* ViewModifiers */,
 				83F913F52ED4D041007BE6CB /* Info.plist */,
@@ -2355,6 +2357,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = UEXiOS/UEXiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 23;
 				DEVELOPMENT_TEAM = A38G875ZH5;
@@ -2401,6 +2404,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = UEXiOS/UEXiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 23;
 				DEVELOPMENT_TEAM = A38G875ZH5;

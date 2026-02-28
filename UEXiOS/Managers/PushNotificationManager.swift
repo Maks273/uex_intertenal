@@ -25,7 +25,7 @@ final class PushNotificationManager {
     /// Device token as hex string for API (device_token).
     var deviceTokenString: String? {
         guard let data = deviceTokenData else { return nil }
-        return data.map { String(format: "%02.2hhx", $0) }.joined()
+        return data.reduce("", {$0 + String(format: "%02X", $1)})
     }
 
     private init() {
@@ -38,7 +38,7 @@ final class PushNotificationManager {
     /// Call from AppDelegate when APNS delivers the device token.
     func setDeviceToken(_ data: Data) {
         deviceTokenData = data
-        let hex = data.map { String(format: "%02.2hhx", $0) }.joined()
+        let hex = data.reduce("", {$0 + String(format: "%02X", $1)})
         UserDefaults.standard.set(hex, forKey: deviceTokenKey)
     }
 

@@ -216,15 +216,16 @@ enum WithdrawActionContext {
     /// When paying in withdrawal currency (USD): prefer feeOtherCurrency amount, else totalFee from API, else compute from chargePercentageFee (and fixPercentageFee if present).
     var totalFeeText: String {
         if selectedFeePayment == .uexc {
+            var fee: String = ""
             if let list = limitInfo?.feeOtherCurrency,
                let item = list.first(where: { $0.code.uppercased() == "UEXC" }),
                !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return "\(item.code) \(item.amount.formattedDecimal())"
+                fee = "\(item.code) \(item.amount.formattedDecimal())"
             }
             if let totalFee = limitInfo?.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return "\(selectedCurrencyCode) \(totalFee.formattedDecimal())"
+                fee += " \(selectedCurrencyCode) \(totalFee.formattedDecimal())"
             }
-            return "UEXC -"
+            return fee
         }
         if let list = limitInfo?.feeOtherCurrency, let item = list.first(where: { $0.code.uppercased() != "UEXC" }), !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return "\(item.code) \(item.amount.formattedDecimal())"
