@@ -137,7 +137,7 @@ struct CashWalletsView: View {
             }
         }
         .padding(.top, 15)
-        .frame(height: viewModel.showExpandedChart ? nil : 115, alignment: .topLeading)
+        .frame(height: viewModel.showExpandedChart ? nil : 145, alignment: .topLeading)
     }
     
     private static let actionButtonBlue = Color(hex: "2563EB")

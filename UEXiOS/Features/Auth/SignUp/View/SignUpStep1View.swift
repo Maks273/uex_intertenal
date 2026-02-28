@@ -10,11 +10,17 @@ import SwiftUI
 struct SignUpStep1View: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SignUpViewModel
-    
+    @FocusState private var isPhoneFocused: Bool
+    @State private var showCountryPicker = false
+
+    private var countriesForPicker: [CountryResponse] {
+        viewModel.availableCountries.isEmpty ? PhoneFieldView.defaultCountriesForPicker : viewModel.availableCountries
+    }
+
     init(viewModel: SignUpViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             UexNavigationView(title: "") {
@@ -77,7 +83,14 @@ struct SignUpStep1View: View {
                             showFormatError: $viewModel.showEmailFormatError
                         )
                         
-                        CustomTextField(text: $viewModel.phoneNumber, placeholder: "Phone", isMandatory: false, keyboardType: .phonePad)
+                        PhoneFieldView(
+                            phoneNumber: $viewModel.phoneNumber,
+                            showError: $viewModel.showPhoneError,
+                            isFocused: $isPhoneFocused,
+                            selectedCountry: $viewModel.selectedPhoneCountry,
+                            onSelectCountry: { showCountryPicker = true },
+                            onE164Change: { viewModel.phoneE164 = $0 }
+                        )
                         
                         CustomTextField(text: $viewModel.referralCode, placeholder: "Referral Code", isMandatory: false)
                     }
@@ -103,7 +116,14 @@ struct SignUpStep1View: View {
         .gradientBackground()
         .focusCancellable()
         .toastable()
+        .sheet(isPresented: $showCountryPicker) {
+            CountryPickerSheet(
+                countries: countriesForPicker,
+                selectedCountry: $viewModel.selectedPhoneCountry
+            )
+        }
     }
+
 }
 
 #Preview {

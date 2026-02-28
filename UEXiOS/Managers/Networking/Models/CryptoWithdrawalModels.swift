@@ -71,9 +71,9 @@ struct CheckCryptoWithdrawalLimitData: Decodable {
 
     enum CodingKeys: String, CodingKey {
         case amount
-        case grossAmount = "gross_amount"
-        case totalFee = "total_fee"
-        case feeOtherCurrency = "fee_other_currency"
+        case grossAmount
+        case totalFee
+        case feeOtherCurrency
         case metadata
     }
 

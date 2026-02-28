@@ -13,6 +13,8 @@ import Combine
     @Published var lastName: String = ""
     @Published var email: String = ""
     @Published var phoneNumber: String = ""
+    /// E.164 from iPhoneNumberField (e.g. "+12015550123") when valid; set via onE164Change. Use for validation and API.
+    @Published var phoneE164: String = ""
     @Published var password: String = ""
     @Published var confirmPassword: String = ""
     @Published var referralCode: String = ""
@@ -20,6 +22,7 @@ import Combine
     @Published var showLastNameError = false
     @Published var showEmailError = false
     @Published var showEmailFormatError = false
+    @Published var showPhoneError = false
     @Published var showPasswordError = false
     @Published var showConfirmPasswordError = false
     @Published var showConfirmPasswordMismatchError = false
@@ -31,6 +34,10 @@ import Combine
     /// When true after successful registration, view should navigate to 2FA verification (same as login).
     @Published var registrationRequiresTwoFactor = false
     @Published var registrationPendingToken: String?
+
+    /// Countries from API (requires auth). Not used on sign-up; iPhoneNumberField uses its own list. Load via loadCountries() when logged in (e.g. account screens).
+    @Published private(set) var availableCountries: [CountryResponse] = []
+    @Published var selectedPhoneCountry: CountryResponse?
 
     private var _errorMessage: String?
     private var _successMessage: String?
@@ -90,8 +97,53 @@ import Combine
                 message: "Please enter a valid email address"
             )
         }
-        
+
+        let phoneRaw = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+        let phoneValid = phoneE164.trimmingCharacters(in: .whitespacesAndNewlines)
+        if phoneRaw.isEmpty {
+            showPhoneError = true
+            hasError = true
+            ToastManager.shared.show(type: .error, message: "Phone number is required")
+        } else if phoneValid.isEmpty {
+            showPhoneError = true
+            hasError = true
+            ToastManager.shared.show(type: .error, message: "Please enter a valid phone number")
+        }
+
         return !hasError
+    }
+
+    /// Resolves default country id from E.164 (e.g. "+12015550123") by matching phone code prefix.
+    private func countryIdFromE164(_ e164: String) -> String? {
+        guard e164.hasPrefix("+"), e164.count > 1 else { return nil }
+        let digits = e164.dropFirst()
+        let sorted = availableCountries.sorted { (c1, c2) in
+            let s1 = "\(c1.phoneCode ?? 0)"
+            let s2 = "\(c2.phoneCode ?? 0)"
+            return s1.count > s2.count
+        }
+        for country in sorted {
+            let code = "\(country.phoneCode ?? 0)"
+            if !code.isEmpty, digits.hasPrefix(code) {
+                return "\(country.id)"
+            }
+        }
+        return nil
+    }
+
+    func loadCountries() async {
+        do {
+            let response = try await api.getCountries()
+            let list = response.data
+            availableCountries = list.sorted { (c1, c2) in
+                (c1.name ?? "").localizedCaseInsensitiveCompare(c2.name ?? "") == .orderedAscending
+            }
+            if selectedPhoneCountry == nil, let us = list.first(where: { $0.shortName == "US" }) {
+                selectedPhoneCountry = us
+            }
+        } catch {
+            availableCountries = []
+        }
     }
 
     func validateStep2() -> Bool {
@@ -149,8 +201,10 @@ import Combine
         firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines).ensuringLeadingCapitalLetter()
         lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines).ensuringLeadingCapitalLetter()
 
-        let cleanedPhone = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-        let phoneValue = cleanedPhone.isEmpty ? nil : cleanedPhone
+        // Use phoneE164 (E.164 from iPhoneNumberField when valid). On sign-up we don't call loadCountries(), so defaultCountry may be nil; backend can derive from E.164 if needed.
+        let cleanedPhone = phoneE164.trimmingCharacters(in: .whitespacesAndNewlines)
+        let phoneValue: String? = cleanedPhone.isEmpty ? nil : cleanedPhone
+        let defaultCountryValue: String? = countryIdFromE164(cleanedPhone) ?? selectedPhoneCountry.map { "\($0.id)" }
         let cleanedReferral = referralCode.trimmingCharacters(in: .whitespacesAndNewlines)
         let referralValue = cleanedReferral.isEmpty ? nil : cleanedReferral
         let request = RegistrationRequest(
@@ -159,7 +213,7 @@ import Combine
             email: email,
             password: password,
             passwordConfirmation: confirmPassword,
-            defaultCountry: nil,
+            defaultCountry: defaultCountryValue,
             carrierCode: nil,
             formattedPhone: phoneValue,
             phone: phoneValue,

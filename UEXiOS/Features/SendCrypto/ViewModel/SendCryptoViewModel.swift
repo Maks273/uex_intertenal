@@ -482,6 +482,11 @@ struct SendCryptoAddress: Identifiable, Hashable {
         }
     }
 
+    /// True when the selected send currency is UEXC (fee in other currency applies).
+    private var isSelectedCurrencyUEXC: Bool {
+        selectedCrypto?.currency.code.uppercased() == "UEXC"
+    }
+
     /// Fetches check-limit with amount "0" to get metadata (min_limit, max_limit). Call when form appears so Min/Max come from API. Uses empty recipient if none entered (backend may return limits by currency).
     func loadCheckLimitForLimitsOnly() async {
         guard let currencyId = selectedCurrencyId else { return }
@@ -496,7 +501,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
                     let tag = hasDestinationTag ? destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
                     return tag.isEmpty ? nil : tag
                 }(),
-                feeOtherCurrency: true
+                feeOtherCurrency: isSelectedCurrencyUEXC
             )
             let response = try await api.checkCryptoWithdrawalLimit(request)
             if response.status == true, let data = response.data {
@@ -535,7 +540,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
                     let tag = hasDestinationTag ? destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
                     return tag.isEmpty ? nil : tag
                 }(),
-                feeOtherCurrency: true
+                feeOtherCurrency: isSelectedCurrencyUEXC
             )
             let response = try await api.checkCryptoWithdrawalLimit(request)
             if response.status == true, let data = response.data {

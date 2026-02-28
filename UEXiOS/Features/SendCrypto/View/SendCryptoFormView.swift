@@ -73,9 +73,6 @@ struct SendCryptoFormView: View {
         .task {
             await viewModel.loadAvailableBalance()
             await viewModel.loadCheckLimitForLimitsOnly()
-            if viewModel.isReviewEnabled {
-                _ = await viewModel.loadCheckLimit()
-            }
         }
         .onChange(of: viewModel.amountText) { _, _ in viewModel.invalidateCheckLimit() }
         .onChange(of: viewModel.recipientText) { _, _ in viewModel.invalidateCheckLimit() }
@@ -84,8 +81,6 @@ struct SendCryptoFormView: View {
             try? await Task.sleep(nanoseconds: 500_000_000)
             if viewModel.isReviewEnabled {
                 _ = await viewModel.loadCheckLimit()
-            } else if !viewModel.recipientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                await viewModel.loadCheckLimitForLimitsOnly()
             }
         }
     }

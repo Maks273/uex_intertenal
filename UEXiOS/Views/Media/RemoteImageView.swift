@@ -59,7 +59,6 @@ struct RemoteImageView: View {
         }
         .task(id: imageUrl?.absoluteString) {
             if let url = imageUrl {
-                print("RemoteImageView: Loading image from URL: \(url.absoluteString)")
                 await loader.load(from: url)
             } else {
                 print("RemoteImageView: No image URL provided. Currency code: \(currencyCode ?? "nil")")

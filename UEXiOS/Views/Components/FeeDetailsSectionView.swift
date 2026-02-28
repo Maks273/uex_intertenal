@@ -122,6 +122,8 @@ struct FeeDetailsSectionView: View {
         case .none:
             EmptyView()
         case .savings:
+            EmptyView()
+            /*
             if showUexcBanner {
                 FeeBannerView(
                     text: "Pay fees in UEXC and save on exchange costs.",
@@ -132,7 +134,10 @@ struct FeeDetailsSectionView: View {
                     onClose: { showUexcBanner = false }
                 )
             }
+             */
         case .needUexc:
+            EmptyView()
+            /*
             FeeBannerView(
                 text: "You need UEXC to pay the fee.",
                 imageURL: uexcImageURL,
@@ -141,7 +146,10 @@ struct FeeDetailsSectionView: View {
                 showsBuyButton: true,
                 onBuy: onBuyUexc
             )
+             */
         case .partialUexc:
+            EmptyView()
+            /*
             FeeBannerView(
                 text: "UEXC covers part of the fee.",
                 imageURL: uexcImageURL,
@@ -150,6 +158,7 @@ struct FeeDetailsSectionView: View {
                 showsBuyButton: true,
                 onBuy: onBuyUexc
             )
+             */
         }
     }
     

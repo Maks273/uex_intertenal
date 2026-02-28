@@ -40,7 +40,7 @@ class ImageManager {
         }
         // Use the correct URL format for currency logos: /uploads/currency_logos/${logo}
         let urlString = baseApiUrl + "/uploads/currency_logos/" + logoName
-        print("ImageManager: Constructed URL for currency logo: \(urlString)")
+        //print("ImageManager: Constructed URL for currency logo: \(urlString)")
         return URL(string: urlString)
     }
 
