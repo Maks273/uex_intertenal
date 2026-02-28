@@ -41,6 +41,7 @@ struct SendCryptoFormView: View {
                         Task {
                             let success = await viewModel.loadCheckLimit()
                             if success {
+                                viewModel.didPushToConfirm = true
                                 router.push(.sendCryptoConfirm(viewModel))
                             }
                         }
@@ -72,15 +73,22 @@ struct SendCryptoFormView: View {
         .navigationBarBackButtonHidden()
         .task {
             await viewModel.loadAvailableBalance()
-            await viewModel.loadCheckLimitForLimitsOnly()
         }
         .onChange(of: viewModel.amountText) { _, _ in viewModel.invalidateCheckLimit() }
         .onChange(of: viewModel.recipientText) { _, _ in viewModel.invalidateCheckLimit() }
         .onChange(of: viewModel.destinationTagText) { _, _ in viewModel.invalidateCheckLimit() }
         .task(id: viewModel.checkLimitInputId) {
             try? await Task.sleep(nanoseconds: 500_000_000)
-            if viewModel.isReviewEnabled {
+            if viewModel.hasAmountAndRecipientForCheckLimit {
                 _ = await viewModel.loadCheckLimit()
+            }
+        }
+        .onAppear {
+            viewModel.didPushToConfirm = false
+        }
+        .onDisappear {
+            if !viewModel.didPushToConfirm {
+                viewModel.resetFormFields()
             }
         }
     }
@@ -161,7 +169,7 @@ struct SendCryptoFormView: View {
             if let minText = viewModel.minLimitText {
                 Text("Min \(minText)")
                     .customFont(font: .robotoRegular, size: .footnote)
-                    .foregroundStyle(.secondaryText)
+                    .foregroundStyle(Color.secondaryText)
             }
             if viewModel.minLimitText != nil && viewModel.maxLimitText != nil {
                 Text("•")

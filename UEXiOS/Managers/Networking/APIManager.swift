@@ -1063,7 +1063,8 @@ final class APIManager: APIManagerProtocol {
             } catch let urlError as URLError where urlError.code == .cancelled {
                 throw urlError
             } catch {
-                print("API Error: \(error.localizedDescription)")
+                let logMessage = (error as? APIError).map { $0.errorMessage } ?? error.localizedDescription
+                print("API Error: \(logMessage)")
                 throw error
             }
         }

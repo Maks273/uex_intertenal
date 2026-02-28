@@ -44,6 +44,8 @@ struct SendCryptoAddress: Identifiable, Hashable {
 
     @Published private(set) var availableBalance: Decimal?
     @Published private(set) var checkLimitResult: CheckCryptoWithdrawalLimitData?
+    /// Min limit parsed from 422 error (e.g. "The amount is less than the minimum limit 1.00000000") so we can show it when amount is invalid.
+    @Published private(set) var lastMinLimitFromError: String?
     @Published private(set) var isCheckingLimit: Bool = false
     @Published private(set) var isCreating: Bool = false
     @Published var selectedFeeCurrencyId: Int?
@@ -338,7 +340,19 @@ struct SendCryptoAddress: Identifiable, Hashable {
 
     func invalidateCheckLimit() {
         checkLimitResult = nil
+        lastMinLimitFromError = nil
     }
+
+    /// Clears form fields when user leaves the form screen (pops back). Not called when pushing to Confirm.
+    func resetFormFields() {
+        amountText = ""
+        recipientText = ""
+        destinationTagText = ""
+        invalidateCheckLimit()
+    }
+
+    /// Set to true before navigating to Confirm so we don't clear fields when form view disappears.
+    var didPushToConfirm: Bool = false
 
     /// Display: "USDT 500" (currency then amount).
     var transferAmountText: String {
@@ -355,9 +369,10 @@ struct SendCryptoAddress: Identifiable, Hashable {
         return transferAmountText
     }
 
-    /// Min limit from check-limit metadata (parsed decimal).
+    /// Min limit from check-limit metadata or from 422 error (parsed decimal).
     var minLimitDecimal: Decimal? {
-        guard let s = checkLimitResult?.metadata?.minLimit, !s.isEmpty,
+        let s = checkLimitResult?.metadata?.minLimit ?? lastMinLimitFromError
+        guard let s = s, !s.isEmpty,
               let d = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
         return d
     }
@@ -388,10 +403,13 @@ struct SendCryptoAddress: Identifiable, Hashable {
         return available
     }
 
-    /// Raw min limit from API metadata for display (no conversion). Shown only when user has entered all data.
+    /// Raw min limit from API metadata or from 422 error message so user sees min even when amount is invalid. Includes currency code when from error (e.g. "1.00000000 SOL").
     var minLimitText: String? {
-        guard let s = checkLimitResult?.metadata?.minLimit, !s.isEmpty else { return nil }
-        return s
+        if let s = checkLimitResult?.metadata?.minLimit, !s.isEmpty { return s }
+        if let s = lastMinLimitFromError, !s.isEmpty {
+            return selectedCurrencyCode.isEmpty ? s : "\(s) \(selectedCurrencyCode)"
+        }
+        return nil
     }
 
     /// Raw max limit from API metadata for display. When API returns null, show available balance (e.g. "212.9 USDT").
@@ -399,6 +417,18 @@ struct SendCryptoAddress: Identifiable, Hashable {
         if let s = checkLimitResult?.metadata?.maxLimit, !s.isEmpty { return s }
         guard availableBalance != nil, !availableBalanceText.isEmpty, availableBalanceText != "—" else { return nil }
         return availableBalanceText
+    }
+
+    /// True when we have enough input to call check-limit (amount > 0, recipient, optional destination tag). Used to fetch limits even when amount is below min so we can show "Min X" under the field.
+    var hasAmountAndRecipientForCheckLimit: Bool {
+        let sanitized = amountText
+            .replacingOccurrences(of: ",", with: ".")
+            .replacingOccurrences(of: " ", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let amount = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")) ?? 0
+        let hasRecipient = !recipientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let destinationTagOk = !hasDestinationTag || !destinationTagText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return amount > 0 && hasRecipient && destinationTagOk
     }
 
     var isReviewEnabled: Bool {
@@ -413,7 +443,18 @@ struct SendCryptoAddress: Identifiable, Hashable {
         if let maxLimit = effectiveMaxCappedByBalance, amount > maxLimit { return false }
         return true
     }
-    
+
+    /// True when current amount is below the minimum limit (so we can highlight "Min X" in the form).
+    var isAmountBelowMin: Bool {
+        let sanitized = amountText
+            .replacingOccurrences(of: ",", with: ".")
+            .replacingOccurrences(of: " ", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let amount = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")), amount > 0 else { return false }
+        guard let minLimit = minLimitDecimal else { return false }
+        return amount < minLimit
+    }
+
     func loadData() async {
         guard loadingState != .loading else { return }
         loadingState = .loading
@@ -487,7 +528,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
         selectedCrypto?.currency.code.uppercased() == "UEXC"
     }
 
-    /// Fetches check-limit with amount "0" to get metadata (min_limit, max_limit). Call when form appears so Min/Max come from API. Uses empty recipient if none entered (backend may return limits by currency).
+    /// Fetches check-limit with amount "0" to get metadata (min_limit, max_limit). Not used on form load: API returns 422 (amount must be > 0, recipient required, currency_id must be allowed). Min/max come from loadCheckLimit() once user has entered amount and recipient.
     func loadCheckLimitForLimitsOnly() async {
         guard let currencyId = selectedCurrencyId else { return }
         let recipient = recipientText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -545,6 +586,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
             let response = try await api.checkCryptoWithdrawalLimit(request)
             if response.status == true, let data = response.data {
                 checkLimitResult = data
+                lastMinLimitFromError = nil
                 if selectedFeeCurrencyId == nil {
                     if let first = data.feeOtherCurrency?.first {
                         selectedFeeCurrencyId = first.id
@@ -556,12 +598,44 @@ struct SendCryptoAddress: Identifiable, Hashable {
             }
             return false
         } catch let apiError as APIError {
+            if case .badResponse(422, let data) = apiError, let data = data {
+                lastMinLimitFromError = Self.parseMinLimitFromErrorResponse(data)
+            } else {
+                lastMinLimitFromError = nil
+            }
             errorMessage = APIError.userFacingMessage(from: apiError)
             return false
         } catch {
+            lastMinLimitFromError = nil
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    /// Extracts min limit from 422 body e.g. errors.amount or message = "The amount is less than the minimum limit 1.00000000."
+    private static func parseMinLimitFromErrorResponse(_ data: Data) -> String? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let errors = json["errors"] as? [String: Any]
+        let amountMessage = (errors?["amount"] as? String) ?? (errors?["amount"] as? [String])?.first ?? ""
+        let topMessage = json["message"] as? String ?? ""
+        let textsToSearch = [amountMessage, topMessage].filter { !$0.isEmpty }
+        // Match "minimum limit 1.00000000" or "min 1" or "at least 1.0" etc.
+        let patterns = [
+            "minimum limit ([0-9]+(?:\\.[0-9]*)?)",
+            "min(?:imum)?\\s+(?:limit\\s+)?([0-9]+(?:\\.[0-9]*)?)",
+            "at least ([0-9]+(?:\\.[0-9]*)?)",
+            "greater than ([0-9]+(?:\\.[0-9]*)?)"
+        ]
+        for text in textsToSearch {
+            for pattern in patterns {
+                if let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+                   let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+                   let range = Range(match.range(at: 1), in: text) {
+                    return String(text[range])
+                }
+            }
+        }
+        return nil
     }
 
     /// Create withdrawal. Call from confirm screen. Returns true on success.
