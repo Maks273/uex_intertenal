@@ -96,7 +96,7 @@ struct PurchaseCompleteDisplay {
         guard let currency = selectedFromCurrency else { return "0" }
         
         if let balance = currency.balance, !balance.isEmpty, balance != "0", balance != "0.0", balance != "0.00" {
-            return formatBalance(balance, decimal: currency.decimal)
+            return balance.formattedDecimal(precision: selectedFromCurrency?.decimal ?? 8)
         }
         
         return "0"
@@ -106,21 +106,10 @@ struct PurchaseCompleteDisplay {
         guard let currency = selectedToCurrency else { return "0" }
         
         if let balance = currency.balance, !balance.isEmpty, balance != "0", balance != "0.0", balance != "0.00" {
-            return formatBalance(balance, decimal: currency.decimal)
+            return balance.formattedDecimal(precision: selectedToCurrency?.decimal ?? 8)
         }
         
         return "0"
-    }
-    
-    private func formatBalance(_ balance: String, decimal: Int) -> String {
-        let sanitized = balance
-            .replacingOccurrences(of: ",", with: "")
-            .replacingOccurrences(of: " ", with: "")
-        if let value = Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX")),
-           value == 0 {
-            return "0.0"
-        }
-        return balance.formattedDecimal(precision: decimal, usesGroupingSeparator: true)
     }
     
     var feeCurrency: ExchangeCurrency? {
@@ -189,7 +178,7 @@ struct PurchaseCompleteDisplay {
     var totalFeeText: String {
         let items = feeDisplayItems
         guard !items.isEmpty else { return "-" }
-        return items.map { "\($0.formattedAmount) \($0.code)" }.joined(separator: ", ")
+        return items.map { "\($0.formattedAmount.formattedDecimal(precision: selectedFromCurrency?.decimal ?? 8)) \($0.code)" }.joined(separator: ", ")
     }
     
     var totalAmount: String {
@@ -204,19 +193,19 @@ struct PurchaseCompleteDisplay {
               let toCurrency = selectedToCurrency else {
             return ""
         }
-        let formattedRate = rate.rate.formattedDecimal()
+        let formattedRate = rate.rate.formattedDecimal(precision: selectedToCurrency?.decimal ?? 8)
         return "1 \(fromCurrency.code) = \(toCurrency.code) \(formattedRate)"
     }
 
     var exchangedAmountText: String {
         guard let fromCurrency = selectedFromCurrency else { return "" }
-        let formattedFrom = fromAmount.formattedDecimal()
+        let formattedFrom = fromAmount.formattedDecimal(precision: selectedFromCurrency?.decimal ?? 8)
         return "\(formattedFrom) \(fromCurrency.code)"
     }
 
     var gettingAmountText: String {
         guard let toCurrency = selectedToCurrency else { return "" }
-        let formattedTo = toAmount.formattedDecimal()
+        let formattedTo = toAmount.formattedDecimal(precision: selectedToCurrency?.decimal ?? 8)
         return "\(formattedTo) \(toCurrency.code)"
     }
     
@@ -495,7 +484,7 @@ struct PurchaseCompleteDisplay {
             )
             let response = try await api.getExchangeRate(request: request)
             exchangeRate = response.data
-            toAmount = response.data.convert
+            toAmount = response.data.convert.formattedDecimal(precision: selectedToCurrency?.decimal ?? 8)
             isLoadingRate = false
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to calculate exchange rate. Please try again.")
