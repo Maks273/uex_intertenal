@@ -385,18 +385,25 @@ struct PurchaseCompleteDisplay {
 
         let amount = balance * percentage
         let decimalPlaces = selectedFromCurrency?.decimal ?? 8
+
         let formattedAmount = String(format: "%.\(decimalPlaces)f", amount)
+        fromAmount = trimTrailingZeros(formattedAmount)
 
-        let trimmed = formattedAmount.trimmingCharacters(in: CharacterSet(charactersIn: "0"))
-        if trimmed.hasSuffix(".") {
-            fromAmount = String(trimmed.dropLast())
-        } else {
-            fromAmount = trimmed
-        }
+        Task { await calculateRate() }
+    }
+    
+    private func trimTrailingZeros(_ s: String) -> String {
+        guard s.contains(".") else { return s }
+        var out = s
 
-        Task {
-            await calculateRate()
-        }
+        while out.last == "0" { out.removeLast() }
+
+        if out.last == "." { out.removeLast() }
+
+        if out.hasPrefix(".") { out = "0" + out }
+        if out.hasPrefix("-.") { out = out.replacingOccurrences(of: "-.", with: "-0.") }
+
+        return out
     }
 
     func configurePreselectedCurrencies(fromCode: String?, toCode: String?) {
