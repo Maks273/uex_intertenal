@@ -79,7 +79,7 @@ final class BuyCryptoViewModel: ObservableObject {
 
     var selectedPaymentMethodTitle: String {
         if payWithBalanceSelected { return "\(selectedPayCurrency?.code ?? payCurrency) Balance" }
-        return selectedPaymentMethod?.title ?? "Choose payment method"
+        return selectedPaymentMethod?.title ?? "Payment method"
     }
 
     var youPaySummaryText: String {

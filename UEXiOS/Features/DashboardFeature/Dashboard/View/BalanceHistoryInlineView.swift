@@ -27,16 +27,18 @@ struct BalanceHistoryInlineView<ViewModel: BalanceHistoryProviding>: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            HStack {
+            HStack(spacing: 10) {
                 if viewModel.historyChangePercentValue != 0 {
                     Text(viewModel.historyChangePercentText)
                         .customFont(font: .robotoRegular, size: .body)
                         .foregroundStyle(viewModel.historyChangeIsPositive ? .primaryGreen : .red)
                 }
-                Spacer()
+                
                 Text(viewModel.historyChangeAmountText)
                     .customFont(font: .robotoRegular, size: .body)
                     .foregroundStyle(.primaryText)
+                
+                Spacer()
 
                 if showsCollapseButton {
                     Button {
