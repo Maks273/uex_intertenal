@@ -361,28 +361,43 @@ final class BuyCryptoViewModel: ObservableObject {
         guard let api = api,
               let from = selectedPayCurrency?.currencyId,
               let to = selectedReceiveCurrency?.id else {
-            exchangeRate = nil
-            receiveAmount = ""
+            await MainActor.run {
+                exchangeRate = nil
+                receiveAmount = ""
+            }
             return
         }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else {
-            exchangeRate = nil
-            receiveAmount = ""
+            await MainActor.run {
+                exchangeRate = nil
+                receiveAmount = ""
+            }
             return
         }
-        isRateLoading = true
-        defer { isRateLoading = false }
+        await MainActor.run { isRateLoading = true }
+        defer {
+            Task { @MainActor in
+                isRateLoading = false
+            }
+        }
         do {
             let request = ExchangeRateRequest(from: from, to: to, amount: amount, feeOtherCurrency: false)
             let response = try await api.getExchangeRate(request: request)
-            exchangeRate = response.data
-            receiveAmount = response.data.convert
-            rateText = "1 \(selectedPayCurrency?.code ?? "") = \(response.data.rate) \(selectedReceiveCurrency?.code ?? "")"
-            rateUpdatedText = "Updated just now"
+            let data = response.data
+            let payCode = selectedPayCurrency?.code ?? ""
+            let toCode = selectedReceiveCurrency?.code ?? ""
+            await MainActor.run {
+                exchangeRate = data
+                receiveAmount = data.convert
+                rateText = "1 \(payCode) = \(data.rate) \(toCode)"
+                rateUpdatedText = "Updated just now"
+            }
         } catch {
-            exchangeRate = nil
-            receiveAmount = ""
+            await MainActor.run {
+                exchangeRate = nil
+                receiveAmount = ""
+            }
             ToastManager.shared.show(type: .error, message: APIError.userFacingMessage(from: error))
         }
     }
