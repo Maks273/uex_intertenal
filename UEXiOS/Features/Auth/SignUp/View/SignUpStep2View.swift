@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct SignUpStep2View: View {
+    @Environment(\.openURL) private var openURL
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var windowManager: WindowManager
     @StateObject private var viewModel: SignUpViewModel
@@ -86,7 +87,9 @@ struct SignUpStep2View: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             HStack {
                                 Button {
-                                    // TODO: Open Privacy Policy link
+                                    if let url = URL(string: "https://uex.us/privacy-policy") {
+                                        openURL(url)
+                                    }
                                 } label: {
                                     Text("Privacy Policy")
                                         .customFont(font: .robotoRegular, size: .footnote)
