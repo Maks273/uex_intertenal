@@ -222,7 +222,7 @@ enum WithdrawActionContext {
                 return "\(item.code) \(item.amount.formattedDecimal())"
             }
             if let totalFee = limitInfo?.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return "UEXC \(totalFee.formattedDecimal())"
+                return "\(selectedCurrencyCode) \(totalFee.formattedDecimal())"
             }
             return "UEXC -"
         }
