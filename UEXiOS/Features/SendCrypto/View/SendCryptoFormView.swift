@@ -120,14 +120,7 @@ struct SendCryptoFormView: View {
                     return noWhitespace
                 }
             ) {
-                Button {
-                    router.push(.sendCryptoSelectAddress(viewModel))
-                } label: {
-                    Image(.bookIc)
-                        .frame(width: 30, height: 30)
-                        .background(Color.primaryBlue.opacity(0.1))
-                        .clipShape(Circle())
-                }
+                
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
