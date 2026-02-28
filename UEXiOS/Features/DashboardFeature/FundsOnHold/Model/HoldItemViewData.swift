@@ -13,4 +13,11 @@ struct HoldItemViewData: Identifiable {
     let amountText: String
     let processingTimeText: String
     let description: String
+    let entities: [UexHoldEntity]
+}
+
+struct HoldItemEntity: Identifiable {
+    let id: Int
+    let amountText: String
+    let unlockTimeText: String
 }

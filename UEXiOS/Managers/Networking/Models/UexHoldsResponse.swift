@@ -34,6 +34,21 @@ struct UexHoldsData: Codable {
     }
 }
 
+struct UexHoldEntity: Codable {
+    let id: Int
+    let amount: Double
+    let currencyCode: String
+    let unlockAt: String
+    
+    var displayUnlockAt: String {
+        return "Unlock at: \(unlockAt.formattedDateFromUTC(dateFormat: "yyyy-MM-dd'T'HH:mm:ssXXXXX"))"
+    }
+    
+    var displayAmount: String {
+        return "\(amount)".formattedDecimal(precision: 8) + " \(currencyCode)"
+    }
+}
+
 struct UexHoldItem: Codable {
     /// Flat API fields (GET /api/holds): amount, id, transaction_id, currency_id, type, deposit_at
     let amount: FlexibleDecimal?
@@ -47,6 +62,7 @@ struct UexHoldItem: Codable {
     let holdDays: FlexibleInt?
     let totalAmountUsd: FlexibleDecimal?
     let currencies: [UexHoldCurrency]?
+    let items: [UexHoldEntity]?
 
     init(
         amount: Decimal? = nil,
@@ -58,7 +74,8 @@ struct UexHoldItem: Codable {
         holdDays: Int? = nil,
         totalAmountUsd: Decimal? = nil,
         depositAt: String? = nil,
-        currencies: [UexHoldCurrency]? = nil
+        currencies: [UexHoldCurrency]? = nil,
+        items: [UexHoldEntity]? = nil
     ) {
         self.amount = amount.map { FlexibleDecimal($0) }
         self.id = id.map { FlexibleInt($0) }
@@ -70,6 +87,7 @@ struct UexHoldItem: Codable {
         self.holdDays = holdDays.map { FlexibleInt($0) }
         self.totalAmountUsd = totalAmountUsd.map { FlexibleDecimal($0) }
         self.currencies = currencies
+        self.items = items
     }
 }
 

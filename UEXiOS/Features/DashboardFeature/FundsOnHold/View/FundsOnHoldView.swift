@@ -99,6 +99,7 @@ struct FundsOnHoldView: View {
                 Text(item.title)
                     .customFont(font: .robotoBold, size: .body)
                     .foregroundStyle(.primaryText)
+                
                 Spacer()
                 
                 Text(item.amountText)
@@ -108,14 +109,18 @@ struct FundsOnHoldView: View {
 
             dividerLine
 
-            HStack(alignment: .center) {
-                Text("Processing time:")
-                    .customFont(font: .robotoBold, size: .body)
-                    .foregroundStyle(.primaryText)
-                Spacer()
-                Text(item.processingTimeText)
-                    .customFont(font: .robotoRegular, size: .body)
-                    .foregroundStyle(.primaryText)
+            ForEach(item.entities, id: \.id) { entity in
+                HStack(alignment: .center, spacing: 2) {
+                    Text(entity.displayAmount)
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                    
+                    Spacer()
+                    
+                    Text(entity.displayUnlockAt)
+                        .customFont(font: .robotoRegular, size: .footnote)
+                        .foregroundStyle(.primaryText)
+                }
             }
 
             dividerLine

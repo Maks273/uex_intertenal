@@ -171,17 +171,6 @@ struct BuyCryptoView: View {
                 .foregroundStyle(.primaryText)
                 .padding(.leading, 20)
 
-            HStack(alignment: .center, spacing: 5) {
-                Text(viewModel.youReceiveSummaryText)
-                    .customFont(font: .robotoBold, size: .headline)
-                    .foregroundStyle(.primaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, 20)
-                    .padding(.trailing, 15)
-                    .frame(height: Self.youPayRowHeight, alignment: .center)
-                    .background(Color.white.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 15))
-
                 SelectionFieldView(
                     title: nil,
                     value: viewModel.receiveCryptoCode,
@@ -190,8 +179,6 @@ struct BuyCryptoView: View {
                     fieldHeight: Self.youPayRowHeight,
                     onTap: { showReceiveCryptoPicker = true }
                 )
-                .frame(width: Self.currencySelectorWidth)
-            }
         }
         .padding(.top, 22)
     }

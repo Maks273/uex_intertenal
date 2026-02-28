@@ -921,7 +921,7 @@ final class APIManager: APIManagerProtocol {
     }
     
     func getUexHolds() async throws -> UexHoldsResponse {
-        let endpoint = baseUrl + "holds"
+        let endpoint = baseUrl + "holds/type"
         return try await createRequest(url: endpoint, httpMethod: .GET, resultType: UexHoldsResponse.self)
     }
 

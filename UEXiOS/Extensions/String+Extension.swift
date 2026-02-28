@@ -175,9 +175,9 @@ extension String {
     /// Converts UTC date string to local timezone and formats it
     /// Input format: "yyyy-MM-dd HH:mm:ss" (UTC)
     /// Output format: "dd.MM.yyyy, HH:mm:ss" (Local timezone)
-    func formattedDateFromUTC() -> String {
+    func formattedDateFromUTC(dateFormat: String = "yyyy-MM-dd HH:mm:ss") -> String {
         let inputFormatter = DateFormatter()
-        inputFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        inputFormatter.dateFormat = dateFormat
         inputFormatter.timeZone = TimeZone(identifier: "UTC")
         inputFormatter.locale = Locale(identifier: "en_US_POSIX")
         guard let date = inputFormatter.date(from: self) else {

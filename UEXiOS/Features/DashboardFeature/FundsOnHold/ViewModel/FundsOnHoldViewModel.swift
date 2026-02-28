@@ -54,7 +54,7 @@ import Combine
         let totalUsd = response.data.totalAmountUsd?.value
             ?? response.data.totalAmount?.value
             ?? Decimal(0)
-        totalAmountText = "$" + (NumberFormatterCache.usd.string(from: totalUsd as NSDecimalNumber) ?? "0.00")
+        totalAmountText = "$" + (NumberFormatterCache.amount.string(from: totalUsd as NSDecimalNumber) ?? "0.00")
         items = (response.data.holds ?? []).map { mapHold($0) }
     }
 
@@ -68,7 +68,8 @@ import Combine
             title: title,
             amountText: amountText,
             processingTimeText: processingTimeText,
-            description: description
+            description: description,
+            entities: hold.items ?? []
         )
     }
 
@@ -80,20 +81,20 @@ import Combine
             return formatted + " " + code
         }
 
-        if let currency = hold.currencies?.first {
-            let amountValue = currency.amount?.value
-                ?? currency.usdAmount?.value
-                ?? Decimal(0)
-            let code = currency.currencyCode
-                ?? currency.currencyTo
-                ?? currency.currencyFrom
-                ?? "USD"
-            let formatted = NumberFormatterCache.amount.string(from: amountValue as NSDecimalNumber) ?? "0"
-            return formatted + " " + code
-        }
+//        if let currency = hold.currencies?.first {
+//            let amountValue = currency.amount?.value
+//                ?? currency.usdAmount?.value
+//                ?? Decimal(0)
+//            let code = currency.currencyCode
+//                ?? currency.currencyTo
+//                ?? currency.currencyFrom
+//                ?? "USD"
+//            let formatted = NumberFormatterCache.amount.string(from: amountValue as NSDecimalNumber) ?? "0"
+//            return formatted + " " + code
+//        }
 
         if let totalUsd = hold.totalAmountUsd?.value {
-            return (NumberFormatterCache.usd.string(from: totalUsd as NSDecimalNumber) ?? "0.00") + " USD"
+            return (NumberFormatterCache.amount.string(from: totalUsd as NSDecimalNumber) ?? "0.00") + " USD"
         }
 
         return "0.00 USD"
@@ -118,7 +119,7 @@ import Combine
         let normalized = (typeName ?? "").uppercased()
         if normalized.contains("CARD") {
             return (
-                "Deposit Visa/Mastercard",
+                "Deposit",
                 "Funds are on hold while the card payment is being processed and verified."
             )
         }
