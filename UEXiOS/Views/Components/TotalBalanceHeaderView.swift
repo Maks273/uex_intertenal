@@ -38,16 +38,14 @@ struct TotalBalanceHeaderView<ChartContent: View>: View {
                     
                     Spacer()
                     
-                    if !isExpanded {
-                        Button {
-                            onExpand()
-                        } label: {
-                            Image(.enlarge)
-                        }
-                        .foregroundStyle(.primaryText)
+                    Button {
+                        onExpand()
+                    } label: {
+                        Image(isExpanded ? .ensmall : .enlarge)
                     }
+                    .foregroundStyle(.primaryText)
                 }
-            
+                
                 HStack {
                     Text(amountText)
                         .customFont(font: .robotoBold, size: .titleXL)

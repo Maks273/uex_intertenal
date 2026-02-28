@@ -39,16 +39,6 @@ struct BalanceHistoryInlineView<ViewModel: BalanceHistoryProviding>: View {
                     .foregroundStyle(.primaryText)
                 
                 Spacer()
-
-                if showsCollapseButton {
-                    Button {
-                        onCollapse()
-                    } label: {
-                        Image(.ensmall)
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                    .foregroundStyle(.primaryText)
-                }
             }
 
             BalanceLineChartView(points: viewModel.balanceHistory)
