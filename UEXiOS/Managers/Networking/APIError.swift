@@ -30,9 +30,12 @@ enum APIError: Error {
                 
                 // For 4xx, prefer root "message" so backend messages (e.g. "UEXC is being upgraded - please try again later") are always shown
                 if statusCode >= 400, statusCode < 500,
-                   let dict = json as? [String: Any],
-                   let message = dict["message"] as? String, !message.isEmpty {
-                    return message
+                   let dict = json as? [String: Any] {
+                    if let errors = dict["errors"] as? [String: String], !errors.isEmpty {
+                        return errors.values.joined(separator: "\n")
+                    } else if let message = dict["message"] as? String, !message.isEmpty {
+                        return message
+                    }
                 }
                 
                 // Try DataContainer format: { "data": { "errors": [...] }, "status": false }

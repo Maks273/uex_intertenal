@@ -630,7 +630,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
             "minimum limit ([0-9]+(?:\\.[0-9]*)?)",
             "min(?:imum)?\\s+(?:limit\\s+)?([0-9]+(?:\\.[0-9]*)?)",
             "at least ([0-9]+(?:\\.[0-9]*)?)",
-            "greater than ([0-9]+(?:\\.[0-9]*)?)"
+            "Required: ([0-9]+(?:\\.[0-9]*)?)"
         ]
         for text in textsToSearch {
             for pattern in patterns {
