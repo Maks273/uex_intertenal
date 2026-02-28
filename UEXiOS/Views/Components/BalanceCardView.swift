@@ -32,6 +32,7 @@ struct BalanceCardView: View {
                         Circle()
                             .fill(Color.primaryGreenBorder.opacity(0.8))
                             .frame(width: imageSize + 4, height: imageSize + 4)
+                        
                         RemoteImageView(imageUrl: url, currencyCode: currencyCode)
                             .frame(width: imageSize, height: imageSize)
                             .clipShape(Circle())
@@ -42,11 +43,14 @@ struct BalanceCardView: View {
                     Text(currencyName)
                         .customFont(font: .robotoBold, size: .body)
                         .foregroundStyle(.primaryText)
+                    
                     Text(currencyCode)
                         .customFont(font: .robotoRegular, size: .body)
                         .foregroundStyle(colorOfCurrencyCode)
                 }
+                
                 Spacer()
+                
                 VStack(alignment: .trailing, spacing: 4) {
                     HStack {
                         if let hold = holdFormattedText, !hold.isEmpty {

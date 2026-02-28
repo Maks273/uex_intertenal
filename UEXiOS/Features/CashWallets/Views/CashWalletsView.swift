@@ -265,8 +265,8 @@ struct CashWalletsView: View {
         BalanceCardView(
             title: nil,
             currencyLogoUrl: balance.currency.logoUrl,
-            currencyCode: balance.currency.code,
-            currencyName: balance.currency.name.capitalized,
+            currencyCode: balance.currency.name,
+            currencyName: balance.currency.code,
             balanceFormatted: viewModel.formattedBalanceText(for: balance),
             balanceUsdFormatted: "$" + balance.balanceUsd.formattedDecimal(precision: 2, usesGroupingSeparator: true),
             holdFormattedText: viewModel.formattedHoldText(for: balance),
