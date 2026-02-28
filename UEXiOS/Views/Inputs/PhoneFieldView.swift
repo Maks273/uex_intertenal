@@ -235,21 +235,31 @@ private struct PhoneNumberFieldInner: View {
             let toolbar = UIToolbar()
             toolbar.sizeToFit()
             let spacer = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
-            let done = UIBarButtonItem(title: "Done", style: .done, target: target, action: #selector(UIResponder.resignFirstResponder))
+            let done = UIBarButtonItem(title: "Done", style: .plain, target: target, action: #selector(UIResponder.resignFirstResponder))
             toolbar.items = [spacer, done]
             return toolbar
         }
-        for subview in view.subviews {
-            if let textField = subview as? UITextField {
-                textField.inputAccessoryView = makeToolbar(target: textField)
-            }
+
+        func apply(to textField: UITextField) {
+            textField.inputAccessoryView = makeToolbar(target: textField)
+            textField.reloadInputViews()
         }
-        DispatchQueue.main.async {
-            for subview in view.subviews {
-                if let textField = subview as? UITextField {
-                    textField.inputAccessoryView = makeToolbar(target: textField)
-                }
+
+        func findTextFields(in root: UIView) -> [UITextField] {
+            var result: [UITextField] = []
+            if let tf = root as? UITextField { result.append(tf) }
+            for sub in root.subviews {
+                result.append(contentsOf: findTextFields(in: sub))
             }
+            return result
+        }
+
+        let tfsNow = findTextFields(in: view)
+        tfsNow.forEach(apply)
+
+        DispatchQueue.main.async {
+            let tfsLater = findTextFields(in: view)
+            tfsLater.forEach(apply)
         }
     }
 
