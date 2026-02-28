@@ -9,7 +9,7 @@ import Foundation
 
 enum BundleID {
     static var current: String {
-        Bundle.main.bundleIdentifier ?? "com.quanta.tech.systems.llc.uex.app"
+        Bundle.main.bundleIdentifier ?? "com.quanta.tech.systems.llc.uexfinance"
     }
 }
 
