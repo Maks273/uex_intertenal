@@ -147,26 +147,26 @@ struct CashWalletsView: View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
                 primaryActionButton(title: "Deposit Cash", icon: Image(.arrowLeftdownWhiteIc)) {
-                    if !accountFlowViewModel.isKycTier1Passed {
-                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
-                        return
-                    }
+//                    if !accountFlowViewModel.isKycTier1Passed {
+//                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+//                        return
+//                    }
                     router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api, userEmail: accountFlowViewModel.user.email)))
                 }
                 secondaryActionButton(title: "Withdraw Cash", icon: Image(.withdrawDashboardIc)) {
-                    if !accountFlowViewModel.isKycTier1Passed {
-                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
-                        return
-                    }
+//                    if !accountFlowViewModel.isKycTier1Passed {
+//                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+//                        return
+//                    }
                     router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api, userEmail: accountFlowViewModel.user.email)))
                 }
             }
             HStack(spacing: 5) {
                 tertiaryActionButton(title: "Send Crypto", icon: Image(.sendCryptoIc)) {
-                    if !accountFlowViewModel.isKycTier1Passed {
-                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
-                        return
-                    }
+//                    if !accountFlowViewModel.isKycTier1Passed {
+//                        ToastManager.shared.show(type: .warning, message: "KYC verification is required. Please complete verification in Account.")
+//                        return
+//                    }
                     router.push(.sendCryptoSelectCrypto(SendCryptoViewModel(api: viewModel.api)))
                 }
                 tertiaryActionButton(title: "Receive Crypto", icon: Image(.receiveCryptoIc)) {
