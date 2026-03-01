@@ -114,7 +114,8 @@ import UIKit
                 let t = (balance.currency.type ?? "").lowercased()
                 return t != "fiat" && !cryptoOnlyTypes.contains(t)
             }
-            let baseBalances = nonFiatBalances.filter { $0.currency.isBase == true }
+            let nonUexCoins = nonFiatBalances.filter { $0.currency.code.lowercased() != "uexc" && $0.currency.code.lowercased() != "$uex" }
+            let baseBalances = nonUexCoins.filter { $0.currency.isBase == true }
             let sourceBalances = baseBalances.isEmpty ? nonFiatBalances : baseBalances
             
             // Get unique currencies maintaining the order from balances response

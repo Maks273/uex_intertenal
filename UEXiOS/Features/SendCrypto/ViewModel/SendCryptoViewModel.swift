@@ -712,7 +712,8 @@ struct SendCryptoAddress: Identifiable, Hashable {
 
     private func uniqueCryptos(from balances: [Balance]) -> [Balance] {
         let nonFiatBalances = balances.filter { !isMetal($0) && $0.currency.type != "fiat" }
-        let baseBalances = nonFiatBalances.filter { $0.currency.isBase == true }
+        let nonUexCoins = nonFiatBalances.filter { $0.currency.code.lowercased() != "uexc" && $0.currency.code.lowercased() != "$uex" }
+        let baseBalances = nonUexCoins.filter { $0.currency.isBase == true }
         let sourceBalances = baseBalances.isEmpty ? nonFiatBalances : baseBalances
         var seenCurrencyIds = Set<Int>()
         var uniqueCryptos: [Balance] = []
