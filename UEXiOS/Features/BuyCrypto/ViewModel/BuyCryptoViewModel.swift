@@ -192,7 +192,7 @@ final class BuyCryptoViewModel: ObservableObject {
         guard payWithBalanceSelected else {
             ToastManager.shared.show(
                 type: .error,
-                message: "Please select balance as payment method."
+                message: "Please select payment method."
             )
             return false
         }
@@ -593,7 +593,7 @@ final class BuyCryptoViewModel: ObservableObject {
     }
     
     func selectPayWithBalance() {
-        guard hasBalanceForSelectedPayCurrency else { return }
+//        guard hasBalanceForSelectedPayCurrency else { return }
         payWithBalanceSelected = true
         selectedPaymentMethod = nil
         showPaymentMethodSheet = false
