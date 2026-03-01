@@ -359,6 +359,9 @@ import UIKit
         do {
             let response = try await api.getUser()
 
+            guard response.data.verification?.isSubVerified == true else {
+                return (false, "Please complete KYC Tier 2 to use this method")
+            }
             guard let createdAtString = response.data.createdAt else {
                 return (true, nil)
             }
