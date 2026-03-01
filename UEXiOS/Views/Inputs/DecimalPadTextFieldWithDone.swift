@@ -38,6 +38,32 @@ struct DecimalPadTextFieldWithDone: UIViewRepresentable {
             onDone?()
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
+        
+        func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+            if string.isEmpty { return true }
+            let current = textField.text ?? ""
+            
+            guard let swiftRange = Range(range, in: current) else { return false }
+            
+            var newText = current.replacingCharacters(in: swiftRange, with: string)
+            newText = newText.replacingOccurrences(of: ",", with: ".")
+            let allowed = CharacterSet(charactersIn: "0123456789.")
+            
+            if newText.rangeOfCharacter(from: allowed.inverted) != nil {
+                return false
+            }
+
+            if newText.filter({ $0 == "." }).count > 1 {
+                return false
+            }
+
+            textField.text = newText
+            text = newText
+            previousAmount.wrappedValue = newText
+            onAmountChange?(previousAmount.wrappedValue, newText)
+
+            return false
+        }
     }
 
     func makeCoordinator() -> Coordinator {

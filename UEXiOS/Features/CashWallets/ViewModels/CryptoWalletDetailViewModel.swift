@@ -15,7 +15,7 @@ enum WalletDetailType: String {
 enum CryptoWalletDetailTab: String, CaseIterable, Identifiable {
     case history = "History"
     case about = "About"
-    case hold = "Hold"
+    case hold = "Hold History"
     var id: String { rawValue }
 }
 
