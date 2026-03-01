@@ -252,6 +252,7 @@ struct CreateExchangeOrderView: View {
                             .customFont(font: .robotoBold, size: .headline)
                             .foregroundStyle(.primaryText)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                 } else {
                     Text("Select")
