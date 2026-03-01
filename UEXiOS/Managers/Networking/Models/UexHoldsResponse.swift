@@ -37,7 +37,9 @@ struct UexHoldsData: Codable {
 struct UexHoldEntity: Codable {
     let id: Int
     let amount: Double
-    let currencyCode: String
+    let currencyCode: String?
+    let currencyFrom: String?
+    let currencyTo: String?
     let unlockAt: String
     
     var displayUnlockAt: String {
@@ -45,7 +47,7 @@ struct UexHoldEntity: Codable {
     }
     
     var displayAmount: String {
-        return "\(amount)".formattedDecimal(precision: 8) + " \(currencyCode)"
+        return "\(amount)".formattedDecimal(precision: 8) + " \(currencyCode ?? currencyFrom ?? "")"
     }
 }
 
