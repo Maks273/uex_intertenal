@@ -238,7 +238,7 @@ enum WithdrawActionContext {
                !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 fee = "\(item.code) \(item.amount.formattedDecimal())"
             }
-            if let totalFee = limitInfo?.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if let totalFee = limitInfo?.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let totalFeeDouble = Double(totalFee), totalFeeDouble > 0 {
                 fee += " \(selectedCurrencyCode) \(totalFee.formattedDecimal())"
             }
             return fee
@@ -269,26 +269,6 @@ enum WithdrawActionContext {
         if hasUexc && hasOther { return .partialUexc }
         if hasUexc { return .none }
         return .needUexc
-    }
-
-    var feeText: String {
-        if selectedFeePayment == .uexc {
-            if let list = limitInfo?.feeOtherCurrency,
-               let item = list.first(where: { $0.code.uppercased() == "UEXC" }),
-               !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return "\(item.code) \(item.amount.formattedDecimal())"
-            }
-            if let totalFee = limitInfo?.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return "UEXC \(totalFee.formattedDecimal())"
-            }
-            return "UEXC -"
-        }
-        if let list = limitInfo?.feeOtherCurrency, let item = list.first(where: { $0.code.uppercased() != "UEXC" }), !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "\(item.code) \(item.amount.formattedDecimal())"
-        }
-        guard let feeAmount = computedFiatFeeDecimal else { return "-" }
-        let formatted = NSDecimalNumber(decimal: feeAmount).stringValue
-        return "\(selectedCurrencyCode) \(formatAmount(formatted))"
     }
     
     var withdrawAmountText: String {
@@ -358,7 +338,7 @@ enum WithdrawActionContext {
     }
 
     var isReviewOrderDisabled: Bool {
-        isLimitExceeded || isBalanceInsufficient || isUexcFeeInsufficient
+        isLimitExceeded || isBalanceInsufficient// || isUexcFeeInsufficient
     }
 
     func paymentMethodAlertMessage(for context: WithdrawActionContext) -> String? {

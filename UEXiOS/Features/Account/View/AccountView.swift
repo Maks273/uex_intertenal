@@ -75,26 +75,26 @@ struct AccountView: View {
                                         router.push(.accountKycVerification(KycVerificationViewModel(api: loggedInViewModel.api, userVerification: accountViewModel.user.verification)))
                                     }
 
-                                    AccountToggleRow(
-                                        title: "2-factor Authentication",
-                                        isOn: Binding(
-                                            get: { accountViewModel.user.profile?.is2faEnabled ?? false },
-                                            set: { newValue in
-                                                if newValue {
-                                                    router.push(
-                                                        .accountTwoFactorSettings(
-                                                            TwoFactorSettingsViewModel(
-                                                                api: loggedInViewModel.api,
-                                                                accountViewModel: accountViewModel
-                                                            )
-                                                        )
-                                                    )
-                                                } else {
-                                                    accountViewModel.showDisableTwoFactorConfirm = true
-                                                }
-                                            }
-                                        )
-                                    )
+//                                    AccountToggleRow(
+//                                        title: "2-factor Authentication",
+//                                        isOn: Binding(
+//                                            get: { accountViewModel.user.profile?.is2faEnabled ?? false },
+//                                            set: { newValue in
+//                                                if newValue {
+//                                                    router.push(
+//                                                        .accountTwoFactorSettings(
+//                                                            TwoFactorSettingsViewModel(
+//                                                                api: loggedInViewModel.api,
+//                                                                accountViewModel: accountViewModel
+//                                                            )
+//                                                        )
+//                                                    )
+//                                                } else {
+//                                                    accountViewModel.showDisableTwoFactorConfirm = true
+//                                                }
+//                                            }
+//                                        )
+//                                    )
 
                                     AccountToggleRow(
                                         title: "Face ID enabled",

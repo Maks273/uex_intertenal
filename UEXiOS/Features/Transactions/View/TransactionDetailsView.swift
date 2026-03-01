@@ -66,10 +66,13 @@ struct TransactionDetailsView: View {
             let formatted = first.amount.trimmingCharacters(in: .whitespacesAndNewlines).formattedDecimalCompact(usesGroupingSeparator: true)
             return "\(first.code) \(formatted)"
         }
-        if let fees = transactionDetails?.fees, let firstNonZero = fees.first(where: { (Double($0.amount) ?? 0) > 0 }) {
-            let formatted = firstNonZero.amount.trimmingCharacters(in: .whitespacesAndNewlines).formattedDecimalCompact(usesGroupingSeparator: true)
-            let code = feeCurrencyCode(for: firstNonZero.currencyId)
-            return "\(code) \(formatted)"
+        if let fees = transactionDetails?.fees, !fees.isEmpty {
+            let feeLines: [String] = fees.map { fee in
+                let formatted = fee.amount.formattedDecimal(precision: 8)
+                let code = feeCurrencyCode(for: fee.currencyId)
+                return "\(code) \(formatted)"
+            }
+            return feeLines.joined(separator: "\n")
         }
         let fee = transactionDetails?.totalFee ?? viewModel.transaction.totalFee ?? "0"
         let feeDouble = Double(fee) ?? 0.0
@@ -390,3 +393,4 @@ struct TransactionDetailsView: View {
     )
     .background(.primaryBackground)
 }
+

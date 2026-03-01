@@ -34,7 +34,7 @@ struct SendCryptoConfirmView: View {
                         KeyValueListView(backgroundColor: .clear) {
                             KeyValueRowView(title: "Network", value: viewModel.selectedNetworkDisplayName)
                             KeyValueRowView(title: "Transfer Amount", value: viewModel.transferAmountText)
-                            KeyValueRowView(title: "Fee", value: viewModel.feeText)
+                            KeyValueRowView(title: "Fee", value: viewModel.totalFeeText)
                             KeyValueRowView(
                                 title: "Total",
                                 value: viewModel.totalAmountText,
