@@ -193,7 +193,7 @@ struct PurchaseCompleteDisplay {
               let toCurrency = selectedToCurrency else {
             return ""
         }
-        let formattedRate = rate.rate.formattedDecimal(precision: selectedToCurrency?.decimal ?? 8)
+        let formattedRate = rate.rate.formattedDecimal(precision: selectedToCurrency?.decimal ?? 8, usesGroupingSeparator: false)
         return "1 \(fromCurrency.code) = \(toCurrency.code) \(formattedRate)"
     }
 
@@ -484,7 +484,7 @@ struct PurchaseCompleteDisplay {
             )
             let response = try await api.getExchangeRate(request: request)
             exchangeRate = response.data
-            toAmount = response.data.convert.formattedDecimal(precision: selectedToCurrency?.decimal ?? 8)
+            toAmount = response.data.convert.formattedDecimal(precision: selectedToCurrency?.decimal ?? 8, usesGroupingSeparator: false)
             isLoadingRate = false
         } catch {
             ToastManager.shared.show(type: .error, message: "Failed to calculate exchange rate. Please try again.")

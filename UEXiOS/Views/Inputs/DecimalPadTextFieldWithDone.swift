@@ -53,6 +53,13 @@ struct DecimalPadTextFieldWithDone: UIViewRepresentable {
         field.textColor = .primaryText
         field.placeholder = placeholder
 
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        // Optional: keep long numbers readable without pushing layout
+        field.adjustsFontSizeToFitWidth = true
+        field.minimumFontSize = 10
+
         let toolbar = UIToolbar()
         toolbar.sizeToFit()
         let spacer = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
@@ -66,9 +73,12 @@ struct DecimalPadTextFieldWithDone: UIViewRepresentable {
     func updateUIView(_ uiView: UITextField, context: Context) {
         context.coordinator.onDone = onDone
         context.coordinator.onAmountChange = onAmountChange
-        if uiView.text != text {
-            uiView.text = text
-        }
+        if uiView.text != text { uiView.text = text }
         uiView.placeholder = placeholder
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextField, context: Context) -> CGSize? {
+        let width = proposal.width ?? uiView.intrinsicContentSize.width
+        return CGSize(width: width, height: 55) // match your row height
     }
 }

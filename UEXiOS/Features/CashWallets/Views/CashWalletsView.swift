@@ -251,12 +251,13 @@ struct CashWalletsView: View {
             options: CashWalletsFilter.allCases,
             selectedOption: viewModel.selectedFilter,
             baseLineHorizontalInset: 0,
-            title: { $0.rawValue },
+            disableScroll: true, title: { $0.rawValue },
             onSelect: { filter in
                 viewModel.selectedFilter = filter
             }
         )
         .padding(.top, 4)
+        .padding(.horizontal, 20)
     }
     
     private func walletRow(_ balance: Balance) -> some View {
