@@ -691,9 +691,9 @@ final class APIManager: APIManagerProtocol {
         if let dateTo = dateTo {
             endpoint += "&filter[date_to]=\(dateTo)"
         }
-        if let currency = currency {
-            endpoint += "&filter[currency]=\(currency)"
-        }
+//        if let currency = currency {
+//            endpoint += "&filter[currency]=\(currency)"
+//        }
         if let status = status {
             endpoint += "&filter[status]=\(status)"
         }

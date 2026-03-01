@@ -55,7 +55,7 @@ enum FilterSheetType {
     @Published var selectedStatus: String? = nil
     @Published var selectedType: String? = nil
     @Published private(set) var metadata: TransactionMetadata?
-    @Published var selectedCurrencyFilter: String = "All Currency"
+    @Published var selectedCurrencyFilter: String = ""
     @Published var selectedStatusFilter: String = "All Status"
     @Published var selectedTypeFilter: String = "All Type"
     @Published var selectedCurrencyOption: ExchangeCurrency?
@@ -84,15 +84,15 @@ enum FilterSheetType {
         selectedStatusOption = headerStatusOption
         selectedTypeOption = headerTypeOption
 
-        $selectedCurrencyOption
-            .compactMap { $0 }
-            .removeDuplicates(by: { $0.code == $1.code })
-            .dropFirst()
-            .sink { [weak self] currency in
-                self?.applyCurrencyFilter(currency)
-                self?.activeFilterSheet = nil
-            }
-            .store(in: &cancellables)
+//        $selectedCurrencyOption
+//            .compactMap { $0 }
+//            .removeDuplicates(by: { $0.code == $1.code })
+//            .dropFirst()
+//            .sink { [weak self] currency in
+//                self?.applyCurrencyFilter(currency)
+//                self?.activeFilterSheet = nil
+//            }
+//            .store(in: &cancellables)
 
         $selectedStatusOption
             .compactMap { $0 }
@@ -338,8 +338,8 @@ enum FilterSheetType {
     
     func loadTransactions(append: Bool = false) async {
         if !append {
-            loadTask?.cancel()
-            loadNextPageTask?.cancel()
+//            loadTask?.cancel()
+//            loadNextPageTask?.cancel()
             isLoadingNextPage = false
         } else if isLoadingNextPage {
             return
@@ -411,7 +411,7 @@ enum FilterSheetType {
            Date().timeIntervalSince(failedAt) < 2 {
             return
         }
-        loadNextPageTask?.cancel()
+//        loadNextPageTask?.cancel()
         loadNextPageTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 200_000_000)
             guard let self, !Task.isCancelled else { return }
@@ -419,6 +419,12 @@ enum FilterSheetType {
             self.currentPage += 1
             await self.loadTransactions(append: true)
         }
+    }
+    
+    func setSelectedCurrency(_ currency: ExchangeCurrency) {
+        activeFilterSheet = nil
+        selectedCurrencyOption = currency
+        applyCurrencyFilter(currency)
     }
     
     func goToPage(_ page: Int) async {
@@ -429,9 +435,9 @@ enum FilterSheetType {
     }
     
     func refreshTransactions() async {
-        loadNextPageTask?.cancel()
-        loadTask?.cancel()
-        refreshTask?.cancel()
+//        loadNextPageTask?.cancel()
+//        loadTask?.cancel()
+//        refreshTask?.cancel()
         isLoadingNextPage = false
         isRefreshing = true
         currentPage = 1
@@ -474,9 +480,9 @@ enum FilterSheetType {
     }
     
     func applyFilters() {
-        loadTask?.cancel()
-        loadNextPageTask?.cancel()
-        refreshTask?.cancel()
+//        loadTask?.cancel()
+//        loadNextPageTask?.cancel()
+//        refreshTask?.cancel()
         currentPage = 1
         lastFailedPage = nil
         lastFailedPageTime = nil

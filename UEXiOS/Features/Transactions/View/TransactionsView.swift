@@ -39,14 +39,14 @@ struct TransactionsView: View {
             .padding(.horizontal, 25)
             
             HStack(spacing: 8) {
-                FilterPillButton(
-                    title: viewModel.selectedCurrencyFilter,
-                    onTap: {
-                        Task {
-                            await viewModel.openFilterSheet(.currency)
-                        }
-                    }
-                )
+//                FilterPillButton(
+//                    title: viewModel.selectedCurrencyFilter,
+//                    onTap: {
+//                        Task {
+//                            await viewModel.openFilterSheet(.currency)
+//                        }
+//                    }
+//                )
                 
                 FilterPillButton(
                     title: viewModel.selectedStatusFilter,
@@ -164,7 +164,7 @@ struct TransactionsView: View {
             get: { viewModel.activeFilterSheet != nil },
             set: { isPresented in
                 if !isPresented {
-                    viewModel.activeFilterSheet = nil
+//                    viewModel.activeFilterSheet = nil
 //                    NotificationCenter.default.post(name: .hideTopBar, object: nil)
                 }
             }
@@ -176,7 +176,7 @@ struct TransactionsView: View {
                         currencies: viewModel.availableCurrencies,
                         selectedCurrency: viewModel.selectedCurrencyOption,
                         onSelect: { currency in
-                            viewModel.selectedCurrencyOption = currency
+                            viewModel.setSelectedCurrency(currency)
                         },
                         onDismiss: { viewModel.activeFilterSheet = nil },
                         title: activeSheet.title,
