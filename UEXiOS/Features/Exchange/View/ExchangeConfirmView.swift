@@ -60,6 +60,17 @@ struct ExchangeConfirmView: View {
                 .ignoresSafeArea()
                 .scaledToFill()
         )
+        .overlay {
+            if viewModel.showTwoFactorOverlay {
+                TwoFactorWithdrawOverlay(
+                    onCancel: { viewModel.showTwoFactorOverlay = false },
+                    onVerifyAndConfirm: { twoFactorCode in
+                        viewModel.showTwoFactorOverlay = false
+                        viewModel.createExchange(oneTimePassword: twoFactorCode)
+                    }
+                )
+            }
+        }
     }
     
     private var headerView: some View {

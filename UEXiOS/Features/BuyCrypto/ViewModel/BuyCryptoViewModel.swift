@@ -441,7 +441,7 @@ final class BuyCryptoViewModel: ObservableObject {
                 from: fromId,
                 to: toId,
                 amount: amount,
-                feeOtherCurrency: false
+                feeOtherCurrency: false, oneTimePassword: nil // TODO: fix that!!!!!
             )
             _ = try await api.createExchange(request: request)
             step = .complete

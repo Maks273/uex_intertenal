@@ -41,6 +41,8 @@ struct PurchaseCompleteDisplay {
     @Published var rating: Int = 0
     @Published var ratingNote: String = ""
     @Published var purchaseCompleteDisplay: PurchaseCompleteDisplay?
+    @Published var showTwoFactorOverlay: Bool = false
+    
     private var resolvedPdfTransactionId: Int?
     private var pendingFromCode: String?
     private var pendingToCode: String?
@@ -509,7 +511,7 @@ struct PurchaseCompleteDisplay {
             searchText = ""
         } else if currentStep == 2 {
             Task {
-                await createExchange()
+                await checkIf2faEnabled()
             }
             return
         }
@@ -535,7 +537,26 @@ struct PurchaseCompleteDisplay {
     }
     
     // MARK: - Exchange Methods
-    private func createExchange() async {
+    
+    func createExchange(oneTimePassword: String) {
+        Task {
+            await createExchange(oneTimePassword: oneTimePassword)
+        }
+    }
+    
+    private func checkIf2faEnabled() async {
+        do {
+            let response = try await api.getUser()
+            
+            if response.data.profile?.isTxn2faEnabled == true {
+                showTwoFactorOverlay = true
+            } else {
+                await createExchange()
+            }
+        } catch { }
+    }
+    
+    private func createExchange(oneTimePassword: String? = nil) async {
         guard let fromCurrency = selectedFromCurrency,
               let toCurrency = selectedToCurrency,
               !fromAmount.isEmpty else {
@@ -550,7 +571,8 @@ struct PurchaseCompleteDisplay {
                 from: fromCurrency.id,
                 to: toCurrency.id,
                 amount: fromAmount,
-                feeOtherCurrency: feeOtherCurrency
+                feeOtherCurrency: feeOtherCurrency,
+                oneTimePassword: oneTimePassword
             )
             let response = try await api.createExchange(request: request)
             exchangeResult = response.data

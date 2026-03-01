@@ -96,7 +96,7 @@ struct CreateExchangeRequest: Codable {
     let to: Int
     let amount: String
     let feeOtherCurrency: Bool?
-    let oneTimePassword: String? = "123456"
+    let oneTimePassword: String?
     
     enum CodingKeys: String, CodingKey {
         case from
