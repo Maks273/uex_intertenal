@@ -377,7 +377,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
     var totalAmountText: String {
         guard !isCheckingLimit else { return "Loading" }
         if let gross = checkLimitResult?.grossAmount, !gross.isEmpty {
-            return "\(selectedCurrencyCode) \(gross)"
+            return "\(selectedCurrencyCode) \(gross.formattedDecimal(precision: 8))"
         }
         return "N/A"
     }

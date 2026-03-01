@@ -25,7 +25,7 @@ struct SendCryptoCompleteScreen: View {
                         title: "SUCCESS!",
                         message: "Money has been transferred successfully",
                         primaryInfo: {
-                            if !viewModel.transferAmountText.isEmpty {
+                            if !viewModel.totalAmountText.isEmpty {
                                 HStack(spacing: 8) {
                                     Text("Transferred Amount")
                                         .customFont(font: .robotoBold, size: .body)
@@ -33,7 +33,7 @@ struct SendCryptoCompleteScreen: View {
                                     
                                     Spacer()
                                     
-                                    Text(viewModel.transferAmountText)
+                                    Text(viewModel.totalAmountText)
                                         .customFont(font: .robotoBold, size: .body)
                                         .foregroundStyle(.primaryGreen)
                                 }
