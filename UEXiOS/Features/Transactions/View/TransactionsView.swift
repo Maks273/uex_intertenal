@@ -69,16 +69,6 @@ struct TransactionsView: View {
             .padding(.horizontal, 23)
             
             ScrollView {
-                if viewModel.isRefreshing {
-                    TwoCircleSpinner(
-                        size: 48,
-                        lineWidth: 8,
-                        bgColor: Color.gray.opacity(0.3),
-                        highlightColor: Color.blue
-                    )
-                        .frame(height: 60)
-                }
-                
                 LazyVStack(spacing: 12) {
                     if viewModel.transactions.isEmpty && viewModel.loadingState == .success && !viewModel.isRefreshing {
                         EmptyStateView(
@@ -126,7 +116,7 @@ struct TransactionsView: View {
                 await viewModel.refreshTransactions()
             }
             .overlay {
-                if viewModel.loadingState == .loading && viewModel.transactions.isEmpty && !viewModel.isRefreshing {
+                if viewModel.loadingState == .loading && !viewModel.isRefreshing {
                     Color.clear
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .overlay {

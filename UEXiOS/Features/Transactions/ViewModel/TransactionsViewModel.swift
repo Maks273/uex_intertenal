@@ -140,6 +140,7 @@ enum FilterSheetType {
         do {
             let response = try await api.getCurrencies()
             availableCurrencies = response.data
+                .filter( { $0.isBase == true })
                 .map {
                     ExchangeCurrency(
                         id: $0.id,

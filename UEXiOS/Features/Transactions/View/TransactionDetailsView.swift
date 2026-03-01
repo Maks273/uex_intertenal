@@ -148,6 +148,7 @@ struct TransactionDetailsView: View {
                                 RemoteImageView(imageUrl: currencyLogoUrl, currencyCode: currency.code)
                                     .frame(width: 60, height: 60)
                                     .aspectRatio(contentMode: .fit)
+                                    .clipShape(Circle())
                                 
                                 VStack(alignment: .leading, spacing: 10) {
                                     Text(amountTitleText)
