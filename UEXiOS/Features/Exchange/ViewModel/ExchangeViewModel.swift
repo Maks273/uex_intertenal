@@ -253,7 +253,7 @@ struct PurchaseCompleteDisplay {
                 return try await (c, b)
             }
             let balanceMap = Dictionary(uniqueKeysWithValues: balances.data.map { ($0.currencyId, $0) })
-            availableCurrencies = currencies.data.map { currency in
+            availableCurrencies = currencies.data.filter({ $0.isBase == true }).map { currency in
                 if let balance = balanceMap[currency.id] {
                     return ExchangeCurrency(
                         id: currency.id,
@@ -263,7 +263,8 @@ struct PurchaseCompleteDisplay {
                         logo: currency.logo,
                         decimal: currency.decimal,
                         balance: balance.balance,
-                        balanceUsd: balance.balanceUsd
+                        balanceUsd: balance.balanceUsd,
+                        isBase: currency.isBase
                     )
                 } else {
                     return currency

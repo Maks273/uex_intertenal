@@ -17,6 +17,7 @@ struct ExchangeCurrency: Codable, Identifiable {
     let decimal: Int
     let balance: String?
     let balanceUsd: String?
+    let isBase: Bool?
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -27,9 +28,10 @@ struct ExchangeCurrency: Codable, Identifiable {
         case decimal
         case balance
         case balanceUsd = "balance_usd"
+        case isBase
     }
     
-    init(id: Int, code: String, name: String, symbol: String, logo: String, decimal: Int, balance: String?, balanceUsd: String?) {
+    init(id: Int, code: String, name: String, symbol: String, logo: String, decimal: Int, balance: String?, balanceUsd: String?, isBase: Bool? = false) {
         self.id = id
         self.code = code
         self.name = name
@@ -38,6 +40,7 @@ struct ExchangeCurrency: Codable, Identifiable {
         self.decimal = decimal
         self.balance = balance
         self.balanceUsd = balanceUsd
+        self.isBase = isBase
     }
     
     var logoUrl: URL? {
@@ -115,11 +118,7 @@ struct CreateExchangeRequest: Codable {
         if let feeOtherCurrency = feeOtherCurrency {
             try container.encode(feeOtherCurrency, forKey: .feeOtherCurrency)
         }
-        
-        // Only encode oneTimePassword if it's not nil
-        if let oneTimePassword = oneTimePassword {
-            try container.encode(oneTimePassword, forKey: .oneTimePassword)
-        }
+        try container.encode(oneTimePassword, forKey: .oneTimePassword)
     }
 }
 

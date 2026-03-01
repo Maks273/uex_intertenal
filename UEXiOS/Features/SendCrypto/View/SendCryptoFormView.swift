@@ -38,13 +38,8 @@ struct SendCryptoFormView: View {
                     summarySection
 
                     Button {
-                        Task {
-                            let success = await viewModel.loadCheckLimit()
-                            if success {
-                                viewModel.didPushToConfirm = true
-                                router.push(.sendCryptoConfirm(viewModel))
-                            }
-                        }
+                        viewModel.didPushToConfirm = true
+                        router.push(.sendCryptoConfirm(viewModel))
                     } label: {
                         HStack(alignment: .center, spacing: 10) {
                             Text("Review order")
@@ -160,7 +155,7 @@ struct SendCryptoFormView: View {
     private var minMaxLimitRow: some View {
         HStack(spacing: 4) {
             if let minText = viewModel.minLimitText {
-                Text("Min \(minText)")
+                Text("Min - \(minText)")
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(Color.secondaryText)
             }
@@ -170,7 +165,7 @@ struct SendCryptoFormView: View {
                     .foregroundStyle(.secondaryText)
             }
             if let maxText = viewModel.maxLimitText {
-                Text("Max \(maxText)")
+                Text("Max - \(maxText)")
                     .customFont(font: .robotoRegular, size: .footnote)
                     .foregroundStyle(.secondaryText)
             }
@@ -188,6 +183,7 @@ struct SendCryptoFormView: View {
                 feeOptions: viewModel.feeOptions,
                 totalFeeText: viewModel.totalFeeText,
                 isFeeOptionsEnabled: viewModel.isFeeOptionsEnabled,
+                topPadding: 3,
                 feeBannerState: viewModel.feeBannerState,
                 showUexcBanner: $showUexcBanner,
                 uexcImageURL: viewModel.uexcLogoUrl,

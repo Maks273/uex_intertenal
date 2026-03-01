@@ -256,23 +256,23 @@ struct SendCryptoAddress: Identifiable, Hashable {
 
     /// Fee options: from API when available; otherwise UEXC + selected crypto (like Confirm Exchange).
     var feeOptions: [FeeOptionItem] {
-        let data = checkLimitResult
-        let other = data?.feeOtherCurrency ?? []
+//        let data = checkLimitResult
+//        let other = data?.feeOtherCurrency ?? []
+//        if !other.isEmpty {
+//            return other.map { item in
+//                FeeOptionItem(
+//                    id: "\(item.id)",
+//                    title: item.code,
+//                    isSelected: currentSelected == item.id,
+//                    onSelect: { [weak self] in
+//                        self?.selectedFeeCurrencyId = item.id
+//                    }
+//                )
+//            }
+//        }
+//        // When API returns no fee_other_currency, show UEXC + crypto like Exchange.
+        guard !selectedCurrencyCode.isEmpty else { return [] }
         let currentSelected = selectedFeeCurrencyId
-        if !other.isEmpty {
-            return other.map { item in
-                FeeOptionItem(
-                    id: "\(item.id)",
-                    title: item.code,
-                    isSelected: currentSelected == item.id,
-                    onSelect: { [weak self] in
-                        self?.selectedFeeCurrencyId = item.id
-                    }
-                )
-            }
-        }
-        // When API returns no fee_other_currency, show UEXC + crypto like Exchange.
-        guard data != nil, !selectedCurrencyCode.isEmpty else { return [] }
         let uexcItem = FeeOptionItem(
             id: "\(Self.feeOptionIdUexc)",
             title: "UEXC",
@@ -293,23 +293,30 @@ struct SendCryptoAddress: Identifiable, Hashable {
     }
 
     var totalFeeText: String {
-        guard let data = checkLimitResult else { return "0" }
-        if let other = data.feeOtherCurrency, !other.isEmpty {
-            let selected = other.first { $0.id == selectedFeeCurrencyId } ?? other.first
-            if let item = selected {
-                let amount = item.amount.trimmingCharacters(in: .whitespacesAndNewlines)
-                return amount.isEmpty ? "\(item.code) 0" : "\(item.code) \(amount.formattedDecimal())"
-            }
-        }
+        guard !isCheckingLimit else { return "Loading" }
+        guard let data = checkLimitResult else { return "N/A" }
         if selectedFeeCurrencyId == Self.feeOptionIdUexc {
-            return "UEXC 0"
+            var fee: String = ""
+            if let list = data.feeOtherCurrency,
+               let item = list.first(where: { $0.code.uppercased() == "UEXC" }),
+               !item.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                fee = "\(item.code) \(item.amount.formattedDecimal())"
+            }
+            if let totalFee = data.totalFee, !totalFee.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                fee += " \(selectedCurrencyCode) \(totalFee.formattedDecimal())"
+            }
+            return fee
         }
+//        if selectedFeeCurrencyId == Self.feeOptionIdUexc {
+//            return "UEXC 0"
+//        }
         let amount = (data.totalFee ?? "0").trimmingCharacters(in: .whitespacesAndNewlines)
         return amount.isEmpty ? "\(selectedCurrencyCode) 0" : "\(selectedCurrencyCode) \(amount.formattedDecimal())"
+        
     }
 
     var isFeeOptionsEnabled: Bool {
-        checkLimitResult != nil
+        !amountText.isEmpty
     }
 
     /// Selected fee option's currency code (e.g. "UEXC", "USDT") for banner logic.
@@ -369,10 +376,11 @@ struct SendCryptoAddress: Identifiable, Hashable {
 
     /// Display: "USDT 500" (currency then amount).
     var totalAmountText: String {
+        guard !isCheckingLimit else { return "Loading" }
         if let gross = checkLimitResult?.grossAmount, !gross.isEmpty {
             return "\(selectedCurrencyCode) \(gross)"
         }
-        return transferAmountText
+        return "N/A"
     }
 
     /// Min limit from check-limit metadata or from 422 error (parsed decimal).
@@ -411,18 +419,19 @@ struct SendCryptoAddress: Identifiable, Hashable {
 
     /// Raw min limit from API metadata or from 422 error message so user sees min even when amount is invalid. Includes currency code when from error (e.g. "1.00000000 SOL").
     var minLimitText: String? {
+        if availableBalance != nil { return "N/A" }
         if let s = checkLimitResult?.metadata?.minLimit, !s.isEmpty { return s }
         if let s = lastMinLimitFromError, !s.isEmpty {
             return selectedCurrencyCode.isEmpty ? s : "\(s) \(selectedCurrencyCode)"
         }
-        return nil
+        return "N/A"
     }
 
     /// Raw max limit from API metadata for display. When API returns null, show available balance (e.g. "212.9 USDT").
     var maxLimitText: String? {
-        if let s = checkLimitResult?.metadata?.maxLimit, !s.isEmpty { return s }
-        guard availableBalance != nil, !availableBalanceText.isEmpty, availableBalanceText != "—" else { return nil }
-        return availableBalanceText
+        if availableBalance != nil { return "N/A" }
+        if let max = checkLimitResult?.metadata?.maxLimit, !max.isEmpty { return max }
+        return "N/A"
     }
 
     /// True when we have enough input to call check-limit (amount > 0, recipient, optional destination tag). Used to fetch limits even when amount is below min so we can show "Min X" under the field.
@@ -438,6 +447,7 @@ struct SendCryptoAddress: Identifiable, Hashable {
     }
 
     var isReviewEnabled: Bool {
+        return checkLimitResult != nil
         let sanitized = amountText
             .replacingOccurrences(of: ",", with: "")
             .replacingOccurrences(of: " ", with: "")
