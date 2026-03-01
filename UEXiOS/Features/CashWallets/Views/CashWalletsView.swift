@@ -271,7 +271,8 @@ struct CashWalletsView: View {
             holdFormattedText: viewModel.formattedHoldText(for: balance),
             changePercentText: "",
             changeIsPositive: false,
-            colorOfCurrencyCode: .tertiaryText
+            colorOfCurrencyCode: .tertiaryText,
+            isBalanceHidden: viewModel.isBalanceHidden
         )
     }
 }

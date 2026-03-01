@@ -17,6 +17,7 @@ struct BalanceCardView: View {
     var changeIsPositive: Bool
     var imageSize: CGFloat = 28
     var colorOfCurrencyCode: Color = Color.tertiaryText
+    var isBalanceHidden: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -57,20 +58,22 @@ struct BalanceCardView: View {
                             HStack(spacing: 4) {
                                 Image(.lockIc)
                                     .foregroundStyle(.tertiaryText)
-                                Text(hold)
+                                
+                                Text(isBalanceHidden ? "***" : hold)
                                     .customFont(font: .robotoRegular, size: .footnote)
                                     .foregroundStyle(.tertiary)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.5)
                             }
                         }
-                        Text(balanceFormatted)
+                        
+                        Text(isBalanceHidden ? "***" : balanceFormatted)
                             .customFont(font: .robotoBold, size: .body)
                             .foregroundStyle(.primaryText)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                     }
-                    Text(balanceUsdFormatted)
+                    Text(isBalanceHidden ? "***" : balanceUsdFormatted)
                         .customFont(font: .robotoRegular, size: .footnote)
                         .foregroundStyle(.tertiaryText)
                         .lineLimit(1)
