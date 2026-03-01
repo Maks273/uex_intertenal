@@ -522,12 +522,12 @@ enum FilterSheetType {
         case .today:
             let startOfDay = calendar.startOfDay(for: now)
             let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
-            return (formatDate(startOfDay), formatDate(endOfDay))
+            return (formatDate(startOfDay), formatDate(startOfDay))
         case .yesterday:
             let yesterday = calendar.date(byAdding: .day, value: -1, to: now)!
             let startOfDay = calendar.startOfDay(for: yesterday)
             let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
-            return (formatDate(startOfDay), formatDate(endOfDay))
+            return (formatDate(startOfDay), formatDate(startOfDay))
         case .four:
             // Date range - use selected dates
             if let from = dateFrom, let to = dateTo {
