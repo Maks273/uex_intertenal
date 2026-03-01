@@ -251,6 +251,7 @@ struct CreateExchangeOrderView: View {
                         Text(currency.code)
                             .customFont(font: .robotoBold, size: .headline)
                             .foregroundStyle(.primaryText)
+                            .lineLimit(1)
                     }
                 } else {
                     Text("Select")

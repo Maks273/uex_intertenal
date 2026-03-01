@@ -302,20 +302,12 @@ struct LoggedInView: View {
         let kycMessage = "KYC verification is required. Please complete verification in Account."
         switch screen {
         case .depositCash, .sendCrypto:
-            if viewModel.requiresKycForDepositWithdraw {
-                ToastManager.shared.show(type: .warning, message: kycMessage)
-                return
-            }
             if screen == .depositCash {
                 router.push(.depositCashStart(DepositCashViewModel(api: viewModel.api, userEmail: accountFlowViewModel.user.email)))
             } else {
                 router.push(.sendCryptoSelectCrypto(SendCryptoViewModel(api: viewModel.api)))
             }
         case .withdrawCash:
-            if viewModel.requiresKycForDepositWithdraw {
-                ToastManager.shared.show(type: .warning, message: kycMessage)
-                return
-            }
             router.push(.withdrawCashStart(WithdrawCashViewModel(api: viewModel.api, userEmail: accountFlowViewModel.user.email)))
         case .receiveCrypto:
             router.push(.receiveCryptoStep1(ReceiveCryptoViewModel(api: viewModel.api)))

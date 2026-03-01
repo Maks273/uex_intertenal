@@ -333,7 +333,46 @@ import UIKit
         let a = (method.alias ?? method.name).lowercased()
         return a.contains("zelle")
     }
+    
+    func checkIfCanDeposit() async -> (Bool, String?) {
+        guard selectedDepositPaymentMethod?.id == 2 else {
+            return (true, nil)
+        }
 
+        do {
+            let response = try await api.getUser()
+
+            guard let createdAtString = response.data.createdAt else {
+                return (true, nil)
+            }
+
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+            formatter.timeZone = TimeZone(identifier: "UTC")
+
+            guard let createdAt = formatter.date(from: createdAtString) else {
+                return (true, nil)
+            }
+
+            let calendar = Calendar.current
+            let eligibleDate = calendar.date(byAdding: .day, value: 30, to: createdAt) ?? createdAt
+            let now = Date()
+
+            if now >= eligibleDate {
+                return (true, nil)
+            }
+
+            let remainingSeconds = eligibleDate.timeIntervalSince(now)
+            let remainingDays = Int(ceil(remainingSeconds / 86_400))
+
+            let message = "Credit card deposits will be available in \(remainingDays) days."
+            return (false, message)
+
+        } catch {
+            return (true, nil)
+        }
+    }
     /// Default types when API fails or returns empty (so "Choose Transfer Type" screen always has a list).
     private static let defaultWireTransferTypes = ["usa_domestic", "international"]
 

@@ -26,7 +26,7 @@ struct UserResponse: Decodable, Identifiable {
     var applicantId: String?
     var totalVolumes: String?
     var nameMismatchAttempts: Int?
-
+    var createdAt: String?
 }
 
 struct UserProfile: Decodable {

@@ -119,7 +119,14 @@ struct DepositCashView: View {
                         systemImageName: "chevron.right",
                         isDisabled: !viewModel.isReviewOrderEnabled
                     ) {
-                        router.push(.depositCashConfirm(viewModel))
+                        Task {
+                            let (canDeposit, message) = await viewModel.checkIfCanDeposit()
+                            if canDeposit {
+                                router.push(.depositCashConfirm(viewModel))
+                            } else {
+                                ToastManager.shared.show(type: .error, message: message ?? "")
+                            }
+                        }
                     }
                     .padding(.top, 8)
                 }

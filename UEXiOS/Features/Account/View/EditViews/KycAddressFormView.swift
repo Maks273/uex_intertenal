@@ -151,27 +151,3 @@ struct KycAddressFormView: View {
         }
     }
 }
-
-#Preview {
-    let user = UserResponse(
-        id: 1,
-        email: "u@u.com",
-        firstName: "John",
-        lastName: "Doe",
-        fullName: nil,
-        phone: nil,
-        isAddressVerified: false,
-        isIdentityVerified: false,
-        isSubVerified: false,
-        profile: UserProfile(country: Country(id: 2, name: "United States", shortName: "US", iso3: nil, numberCode: nil, phoneCode: nil)),
-        verification: nil,
-        picture: nil,
-        pictureThumb: nil,
-        type: nil,
-        applicantId: nil,
-        totalVolumes: nil,
-        nameMismatchAttempts: nil
-    )
-    return KycAddressFormView(viewModel: AccountFlowViewModel(user: user, api: MockApiManager()))
-        .environmentObject(Router())
-}

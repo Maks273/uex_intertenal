@@ -276,29 +276,3 @@ struct CashWalletsView: View {
         )
     }
 }
-
-#Preview {
-    let emptyUser = UserResponse(
-        id: nil,
-        email: nil,
-        firstName: nil,
-        lastName: nil,
-        fullName: nil,
-        phone: nil,
-        isAddressVerified: false,
-        isIdentityVerified: false,
-        isSubVerified: false,
-        profile: UserProfile(),
-        verification: nil,
-        picture: nil,
-        pictureThumb: nil,
-        type: nil,
-        applicantId: nil,
-        totalVolumes: nil,
-        nameMismatchAttempts: nil
-    )
-    return CashWalletsView(
-        viewModel: CashWalletsViewModel(api: MockApiManager()),
-        accountFlowViewModel: AccountFlowViewModel(user: emptyUser, api: MockApiManager())
-    )
-}
