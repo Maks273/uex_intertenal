@@ -194,8 +194,8 @@ struct SendCryptoAddress: Identifiable, Hashable {
     
     var selectedNetworkDisplayName: String {
         guard let selectedNetwork = selectedNetwork else { return "" }
-        let title = selectedNetwork.currency.chainTitle ?? selectedNetwork.currency.network ?? ""
-        let code = selectedNetwork.currency.chainShortName ?? selectedNetwork.currency.network ?? ""
+        let title = selectedNetwork.currency.chainTitle ?? selectedNetwork.currency.network
+        let code = selectedNetwork.currency.chainShortName ?? selectedNetwork.currency.network
         if title.isEmpty {
             return selectedNetwork.currency.code
         }
@@ -312,7 +312,6 @@ struct SendCryptoAddress: Identifiable, Hashable {
 //        }
         let amount = (data.totalFee ?? "0").trimmingCharacters(in: .whitespacesAndNewlines)
         return amount.isEmpty ? "\(selectedCurrencyCode) 0" : "\(selectedCurrencyCode) \(amount.formattedDecimal())"
-        
     }
 
     var isFeeOptionsEnabled: Bool {

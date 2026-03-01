@@ -41,8 +41,9 @@ struct KeyValueRowView: View {
                     Text(value)
                         .customFont(font: isHighlighted ? titleFont : valueFont, size: fontSize)
                         .foregroundStyle(valueColor)
-                        .lineLimit(2)
+                        .lineLimit(1)
                         .multilineTextAlignment(.trailing)
+                        .minimumScaleFactor(0.8)
                     
                     if showCopyButton {
                         Button {

@@ -144,23 +144,6 @@ struct DepositCashView: View {
         )
         
     }
-    
-    private var feeOptions: [FeeOptionItem] {
-        [
-            FeeOptionItem(
-                id: "uexc",
-                title: FeePaymentOption.uexc.rawValue,
-                isSelected: viewModel.selectedFeePayment == .uexc,
-                onSelect: { viewModel.selectedFeePayment = .uexc }
-            ),
-            FeeOptionItem(
-                id: "fiat",
-                title: FeePaymentOption.usd.rawValue,
-                isSelected: viewModel.selectedFeePayment == .usd,
-                onSelect: { viewModel.selectedFeePayment = .usd }
-            )
-        ]
-    }
 }
 
 struct DepositCashView_Previews: PreviewProvider {

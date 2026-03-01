@@ -8,11 +8,32 @@
 import Foundation
 import Combine
 
-enum FeePaymentOption: String, CaseIterable, Identifiable {
-    case uexc = "UEXC"
-    case usd = "USD"
+enum FeePaymentOption: CaseIterable, Identifiable {
+    case uexc
+    case fiat
     
-    var id: String { rawValue }
+    var id: String {
+        switch self {
+        case .uexc:
+            return "uexc"
+        case .fiat:
+            return "fiat"
+        }
+    }
+    
+    func title(fiatCode: String? = nil) -> String {
+        switch self {
+        case .fiat:
+            return fiatCode?.uppercased() ?? "USD"
+        case .uexc:
+            return "UEXC"
+        }
+    }
+}
+
+struct FeeDisplay {
+    let code: String
+    let formattedAmount: String
 }
 
 enum WithdrawActionContext {
@@ -24,7 +45,7 @@ enum WithdrawActionContext {
     @Published var selectedPaymentMethod: WithdrawalSettingItem?
     @Published var selectedCurrency: CurrencyDetail?
     @Published var amountText: String = ""
-    @Published var selectedFeePayment: FeePaymentOption = .usd
+    @Published var selectedFeePayment: FeePaymentOption = .fiat
     @Published private(set) var loadingState: LoadingState = .idle
     /// From POST /api/withdrawal/fiat/check-limit: charge_percentage_fee (%), fix_percentage_fee (fixed), total_fee, min_limit, max_limit, fee_other_currency[]. Used for fee display, min/max validation, and limit banner.
     @Published private(set) var limitInfo: FiatWithdrawalLimitResponse?
@@ -175,20 +196,15 @@ enum WithdrawActionContext {
     var feeOptions: [FeeOptionItem] {
         guard limitInfo != nil else {
             return [
-                FeeOptionItem(id: "uexc", title: FeePaymentOption.uexc.rawValue, isSelected: selectedFeePayment == .uexc, onSelect: { [weak self] in self?.selectedFeePayment = .uexc }),
-                FeeOptionItem(id: "fiat", title: FeePaymentOption.usd.rawValue, isSelected: selectedFeePayment == .usd, onSelect: { [weak self] in self?.selectedFeePayment = .usd })
+                FeeOptionItem(id: FeePaymentOption.uexc.id, title: FeePaymentOption.uexc.title(), isSelected: selectedFeePayment == .uexc, onSelect: { [weak self] in self?.selectedFeePayment = .uexc }),
+                FeeOptionItem(id: FeePaymentOption.fiat.id, title: FeePaymentOption.fiat.title(fiatCode: selectedCurrencyCode), isSelected: selectedFeePayment == .fiat, onSelect: { [weak self] in self?.selectedFeePayment = .fiat })
             ]
         }
         // Always show both options so selecting UEXC does not hide the option to pay in withdrawal currency.
         return [
-            FeeOptionItem(id: "uexc", title: FeePaymentOption.uexc.rawValue, isSelected: selectedFeePayment == .uexc, onSelect: { [weak self] in self?.selectedFeePayment = .uexc }),
-            FeeOptionItem(id: "fiat", title: selectedCurrencyCode, isSelected: selectedFeePayment == .usd, onSelect: { [weak self] in self?.selectedFeePayment = .usd })
+            FeeOptionItem(id: FeePaymentOption.uexc.id, title: FeePaymentOption.uexc.title(), isSelected: selectedFeePayment == .uexc, onSelect: { [weak self] in self?.selectedFeePayment = .uexc }),
+            FeeOptionItem(id: FeePaymentOption.fiat.id, title: FeePaymentOption.fiat.title(fiatCode: selectedCurrencyCode), isSelected: selectedFeePayment == .fiat, onSelect: { [weak self] in self?.selectedFeePayment = .fiat })
         ]
-    }
-
-    struct FeeDisplay {
-        let code: String
-        let formattedAmount: String
     }
 
     /// Min withdrawal amount from check-limit API (min_limit). For validation and optional UI hint.
@@ -244,7 +260,7 @@ enum WithdrawActionContext {
     }
 
     var feeBannerState: FeeBannerState {
-        if selectedFeePayment == .usd {
+        if selectedFeePayment == .fiat {
             return .savings
         }
         let items = feeDisplayItems
@@ -308,7 +324,7 @@ enum WithdrawActionContext {
     }
 
     var shouldShowFeeBanner: Bool {
-        selectedFeePayment == .usd
+        selectedFeePayment == .fiat
     }
 
     var isLimitExceeded: Bool {
@@ -550,7 +566,7 @@ enum WithdrawActionContext {
         selectedPaymentMethod = nil
         selectedCurrency = nil
         amountText = ""
-        selectedFeePayment = .usd
+        selectedFeePayment = .fiat
         limitInfo = nil
         paymentMethodSearchText = ""
         currencySearchText = ""
@@ -669,7 +685,7 @@ enum WithdrawActionContext {
         // Payment method change invalidates amount/limit state.
         // Keep the selected currency if it is still allowed for the chosen method.
         amountText = ""
-        selectedFeePayment = .usd
+        selectedFeePayment = .fiat
         limitInfo = nil
     }
 
@@ -680,7 +696,7 @@ enum WithdrawActionContext {
         
         // Currency change should reset amount + limit/fee state.
         amountText = ""
-        selectedFeePayment = .usd
+        selectedFeePayment = .fiat
         limitInfo = nil
     }
     
@@ -917,7 +933,7 @@ enum WithdrawActionContext {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = currency.decimal ?? 2
+        formatter.maximumFractionDigits = currency.decimal
         formatter.usesGroupingSeparator = false
         
         return formatter.string(from: NSDecimalNumber(decimal: decimal)) ?? amount

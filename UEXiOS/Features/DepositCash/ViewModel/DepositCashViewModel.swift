@@ -13,7 +13,7 @@ import UIKit
     @Published var selectedDepositPaymentMethod: DepositPaymentMethodItem?
     @Published var selectedCurrency: CurrencyOption?
     @Published var amountText: String = ""
-    @Published var selectedFeePayment: FeePaymentOption = .usd
+    @Published var selectedFeePayment: FeePaymentOption = .fiat
     @Published var paymentMethodSearchText: String = ""
     @Published var errorMessage: String?
     @Published private(set) var isPaymentMethodsLoading: Bool = false
@@ -194,6 +194,23 @@ import UIKit
 
     var selectedCurrencyCode: String {
         selectedCurrency?.code ?? "USD"
+    }
+    
+    var feeOptions: [FeeOptionItem] {
+        [
+            FeeOptionItem(
+                id: FeePaymentOption.uexc.id,
+                title: FeePaymentOption.uexc.title(),
+                isSelected: selectedFeePayment == .uexc,
+                onSelect: { self.selectedFeePayment = .uexc }
+            ),
+            FeeOptionItem(
+                id: FeePaymentOption.fiat.id,
+                title: FeePaymentOption.fiat.title(fiatCode: selectedCurrencyCode),
+                isSelected: selectedFeePayment == .fiat,
+                onSelect: { self.selectedFeePayment = .fiat }
+            )
+        ]
     }
 
     /// True when user can proceed to Review order: payment method and currency selected, amount entered and > 0.

@@ -194,7 +194,6 @@ struct FeeDetailsSectionView: View {
                     .foregroundStyle(.primaryText)
                     .underline(false)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
             }
             .padding(.vertical, 6)
             .padding(.horizontal, 8)

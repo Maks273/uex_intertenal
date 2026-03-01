@@ -34,7 +34,7 @@ struct ConfirmPurchaseView: View {
                         imageURL: viewModel.receiveCryptoLogoUrl
                     )
                     transactionDetailsSection
-                    rateLockBox
+//                    rateLockBox
                     paymentDetailsSection
                     totalChargedRow
                     disclaimerText
@@ -57,7 +57,7 @@ struct ConfirmPurchaseView: View {
                     presentURL = nil
                     viewModel.confirmWebViewURL = nil
                     Task {
-                        await viewModel.executeExchangeAfterDeposit()
+                        await viewModel.proceedExchange()
                         if viewModel.step == .complete {
                             let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
                             exchangeVM.configureAsPurchaseComplete(
@@ -83,30 +83,54 @@ struct ConfirmPurchaseView: View {
                 .scaledToFill()
         )
         .navigationBarHidden(true)
+        .overlay {
+            if viewModel.showTwoFactorOverlay {
+                TwoFactorWithdrawOverlay(
+                    onCancel: { viewModel.showTwoFactorOverlay = false },
+                    onVerifyAndConfirm: { twoFactorCode in
+                        viewModel.showTwoFactorOverlay = false
+                        Task {
+                            await viewModel.executeExchangeAfterDeposit(oneTimePassword: twoFactorCode)
+                            if viewModel.step == .complete {
+                                router.pop()
+                                let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
+                                exchangeVM.configureAsPurchaseComplete(
+                                    youReceived: viewModel.youReceiveSummaryText,
+                                    totalCharged: viewModel.totalChargedText
+                                )
+                                router.push(.exchangeComplete(exchangeVM))
+                            }
+                        }
+                    }
+                )
+            }
+        }
+        .toastable()
     }
 
     private var transactionDetailsSection: some View {
         KeyValueListView(backgroundColor: .clear) {
             KeyValueRowView(title: "You Receive", value: viewModel.youReceiveSummaryText, valueColor: .primaryGreen, showsDivider: true)
-            KeyValueRowView(title: "Rate", value: viewModel.rateText, showsDivider: false)
+            KeyValueRowView(title: "Rate", value: viewModel.rateText, showsDivider: true)
+            KeyValueRowView(title: "Exchange Fee", value: viewModel.exchangeFeeDisplay, showsDivider: false)
         }
     }
 
-    private var rateLockBox: some View {
-        HStack {
-            Text("Rate locked for \(viewModel.rateLockText)")
-                .customFont(font: .robotoRegular, size: .footnote)
-                .foregroundStyle(.white)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(Color.primaryGreen.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color.primaryGreenBorder.opacity(0.3), lineWidth: 1)
-        )
-    }
+//    private var rateLockBox: some View {
+//        HStack {
+//            Text("Rate locked for \(viewModel.rateLockText)")
+//                .customFont(font: .robotoRegular, size: .footnote)
+//                .foregroundStyle(.white)
+//        }
+//        .frame(maxWidth: .infinity)
+//        .padding(.vertical, 10)
+//        .background(Color.primaryGreen.opacity(0.1))
+//        .clipShape(RoundedRectangle(cornerRadius: 10))
+//        .overlay(
+//            RoundedRectangle(cornerRadius: 10)
+//                .stroke(Color.primaryGreenBorder.opacity(0.3), lineWidth: 1)
+//        )
+//    }
 
     private var paymentDetailsSection: some View {
         KeyValueListView(backgroundColor: .clear) {
@@ -114,7 +138,7 @@ struct ConfirmPurchaseView: View {
                             value: viewModel.paymentMethodLabel,
                             showsDivider: true)
             KeyValueRowView(title: "You pay", value: viewModel.youPaySummaryText, showsDivider: true)
-            KeyValueRowView(title: "Fees", value: viewModel.totalFeeText, showsDivider: false)
+            KeyValueRowView(title: "Deposit fee", value: viewModel.depositFeeText, showsDivider: false)
         }
     }
 
@@ -138,7 +162,7 @@ struct ConfirmPurchaseView: View {
         ) {
             Task {
                 if viewModel.payWithBalanceSelected {
-                    await viewModel.executeExchangeAfterDeposit()
+                    await viewModel.proceedExchange()
                     if viewModel.step == .complete {
                         router.pop()
                         let exchangeVM = ExchangeViewModel(api: viewModel.api ?? MockApiManager())
