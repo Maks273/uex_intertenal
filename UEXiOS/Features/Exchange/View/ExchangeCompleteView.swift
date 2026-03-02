@@ -9,19 +9,33 @@ import SwiftUI
 
 struct ExchangeCompleteView: View {
     @ObservedObject var viewModel: ExchangeViewModel
-    
+    @State private var receiptItem: ReceiptPDFItem?
+
     let onExchangeAgain: (() -> Void)?
-    
+
     init(viewModel: ExchangeViewModel, onExchangeAgain: (() -> Void)? = nil) {
         self.viewModel = viewModel
         self.onExchangeAgain = onExchangeAgain
     }
-    
+
     var body: some View {
-        if let purchase = viewModel.purchaseCompleteDisplay {
-            purchaseCompleteContent(purchase: purchase)
+        Group {
+            if let purchase = viewModel.purchaseCompleteDisplay {
+                purchaseCompleteContent(purchase: purchase)
+            } else {
+                exchangeCompleteContent
+            }
+        }
+        .fullScreenCover(item: $receiptItem) { item in
+            ReceiptPDFView(url: item.url, onDismiss: { receiptItem = nil })
+        }
+    }
+
+    private func openReceipt() {
+        if let url = viewModel.receiptPDFURL() {
+            receiptItem = ReceiptPDFItem(url: url)
         } else {
-            exchangeCompleteContent
+            ToastManager.shared.show(type: .error, message: "Transaction not found. Cannot generate PDF.")
         }
     }
 
@@ -39,7 +53,7 @@ struct ExchangeCompleteView: View {
             secondaryInfo: { EmptyView() },
             leftButton: {
                 Button {
-                    viewModel.openExchangePDF()
+                    openReceipt()
                 } label: {
                     Text("PDF")
                         .customFont(font: .robotoBold, size: .body)
@@ -109,7 +123,7 @@ struct ExchangeCompleteView: View {
             },
             leftButton: {
                 Button {
-                    viewModel.openExchangePDF()
+                    openReceipt()
                 } label: {
                     Text("PDF")
                         .customFont(font: .robotoBold, size: .body)

@@ -42,6 +42,8 @@ import UIKit
     @Published var depositCompleted: Bool = false
     /// When set, the confirm WebView should be presented with this URL.
     @Published var confirmWebViewURL: URL?
+    /// When set, present ReceiptPDFView (fullScreenCover). Cleared on dismiss.
+    @Published var receiptItem: ReceiptPDFItem?
 
     let api: APIManagerProtocol
     /// User email for Zelle deposit display (send funds to this email).
@@ -351,6 +353,40 @@ import UIKit
         let code = selectedCurrency?.code ?? "USD"
         let amount = amountText.isEmpty ? "0" : amountText
         return "\(code) \(amount)"
+    }
+
+    /// Returns generated receipt PDF URL for presenting receipt screen; nil on failure.
+    func receiptPDFURL() -> URL? {
+        let code = selectedCurrency?.code ?? "USD"
+        let amountPart = totalText.split(separator: " ", maxSplits: 1).dropFirst().joined().trimmingCharacters(in: .whitespaces)
+        let total = amountPart.isEmpty ? amountText : String(amountPart)
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let tx = TxModel(
+            uuid: "DEP-\(Int(Date().timeIntervalSince1970))",
+            createdAt: formatter.string(from: Date()),
+            currencyCode: code,
+            status: "success",
+            total: total.isEmpty ? "0" : total
+        )
+        let metadata: [(title: String, value: String)] = [
+            ("Type", "Deposit"),
+        ]
+        return TransactionPDFManager.generateTransactionPDF(tx: tx, metadata: metadata)
+    }
+
+    /// Generates receipt PDF and sets receiptItem for the view to present; shows error toast on failure.
+    func openReceipt() {
+        guard let url = receiptPDFURL() else {
+            ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
+            return
+        }
+        receiptItem = ReceiptPDFItem(url: url)
+    }
+
+    /// Opens receipt screen (view should present ReceiptPDFView when receiptPDFURL() is non-nil).
+    func generateAndShowPDF() {
+        _ = receiptPDFURL()
     }
 
     func setMaxAmount() {

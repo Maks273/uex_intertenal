@@ -10,11 +10,11 @@ import SwiftUI
 struct SendCryptoCompleteScreen: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SendCryptoViewModel
-    
+
     init(viewModel: SendCryptoViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
-    
+
     var body: some View {
         VStack(alignment: .center, spacing: 15) {
             headerView
@@ -49,7 +49,7 @@ struct SendCryptoCompleteScreen: View {
                         },
                         leftButton: {
                             Button {
-                                viewModel.openTransferPDF()
+                                viewModel.openReceipt()
                             } label: {
                                 Text("PDF")
                                     .customFont(font: .robotoBold, size: .body)
@@ -77,6 +77,9 @@ struct SendCryptoCompleteScreen: View {
                     Spacer()
                 }
             }
+        }
+        .fullScreenCover(item: $viewModel.receiptItem) { item in
+            ReceiptPDFView(url: item.url, onDismiss: { viewModel.receiptItem = nil })
         }
         .padding(.horizontal, 20)
         .toastable()

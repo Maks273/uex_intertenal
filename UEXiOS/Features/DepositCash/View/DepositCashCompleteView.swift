@@ -10,7 +10,7 @@ import SwiftUI
 struct DepositCashCompleteView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: DepositCashViewModel
-    
+
     var body: some View {
         ZStack {
             Image(.background2Ic)
@@ -22,8 +22,7 @@ struct DepositCashCompleteView: View {
                     router.popToRoot()
                 }
                 .padding(.horizontal, 23)
-                
-                
+
                 SuccessCompleteView(
                     title: "SUCCESS!",
                     message: "Money has been successfully deposited to your wallet",
@@ -50,6 +49,7 @@ struct DepositCashCompleteView: View {
                     },
                     leftButton: {
                         Button {
+                            viewModel.openReceipt()
                         } label: {
                             Text("PDF")
                                 .customFont(font: .robotoBold, size: .body)
@@ -72,17 +72,18 @@ struct DepositCashCompleteView: View {
                 Spacer()
             }
         }
+        .fullScreenCover(item: $viewModel.receiptItem) { item in
+            ReceiptPDFView(url: item.url, onDismiss: { viewModel.receiptItem = nil })
+        }
         .navigationBarHidden(true)
         .padding(.top, 35)
     }
 }
 
-struct DepositCashCompleteView_Previews: PreviewProvider {
-    static var previews: some View {
-        let viewModel = DepositCashViewModel(api: MockApiManager())
-        viewModel.amountText = "500"
-        return DepositCashCompleteView(viewModel: viewModel)
-            .environmentObject(Router())
-    }
+#Preview {
+    let viewModel = DepositCashViewModel(api: MockApiManager())
+    viewModel.amountText = "500"
+    return DepositCashCompleteView(viewModel: viewModel)
+        .environmentObject(Router())
 }
 

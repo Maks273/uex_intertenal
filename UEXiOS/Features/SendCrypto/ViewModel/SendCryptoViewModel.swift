@@ -65,7 +65,9 @@ struct SendCryptoAddress: Identifiable, Hashable {
             }
         }
     }
-    
+    /// When set, present ReceiptPDFView (fullScreenCover). Cleared on dismiss.
+    @Published var receiptItem: ReceiptPDFItem?
+
     let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
     private var allBalances: [Balance] = []
@@ -681,8 +683,40 @@ struct SendCryptoAddress: Identifiable, Hashable {
         await loadData()
     }
     
+    /// Returns generated receipt PDF URL for presenting receipt screen; nil on failure.
+    func receiptPDFURL() -> URL? {
+        let code = selectedCurrencyCode
+        let amountPart = totalAmountText.split(separator: " ", maxSplits: 1).dropFirst().joined().trimmingCharacters(in: .whitespaces)
+        let total = amountPart.isEmpty || totalAmountText == "N/A" ? "—" : String(amountPart)
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let tx = TxModel(
+            uuid: "SEND-\(Int(Date().timeIntervalSince1970))",
+            createdAt: formatter.string(from: Date()),
+            currencyCode: code.isEmpty ? "—" : code,
+            status: "success",
+            total: total
+        )
+        var metadata: [(title: String, value: String)] = [
+            ("Type", "Crypto Transfer"),
+        ]
+        if !recipientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            metadata.append(("Recipient", recipientText.trimmingCharacters(in: .whitespacesAndNewlines)))
+        }
+        return TransactionPDFManager.generateTransactionPDF(tx: tx, metadata: metadata)
+    }
+
+    /// Generates receipt PDF and sets receiptItem for the view to present; shows error toast on failure.
+    func openReceipt() {
+        guard let url = receiptPDFURL() else {
+            ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
+            return
+        }
+        receiptItem = ReceiptPDFItem(url: url)
+    }
+
     func openTransferPDF() {
-        ToastManager.shared.show(type: .warning, message: "PDF export is not available yet.")
+        // View presents receipt screen using openReceipt() / receiptPDFURL().
     }
 
     func copyRecipientAddress() {

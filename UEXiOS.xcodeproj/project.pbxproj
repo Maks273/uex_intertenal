@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		RCPT2F538B6A002A4C01 /* ReceiptPDFView.swift in Sources */ = {isa = PBXBuildFile; fileRef = RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */; };
+		TPPDF2F538B6A002A4C49 /* TransactionPDFManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */; };
 		600B44FE2F191AF700326F0D /* DepositWithdrawSheetOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B44FD2F191AF700326F0D /* DepositWithdrawSheetOverlay.swift */; };
 		600B45002F193E2500326F0D /* ExchangeRatingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B44FF2F193E2500326F0D /* ExchangeRatingOverlay.swift */; };
 		600B45022F19414300326F0D /* FeedbackAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B45012F19414300326F0D /* FeedbackAPIManagerProtocol.swift */; };
@@ -394,6 +396,8 @@
 		60CBEA2C2F0FD1B500F93CB6 /* TransactionMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionMetadata.swift; sourceTree = "<group>"; };
 		60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaravelPaginationContainer.swift; sourceTree = "<group>"; };
 		60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageManager.swift; sourceTree = "<group>"; };
+		RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptPDFView.swift; sourceTree = "<group>"; };
+		TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionPDFManager.swift; sourceTree = "<group>"; };
 		60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImageView.swift; sourceTree = "<group>"; };
 		60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
@@ -1246,10 +1250,19 @@
 				6397BEB808054AA38C78D4E1 /* Media */,
 				8AEBA751EDCB4E92BEC85E09 /* Navigation */,
 				E3F6631D075447A38E5F997F /* Overlays */,
+				RCPT2F538B6A002A4C03 /* Receipt */,
 				235F74D20AAC429E9AD1FF92 /* Utilities */,
 				A30000000000000000000023 /* Web */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		RCPT2F538B6A002A4C03 /* Receipt */ = {
+			isa = PBXGroup;
+			children = (
+				RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */,
+			);
+			path = Receipt;
 			sourceTree = "<group>";
 		};
 		83F913D42ED4CEC4007BE6CB /* Features */ = {
@@ -1350,8 +1363,17 @@
 				8377C5652ED865C40020D547 /* Keychain */,
 				83F914002ED4D3F0007BE6CB /* Navigation */,
 				60CBEA312F0FEE4100F93CB6 /* ImageManager */,
+				TPPDF2F538B6A002A4C4B /* PDF */,
 			);
 			path = Managers;
+			sourceTree = "<group>";
+		};
+		TPPDF2F538B6A002A4C4B /* PDF */ = {
+			isa = PBXGroup;
+			children = (
+				TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */,
+			);
+			path = PDF;
 			sourceTree = "<group>";
 		};
 		83F914002ED4D3F0007BE6CB /* Navigation */ = {
@@ -1854,6 +1876,7 @@
 				F1R3B4C22F3F000100F1R3B4 /* FirebaseCore */,
 				F1R3B4C32F3F000100F1R3B4 /* FirebaseCrashlytics */,
 				E4F5A6B72F50000100E4F5A7 /* iPhoneNumberField */,
+				TPPDF2F538B6A002A4C48 /* TPPDF */,
 			);
 			productName = UEXiOS;
 			productReference = 83F913BE2ED4CAAF007BE6CB /* UEXiOS.app */;
@@ -1888,6 +1911,7 @@
 				607F34BD2F3CD75500D85F65 /* XCRemoteSwiftPackageReference "IdensicMobileSDK-iOS" */,
 				F1R3B4C12F3F000100F1R3B4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				E4F5A6B72F50000100E4F5A6 /* XCRemoteSwiftPackageReference "iPhoneNumberField" */,
+				TPPDF2F538B6A002A4C47 /* XCRemoteSwiftPackageReference "TPPDF" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 83F913BF2ED4CAAF007BE6CB /* Products */;
@@ -2141,6 +2165,8 @@
 				603439A32F20D3CD0077C62E /* CryptoBalanceItemView.swift in Sources */,
 				83F914342ED4EF95007BE6CB /* SecurityVerificationViewModel.swift in Sources */,
 				60CBEA322F0FEE4100F93CB6 /* ImageManager.swift in Sources */,
+				RCPT2F538B6A002A4C01 /* ReceiptPDFView.swift in Sources */,
+				TPPDF2F538B6A002A4C49 /* TransactionPDFManager.swift in Sources */,
 				83F913FC2ED4D267007BE6CB /* ButtonStyling.swift in Sources */,
 				60F1A0042F30000100000001 /* SendCryptoViewModel.swift in Sources */,
 				8357DA852EDF044000EDF4C5 /* TransactionDetailsView.swift in Sources */,
@@ -2502,6 +2528,14 @@
 				minimumVersion = 11.0.0;
 			};
 		};
+		TPPDF2F538B6A002A4C47 /* XCRemoteSwiftPackageReference "TPPDF" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/techprimate/TPPDF.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -2534,6 +2568,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F1R3B4C12F3F000100F1R3B4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCrashlytics;
+		};
+		TPPDF2F538B6A002A4C48 /* TPPDF */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = TPPDF2F538B6A002A4C47 /* XCRemoteSwiftPackageReference "TPPDF" */;
+			productName = TPPDF;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

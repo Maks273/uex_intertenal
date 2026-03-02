@@ -7,24 +7,146 @@
 
 import Foundation
 import Combine
+import SwiftUI
 import UIKit
 
 @MainActor class TransactionDetailsViewModel: ObservableObject {
     @Published private(set) var transactionDetails: TransactionDetails?
     @Published private(set) var loadingState: LoadingState = .idle
-    
-    var pdfWebURL: URL? {
-        URL(string: "\(EnvironmentConfig.webBaseURL)/v2/transactions/\(transaction.id)/pdf")
-    }
-    
+    /// When set, present ReceiptPDFView (fullScreenCover). Cleared on dismiss.
+    @Published var receiptItem: ReceiptPDFItem?
+
     private let api: APIManagerProtocol
     let transaction: Transaction
-    
+
     init(api: APIManagerProtocol, transaction: Transaction) {
         self.api = api
         self.transaction = transaction
     }
-    
+
+    // MARK: - Display (derived from transactionDetails ?? transaction)
+
+    var pdfWebURL: URL? {
+        URL(string: "\(EnvironmentConfig.webBaseURL)/v2/transactions/\(transaction.id)/pdf")
+    }
+
+    var displayCurrencyCode: String {
+        transactionDetails?.currency.code ?? transaction.currency.code
+    }
+
+    var displayAmount: String {
+        transactionDetails?.amount ?? transaction.amount
+    }
+
+    var displayTotal: String {
+        transactionDetails?.total ?? transaction.total
+    }
+
+    var displayCurrencyLogoUrl: URL? {
+        transactionDetails?.currency.logoUrl ?? transaction.currency.logoUrl
+    }
+
+    var displayCurrency: Currency {
+        transactionDetails?.currency ?? transaction.currency
+    }
+
+    var displayTransactionTypeLabel: String {
+        transactionDetails?.transactionType.label ?? transaction.transactionType.label
+    }
+
+    var displayFormattedDate: String {
+        transactionDetails?.formattedDate ?? transaction.formattedDate
+    }
+
+    var displayStatusColor: Color {
+        transactionDetails?.statusColor ?? transaction.statusColor
+    }
+
+    var displayExchangedAmountText: String {
+        formattedAmountText(displayAmount, includeSign: false)
+    }
+
+    var displayTotalAmountText: String {
+        formattedAmountText(displayTotal, includeSign: true)
+    }
+
+    var displayAmountTitleText: String {
+        let lowercased = displayTransactionTypeLabel.lowercased()
+        return lowercased.contains("exchange") ? "Exchanged Amount" : "Transaction Amount"
+    }
+
+    var displayTotalFeeText: String {
+        if let other = transactionDetails?.feeOtherCurrency, let first = other.first,
+           !first.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let formatted = first.amount.trimmingCharacters(in: .whitespacesAndNewlines).formattedDecimalCompact(usesGroupingSeparator: true)
+            return "\(first.code) \(formatted)"
+        }
+        if let fees = transactionDetails?.fees, !fees.isEmpty {
+            let feeLines = fees.map { fee in
+                let formatted = fee.amount.formattedDecimal(precision: 8)
+                let code = feeCurrencyCode(for: fee.currencyId)
+                return "\(code) \(formatted)"
+            }
+            return feeLines.joined(separator: "\n")
+        }
+        let fee = transactionDetails?.totalFee ?? transaction.totalFee ?? "0"
+        let feeDouble = Double(fee) ?? 0.0
+        if feeDouble == 0.0 { return "-" }
+        return formattedAmountText(fee, includeSign: false)
+    }
+
+    var displayUuid: String {
+        transactionDetails?.uuid ?? transaction.uuid
+    }
+
+    var displayPaymentMethodName: String {
+        transactionDetails?.paymentMethod.name ?? transaction.paymentMethod.name
+    }
+
+    var displayStatus: String {
+        transactionDetails?.status ?? transaction.status
+    }
+
+    var displayNoteText: String? {
+        let raw = transactionDetails?.note ?? transaction.note
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let trimmed, !trimmed.isEmpty else { return nil }
+        return trimmed
+    }
+
+    var displayWithdrawalAccountDetail: String? {
+        let raw = transactionDetails?.detail.detail
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let trimmed, !trimmed.isEmpty else { return nil }
+        return trimmed
+    }
+
+    /// Generates receipt PDF and sets receiptItem for the view to present; shows error toast on failure.
+    func openReceipt() {
+        guard let url = receiptPDFURL() else {
+            ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
+            return
+        }
+        receiptItem = ReceiptPDFItem(url: url)
+    }
+
+    private func feeCurrencyCode(for currencyId: Int) -> String {
+        if currencyId == 26 { return "UEXC" }
+        return displayCurrencyCode
+    }
+
+    private func formattedAmountText(_ value: String, includeSign: Bool) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isNegative = trimmed.hasPrefix("-")
+        let absoluteValue = isNegative ? String(trimmed.dropFirst()) : trimmed
+        let formatted = absoluteValue.formattedDecimalCompact(usesGroupingSeparator: true)
+        if includeSign {
+            let sign = isNegative ? "-" : "+"
+            return "\(displayCurrencyCode) \(sign)\(formatted)"
+        }
+        return "\(displayCurrencyCode) \(formatted)"
+    }
+
     func loadTransactionDetails() async {
         guard loadingState != .loading else { return }
         loadingState = .loading
@@ -39,132 +161,40 @@ import UIKit
         }
     }
     
+    /// Builds TxModel from transaction (or details if loaded) and metadata for PDF generation.
+    func txModelAndMetadata() -> (TxModel, [(title: String, value: String)]) {
+        let tx: TxModel
+        var metadata: [(title: String, value: String)] = []
+        if let details = transactionDetails {
+            tx = details.toTxModel()
+            metadata = [
+                ("Transaction Type", details.transactionType.label),
+                ("Payment Method", details.paymentMethod.name),
+                ("Transaction Fee", details.totalFee),
+            ]
+            if let note = details.note, !note.isEmpty {
+                metadata.append(("Note", note))
+            }
+        } else {
+            tx = transaction.toTxModel()
+            metadata = [
+                ("Transaction Type", transaction.transactionType.label),
+                ("Payment Method", transaction.paymentMethod.name),
+            ]
+            if let fee = transaction.totalFee {
+                metadata.append(("Transaction Fee", fee))
+            }
+        }
+        return (tx, metadata)
+    }
+
+    /// Generates receipt PDF and returns its URL for presenting the receipt screen. Nil on failure.
+    func receiptPDFURL() -> URL? {
+        let (tx, metadata) = txModelAndMetadata()
+        return TransactionPDFManager.generateTransactionPDF(tx: tx, metadata: metadata)
+    }
+
     func downloadPDF() async {
-        do {
-            let pdfData = try await api.downloadTransactionPDF(id: transaction.id)
-            let pdfPath = try await preparePDFFile(from: pdfData, transactionId: transaction.id)
-            
-            // Share PDF using UIActivityViewController
-            let activityVC = UIActivityViewController(activityItems: [pdfPath], applicationActivities: nil)
-            
-            // Configure for iPad
-            if let popover = activityVC.popoverPresentationController {
-                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                   let window = windowScene.windows.first {
-                    popover.sourceView = window
-                    popover.sourceRect = CGRect(x: window.bounds.midX, y: window.bounds.midY, width: 0, height: 0)
-                    popover.permittedArrowDirections = []
-                }
-            }
-            
-            // Set completion handler to detect if user shared the file
-            activityVC.completionWithItemsHandler = { [weak self] activityType, completed, returnedItems, error in
-                guard let self = self else { return }
-                
-                // Only show alert if user completed an action (not if they cancelled)
-                guard completed else {
-                    // User cancelled - don't show any alert
-                    return
-                }
-                
-                // Check activity types that indicate sharing/sending
-                let sharingActivityTypes: [UIActivity.ActivityType] = [
-                    .mail, .message, .postToFacebook, .postToTwitter, .postToWeibo,
-                    .postToFlickr, .postToVimeo, .postToTencentWeibo, .airDrop
-                ]
-                
-                // Check if it's a sharing activity
-                if let activityType = activityType {
-                    if sharingActivityTypes.contains(activityType) || activityType.rawValue.lowercased().contains("share") || activityType.rawValue.lowercased().contains("message") {
-                        // User shared/sent the file
-                        ToastManager.shared.show(type: .success, message: "File has been sent successfully.")
-                    } else if activityType == .saveToCameraRoll || activityType.rawValue.lowercased().contains("save") {
-                        // User saved the file
-                        ToastManager.shared.show(type: .success, message: "Transaction PDF has been saved successfully.")
-                    } else {
-                        // User completed some other action (like copy, print, etc.)
-                        ToastManager.shared.show(type: .success, message: "Transaction PDF has been downloaded successfully.")
-                    }
-                } else {
-                    ToastManager.shared.show(type: .success, message: "Transaction PDF has been downloaded successfully.")
-                }
-            }
-            
-            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-               let rootViewController = windowScene.windows.first?.rootViewController {
-                rootViewController.present(activityVC, animated: true)
-            } else {
-                ToastManager.shared.show(type: .success, message: "Transaction PDF has been downloaded successfully.")
-            }
-        } catch {
-            print("Error downloading PDF: \(error)")
-            handlePDFError(error)
-        }
-    }
-
-    private func handlePDFError(_ error: Error) {
-        let nsError = error as NSError
-        
-        if nsError.domain == "TransactionDetailsViewModel" {
-            ToastManager.shared.show(type: .error, message: nsError.localizedDescription)
-        } else if let apiError = error as? APIError {
-            let statusCode = apiError.statusCode ?? 0
-            if statusCode == 404 {
-                // PDF not available via API
-                Task {
-                    await showOpenInBrowserPrompt()
-                }
-            } else {
-                ToastManager.shared.show(type: .error, message: "Failed to download PDF: \(apiError.errorMessage)")
-            }
-        } else {
-            ToastManager.shared.show(type: .error, message: "Failed to download PDF: \(APIError.userFacingMessage(from: error))")
-        }
-    }
-    
-    private func showOpenInBrowserPrompt() async {
-        ToastManager.shared.show(type: .info, message: "PDF is not available for download. Opening in browser...")
-        try? await Task.sleep(nanoseconds: 500_000_000)
-        openPDFInBrowser()
-    }
-
-    private func preparePDFFile(from data: Data, transactionId: Int) async throws -> URL {
-        try await Task.detached(priority: .utility) {
-            // Check if PDF data is not empty
-            guard !data.isEmpty else {
-                throw NSError(domain: "TransactionDetailsViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "PDF file is empty. Please try again later."])
-            }
-            
-            // Verify PDF header (should start with %PDF)
-            let pdfHeader = String(data: data.prefix(4), encoding: .ascii) ?? ""
-            guard pdfHeader.hasPrefix("%PDF") else {
-                throw NSError(domain: "TransactionDetailsViewModel", code: -2, userInfo: [NSLocalizedDescriptionKey: "Invalid PDF file format. Please try again later."])
-            }
-            
-            // Save PDF to documents directory
-            let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            let pdfPath = documentsPath.appendingPathComponent("transaction_\(transactionId).pdf")
-            try data.write(to: pdfPath, options: [.atomic])
-            
-            // Verify file was saved correctly
-            guard FileManager.default.fileExists(atPath: pdfPath.path) else {
-                throw NSError(domain: "TransactionDetailsViewModel", code: -3, userInfo: [NSLocalizedDescriptionKey: "Failed to save PDF file. Please try again."])
-            }
-            
-            return pdfPath
-        }.value
-    }
-    
-    func openPDFInBrowser() {
-        guard let url = pdfWebURL else {
-            ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser. Invalid URL.")
-            return
-        }
-        
-        if UIApplication.shared.canOpenURL(url) {
-            UIApplication.shared.open(url)
-        } else {
-            ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser.")
-        }
+        // No-op: PDF flow now opens receipt screen; share is from that screen.
     }
 }
