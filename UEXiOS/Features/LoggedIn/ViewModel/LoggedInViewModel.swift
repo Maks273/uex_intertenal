@@ -23,8 +23,7 @@ class LoggedInViewModel: ObservableObject {
     @Published var shouldNavigateTo2FASetup = false
     private var hasPrompted2FASetupThisSession = false
 
-    // Face ID / scene phase
-    @Published var wasInBackground = false
+    // Face ID (cold start overlay; return from background handled by SceneDelegate)
     @Published var isFaceIdLocked = false
     @Published var isAuthenticatingFaceId = false
     @Published var isConfirmingDisableFaceId = false
@@ -141,24 +140,23 @@ class LoggedInViewModel: ObservableObject {
         faceIdErrorMessage = nil
     }
 
+    /// Scene phase: clear badge on active. Face ID when returning from background is handled by SceneDelegate.
     func handleScenePhaseChange(_ phase: ScenePhase) {
         if isAuthenticatingFaceId || isConfirmingDisableFaceId { return }
-        switch phase {
-        case .background:
-            wasInBackground = true
-            isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
-        case .inactive:
-            break
-        case .active:
+        if case .active = phase {
             PushNotificationManager.shared.clearBadge()
-            if wasInBackground {
-                wasInBackground = false
-                isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
-                authenticateWithFaceIdIfNeeded()
-            }
-        @unknown default:
-            break
         }
+    }
+
+    /// Call when LoggedInView appears. Ensures Face ID runs on cold start (kill → open) when Face ID is enabled. Only runs once per app launch.
+    private var hasTriggeredFaceIdOnAppearThisSession = false
+
+    func requireFaceIdOnAppearIfEnabled() {
+        guard accountFlowViewModel.isFaceIdEnabled else { return }
+        guard !hasTriggeredFaceIdOnAppearThisSession else { return }
+        hasTriggeredFaceIdOnAppearThisSession = true
+        isFaceIdLocked = true
+        authenticateWithFaceIdIfNeeded()
     }
 
     func authenticateWithFaceIdIfNeeded(force: Bool = false) {
@@ -172,7 +170,7 @@ class LoggedInViewModel: ObservableObject {
             faceIdErrorMessage = "Face ID is not available on this device."
             isFaceIdLocked = false
             return
-        }
+         }
         isAuthenticatingFaceId = true
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock") { [weak self] success, _ in
             Task { @MainActor in
