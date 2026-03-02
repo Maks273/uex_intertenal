@@ -31,8 +31,8 @@ struct DashboardView: View {
     var body: some View {
         PaddedScrollView(
             isFixedHeight: true,
-            allowsScrollWhenContentGrows: true,
-            bottomSafeAreaInset: TabBarView.height + 10,
+            //allowsScrollWhenContentGrows: true,
+            //bottomSafeAreaInset: TabBarView.height + 10,
             verticalPadding: 15,
             horizontalPadding: 15
         ) {
