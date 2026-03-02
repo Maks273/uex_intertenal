@@ -10,7 +10,8 @@ import SwiftUI
 struct TransactionDetailsView: View {
     @StateObject private var viewModel: TransactionDetailsViewModel
     @Binding var isPresented: Bool
-    
+    @State private var receiptItem: ReceiptPDFItem?
+
     init(viewModel: TransactionDetailsViewModel, isPresented: Binding<Bool>) {
         _viewModel = StateObject(wrappedValue: viewModel)
         _isPresented = isPresented
@@ -284,8 +285,10 @@ struct TransactionDetailsView: View {
                             }
                             
                             Button {
-                                Task {
-                                    await viewModel.downloadPDF()
+                                if let url = viewModel.receiptPDFURL() {
+                                    receiptItem = ReceiptPDFItem(url: url)
+                                } else {
+                                    ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
                                 }
                             } label: {
                                 Text("PDF")
@@ -306,6 +309,9 @@ struct TransactionDetailsView: View {
             .clipShape(RoundedCorner(radius: 22, corners: [.topLeft, .topRight]))
                 .task {
                     await viewModel.loadTransactionDetails()
+                }
+                .fullScreenCover(item: $receiptItem) { item in
+                    ReceiptPDFView(url: item.url, onDismiss: { receiptItem = nil })
                 }
                 .toastable()
             }

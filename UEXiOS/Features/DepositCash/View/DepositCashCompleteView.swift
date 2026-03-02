@@ -10,7 +10,8 @@ import SwiftUI
 struct DepositCashCompleteView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: DepositCashViewModel
-    
+    @State private var receiptItem: ReceiptPDFItem?
+
     var body: some View {
         ZStack {
             Image(.background2Ic)
@@ -50,6 +51,11 @@ struct DepositCashCompleteView: View {
                     },
                     leftButton: {
                         Button {
+                            if let url = viewModel.receiptPDFURL() {
+                                receiptItem = ReceiptPDFItem(url: url)
+                            } else {
+                                ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
+                            }
                         } label: {
                             Text("PDF")
                                 .customFont(font: .robotoBold, size: .body)
@@ -71,6 +77,9 @@ struct DepositCashCompleteView: View {
                 .padding()
                 Spacer()
             }
+        }
+        .fullScreenCover(item: $receiptItem) { item in
+            ReceiptPDFView(url: item.url, onDismiss: { receiptItem = nil })
         }
         .navigationBarHidden(true)
         .padding(.top, 35)

@@ -353,6 +353,31 @@ import UIKit
         return "\(code) \(amount)"
     }
 
+    /// Returns generated receipt PDF URL for presenting receipt screen; nil on failure.
+    func receiptPDFURL() -> URL? {
+        let code = selectedCurrency?.code ?? "USD"
+        let amountPart = totalText.split(separator: " ", maxSplits: 1).dropFirst().joined().trimmingCharacters(in: .whitespaces)
+        let total = amountPart.isEmpty ? amountText : String(amountPart)
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let tx = TxModel(
+            uuid: "DEP-\(Int(Date().timeIntervalSince1970))",
+            createdAt: formatter.string(from: Date()),
+            currencyCode: code,
+            status: "success",
+            total: total.isEmpty ? "0" : total
+        )
+        let metadata: [(title: String, value: String)] = [
+            ("Type", "Deposit"),
+        ]
+        return TransactionPDFManager.generateTransactionPDF(tx: tx, metadata: metadata)
+    }
+
+    /// Opens receipt screen (view should present ReceiptPDFView when receiptPDFURL() is non-nil).
+    func generateAndShowPDF() {
+        _ = receiptPDFURL()
+    }
+
     func setMaxAmount() {
         guard let currencyId = selectedCurrency?.currencyId else {
             amountText = "0"

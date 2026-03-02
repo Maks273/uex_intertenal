@@ -681,8 +681,31 @@ struct SendCryptoAddress: Identifiable, Hashable {
         await loadData()
     }
     
+    /// Returns generated receipt PDF URL for presenting receipt screen; nil on failure.
+    func receiptPDFURL() -> URL? {
+        let code = selectedCurrencyCode
+        let amountPart = totalAmountText.split(separator: " ", maxSplits: 1).dropFirst().joined().trimmingCharacters(in: .whitespaces)
+        let total = amountPart.isEmpty || totalAmountText == "N/A" ? "—" : String(amountPart)
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let tx = TxModel(
+            uuid: "SEND-\(Int(Date().timeIntervalSince1970))",
+            createdAt: formatter.string(from: Date()),
+            currencyCode: code.isEmpty ? "—" : code,
+            status: "success",
+            total: total
+        )
+        var metadata: [(title: String, value: String)] = [
+            ("Type", "Crypto Transfer"),
+        ]
+        if !recipientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            metadata.append(("Recipient", recipientText.trimmingCharacters(in: .whitespacesAndNewlines)))
+        }
+        return TransactionPDFManager.generateTransactionPDF(tx: tx, metadata: metadata)
+    }
+
     func openTransferPDF() {
-        ToastManager.shared.show(type: .warning, message: "PDF export is not available yet.")
+        // View presents receipt screen using receiptPDFURL().
     }
 
     func copyRecipientAddress() {

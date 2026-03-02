@@ -668,89 +668,40 @@ struct PurchaseCompleteDisplay {
         }
     }
 
-    // MARK: - PDF
-    
-    private var pdfTransactionId: Int? {
-        exchangeResult?.transactionId ?? exchangeResult?.id ?? resolvedPdfTransactionId
-    }
-    
-    var pdfWebURL: URL? {
-        let baseWebUrl = EnvironmentConfig.webBaseURL
-        if let rawUrl = exchangeResult?.pdfUrl?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !rawUrl.isEmpty {
-            let sanitized = rawUrl.replacingOccurrences(of: " ", with: "%20")
-            if let url = URL(string: sanitized), url.scheme != nil {
-                return url
-            }
-            if sanitized.hasPrefix("/") {
-                return URL(string: "\(baseWebUrl)\(sanitized)")
-            }
-            if !sanitized.contains("://") {
-                return URL(string: "https://\(sanitized)")
-            }
+    // MARK: - PDF 
+
+    /// Returns generated receipt PDF URL for presenting receipt screen; nil on failure.
+    func receiptPDFURL() -> URL? {
+        guard let result = exchangeResult else { return nil }
+        let uuid = "\(result.transactionId ?? result.id ?? 0)"
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let createdAt = formatter.string(from: Date())
+        let tx = TxModel(
+            uuid: uuid,
+            createdAt: createdAt,
+            currencyCode: result.currencyTo.code,
+            status: "success",
+            total: result.convert
+        )
+        let fromLabel = "\(fromAmount.isEmpty ? "—" : fromAmount) \(result.currencyFrom.code)"
+        let toLabel = "\(result.convert) \(result.currencyTo.code)"
+        var metadata: [(title: String, value: String)] = [
+            ("From", fromLabel),
+            ("To", toLabel),
+        ]
+        if let newBal = result.newBalance, !newBal.isEmpty {
+            metadata.append(("New balance", "\(result.currencyTo.code) \(newBal)"))
         }
-        guard let id = pdfTransactionId else { return nil }
-        return URL(string: "\(baseWebUrl)/v2/transactions/\(id)/pdf")
-    }
-    
-    func openExchangePDF() {
-        if let url = pdfWebURL {
-            openPDF(url: url)
-            return
-        }
-        
-        Task {
-            await resolveAndOpenExchangePDF()
-        }
+        return TransactionPDFManager.generateTransactionPDF(tx: tx, metadata: metadata)
     }
 
-    private func resolveAndOpenExchangePDF() async {
-        if let latestId = await fetchLatestExchangeTransactionId() {
-            resolvedPdfTransactionId = latestId
-            if let url = pdfWebURL {
-                openPDF(url: url)
-                return
-            }
+    func openExchangePDF() {
+        guard receiptPDFURL() != nil else {
+            ToastManager.shared.show(type: .error, message: "Transaction not found. Cannot generate PDF.")
+            return
         }
-        
-        ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser. Transaction not found.")
-    }
-    
-    private func fetchLatestExchangeTransactionId() async -> Int? {
-        do {
-            let response = try await api.getTransactions(
-                page: 1,
-                perPage: 20,
-                dateFrom: nil,
-                dateTo: nil,
-                currency: nil,
-                status: nil,
-                type: nil,
-                paymentMethod: nil
-            )
-            
-            let transactions = response.data.data
-            if let exchangeTransaction = transactions.first(where: {
-                $0.transactionType.label.localizedCaseInsensitiveContains("exchange")
-                || $0.paymentMethod.label.localizedCaseInsensitiveContains("exchange")
-            }) {
-                return exchangeTransaction.id
-            }
-            
-            return transactions.first?.id
-        } catch {
-            ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser. Failed to load transactions.")
-            return nil
-        }
-    }
-    
-    private func openPDF(url: URL) {
-        UIApplication.shared.open(url, options: [:]) { success in
-            guard !success else { return }
-            Task { @MainActor in
-                ToastManager.shared.show(type: .error, message: "Unable to open PDF in browser.")
-            }
-        }
+        // Receipt screen is shown by the view when it reads receiptPDFURL() and sets receiptItem.
     }
 
     func handleStepChange() async {
