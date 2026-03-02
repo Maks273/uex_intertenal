@@ -219,6 +219,11 @@ struct BuyCryptoView: View {
                             value: viewModel.youPaySummaryText,
                             fontSize: .body,
                             showsDivider: true)
+            KeyValueRowView(title: "You Receive",
+                            value: viewModel.youReceiveSummaryText,
+                            fontSize: .body,
+                            valueColor: .primaryGreen,
+                            showsDivider: true)
 
             FeeDetailsSectionView(
                 exchangeRateText: nil,
