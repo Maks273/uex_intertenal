@@ -187,7 +187,7 @@ enum CashWalletsFilter: String, CaseIterable, Identifiable {
         formatter.maximumFractionDigits = balance.currency.decimal
         formatter.locale = Locale(identifier: "en_US_POSIX")
         let holdText = formatter.string(from: holdAmount as NSDecimalNumber) ?? "\(holdAmount)"
-        return holdText + " " + balance.currency.code
+        return balance.currency.symbol + holdText  + " " + "on hold"
     }
     
     private func loadBalanceHistory(interval: BalanceHistoryInterval) async {
