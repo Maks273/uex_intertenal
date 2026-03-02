@@ -12,46 +12,38 @@ struct DepositCashView: View {
     @StateObject var viewModel: DepositCashViewModel
 
     var body: some View {
+        geometryContent
+            .navigationBarHidden(true)
+            .task { await viewModel.performInitialLoad() }
+            .onChange(of: viewModel.selectedCurrency?.currencyId) { _, _ in
+                Task { await viewModel.handleCurrencyChange() }
+            }
+            .onChange(of: viewModel.amountText) { _, _ in
+                viewModel.onAmountTextChanged()
+            }
+            .onChange(of: viewModel.selectedDepositPaymentMethod?.id) { _, _ in
+                Task { await viewModel.onPaymentMethodChanged() }
+            }
+            .onChange(of: viewModel.selectedWireTransferType) { _, _ in
+                Task { await viewModel.onWireTransferTypeChanged() }
+            }
+            .toastable()
+    }
+
+    private var geometryContent: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
                 Image(.background2Ic)
                     .resizable()
                     .scaledToFill()
                     .ignoresSafeArea()
-                
                 content
                     .frame(height: geometry.size.height, alignment: .top)
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
-        .navigationBarHidden(true)
-        .task {
-            await viewModel.loadCurrencies()
-        }
-        .task(id: viewModel.selectedCurrencyId) {
-            await viewModel.loadPaymentMethods(force: true, setPreference: false)
-            await viewModel.loadFeesLimit()
-        }
-        .onChange(of: viewModel.selectedCurrency?.currencyId) { _, _ in
-            Task { await viewModel.loadPaymentMethods(force: true, setPreference: false) }
-        }
-        .onChange(of: viewModel.amountText) { _, _ in
-            Task { await viewModel.loadFeesLimit() }
-        }
-        .onChange(of: viewModel.selectedDepositPaymentMethod?.id) { _, _ in
-            Task {
-                if viewModel.isWireTransferDepositMethod(viewModel.selectedDepositPaymentMethod) {
-                    await viewModel.loadWireTransferTypes()
-                }
-                await viewModel.loadFeesLimit()
-            }
-        }
-        .onChange(of: viewModel.selectedWireTransferType) { _, _ in
-            Task { await viewModel.loadFeesLimit() }
-        }
-        .toastable()
     }
-    
+
     private var content: some View {
         VStack(spacing: 16) {
             UexNavigationView(title: "Deposit Cash") {
@@ -81,12 +73,7 @@ struct DepositCashView: View {
                             placeholder: "Choose transfer type",
                             variant: .large
                         ) {
-                            Task {
-                                await viewModel.loadWireTransferTypes()
-                                await MainActor.run {
-                                    router.push(.depositCashSelectTransferType(viewModel))
-                                }
-                            }
+                            router.push(.depositCashSelectTransferType(viewModel))
                         }
                     }
                     

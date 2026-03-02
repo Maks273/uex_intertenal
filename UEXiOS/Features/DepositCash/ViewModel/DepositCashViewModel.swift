@@ -19,6 +19,7 @@ import UIKit
     @Published private(set) var isPaymentMethodsLoading: Bool = false
     @Published private(set) var isFeesLoading: Bool = false
     @Published private(set) var isConfirmUrlLoading: Bool = false
+    @Published private(set) var isPerformingInitialLoad: Bool = false
 
     @Published var availableCurrencies: [CurrencyOption] = [
         CurrencyOption(code: "USD", name: "US Dollar"),
@@ -55,6 +56,20 @@ import UIKit
     /// Deposit API payment methods per currency (cached for fees/confirm).
     private var depositPaymentMethodsByCurrency: [Int: [DepositPaymentMethodItem]] = [:]
 
+    private var lastDepositInitTime: Date?
+    private var lastLoadPaymentMethodsTime: Date?
+    private var lastLoadPaymentMethodsCurrencyId: Int?
+    private var lastWireTransferTypesTime: Date?
+    private var lastFeesLimitTime: Date?
+    private var lastFeesLimitKey: String?
+    private static let minIntervalDepositInit: TimeInterval = 2.0
+    private static let minIntervalPaymentMethods: TimeInterval = 1.0
+    private static let minIntervalWireTransferTypes: TimeInterval = 1.5
+    private static let minIntervalFeesLimit: TimeInterval = 0.5
+    private var amountDebounceTask: Task<Void, Never>?
+    /// When true, initial load has completed at least once; used to avoid duplicate full reload when .task re-fires (e.g. view recreated).
+    private var hasCompletedInitialLoad: Bool = false
+
     init(api: APIManagerProtocol, userEmail: String? = nil, preselectedCurrencyCode: String? = nil) {
         self.api = api
         self.userEmail = userEmail
@@ -68,8 +83,14 @@ import UIKit
 
     /// Loads allowed fiat currencies from GET /api/v3/deposit/init (only type == "fiat"), withdrawal settings, and deposit payment methods per currency to filter currencies by payment method (same as Withdraw).
     func loadCurrencies() async {
+        let now = Date()
+        if let last = lastDepositInitTime, now.timeIntervalSince(last) < Self.minIntervalDepositInit {
+            await loadBalances()
+            return
+        }
         do {
             let response = try await api.getDepositInit()
+            lastDepositInitTime = Date()
             guard let list = response.data?.activeCurrencyList, !list.isEmpty else { return }
             let previousCurrencyId = selectedCurrency?.currencyId
             let previousCurrencyCode = selectedCurrency?.code.uppercased()
@@ -110,29 +131,24 @@ import UIKit
         await loadBalances()
     }
 
-    /// Loads getDepositPaymentMethods for each currency and builds currencyIdsByPaymentMethodType (and depositPaymentMethodsByCurrency).
+    /// Loads getDepositPaymentMethods per currency sequentially with delay to avoid "Too Many Attempts" (422).
     private func buildCurrencyIdsByPaymentMethodType(currencies: [CurrencyOption]) async {
         var map: [CashPaymentMethodType: Set<Int>] = [:]
         for type in CashPaymentMethodType.allCases {
             map[type] = []
         }
-        await withTaskGroup(of: (Int, [DepositPaymentMethodItem]).self) { group in
-            for currency in currencies {
-                guard let currencyId = currency.currencyId else { continue }
-                group.addTask {
-                    let dict = (try? await self.api.getDepositPaymentMethods(currencyId: currencyId))?.data?.paymentMethods
-                    let methodList = dict.map { Array($0.values) } ?? []
-                    return (currencyId, methodList)
+        let delayBetweenCalls: UInt64 = 400_000_000 // 0.4s between requests
+        for currency in currencies {
+            guard let currencyId = currency.currencyId else { continue }
+            let dict = (try? await api.getDepositPaymentMethods(currencyId: currencyId))?.data?.paymentMethods
+            let methodList = dict.map { Array($0.values) } ?? []
+            depositPaymentMethodsByCurrency[currencyId] = methodList
+            for item in methodList {
+                if let type = paymentMethodType(for: item) {
+                    map[type, default: []].insert(currencyId)
                 }
             }
-            for await (currencyId, items) in group {
-                depositPaymentMethodsByCurrency[currencyId] = items
-                for item in items {
-                    if let type = paymentMethodType(for: item) {
-                        map[type, default: []].insert(currencyId)
-                    }
-                }
-            }
+            try? await Task.sleep(nanoseconds: delayBetweenCalls)
         }
         currencyIdsByPaymentMethodType = map
     }
@@ -190,6 +206,71 @@ import UIKit
         } catch {
             balanceByCurrencyId = [:]
         }
+    }
+
+    /// Performs initial load: currencies → payment methods → fees. Sets isPerformingInitialLoad so the view can skip duplicate onChange(currency).
+    /// Skips the final loadFeesLimit() if we already have fees for the current (currency, method, amount) to avoid duplicate API call when re-opening the screen.
+    /// Skips entirely if already loading or if a previous load already completed (avoids duplicate deposit/init, payment-methods, balances when .task runs twice).
+    func performInitialLoad() async {
+        if isPerformingInitialLoad { return }
+        if hasCompletedInitialLoad {
+            if let key = currentFeesLimitKey(), lastFeesLimitKey == key, feesLimitData != nil { return }
+            await loadFeesLimit()
+            return
+        }
+        isPerformingInitialLoad = true
+        defer {
+            isPerformingInitialLoad = false
+            hasCompletedInitialLoad = true
+        }
+        await loadCurrencies()
+        await loadPaymentMethods(force: true, setPreference: false)
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        if let key = currentFeesLimitKey(), lastFeesLimitKey == key, feesLimitData != nil {
+            return
+        }
+        await loadFeesLimit()
+    }
+
+    /// Current (currencyId, methodId, amount) key if state is valid for a fees request; nil otherwise.
+    private func currentFeesLimitKey() -> String? {
+        guard let currencyId = selectedCurrency?.currencyId,
+              let method = selectedDepositPaymentMethod else { return nil }
+        let amount = amountText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !amount.isEmpty, Double(amount) != nil else { return nil }
+        return "\(currencyId)-\(method.id)-\(amount)"
+    }
+
+    /// Handles currency change (e.g. from picker). No-op if change came from initial load.
+    func handleCurrencyChange() async {
+        guard !isPerformingInitialLoad else { return }
+        await loadPaymentMethods(force: true, setPreference: false)
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        await loadFeesLimit()
+    }
+
+    /// Debounced reaction to amount text change; schedules loadFeesLimit after 0.4s and cancels previous schedule.
+    func onAmountTextChanged() {
+        amountDebounceTask?.cancel()
+        amountDebounceTask = Task {
+            do {
+                try await Task.sleep(nanoseconds: 400_000_000)
+                await loadFeesLimit()
+            } catch {}
+        }
+    }
+
+    /// Handles payment method change: loads wire transfer types if needed, then fees.
+    func onPaymentMethodChanged() async {
+        if isWireTransferDepositMethod(selectedDepositPaymentMethod) {
+            await loadWireTransferTypes()
+        }
+        await loadFeesLimit()
+    }
+
+    /// Handles wire transfer type change; refreshes fees.
+    func onWireTransferTypeChanged() async {
+        await loadFeesLimit()
     }
 
     var selectedCurrencyCode: String {
@@ -281,11 +362,19 @@ import UIKit
     }
 
     /// Loads deposit payment methods from POST /api/v3/deposit/payment-methods for the selected currency (Visa/Mastercard, Paypal, Zelle, Wire Transfer).
+    /// When force and cache exists (from loadCurrencies), uses cache so list is never empty and we avoid duplicate/rate-limited calls.
     /// - Parameter setPreference: when true, sets selected from API preference or first; when false, leaves selection unchanged.
     func loadPaymentMethods(force: Bool = false, setPreference: Bool = true) async {
         guard let currencyId = selectedCurrency?.currencyId else { return }
         guard !isPaymentMethodsLoading else { return }
         guard force || availableDepositPaymentMethods.isEmpty else { return }
+
+        let now = Date()
+        if lastLoadPaymentMethodsCurrencyId == currencyId,
+           let last = lastLoadPaymentMethodsTime,
+           now.timeIntervalSince(last) < Self.minIntervalPaymentMethods {
+            return
+        }
 
         isPaymentMethodsLoading = true
         defer { isPaymentMethodsLoading = false }
@@ -297,8 +386,31 @@ import UIKit
             selectedWireTransferType = nil
         }
 
+        if force, let cachedList = depositPaymentMethodsByCurrency[currencyId], !cachedList.isEmpty {
+            lastLoadPaymentMethodsTime = Date()
+            lastLoadPaymentMethodsCurrencyId = currencyId
+            let sortedList = cachedList.sorted(by: { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending })
+            availableDepositPaymentMethods = sortedList
+            if setPreference {
+                selectedDepositPaymentMethod = sortedList.first
+            } else if let cur = selectedDepositPaymentMethod, !sortedList.contains(where: { $0.id == cur.id }) {
+                selectedDepositPaymentMethod = nil
+                wireTransferTypes = []
+                selectedWireTransferType = nil
+            }
+            if isWireTransferDepositMethod(selectedDepositPaymentMethod) {
+                    await loadWireTransferTypes()
+                }
+            if availableCountries.isEmpty, let countriesResponse = try? await api.getCountries() {
+                availableCountries = countriesResponse.data ?? []
+            }
+            return
+        }
+
         do {
             let response = try await api.getDepositPaymentMethods(currencyId: currencyId)
+            lastLoadPaymentMethodsTime = Date()
+            lastLoadPaymentMethodsCurrencyId = currencyId
             guard let methods = response.data?.paymentMethods else { return }
             let list = Array(methods.values).sorted(by: { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending })
             availableDepositPaymentMethods = list
@@ -328,8 +440,10 @@ import UIKit
                 }
             }
 
-            let countriesResponse = try? await api.getCountries()
-            availableCountries = countriesResponse?.data ?? []
+            if availableCountries.isEmpty {
+                let countriesResponse = try? await api.getCountries()
+                availableCountries = countriesResponse?.data ?? []
+            }
         } catch {
             let message = APIError.userFacingMessage(from: error)
             errorMessage = message
@@ -398,14 +512,20 @@ import UIKit
 
     /// GET /api/v3/deposit/wire-transfer-types (for Wire Transfer method).
     func loadWireTransferTypes() async {
+        let now = Date()
+        if let last = lastWireTransferTypesTime, now.timeIntervalSince(last) < Self.minIntervalWireTransferTypes {
+            return
+        }
         do {
             let response = try await api.getDepositWireTransferTypes()
+            lastWireTransferTypesTime = Date()
             let list = response.data?.wireTransferTypes ?? []
             wireTransferTypes = list.isEmpty ? Self.defaultWireTransferTypes : list
             if selectedWireTransferType == nil, let first = wireTransferTypes.first {
                 selectedWireTransferType = first
             }
         } catch {
+            lastWireTransferTypesTime = Date()
             wireTransferTypes = Self.defaultWireTransferTypes
         }
     }
@@ -435,6 +555,22 @@ import UIKit
             feesLimitData = nil
             return
         }
+        let key = "\(currencyId)-\(method.id)-\(amount)"
+        let now = Date()
+        if lastFeesLimitKey == key,
+           let last = lastFeesLimitTime,
+           now.timeIntervalSince(last) < Self.minIntervalFeesLimit {
+            return
+        }
+        if lastFeesLimitKey == key, isFeesLoading {
+            return
+        }
+        // Reserve key and mark loading immediately so concurrent duplicate calls skip before any await
+        lastFeesLimitKey = key
+        lastFeesLimitTime = now
+        isFeesLoading = true
+        defer { isFeesLoading = false }
+
         if depositPaymentMethodsByCurrency[currencyId] == nil {
             if let depositResponse = try? await api.getDepositPaymentMethods(currencyId: currencyId),
                let methods = depositResponse.data?.paymentMethods {
@@ -443,11 +579,11 @@ import UIKit
         }
         let depositTypeId = method.id
 
-        isFeesLoading = true
-        defer { isFeesLoading = false }
         do {
             let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: depositTypeId, amount: amount)
             let response = try await api.getDepositFeesLimit(request: request)
+            lastFeesLimitTime = Date()
+            lastFeesLimitKey = key
             feesLimitData = response.data
         } catch {
             feesLimitData = nil
