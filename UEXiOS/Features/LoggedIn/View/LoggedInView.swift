@@ -55,7 +55,10 @@ struct LoggedInView: View {
                 viewModel.clearFaceIdError()
             }
         }
-        .onAppear(perform: requestNotificationPermissionIfNeeded)
+        .onAppear {
+            requestNotificationPermissionIfNeeded()
+            viewModel.requireFaceIdOnAppearIfEnabled()
+        }
         .onReceive(NotificationCenter.default.publisher(for: PushNotificationManager.deviceTokenDidUpdateNotification)) { _ in
             Task { await PushNotificationManager.shared.registerWithBackend(api: viewModel.api) }
         }

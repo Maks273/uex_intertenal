@@ -300,6 +300,7 @@
 		F1R3B4C42F3F000100F1R3B4 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = F1R3B4C22F3F000100F1R3B4 /* FirebaseCore */; };
 		F1R3B4C52F3F000100F1R3B4 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = F1R3B4C32F3F000100F1R3B4 /* FirebaseCrashlytics */; };
 		PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */; };
+		SCENE2ED4D3EA007BE6CB0201 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = SCENE2ED4D3EA007BE6CB0202 /* SceneDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -594,6 +595,7 @@
 		DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRefreshModels.swift; sourceTree = "<group>"; };
 		PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
+		SCENE2ED4D3EA007BE6CB0202 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1341,6 +1343,7 @@
 				608FAD1D2F47454A00B5A845 /* Protocols */,
 				608FAD192F47451D00B5A845 /* Utilities */,
 				APPD2ED4D3EA007BE6CB0202 /* AppDelegate.swift */,
+				SCENE2ED4D3EA007BE6CB0202 /* SceneDelegate.swift */,
 				CRASHLYTICS022F3F000100F1R3B4 /* CrashlyticsHelper.swift */,
 				PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */,
 				6093210E2F30E884009110E5 /* ToastManager.swift */,
@@ -2065,6 +2068,7 @@
 				D3V1C3T02F9B4A1B00F00D01 /* DeviceTokenModels.swift in Sources */,
 				PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */,
 				APPD2ED4D3EA007BE6CB0201 /* AppDelegate.swift in Sources */,
+				SCENE2ED4D3EA007BE6CB0201 /* SceneDelegate.swift in Sources */,
 				CRASHLYTICS012F3F000100F1R3B4 /* CrashlyticsHelper.swift in Sources */,
 				A9F0C2A12F9B1A1B00ABCDEF /* UserResponse.swift in Sources */,
 				A3C0DE082F3A000100C0DE08 /* AccountFlowViewModel.swift in Sources */,
@@ -2360,7 +2364,7 @@
 				CODE_SIGN_ENTITLEMENTS = UEXiOS/UEXiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 36;
-				DEVELOPMENT_TEAM = A38G875ZH5;
+				DEVELOPMENT_TEAM = N38KM23RA6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = UEXiOS/Info.plist;

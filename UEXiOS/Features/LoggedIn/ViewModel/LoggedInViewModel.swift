@@ -141,6 +141,7 @@ class LoggedInViewModel: ObservableObject {
         faceIdErrorMessage = nil
     }
 
+    /// Scene phase: lock on background. When returning to active, SceneDelegate shows blur + Face ID (Binance-style); we only clear state.
     func handleScenePhaseChange(_ phase: ScenePhase) {
         if isAuthenticatingFaceId || isConfirmingDisableFaceId { return }
         switch phase {
@@ -151,14 +152,22 @@ class LoggedInViewModel: ObservableObject {
             break
         case .active:
             PushNotificationManager.shared.clearBadge()
-            if wasInBackground {
-                wasInBackground = false
-                isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
-                authenticateWithFaceIdIfNeeded()
-            }
+            wasInBackground = false
+            isFaceIdLocked = false
         @unknown default:
             break
         }
+    }
+
+    /// Call when LoggedInView appears. Ensures Face ID runs on cold start (kill → open) when Face ID is enabled. Only runs once per app launch.
+    private var hasTriggeredFaceIdOnAppearThisSession = false
+
+    func requireFaceIdOnAppearIfEnabled() {
+        guard accountFlowViewModel.isFaceIdEnabled else { return }
+        guard !hasTriggeredFaceIdOnAppearThisSession else { return }
+        hasTriggeredFaceIdOnAppearThisSession = true
+        isFaceIdLocked = true
+        authenticateWithFaceIdIfNeeded()
     }
 
     func authenticateWithFaceIdIfNeeded(force: Bool = false) {
@@ -172,7 +181,7 @@ class LoggedInViewModel: ObservableObject {
             faceIdErrorMessage = "Face ID is not available on this device."
             isFaceIdLocked = false
             return
-        }
+         }
         isAuthenticatingFaceId = true
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock") { [weak self] success, _ in
             Task { @MainActor in
