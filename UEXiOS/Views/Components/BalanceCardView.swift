@@ -53,31 +53,30 @@ struct BalanceCardView: View {
                 Spacer()
                 
                 VStack(alignment: .trailing, spacing: 4) {
-                    HStack {
-                        if let hold = holdFormattedText, !hold.isEmpty {
-                            HStack(spacing: 4) {
-                                Image(.lockIc)
-                                    .foregroundStyle(.tertiaryText)
-                                
-                                Text(isBalanceHidden ? "***" : hold)
-                                    .customFont(font: .robotoRegular, size: .footnote)
-                                    .foregroundStyle(.tertiary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.5)
-                            }
-                        }
-                        
-                        Text(isBalanceHidden ? "***" : balanceFormatted)
-                            .customFont(font: .robotoBold, size: .body)
-                            .foregroundStyle(.primaryText)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                    }
+                    Text(isBalanceHidden ? "***" : balanceFormatted)
+                        .customFont(font: .robotoBold, size: .body)
+                        .foregroundStyle(.primaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    
                     Text(isBalanceHidden ? "***" : balanceUsdFormatted)
                         .customFont(font: .robotoRegular, size: .footnote)
                         .foregroundStyle(.tertiaryText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
+                    
+                    if let hold = holdFormattedText, !hold.isEmpty {
+                        HStack(spacing: 4) {
+                            Image(.lockIc)
+                                .foregroundStyle(.tertiaryText)
+                            
+                            Text(isBalanceHidden ? "***" : hold)
+                                .customFont(font: .robotoRegular, size: .footnote)
+                                .foregroundStyle(.tertiary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
