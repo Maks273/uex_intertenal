@@ -187,57 +187,15 @@ final class BuyCryptoViewModel: ObservableObject {
         return balanceDecimal >= amountDecimal
     }
     
-    /// True when user chose Pay with balance and we can run the exchange immediately (sufficient balance, amount/receive set).
+    /// True when user chose Pay with balance and we can run the exchange immediately (sufficient balance, amount/receive set). No toasts here — used as a pure guard e.g. when sheet dismisses; validation messages are shown on explicit actions (e.g. tap Review order).
     var canExecuteExchangeWithBalance: Bool {
-        guard payWithBalanceSelected else {
-            ToastManager.shared.show(
-                type: .error,
-                message: "Please select payment method."
-            )
-            return false
-        }
+        guard payWithBalanceSelected else { return false }
         
-        guard hasSufficientBalanceForPayAmount else {
-            ToastManager.shared.show(
-                type: .error,
-                message: "Insufficient balance to complete this exchange."
-            )
-            return false
-        }
-        
-        guard selectedPayCurrency != nil else {
-            ToastManager.shared.show(
-                type: .error,
-                message: "Please select the currency you want to pay with."
-            )
-            return false
-        }
-        
-        guard selectedReceiveCurrency != nil else {
-            ToastManager.shared.show(
-                type: .error,
-                message: "Please select the currency you want to receive."
-            )
-            return false
-        }
-        
+        guard hasSufficientBalanceForPayAmount else { return false }
+        guard selectedPayCurrency != nil else { return false }
+        guard selectedReceiveCurrency != nil else { return false }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        guard !amount.isEmpty else {
-            ToastManager.shared.show(
-                type: .error,
-                message: "Please enter an amount."
-            )
-            return false
-        }
-        
-        guard (Double(amount) ?? 0) > 0 else {
-            ToastManager.shared.show(
-                type: .error,
-                message: "Amount must be greater than 0."
-            )
-            return false
-        }
+        guard !amount.isEmpty, (parseDecimal(amount) ?? 0) > 0 else { return false }
         return true
     }
     
@@ -263,9 +221,9 @@ final class BuyCryptoViewModel: ObservableObject {
         }
         guard selectedPayCurrency != nil, selectedReceiveCurrency != nil else { return false }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else { return false }
-        if payWithBalanceSelected { return hasBalanceForSelectedPayCurrency }
+        guard !amount.isEmpty, (parseDecimal(amount) ?? 0) > 0 else { return false }
         guard selectedPaymentMethod != nil, selectedPaymentMethod?.depositMethodId != nil else { return false }
+        guard feesLimitData != nil else { return false }
         return true
     }
     
@@ -396,7 +354,8 @@ final class BuyCryptoViewModel: ObservableObject {
             estimatedFeeByMethodId = [:]
             return
         }
-        let probeAmount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "100" : payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawProbe = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        let probeAmount = rawProbe.isEmpty ? "100" : amountStringForParsing(rawProbe)
         var result: [Int: String] = [:]
         for item in apiPaymentMethods {
             guard let methodId = item.depositMethodId else { continue }
@@ -434,7 +393,7 @@ final class BuyCryptoViewModel: ObservableObject {
             return
         }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !amount.isEmpty, Double(amount) != nil else {
+        guard !amount.isEmpty, parseDecimal(amount) != nil else {
             feesLimitData = nil
             depositFeeText = "N/A"
             totalChargedText = "N/A"
@@ -446,7 +405,8 @@ final class BuyCryptoViewModel: ObservableObject {
         rateText = "Loading"
         defer { isFeesLoading = false }
         do {
-            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: methodId, amount: amount, feeOtherCurrency: false)
+            let amountNormalized = amountStringForParsing(amount)
+            let request = DepositFeesLimitRequest(currencyId: currencyId, paymentMethodId: methodId, amount: amountNormalized, feeOtherCurrency: false)
             feesLimitData = try await api.getDepositFeesLimit(request: request).data
             exchangeRate = try await loadExchangeRate()
             
@@ -482,7 +442,7 @@ final class BuyCryptoViewModel: ObservableObject {
             return nil
         }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !amount.isEmpty, (Double(amount) ?? 0) > 0 else {
+        guard !amount.isEmpty, (parseDecimal(amount) ?? 0) > 0 else {
             return nil
         }
         await MainActor.run { isRateLoading = true }
@@ -491,7 +451,8 @@ final class BuyCryptoViewModel: ObservableObject {
                 isRateLoading = false
             }
         }
-        let request = ExchangeRateRequest(from: from, to: to, amount: amount, feeOtherCurrency: false)
+        let amountNormalized = amountStringForParsing(amount)
+        let request = ExchangeRateRequest(from: from, to: to, amount: amountNormalized, feeOtherCurrency: false)
         return try await api.getExchangeRate(request: request).data
     }
     
@@ -502,10 +463,11 @@ final class BuyCryptoViewModel: ObservableObject {
               let methodId = selectedPaymentMethod?.depositMethodId else { return }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !amount.isEmpty else { return }
+        let amountNormalized = amountStringForParsing(amount)
         isConfirmUrlLoading = true
         defer { isConfirmUrlLoading = false }
         do {
-            let request = DepositConfirmUrlRequest(currencyId: currencyId, paymentMethod: methodId, amount: amount, wireTransferType: nil)
+            let request = DepositConfirmUrlRequest(currencyId: currencyId, paymentMethod: methodId, amount: amountNormalized, wireTransferType: nil)
             let response = try await api.getDepositConfirmUrl(request: request)
             guard let urlString = response.data?.confirmUrl?.trimmingCharacters(in: .whitespacesAndNewlines), !urlString.isEmpty else {
                 ToastManager.shared.show(type: .error, message: "Could not get payment link.")
@@ -539,13 +501,14 @@ final class BuyCryptoViewModel: ObservableObject {
               let toId = selectedReceiveCurrency?.id else { return }
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !amount.isEmpty else { return }
+        let amountNormalized = amountStringForParsing(amount)
         isExchangeExecuting = true
         defer { isExchangeExecuting = false }
         do {
             let request = CreateExchangeRequest(
                 from: fromId,
                 to: toId,
-                amount: amount,
+                amount: amountNormalized,
                 feeOtherCurrency: false, oneTimePassword: oneTimePassword
             )
             _ = try await api.createExchange(request: request)
@@ -566,12 +529,11 @@ final class BuyCryptoViewModel: ObservableObject {
             ToastManager.shared.show(type: .warning, message: "No balance for selected currency")
             return
         }
-        let normalized = balanceStr.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let d = Double(normalized), d > 0 else {
+        guard let d = parseDecimal(balanceStr), d > 0 else {
             payAmount = "0"
             return
         }
-        payAmount = String(format: "%.2f", d)
+        payAmount = String(format: "%.2f", NSDecimalNumber(decimal: d).doubleValue)
     }
     
     func selectPayCurrency(by exchangeCurrency: ExchangeCurrency) {
@@ -619,11 +581,19 @@ final class BuyCryptoViewModel: ObservableObject {
         }
     }
     
+    /// Normalizes amount string for parsing: comma as decimal separator (e.g. "0,1") becomes dot.
+    private func amountStringForParsing(_ value: String) -> String {
+        value
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: ",", with: ".")
+    }
+
     private func parseDecimal(_ value: String?) -> Decimal? {
         guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
         let sanitized = value
-            .replacingOccurrences(of: ",", with: "")
             .replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: ",", with: ".")
         return Decimal(string: sanitized, locale: Locale(identifier: "en_US_POSIX"))
     }
 }
