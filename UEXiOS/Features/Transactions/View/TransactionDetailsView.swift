@@ -10,111 +10,12 @@ import SwiftUI
 struct TransactionDetailsView: View {
     @StateObject private var viewModel: TransactionDetailsViewModel
     @Binding var isPresented: Bool
-    @State private var receiptItem: ReceiptPDFItem?
 
     init(viewModel: TransactionDetailsViewModel, isPresented: Binding<Bool>) {
         _viewModel = StateObject(wrappedValue: viewModel)
         _isPresented = isPresented
     }
-    
-    private var transactionDetails: TransactionDetails? {
-        viewModel.transactionDetails
-    }
-    
-    private var currencyCode: String {
-        transactionDetails?.currency.code ?? viewModel.transaction.currency.code
-    }
-    
-    private var amount: String {
-        transactionDetails?.amount ?? viewModel.transaction.amount
-    }
-    
-    private var total: String {
-        transactionDetails?.total ?? viewModel.transaction.total
-    }
-    
-    private var currencyLogoUrl: URL? {
-        transactionDetails?.currency.logoUrl ?? viewModel.transaction.currency.logoUrl
-    }
-    
-    private var currency: Currency {
-        transactionDetails?.currency ?? viewModel.transaction.currency
-    }
-    
-    private var exchangedAmountText: String {
-        formattedAmountText(amount, includeSign: false)
-    }
-    
-    private var totalAmountText: String {
-        formattedAmountText(total, includeSign: true)
-    }
-    
-    private var transactionTypeLabel: String {
-        transactionDetails?.transactionType.label ?? viewModel.transaction.transactionType.label
-    }
 
-    private var amountTitleText: String {
-        let lowercased = transactionTypeLabel.lowercased()
-        if lowercased.contains("exchange") {
-            return "Exchanged Amount"
-        }
-        return "Transaction Amount"
-    }
-    
-    private var totalFeeText: String {
-        if let other = transactionDetails?.feeOtherCurrency, let first = other.first,
-           !first.amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let formatted = first.amount.trimmingCharacters(in: .whitespacesAndNewlines).formattedDecimalCompact(usesGroupingSeparator: true)
-            return "\(first.code) \(formatted)"
-        }
-        if let fees = transactionDetails?.fees, !fees.isEmpty {
-            let feeLines: [String] = fees.map { fee in
-                let formatted = fee.amount.formattedDecimal(precision: 8)
-                let code = feeCurrencyCode(for: fee.currencyId)
-                return "\(code) \(formatted)"
-            }
-            return feeLines.joined(separator: "\n")
-        }
-        let fee = transactionDetails?.totalFee ?? viewModel.transaction.totalFee ?? "0"
-        let feeDouble = Double(fee) ?? 0.0
-        if feeDouble == 0.0 {
-            return "-"
-        }
-        return formattedAmountText(fee, includeSign: false)
-    }
-
-    /// Known currency ids for fee display (API returns currency_id without code). 26 = UEXC.
-    private func feeCurrencyCode(for currencyId: Int) -> String {
-        if currencyId == 26 { return "UEXC" }
-        return currencyCode
-    }
-
-    private func formattedAmountText(_ value: String, includeSign: Bool) -> String {
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        let isNegative = trimmed.hasPrefix("-")
-        let absoluteValue = isNegative ? String(trimmed.dropFirst()) : trimmed
-        let formatted = absoluteValue.formattedDecimalCompact(usesGroupingSeparator: true)
-        if includeSign {
-            let sign = isNegative ? "-" : "+"
-            return "\(currencyCode) \(sign)\(formatted)"
-        }
-        return "\(currencyCode) \(formatted)"
-    }
-
-    private var withdrawalAccountDetail: String? {
-        let rawDetail = transactionDetails?.detail.detail
-        let trimmedDetail = rawDetail?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let trimmedDetail, !trimmedDetail.isEmpty else { return nil }
-        return trimmedDetail
-    }
-
-    private var noteText: String? {
-        let rawNote = transactionDetails?.note ?? viewModel.transaction.note
-        let trimmedNote = rawNote?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let trimmedNote, !trimmedNote.isEmpty else { return nil }
-        return trimmedNote
-    }
-    
     var body: some View {
         ZStack(alignment: .top) {
             Image(.backgraundBlur)
@@ -149,21 +50,21 @@ struct TransactionDetailsView: View {
                     PaddedScrollView(ignoresSafeArea: false, verticalPadding: 12, horizontalPadding: 16) {
                         VStack {
                             HStack(alignment: .center, spacing: 14) {
-                                RemoteImageView(imageUrl: currencyLogoUrl, currencyCode: currency.code)
+                                RemoteImageView(imageUrl: viewModel.displayCurrencyLogoUrl, currencyCode: viewModel.displayCurrency.code)
                                     .frame(width: 60, height: 60)
                                     .aspectRatio(contentMode: .fit)
                                     .clipShape(Circle())
                                 
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text(amountTitleText)
+                                    Text(viewModel.displayAmountTitleText)
                                         .customFont(font: .robotoRegular, size: .body)
                                         .foregroundStyle(.tertiaryText)
                                     
-                                    Text(exchangedAmountText)
+                                    Text(viewModel.displayExchangedAmountText)
                                         .customFont(font: .robotoBold, size: .headline)
                                         .foregroundStyle(.primaryText)
                                     
-                                    Text(transactionDetails?.formattedDate ?? viewModel.transaction.formattedDate)
+                                    Text(viewModel.displayFormattedDate)
                                         .customFont(font: .robotoRegular, size: .body)
                                         .foregroundStyle(.primaryText)
                                 }
@@ -196,13 +97,13 @@ struct TransactionDetailsView: View {
                                 .foregroundStyle(.primaryText)
                                 
                                 VStack(alignment: .leading, spacing: 15) {
-                                    Text(transactionDetails?.uuid ?? viewModel.transaction.uuid)
-                                    Text(transactionDetails?.transactionType.label ?? viewModel.transaction.transactionType.label)
-                                    Text(transactionDetails?.paymentMethod.name ?? viewModel.transaction.paymentMethod.name)
-                                    Text(totalFeeText)
-                                    Text(currencyCode)
-                                    Text(transactionDetails?.status ?? viewModel.transaction.status)
-                                        .foregroundStyle(transactionDetails?.statusColor ?? viewModel.transaction.statusColor)
+                                    Text(viewModel.displayUuid)
+                                    Text(viewModel.displayTransactionTypeLabel)
+                                    Text(viewModel.displayPaymentMethodName)
+                                    Text(viewModel.displayTotalFeeText)
+                                    Text(viewModel.displayCurrencyCode)
+                                    Text(viewModel.displayStatus)
+                                        .foregroundStyle(viewModel.displayStatusColor)
                                 }
                                 .customFont(font: .robotoRegular, size: .body)
                                 .foregroundStyle(.primaryText)
@@ -219,7 +120,7 @@ struct TransactionDetailsView: View {
                             
                             HStack(alignment: .center, spacing: 10) {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text(amountTitleText)
+                                    Text(viewModel.displayAmountTitleText)
                                         .customFont(font: .robotoBold, size: .body)
                                     
                                     Text("Total Amount")
@@ -228,10 +129,10 @@ struct TransactionDetailsView: View {
                                 .foregroundStyle(.primaryText)
                                 
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text(exchangedAmountText)
+                                    Text(viewModel.displayExchangedAmountText)
                                         .customFont(font: .robotoRegular, size: .body)
                                     
-                                    Text(totalAmountText)
+                                    Text(viewModel.displayTotalAmountText)
                                         .customFont(font: .robotoRegular, size: .body)
                                 }
                                 .foregroundStyle(.primaryText)
@@ -242,7 +143,7 @@ struct TransactionDetailsView: View {
                             .background(.white.opacity(0.1))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                             
-                            if let note = noteText {
+                            if let note = viewModel.displayNoteText {
                                 HStack {
                                     Text("Note")
                                         .customFont(font: .robotoBold, size: .body)
@@ -267,7 +168,7 @@ struct TransactionDetailsView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
 
-                            if let detail = withdrawalAccountDetail {
+                            if let detail = viewModel.displayWithdrawalAccountDetail {
                                 VStack(alignment: .leading, spacing: 10) {
                                     Text("Details")
                                         .customFont(font: .robotoBold, size: .body)
@@ -285,11 +186,7 @@ struct TransactionDetailsView: View {
                             }
                             
                             Button {
-                                if let url = viewModel.receiptPDFURL() {
-                                    receiptItem = ReceiptPDFItem(url: url)
-                                } else {
-                                    ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
-                                }
+                                viewModel.openReceipt()
                             } label: {
                                 Text("PDF")
                                     .customFont(font: .robotoBold, size: .headline)
@@ -310,13 +207,13 @@ struct TransactionDetailsView: View {
                 .task {
                     await viewModel.loadTransactionDetails()
                 }
-                .fullScreenCover(item: $receiptItem) { item in
-                    ReceiptPDFView(url: item.url, onDismiss: { receiptItem = nil })
+                .fullScreenCover(item: $viewModel.receiptItem) { item in
+                    ReceiptPDFView(url: item.url, onDismiss: { viewModel.receiptItem = nil })
                 }
                 .toastable()
             }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .ignoresSafeArea(edges: .bottom)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea(edges: .bottom)
         }
     }
 

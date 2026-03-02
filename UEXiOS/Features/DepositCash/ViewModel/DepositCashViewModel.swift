@@ -42,6 +42,8 @@ import UIKit
     @Published var depositCompleted: Bool = false
     /// When set, the confirm WebView should be presented with this URL.
     @Published var confirmWebViewURL: URL?
+    /// When set, present ReceiptPDFView (fullScreenCover). Cleared on dismiss.
+    @Published var receiptItem: ReceiptPDFItem?
 
     let api: APIManagerProtocol
     /// User email for Zelle deposit display (send funds to this email).
@@ -371,6 +373,15 @@ import UIKit
             ("Type", "Deposit"),
         ]
         return TransactionPDFManager.generateTransactionPDF(tx: tx, metadata: metadata)
+    }
+
+    /// Generates receipt PDF and sets receiptItem for the view to present; shows error toast on failure.
+    func openReceipt() {
+        guard let url = receiptPDFURL() else {
+            ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
+            return
+        }
+        receiptItem = ReceiptPDFItem(url: url)
     }
 
     /// Opens receipt screen (view should present ReceiptPDFView when receiptPDFURL() is non-nil).

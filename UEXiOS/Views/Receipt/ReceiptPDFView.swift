@@ -33,7 +33,7 @@ struct ReceiptPDFView: View {
     }
 
     private var headerView: some View {
-        UexNavigationView(title: NSLocalizedString("Receipt", comment: "Receipt screen title")) {
+        UexNavigationView(title: "Receipt") {
             onDismiss()
         }
         .padding(.horizontal, 23)
@@ -53,7 +53,7 @@ struct ReceiptPDFView: View {
         Button {
             TransactionPDFManager.presentPDF(url: url)
         } label: {
-            Text(NSLocalizedString("Share receipt", comment: "Share receipt button"))
+            Text("Share receipt")
                 .customFont(font: .robotoBold, size: .headline)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)

@@ -10,7 +10,6 @@ import SwiftUI
 struct DepositCashCompleteView: View {
     @EnvironmentObject var router: Router
     @ObservedObject var viewModel: DepositCashViewModel
-    @State private var receiptItem: ReceiptPDFItem?
 
     var body: some View {
         ZStack {
@@ -23,8 +22,7 @@ struct DepositCashCompleteView: View {
                     router.popToRoot()
                 }
                 .padding(.horizontal, 23)
-                
-                
+
                 SuccessCompleteView(
                     title: "SUCCESS!",
                     message: "Money has been successfully deposited to your wallet",
@@ -51,11 +49,7 @@ struct DepositCashCompleteView: View {
                     },
                     leftButton: {
                         Button {
-                            if let url = viewModel.receiptPDFURL() {
-                                receiptItem = ReceiptPDFItem(url: url)
-                            } else {
-                                ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
-                            }
+                            viewModel.openReceipt()
                         } label: {
                             Text("PDF")
                                 .customFont(font: .robotoBold, size: .body)
@@ -78,20 +72,18 @@ struct DepositCashCompleteView: View {
                 Spacer()
             }
         }
-        .fullScreenCover(item: $receiptItem) { item in
-            ReceiptPDFView(url: item.url, onDismiss: { receiptItem = nil })
+        .fullScreenCover(item: $viewModel.receiptItem) { item in
+            ReceiptPDFView(url: item.url, onDismiss: { viewModel.receiptItem = nil })
         }
         .navigationBarHidden(true)
         .padding(.top, 35)
     }
 }
 
-struct DepositCashCompleteView_Previews: PreviewProvider {
-    static var previews: some View {
-        let viewModel = DepositCashViewModel(api: MockApiManager())
-        viewModel.amountText = "500"
-        return DepositCashCompleteView(viewModel: viewModel)
-            .environmentObject(Router())
-    }
+#Preview {
+    let viewModel = DepositCashViewModel(api: MockApiManager())
+    viewModel.amountText = "500"
+    return DepositCashCompleteView(viewModel: viewModel)
+        .environmentObject(Router())
 }
 

@@ -10,7 +10,6 @@ import SwiftUI
 struct SendCryptoCompleteScreen: View {
     @EnvironmentObject private var router: Router
     @StateObject private var viewModel: SendCryptoViewModel
-    @State private var receiptItem: ReceiptPDFItem?
 
     init(viewModel: SendCryptoViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -50,11 +49,7 @@ struct SendCryptoCompleteScreen: View {
                         },
                         leftButton: {
                             Button {
-                                if let url = viewModel.receiptPDFURL() {
-                                    receiptItem = ReceiptPDFItem(url: url)
-                                } else {
-                                    ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
-                                }
+                                viewModel.openReceipt()
                             } label: {
                                 Text("PDF")
                                     .customFont(font: .robotoBold, size: .body)
@@ -83,8 +78,8 @@ struct SendCryptoCompleteScreen: View {
                 }
             }
         }
-        .fullScreenCover(item: $receiptItem) { item in
-            ReceiptPDFView(url: item.url, onDismiss: { receiptItem = nil })
+        .fullScreenCover(item: $viewModel.receiptItem) { item in
+            ReceiptPDFView(url: item.url, onDismiss: { viewModel.receiptItem = nil })
         }
         .padding(.horizontal, 20)
         .toastable()

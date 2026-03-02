@@ -65,7 +65,9 @@ struct SendCryptoAddress: Identifiable, Hashable {
             }
         }
     }
-    
+    /// When set, present ReceiptPDFView (fullScreenCover). Cleared on dismiss.
+    @Published var receiptItem: ReceiptPDFItem?
+
     let api: APIManagerProtocol
     private let balancesRepository: BalancesRepository
     private var allBalances: [Balance] = []
@@ -704,8 +706,17 @@ struct SendCryptoAddress: Identifiable, Hashable {
         return TransactionPDFManager.generateTransactionPDF(tx: tx, metadata: metadata)
     }
 
+    /// Generates receipt PDF and sets receiptItem for the view to present; shows error toast on failure.
+    func openReceipt() {
+        guard let url = receiptPDFURL() else {
+            ToastManager.shared.show(type: .error, message: "Failed to generate receipt.")
+            return
+        }
+        receiptItem = ReceiptPDFItem(url: url)
+    }
+
     func openTransferPDF() {
-        // View presents receipt screen using receiptPDFURL().
+        // View presents receipt screen using openReceipt() / receiptPDFURL().
     }
 
     func copyRecipientAddress() {
