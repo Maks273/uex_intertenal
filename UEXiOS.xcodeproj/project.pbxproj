@@ -7,8 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		RCPT2F538B6A002A4C01 /* ReceiptPDFView.swift in Sources */ = {isa = PBXBuildFile; fileRef = RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */; };
-		TPPDF2F538B6A002A4C49 /* TransactionPDFManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */; };
 		600B44FE2F191AF700326F0D /* DepositWithdrawSheetOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B44FD2F191AF700326F0D /* DepositWithdrawSheetOverlay.swift */; };
 		600B45002F193E2500326F0D /* ExchangeRatingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B44FF2F193E2500326F0D /* ExchangeRatingOverlay.swift */; };
 		600B45022F19414300326F0D /* FeedbackAPIManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600B45012F19414300326F0D /* FeedbackAPIManagerProtocol.swift */; };
@@ -170,6 +168,7 @@
 		838FBD5D2EDE26E5000C7EAF /* LoggedInViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD5C2EDE26E5000C7EAF /* LoggedInViewModel.swift */; };
 		838FBD632EDE27CC000C7EAF /* TransactionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD622EDE27CC000C7EAF /* TransactionsView.swift */; };
 		838FBD652EDE27D7000C7EAF /* TransactionsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FBD642EDE27D7000C7EAF /* TransactionsViewModel.swift */; };
+		83B0A6312F5649B500784013 /* TPPDF in Frameworks */ = {isa = PBXBuildFile; productRef = TPPDF2F538B6A002A4C48 /* TPPDF */; };
 		83BBE1122EE58D8F00DDF26B /* ReceiveCryptoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BBE1112EE58D8F00DDF26B /* ReceiveCryptoView.swift */; };
 		83BBE1142EE58DA300DDF26B /* ReceiveCryptoViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BBE1132EE58DA300DDF26B /* ReceiveCryptoViewModel.swift */; };
 		83BBE1162EE5961F00DDF26B /* RoundedCorner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BBE1152EE5961F00DDF26B /* RoundedCorner.swift */; };
@@ -302,7 +301,9 @@
 		F1R3B4C42F3F000100F1R3B4 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = F1R3B4C22F3F000100F1R3B4 /* FirebaseCore */; };
 		F1R3B4C52F3F000100F1R3B4 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = F1R3B4C32F3F000100F1R3B4 /* FirebaseCrashlytics */; };
 		PUSH9B4A1B00F00DBA0201 /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */; };
+		RCPT2F538B6A002A4C01 /* ReceiptPDFView.swift in Sources */ = {isa = PBXBuildFile; fileRef = RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */; };
 		SCENE2ED4D3EA007BE6CB0201 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = SCENE2ED4D3EA007BE6CB0202 /* SceneDelegate.swift */; };
+		TPPDF2F538B6A002A4C49 /* TransactionPDFManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -397,8 +398,6 @@
 		60CBEA2C2F0FD1B500F93CB6 /* TransactionMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionMetadata.swift; sourceTree = "<group>"; };
 		60CBEA2E2F0FD1BB00F93CB6 /* LaravelPaginationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaravelPaginationContainer.swift; sourceTree = "<group>"; };
 		60CBEA302F0FEE4100F93CB6 /* ImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageManager.swift; sourceTree = "<group>"; };
-		RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptPDFView.swift; sourceTree = "<group>"; };
-		TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionPDFManager.swift; sourceTree = "<group>"; };
 		60CBEA332F0FEE5C00F93CB6 /* RemoteImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImageView.swift; sourceTree = "<group>"; };
 		60E2AC792F322F8A00FBF6C7 /* AccountAPIManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPIManagerProtocol.swift; sourceTree = "<group>"; };
 		60E2AC7B2F32414700FBF6C7 /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
@@ -599,7 +598,9 @@
 		DBA97E34D5F04E709C43BFB4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		F00DBABE2F9B4A1B00F00DBA /* AuthRefreshModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRefreshModels.swift; sourceTree = "<group>"; };
 		PUSH9B4A1B00F00DBA0202 /* PushNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
+		RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptPDFView.swift; sourceTree = "<group>"; };
 		SCENE2ED4D3EA007BE6CB0202 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionPDFManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -607,6 +608,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83B0A6312F5649B500784013 /* TPPDF in Frameworks */,
 				601339982F52BE8F0001BF5B /* iPhoneNumberField in Frameworks */,
 				83E255432F2134D6006BF209 /* SVGKitSwift in Frameworks */,
 				607F34BF2F3CD75500D85F65 /* IdensicMobileSDK in Frameworks */,
@@ -1259,14 +1261,6 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
-		RCPT2F538B6A002A4C03 /* Receipt */ = {
-			isa = PBXGroup;
-			children = (
-				RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */,
-			);
-			path = Receipt;
-			sourceTree = "<group>";
-		};
 		83F913D42ED4CEC4007BE6CB /* Features */ = {
 			isa = PBXGroup;
 			children = (
@@ -1369,14 +1363,6 @@
 				TPPDF2F538B6A002A4C4B /* PDF */,
 			);
 			path = Managers;
-			sourceTree = "<group>";
-		};
-		TPPDF2F538B6A002A4C4B /* PDF */ = {
-			isa = PBXGroup;
-			children = (
-				TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */,
-			);
-			path = PDF;
 			sourceTree = "<group>";
 		};
 		83F914002ED4D3F0007BE6CB /* Navigation */ = {
@@ -1853,6 +1839,22 @@
 				603DC9772F1E21D90021F82D /* FilterSelectionSheetView.swift */,
 			);
 			path = Lists;
+			sourceTree = "<group>";
+		};
+		RCPT2F538B6A002A4C03 /* Receipt */ = {
+			isa = PBXGroup;
+			children = (
+				RCPT2F538B6A002A4C02 /* ReceiptPDFView.swift */,
+			);
+			path = Receipt;
+			sourceTree = "<group>";
+		};
+		TPPDF2F538B6A002A4C4B /* PDF */ = {
+			isa = PBXGroup;
+			children = (
+				TPPDF2F538B6A002A4C4A /* TransactionPDFManager.swift */,
+			);
+			path = PDF;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -2389,8 +2391,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = UEXiOS/UEXiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 36;
-				DEVELOPMENT_TEAM = N38KM23RA6;
+				CURRENT_PROJECT_VERSION = 37;
+				DEVELOPMENT_TEAM = A38G875ZH5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = UEXiOS/Info.plist;
@@ -2412,7 +2414,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.1;
+				MARKETING_VERSION = 2.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.quanta.tech.systems.llc.uexfinance;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -2436,7 +2438,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = UEXiOS/UEXiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 36;
+				CURRENT_PROJECT_VERSION = 37;
 				DEVELOPMENT_TEAM = A38G875ZH5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -2459,7 +2461,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.1;
+				MARKETING_VERSION = 2.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.quanta.tech.systems.llc.uexfinance;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
