@@ -29,7 +29,13 @@ struct DashboardView: View {
     }
     
     var body: some View {
-        PaddedScrollView(isFixedHeight: true, verticalPadding: 15, horizontalPadding: 15) {
+        PaddedScrollView(
+            isFixedHeight: true,
+            allowsScrollWhenContentGrows: true,
+            bottomSafeAreaInset: TabBarView.height + 10,
+            verticalPadding: 15,
+            horizontalPadding: 15
+        ) {
             VStack(alignment: .center, spacing: 17) {
                 headerSection
                 
