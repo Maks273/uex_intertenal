@@ -23,8 +23,7 @@ class LoggedInViewModel: ObservableObject {
     @Published var shouldNavigateTo2FASetup = false
     private var hasPrompted2FASetupThisSession = false
 
-    // Face ID / scene phase
-    @Published var wasInBackground = false
+    // Face ID (cold start overlay; return from background handled by SceneDelegate)
     @Published var isFaceIdLocked = false
     @Published var isAuthenticatingFaceId = false
     @Published var isConfirmingDisableFaceId = false
@@ -141,21 +140,11 @@ class LoggedInViewModel: ObservableObject {
         faceIdErrorMessage = nil
     }
 
-    /// Scene phase: lock on background. When returning to active, SceneDelegate shows blur + Face ID (Binance-style); we only clear state.
+    /// Scene phase: clear badge on active. Face ID when returning from background is handled by SceneDelegate.
     func handleScenePhaseChange(_ phase: ScenePhase) {
         if isAuthenticatingFaceId || isConfirmingDisableFaceId { return }
-        switch phase {
-        case .background:
-            wasInBackground = true
-            isFaceIdLocked = accountFlowViewModel.isFaceIdEnabled
-        case .inactive:
-            break
-        case .active:
+        if case .active = phase {
             PushNotificationManager.shared.clearBadge()
-            wasInBackground = false
-            isFaceIdLocked = false
-        @unknown default:
-            break
         }
     }
 
