@@ -91,7 +91,11 @@ enum TransactionPDFManager {
         // —— Details table: Helvetica 14pt, color #000718, row border #EEF0F4 ——
         let transactionType = metadata.first(where: { $0.title == "Transaction Type" })?.value ?? "—"
         let paymentMethod = metadata.first(where: { $0.title == "Payment Method" })?.value ?? "—"
-        let transactionFee = metadata.first(where: { $0.title == "Transaction Fee" })?.value ?? "—"
+        let transactionFeeRaw = metadata.first(where: { $0.title == "Transaction Fee" })?.value ?? "—"
+        let transactionFee: String = (transactionFeeRaw != "—")
+            ? transactionFeeRaw.formattedDecimal(precision: 8, usesGroupingSeparator: false, style: .trimZeros)
+            : "—"
+        let totalFormatted = tx.total.formattedDecimal(precision: 8, usesGroupingSeparator: false, style: .trimZeros)
 
         let rows: [(String, String)] = [
             ("Transaction ID", tx.uuid),
@@ -150,7 +154,7 @@ enum TransactionPDFManager {
         summaryTable[0, 0].style = summaryCellStyle
         summaryTable[0, 1].style = summaryCellStyle
         summaryTable[1, 0].content = try? PDFTableContent(content: "Total Amount")
-        summaryTable[1, 1].content = try? PDFTableContent(content: "\(tx.total) \(tx.currencyCode)")
+        summaryTable[1, 1].content = try? PDFTableContent(content: "\(totalFormatted) \(tx.currencyCode)")
         summaryTable[1, 0].alignment = .topLeft
         summaryTable[1, 1].alignment = .topRight
         summaryTable[1, 0].style = summaryTotalStyle
