@@ -26,6 +26,7 @@ struct FormFieldView<Trailing: View>: View {
     var isEmailField: Bool = false
     @Binding var showError: Bool
     @Binding var showFormatError: Bool
+    var onPasteFromKeyboard: (() -> Void)? = nil
     let trailing: Trailing
     
     @FocusState private var isFocused: Bool
@@ -48,6 +49,7 @@ struct FormFieldView<Trailing: View>: View {
         isEmailField: Bool = false,
         showError: Binding<Bool> = .constant(false),
         showFormatError: Binding<Bool> = .constant(false),
+        onPasteFromKeyboard: (() -> Void)? = nil,
         @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) {
         self._text = text
@@ -66,6 +68,7 @@ struct FormFieldView<Trailing: View>: View {
         self.isEmailField = isEmailField
         self._showError = showError
         self._showFormatError = showFormatError
+        self.onPasteFromKeyboard = onPasteFromKeyboard
         self.trailing = trailing()
     }
     
@@ -173,11 +176,18 @@ struct FormFieldView<Trailing: View>: View {
         .toolbar {
             if isFocused && !hasKeyboardDoneToolbarHost {
                 ToolbarItemGroup(placement: .keyboard) {
+                    if let onPaste = onPasteFromKeyboard {
+                        Button("Paste") {
+                            onPaste()
+                        }
+                        .foregroundStyle(.primaryLightBlue)
+                    }
                     Spacer()
                     Button("Done") {
                         isFocused = false
                         hideKeyboard()
                     }
+                    .foregroundStyle(.primaryLightBlue)
                 }
             }
         }

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct SendCryptoFormView: View {
     @EnvironmentObject private var router: Router
@@ -113,10 +114,14 @@ struct SendCryptoFormView: View {
                     let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
                     let noWhitespace = String(trimmed.filter { !$0.isWhitespace })
                     return noWhitespace
+                },
+                onPasteFromKeyboard: {
+                    let raw = UIPasteboard.general.string ?? ""
+                    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let noWhitespace = String(trimmed.filter { !$0.isWhitespace })
+                    viewModel.recipientText = noWhitespace
                 }
-            ) {
-                
-            }
+            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
